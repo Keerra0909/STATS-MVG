@@ -1,0 +1,6 @@
+*.exe
+*.msi
+*.log
+.system_generated/
+scratch/
+brain/
