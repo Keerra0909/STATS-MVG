@@ -92,9 +92,11 @@ window.addEventListener('unhandledrejection', function(event) {
 function createEmptyRow() {
     return {
         name: '',
+        nameEnteredBy: '',
         rooms: [''],
         agency: '',
         arpon: '',
+        arponEnteredBy: '',
         arponVentas: 0,
         ventas: "",
         exp: false,
@@ -120,6 +122,7 @@ function sanitizeMainData() {
             mainData[i] = createEmptyRow();
         } else {
             mainData[i].name = mainData[i].name || '';
+            mainData[i].nameEnteredBy = mainData[i].nameEnteredBy || '';
             if (!Array.isArray(mainData[i].rooms)) {
                 if (typeof mainData[i].rooms === 'object' && mainData[i].rooms !== null) {
                     mainData[i].rooms = Object.values(mainData[i].rooms);
@@ -130,6 +133,7 @@ function sanitizeMainData() {
             if (mainData[i].rooms.length === 0) mainData[i].rooms = [''];
             mainData[i].agency = mainData[i].agency || '';
             mainData[i].arpon = mainData[i].arpon || '';
+            mainData[i].arponEnteredBy = mainData[i].arponEnteredBy || '';
             mainData[i].arponVentas = mainData[i].arponVentas || 0;
             mainData[i].ventas = mainData[i].ventas !== undefined ? mainData[i].ventas : "";
             mainData[i].exp = mainData[i].exp || false;
@@ -333,6 +337,7 @@ function _attachFirebaseListeners() {
                 if (!data[i]) continue;
                 // Sanitize
                 data[i].name        = data[i].name        || '';
+                data[i].nameEnteredBy = data[i].nameEnteredBy || '';
                 if (Array.isArray(data[i].rooms)) {
                     // It's already an array
                 } else if (typeof data[i].rooms === 'object' && data[i].rooms !== null) {
@@ -343,10 +348,12 @@ function _attachFirebaseListeners() {
                 if (data[i].rooms.length === 0) data[i].rooms = [''];
                 data[i].agency      = data[i].agency      || '';
                 data[i].arpon       = data[i].arpon       || '';
+                data[i].arponEnteredBy = data[i].arponEnteredBy || '';
                 data[i].arponVentas = data[i].arponVentas ?? 0;
-                data[i].ventas      = data[i].ventas !== undefined ? data[i].ventas : '';
+                data[i].ventas      = data[i].ventas      !== undefined ? data[i].ventas : '';
                 data[i].exp         = data[i].exp    ?? false;
                 data[i].locked      = data[i].locked ?? false;
+                data[i].autoLocked  = data[i].autoLocked ?? false;
                 data[i].bb          = data[i].bb     ?? false;
 
                 // Always merge into mainData
