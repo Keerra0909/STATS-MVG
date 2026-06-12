@@ -150,9 +150,13 @@ function _attachFirebaseListeners() {
 
         // NOMBRE: always rebuild options so ANY name (ISA, NANCY, etc.) has a matching option
         const selName = tr.querySelector('.input-name');
-        if (selName && active !== selName && typeof buildNameOptions === 'function') {
-            selName.innerHTML = buildNameOptions(row.name);
-            selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+        if (selName && active !== selName) {
+            mainData[i].name = row.name;
+            mainData[i].nameEnteredBy = row.nameEnteredBy;
+            if (typeof buildNameOptions === 'function') {
+                selName.innerHTML = buildNameOptions(row.name);
+                selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+            }
         }
         const lblName = tr.querySelector('.entered-by-label-name');
         if (lblName) {
@@ -161,22 +165,36 @@ function _attachFirebaseListeners() {
 
         const selAgency = tr.querySelector('.input-agency');
         if (selAgency && active !== selAgency) {
+            mainData[i].agency = row.agency;
             selAgency.innerHTML = buildAgencyOptions(row.agency);
         }
 
         const selVentas = tr.querySelector('.input-ventas');
-        if (selVentas && active !== selVentas) selVentas.value = row.ventas;
+        if (selVentas && active !== selVentas) {
+            mainData[i].ventas = row.ventas;
+            selVentas.value = row.ventas;
+        }
 
         const chkExp = tr.querySelector('.input-exp');
-        if (chkExp && active !== chkExp) chkExp.checked = row.exp;
+        if (chkExp && active !== chkExp) {
+            mainData[i].exp = row.exp;
+            chkExp.checked = row.exp;
+        }
 
         const chkBb = tr.querySelector('.input-bb');
-        if (chkBb && active !== chkBb) chkBb.checked = row.bb;
+        if (chkBb && active !== chkBb) {
+            mainData[i].bb = row.bb;
+            chkBb.checked = row.bb;
+        }
 
         const inpArpon = tr.querySelector('.input-arpon');
-        if (inpArpon && active !== inpArpon && typeof buildNameOptions === 'function') {
-            inpArpon.innerHTML = buildNameOptions(row.arpon);
-            inpArpon.title = row.arponEnteredBy ? `Capturado por: ${row.arponEnteredBy}` : '';
+        if (inpArpon && active !== inpArpon) {
+            mainData[i].arpon = row.arpon;
+            mainData[i].arponEnteredBy = row.arponEnteredBy;
+            if (typeof buildNameOptions === 'function') {
+                inpArpon.innerHTML = buildNameOptions(row.arpon);
+                inpArpon.title = row.arponEnteredBy ? `Capturado por: ${row.arponEnteredBy}` : '';
+            }
         }
         const lblArpon = tr.querySelector('.entered-by-label-arpon');
         if (lblArpon) {
@@ -184,7 +202,10 @@ function _attachFirebaseListeners() {
         }
 
         const selArponVentas = tr.querySelector('.select-arpon-ventas');
-        if (selArponVentas && active !== selArponVentas) selArponVentas.value = row.arponVentas;
+        if (selArponVentas && active !== selArponVentas) {
+            mainData[i].arponVentas = row.arponVentas;
+            selArponVentas.value = row.arponVentas;
+        }
 
         const btnArpon    = tr.querySelector('.btn-arpon');
         const arponInputs = tr.querySelector('.arpon-inputs');
@@ -202,6 +223,7 @@ function _attachFirebaseListeners() {
             roomBox.querySelectorAll('.input-room').forEach(r => { if (active === r) roomFocused = true; });
             if (!roomFocused) {
                 const rooms = (row.rooms && row.rooms.length) ? row.rooms : [''];
+                mainData[i].rooms = rooms;
                 roomBox.innerHTML = rooms.map(r =>
                     "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>"
                 ).join('');
@@ -220,6 +242,9 @@ function _attachFirebaseListeners() {
         }
 
         // Lock state
+        mainData[i].locked = row.locked;
+        mainData[i].autoLocked = row.autoLocked;
+        
         if (row.locked) {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = true;
@@ -325,7 +350,7 @@ function _attachFirebaseListeners() {
                 data[i].bb          = data[i].bb     ?? false;
 
                 // Always merge into mainData
-                mainData[i] = data[i];
+                // Update the DOM and merge non-focused fields into mainData safely
 
                 // Patch this row's DOM
                 patchRow(i, data[i]);
