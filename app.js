@@ -120,7 +120,14 @@ function sanitizeMainData() {
             mainData[i] = createEmptyRow();
         } else {
             mainData[i].name = mainData[i].name || '';
-            mainData[i].rooms = mainData[i].rooms || [''];
+            if (!Array.isArray(mainData[i].rooms)) {
+                if (typeof mainData[i].rooms === 'object' && mainData[i].rooms !== null) {
+                    mainData[i].rooms = Object.values(mainData[i].rooms);
+                } else {
+                    mainData[i].rooms = [''];
+                }
+            }
+            if (mainData[i].rooms.length === 0) mainData[i].rooms = [''];
             mainData[i].agency = mainData[i].agency || '';
             mainData[i].arpon = mainData[i].arpon || '';
             mainData[i].arponVentas = mainData[i].arponVentas || 0;
@@ -301,7 +308,14 @@ function _attachFirebaseListeners() {
                 if (!data[i]) continue;
                 // Sanitize
                 data[i].name        = data[i].name        || '';
-                data[i].rooms       = Array.isArray(data[i].rooms) ? data[i].rooms : [''];
+                if (Array.isArray(data[i].rooms)) {
+                    // It's already an array
+                } else if (typeof data[i].rooms === 'object' && data[i].rooms !== null) {
+                    data[i].rooms = Object.values(data[i].rooms);
+                } else {
+                    data[i].rooms = [''];
+                }
+                if (data[i].rooms.length === 0) data[i].rooms = [''];
                 data[i].agency      = data[i].agency      || '';
                 data[i].arpon       = data[i].arpon       || '';
                 data[i].arponVentas = data[i].arponVentas ?? 0;
@@ -413,15 +427,15 @@ function updateRoomData(idx, container) {
 
 function buildAgencyOptions(selectedValue) {
     const groups = {
-        'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
-        'OPERADORAS': ['AZABACHE', 'CORONADO'],
-        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB'],
-        'CERTS': ['MVG SALA'],
         'AGENCIAS': [
             'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
             'DELTA', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'PRICE TRAVEL', 
             'SUNWING', 'WESJET'
-        ]
+        ],
+        'CERTS': ['MVG SALA'],
+        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB'],
+        'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
+        'OPERADORAS': ['AZABACHE', 'CORONADO']
     };
     const specialAgencies = ['FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
 
@@ -1098,7 +1112,7 @@ function calculateAll() {
     });
 
     // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
-    const contables = ['COLGADOS', 'EARLIES', 'LATE CHECKOUT'];
+    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
     noContables = reportsData.filter(r => !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
@@ -1314,7 +1328,7 @@ function renderReports() {
 
     if (reportsData.length === 0) return;
 
-    const ORDER = ['EARLIES', 'NEW MEMBER', 'EXTENSIONS', 'COLGADOS', 'LATE CHECKOUT', 'BENEFICIARIO', 'REPETIDA', 'SOCIO'];
+    const ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO', 'COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
     const groups = {};
     ORDER.forEach(r => groups[r] = []);
 
@@ -1340,14 +1354,12 @@ function renderReports() {
 
             let actionCell = '';
 
-            if (reason === 'EARLIES' || reason === 'COLGADOS') {
+            if (reason === 'EARLIES DE MAÑANA') {
                 let contactInfo = '';
-                if (reason === 'EARLIES') {
-                    if (rep.contactedBy) {
-                        contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✓ ${rep.contactedBy}</span>`;
-                    } else {
-                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">✓ Vendedor</button>`;
-                    }
+                if (rep.contactedBy) {
+                    contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✓ ${rep.contactedBy}</span>`;
+                } else {
+                    contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">✓ Vendedor</button>`;
                 }
 
                 actionCell = `
