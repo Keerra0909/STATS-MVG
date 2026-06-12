@@ -281,7 +281,7 @@
         <div class="modal-content">
             <h3 style="color:#ef4444; margin-top:0;">🚩 Reportar Habitación</h3>
             <div class="modal-body">
-                <input type="text" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
                 <select id="selectReportReason" class="stat-input" style="width:100%;">
                     <option value="">Selecciona el motivo...</option>
                     <option value="COLGADOS">COLGADOS</option>
@@ -348,55 +348,45 @@
             <div style="display: flex; gap: 1rem; justify-content: center;">
                 <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">📥</span> Descargar Foto (PNG)</button>
                 <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <!-- PLANTILLA OCULTA DE LA HOJA (Solo se usa para la captura de pantalla) -->
+    <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
     <div style="position: absolute; top: 0; left: 0; z-index: -100; opacity: 0.01; pointer-events: none;">
-        <div class="paper-sheet" id="hoja-digital">
-            <div class="paper-header">MOON VACATION GETAWAY</div>
-            <div class="paper-top-info">
-                <div style="border: 1px solid black; padding: 2px 50px;">QUOTE OF THE DAY: "Hungry Dogs Run Faster"</div>
-                <div style="border: 1px solid black; padding: 2px 20px;">FECHA: <span class="paper-handwritten" id="paper-date"></span></div>
+        <div id="export-container" style="background: #0f172a; color: white; width: 800px; padding: 2rem; box-sizing: border-box; font-family: 'Inter', sans-serif;">
+            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
+                <h1 style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase;">POWERLINE MVG</h1>
+                <h2 style="color: #9ca3af; margin: 0.5rem 0 0 0; font-size: 1.2rem;">LOBBY: <span id="export-lobby" style="color: white;"></span> | FECHA: <span id="export-date" style="color: white;"></span></h2>
+                <div style="margin-top: 1rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; border: 1px solid #374151;">
+                    <span style="color: #9ca3af; font-size: 0.9rem;">QUOTE OF THE DAY</span>
+                    <h3 id="export-quote" style="color: #fbbf24; margin: 0.5rem 0 0 0; font-size: 1.5rem; text-transform: uppercase;"></h3>
+                </div>
             </div>
-            <div class="paper-main-grid">
-                <div>
-                    <table class="paper-table">
-                        <thead>
-                            <tr><th style="width:30px;">CHKOUT</th><th style="width:30px;">NOTA</th><th style="width:20px;">#</th><th>NOMBRE</th><th>ROOM</th><th>AGENCY / SOURCE</th><th>VENTA</th></tr>
-                        </thead>
-                        <tbody id="paper-left-tbody"></tbody>
-                    </table>
+            
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <!-- VENTAS DETALLE -->
+                <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151;">
+                    <h3 style="color: white; margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS DETALLE</h3>
+                    <div id="export-ventas-detalle"></div>
                 </div>
-                <div class="paper-right-boxes">
-                    <table class="paper-table">
-                        <thead>
-                            <tr><th style="width:20px;">#</th><th>NOMBRE</th><th>ADS</th><th>LINK</th><th>EXP CHKOUT</th></tr>
-                        </thead>
-                        <tbody id="paper-right-tbody"></tbody>
-                    </table>
-                    <div style="border: 2px solid black;">
-                        <div class="paper-box-header">ESTADÍSTICAS</div>
-                        <table class="paper-table">
-                            <tr><td style="font-weight:bold; width: 60%;">PAREJAS AFECTAS:</td><td class="paper-handwritten" id="paper-afectas"></td></tr>
-                            <tr><td style="font-weight:bold;">PAREJAS CONTACTADAS:</td><td class="paper-handwritten" id="paper-contactadas"></td></tr>
-                            <tr><td style="font-weight:bold;">NO CONTABLES:</td><td class="paper-handwritten" id="paper-nocontables"></td></tr>
-                            <tr><td style="font-weight:bold;">VENTAS:</td><td class="paper-handwritten" id="paper-ventas"></td></tr>
-                            <tr><td style="font-weight:bold; background:#e5e7eb;">% CIERRE:</td><td class="paper-handwritten" id="paper-cierre" style="font-size:1.1rem;"></td></tr>
-                        </table>
-                    </div>
-                    <div style="border: 2px solid black; margin-top: 10px;">
-                        <div class="paper-box-header">LOBBY: <span class="paper-handwritten" id="paper-lobby"></span></div>
-                        <div style="text-align:center; background:#d1d5db; font-size:0.7rem; font-weight:bold; border-bottom: 1px solid black;">VENTAS</div>
-                        <table class="paper-table">
-                            <thead>
-                                <tr><th>#</th><th>NOMBRE</th><th>SHOTS</th><th>VENTA S</th><th>ADS</th><th>ARPÓN</th></tr>
-                            </thead>
-                            <tbody id="paper-lobby-tbody"></tbody>
-                        </table>
-                    </div>
+
+                <!-- LOBBY STATS -->
+                <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151;">
+                    <h3 style="color: white; margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS / STATS</h3>
+                    <div id="export-lobby-stats"></div>
                 </div>
+
+                <!-- REPORTADAS -->
+                <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151;">
+                    <h3 style="color: #ef4444; margin-top: 0; text-align: center; font-size: 1.3rem;">🚩 HABITACIONES REPORTADAS</h3>
+                    <div id="export-reportadas"></div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem; color: #6b7280; font-size: 0.9rem;">
+                Generado automáticamente por Powerline MVG
             </div>
         </div>
     </div>

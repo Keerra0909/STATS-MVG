@@ -341,6 +341,14 @@ function checkAutoLock(idx) {
         row.locked = true;
         row.autoLocked = true;
         
+        // Regla para EXP. C y # habitación
+        if (row.exp) {
+            const hasSpecialRoom = row.rooms.some(r => r.startsWith('0') || r.length === 3);
+            if (hasSpecialRoom) {
+                alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
+            }
+        }
+        
         // Actualizar la vista (DOM)
         const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
         if (btnLock) {
@@ -816,8 +824,19 @@ function initTables() {
     document.querySelectorAll('.btn-lock').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].locked = !mainData[idx].locked;
+            const wasLocked = mainData[idx].locked;
+            mainData[idx].locked = !wasLocked;
             
+            // Si lo bloquean, revisar la regla de EXP. C y # de habitación
+            if (!wasLocked && mainData[idx].locked) {
+                if (mainData[idx].exp) {
+                    const hasSpecialRoom = mainData[idx].rooms.some(r => r.startsWith('0') || r.length === 3);
+                    if (hasSpecialRoom) {
+                        alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
+                    }
+                }
+            }
+
             // Si lo desbloquean a mano, le ponemos la bandera para que no se vuelva a auto-bloquear solo
             if (!mainData[idx].locked) {
                 mainData[idx].autoLocked = true;
@@ -1554,23 +1573,8 @@ if (btnNewDay) {
             const todayStr = new Date().toISOString().split('T')[0];
             const currentLobby = GLOBAL_LOBBY;
             
-            // SAVE TO FIREBASE HISTORY AND WIPE LIVE
-            if (typeof firebase !== 'undefined' && db) {
-                db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData);
-                
-                let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
-                    name: '',
-                    rooms: [''],
-                    agency: '',
-                    arpon: '',
-                    arponVentas: 0,
-                    ventas: "",
-                    exp: false,
-                    locked: false,
-                    bb: false
-                }));
-                db.ref('sessions/' + currentLobby + '/rows').set(emptyData);
-            }
+            // La captura se genera AHORA (en vivo), pero el guardado y borrado
+            // solo ocurre si el usuario presiona "Cerrar e Iniciar Nuevo Día".
             
             const wModal = document.getElementById('whatsappModal');
             if(wModal) {
@@ -1580,16 +1584,31 @@ if (btnNewDay) {
                 document.getElementById('btnDownloadImage').style.display = 'none';
 
                 setTimeout(() => {
-                    // Hide headers temporarily for a clean screenshot of the whole dark grid
-                    const headerEl = document.querySelector('.header');
-                    const controlsEl = document.querySelector('.controls-section');
-                    if(headerEl) headerEl.style.display = 'none';
-                    if(controlsEl) controlsEl.style.display = 'none';
+                    // Populate the export container
+                    document.getElementById('export-lobby').textContent = GLOBAL_LOBBY;
+                    document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    document.getElementById('export-quote').textContent = document.getElementById('inputQuote') ? document.getElementById('inputQuote').value : '';
                     
-                    html2canvas(document.querySelector('.powerline-content'), { scale: 1.5, backgroundColor: "#0f172a" }).then(canvas => {
-                        // Restore headers
-                        if(headerEl) headerEl.style.display = 'flex';
-                        if(controlsEl) controlsEl.style.display = 'flex';
+                    // Clone tables
+                    document.getElementById('export-ventas-detalle').innerHTML = '';
+                    const trTable = document.getElementById('topRightTable');
+                    if (trTable) document.getElementById('export-ventas-detalle').appendChild(trTable.cloneNode(true));
+                    
+                    document.getElementById('export-lobby-stats').innerHTML = '';
+                    const lTable = document.getElementById('lobbyTable');
+                    if (lTable) document.getElementById('export-lobby-stats').appendChild(lTable.cloneNode(true));
+                    
+                    document.getElementById('export-reportadas').innerHTML = '';
+                    const rTable = document.querySelector('.reports-section table');
+                    if (rTable) document.getElementById('export-reportadas').appendChild(rTable.cloneNode(true));
+                    
+                    const exportContainer = document.getElementById('export-container');
+                    exportContainer.parentElement.style.opacity = '1';
+                    exportContainer.parentElement.style.zIndex = '9999'; // Traer al frente rápido
+                    
+                    html2canvas(exportContainer, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
+                        exportContainer.parentElement.style.opacity = '0.01';
+                        exportContainer.parentElement.style.zIndex = '-100';
                         
                         let imgData = canvas.toDataURL("image/png");
                         document.getElementById('whatsappPreviewImg').src = imgData;
@@ -1607,9 +1626,39 @@ if (btnNewDay) {
                 }, 500);
 
                 document.getElementById('btnCloseWhatsapp').onclick = () => {
+                    // SAVE TO FIREBASE HISTORY AND WIPE LIVE
+                    if (typeof firebase !== 'undefined' && db) {
+                        db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData);
+                        
+                        let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
+                            name: '',
+                            rooms: [''],
+                            agency: '',
+                            arpon: '',
+                            arponVentas: 0,
+                            ventas: "",
+                            exp: false,
+                            locked: false,
+                            bb: false
+                        }));
+                        db.ref('sessions/' + currentLobby + '/rows').set(emptyData);
+                    }
+                    
                     alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
                     location.reload();
                 };
+
+                const btnCancelWhatsapp = document.getElementById('btnCancelWhatsapp');
+                if (btnCancelWhatsapp) {
+                    btnCancelWhatsapp.onclick = () => {
+                        wModal.style.display = 'none';
+                        if (inputConfirm) {
+                            inputConfirm.value = '';
+                            inputConfirm.style.display = 'none';
+                        }
+                        btnNewDay.textContent = 'Finalizar Día';
+                    };
+                }
             }
         } else {
             alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al botón para confirmar.");
@@ -1621,7 +1670,45 @@ if (btnNewDay) {
 const btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
 if (btnGuardarProgreso) {
     btnGuardarProgreso.addEventListener('click', () => {
-        alert('¡La información se está respaldando en la base de datos de forma automática e instantánea!');
+        let lockedCount = 0;
+        for (let i = 0; i < MAIN_ROWS; i++) {
+            const row = mainData[i];
+            const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
+            if (isComplete && !row.locked) {
+                row.locked = true;
+                row.autoLocked = true;
+                
+                // Regla para EXP. C y # habitación (igual que al auto-bloquear/bloquear manual)
+                if (row.exp) {
+                    const hasSpecialRoom = row.rooms.some(r => r.startsWith('0') || r.length === 3);
+                    if (hasSpecialRoom) {
+                        alert('Fila ' + (i+1) + ': ¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
+                    }
+                }
+
+                saveRowToFirebase(i);
+                
+                const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
+                if (tr) {
+                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
+                        el.disabled = true;
+                        el.style.opacity = '0.6';
+                    });
+                    const btnLock = tr.querySelector('.btn-lock');
+                    if (btnLock) {
+                        btnLock.textContent = '✏️';
+                        btnLock.title = 'Editar';
+                    }
+                }
+                lockedCount++;
+            }
+        }
+
+        if (lockedCount > 0) {
+            alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
+        } else {
+            alert('Todo está al día. No hay filas pendientes de bloquear.');
+        }
     });
 }
 
