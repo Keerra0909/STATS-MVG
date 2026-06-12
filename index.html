@@ -14,7 +14,7 @@
 </head>
 <body>
     <!-- MODAL DE AUTENTICACIÓN -->
-    <div id="authModal" class="modal" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
+    <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
             <div style="display: flex; border-bottom: 1px solid #374151;">
                 <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
@@ -52,7 +52,7 @@
     </div>
 
     <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
-    <div id="welcomeModal" class="modal" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+    <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: #1f2937; border: 1px solid #374151; border-radius: 12px;">
             <h2 style="font-size: 2rem; color: white; margin-bottom: 0.5rem;">¿En qué lobby vas a operar hoy?</h2>
             <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
@@ -375,7 +375,7 @@
             document.body.prepend(h);
         }
     </script>
-    <script src="auth.js?v=4"></script>
-    <script src="app.js?v=81"></script>
+    <script src="auth.js?v=5"></script>
+    <script src="app.js?v=82"></script>
 </body>
 </html>

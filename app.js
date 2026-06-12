@@ -36,20 +36,8 @@ if (themeToggleBtn) {
     });
 }
 
-// VARIABLE GLOBAL DE LOBBY
-let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || "NIZUC";
-
-// Auto-Save: Cargar datos guardados si existen, sino crear array vacío
-// FIREBASE CONFIGURATION
-const firebaseConfig = {
-  apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
-  authDomain: "powerline-mvg.firebaseapp.com",
-  projectId: "powerline-mvg",
-  storageBucket: "powerline-mvg.firebasestorage.app",
-  messagingSenderId: "198261500020",
-  appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
-  databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
-};
+// VARIABLE GLOBAL DE LOBBY — set after auth+lobby selection
+let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
 const urlParams = new URLSearchParams(window.location.search);
 const historicDate = urlParams.get('date');
@@ -58,10 +46,8 @@ const isHistoricMode = !!historicDate;
 let db = null;
 let dbRef = null;
 
-if (typeof firebase !== 'undefined') {
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
+// Firebase was already initialized by auth.js; we just grab the instance.
+if (typeof firebase !== 'undefined' && firebase.apps.length) {
     db = firebase.database();
     if (isHistoricMode) {
         dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
@@ -145,183 +131,120 @@ function sanitizeMainData() {
     }
 }
 
-// Listen for remote changes
-if (dbRef) {
-dbRef.on('value', (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-        windowIsApplyingRemote = true;
-        let needsCalculate = false;
-        
-        try {
-            for (let i = 0; i < MAIN_ROWS; i++) {
-            if (data[i]) {
-                // Firebase strips empty arrays and false values, so we restore defaults
-                data[i].name = data[i].name || '';
-                data[i].rooms = data[i].rooms || [''];
-                data[i].agency = data[i].agency || '';
-                data[i].arpon = data[i].arpon || '';
-                data[i].arponVentas = data[i].arponVentas ?? 0;
-                data[i].ventas = data[i].ventas !== undefined ? data[i].ventas : "";
-                data[i].exp = data[i].exp ?? false;
-                data[i].locked = data[i].locked ?? false;
-                data[i].bb = data[i].bb ?? false;
-                
-                // Limpiar los 0 viejos de Firebase en las filas vacías
-                if (data[i].name === '' && data[i].ventas === 0) {
-                    data[i].ventas = "";
-                    // Forzamos la actualización silenciosa a Firebase
-                    if (db && !windowIsApplyingRemote) {
-                        db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + i + '/ventas').set("");
-                    }
-                }
-                
-                if (JSON.stringify(data[i]) !== JSON.stringify(mainData[i])) {
+// Listen for remote changes — called from _onAppReady after lobby is confirmed
+function _attachFirebaseListeners() {
+    if (!dbRef) return;
+    dbRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            windowIsApplyingRemote = true;
+            let needsCalculate = false;
+            try {
+                for (let i = 0; i < MAIN_ROWS; i++) {
+                    if (data[i]) {
+                        data[i].name        = data[i].name       || '';
+                        data[i].rooms       = data[i].rooms      || [''];
+                        data[i].agency      = data[i].agency     || '';
+                        data[i].arpon       = data[i].arpon      || '';
+                        data[i].arponVentas = data[i].arponVentas ?? 0;
+                        data[i].ventas      = data[i].ventas !== undefined ? data[i].ventas : "";
+                        data[i].exp         = data[i].exp    ?? false;
+                        data[i].locked      = data[i].locked ?? false;
+                        data[i].bb          = data[i].bb     ?? false;
 
-                mainData[i] = data[i];
-                needsCalculate = true;
-                
-                // Update DOM for this row safely
-                const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
-                if (tr) {
-                    const inpName = tr.querySelector('.input-name');
-                    if (inpName && document.activeElement !== inpName) inpName.value = data[i].name;
-                    
-                    const selAgency = tr.querySelector('.input-agency');
-                    if (selAgency && document.activeElement !== selAgency) selAgency.value = data[i].agency;
-                    
-                    const selVentas = tr.querySelector('.input-ventas');
-                    if (selVentas && document.activeElement !== selVentas) selVentas.value = data[i].ventas;
-                    
-                    const chkExp = tr.querySelector('.input-exp');
-                    if (chkExp && document.activeElement !== chkExp) chkExp.checked = data[i].exp;
-                    
-                    const chkBb = tr.querySelector('.input-bb');
-                    if (chkBb && document.activeElement !== chkBb) chkBb.checked = data[i].bb;
-                    
-                    const inpArpon = tr.querySelector('.input-arpon');
-                    if (inpArpon && document.activeElement !== inpArpon) inpArpon.value = data[i].arpon;
-                    
-                    const arponVal = tr.querySelector('.arpon-stepper-val');
-                    if (arponVal) arponVal.textContent = data[i].arponVentas || 1;
-                    
-                    // Sincronizar visibilidad del arpón
-                    const btnArpon = tr.querySelector('.btn-arpon');
-                    const arponInputs = tr.querySelector('.arpon-inputs');
-                    if (data[i].arponVentas > 0 || data[i].arpon !== '') {
-                        if (btnArpon) btnArpon.classList.add('hidden');
-                        if (arponInputs) arponInputs.classList.remove('hidden');
-                    } else {
-                        if (btnArpon) btnArpon.classList.remove('hidden');
-                        if (arponInputs) arponInputs.classList.add('hidden');
-                    }
-                    
-                    // Re-render rooms for this row safely
-                    const roomContainer = tr.querySelector('.room-inputs-container');
-                    // Check if any room input is currently focused
-                    let isRoomFocused = false;
-                    if (roomContainer) {
-                        roomContainer.querySelectorAll('.input-room').forEach(r => {
-                            if (document.activeElement === r) isRoomFocused = true;
-                        });
-                        
-                        if (!isRoomFocused) {
-                            roomContainer.innerHTML = data[i].rooms.length > 0 ? 
-                                data[i].rooms.map(r => "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>").join('') : 
-                                "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value=''>";
-                            
-                            roomContainer.querySelectorAll('.input-room').forEach(input => {
-                                const updateRoom = (e) => {
-                                    const idx = e.target.getAttribute('data-index');
-                                    const container = e.target.closest('.room-inputs-container');
-                                    updateRoomData(idx, container);
-                                    saveRowToFirebase(idx);
-                                    calculateAll();
-                                };
-                                input.addEventListener('input', updateRoom);
-                                input.addEventListener('change', updateRoom);
-                                input.addEventListener('blur', updateRoom);
-                            });
+                        if (data[i].name === '' && data[i].ventas === 0) data[i].ventas = "";
+
+                        if (JSON.stringify(data[i]) !== JSON.stringify(mainData[i])) {
+                            mainData[i] = data[i];
+                            needsCalculate = true;
+
+                            const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
+                            if (tr) {
+                                const inpName = tr.querySelector('.input-name');
+                                if (inpName && document.activeElement !== inpName) inpName.value = data[i].name;
+                                const selAgency = tr.querySelector('.input-agency');
+                                if (selAgency && document.activeElement !== selAgency) selAgency.value = data[i].agency;
+                                const selVentas = tr.querySelector('.input-ventas');
+                                if (selVentas && document.activeElement !== selVentas) selVentas.value = data[i].ventas;
+                                const chkExp = tr.querySelector('.input-exp');
+                                if (chkExp && document.activeElement !== chkExp) chkExp.checked = data[i].exp;
+                                const chkBb = tr.querySelector('.input-bb');
+                                if (chkBb && document.activeElement !== chkBb) chkBb.checked = data[i].bb;
+                                const inpArpon = tr.querySelector('.input-arpon');
+                                if (inpArpon && document.activeElement !== inpArpon) inpArpon.value = data[i].arpon;
+                                const btnArpon = tr.querySelector('.btn-arpon');
+                                const arponInputs = tr.querySelector('.arpon-inputs');
+                                if (data[i].arponVentas > 0 || data[i].arpon !== '') {
+                                    if (btnArpon) btnArpon.classList.add('hidden');
+                                    if (arponInputs) arponInputs.classList.remove('hidden');
+                                } else {
+                                    if (btnArpon) btnArpon.classList.remove('hidden');
+                                    if (arponInputs) arponInputs.classList.add('hidden');
+                                }
+                                const roomContainer = tr.querySelector('.room-inputs-container');
+                                let isRoomFocused = false;
+                                if (roomContainer) {
+                                    roomContainer.querySelectorAll('.input-room').forEach(r => { if (document.activeElement === r) isRoomFocused = true; });
+                                    if (!isRoomFocused) {
+                                        roomContainer.innerHTML = data[i].rooms.length > 0
+                                            ? data[i].rooms.map(r => "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>").join('')
+                                            : "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value=''>";
+                                        roomContainer.querySelectorAll('.input-room').forEach(inp => {
+                                            const fn = (e) => { const idx = e.target.getAttribute('data-index'); updateRoomData(idx, e.target.closest('.room-inputs-container')); saveRowToFirebase(idx); calculateAll(); };
+                                            inp.addEventListener('input', fn); inp.addEventListener('change', fn); inp.addEventListener('blur', fn);
+                                        });
+                                    }
+                                }
+                                if (data[i].locked) {
+                                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = true; if (el.tagName==='INPUT'||el.tagName==='SELECT') { el.style.background='rgba(255,255,255,0.05)'; el.style.border='1px solid transparent'; el.style.color='#9ca3af'; } });
+                                    tr.style.opacity = '0.6';
+                                    if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '✏️';
+                                } else {
+                                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = false; el.style.background = ''; el.style.border = ''; el.style.color = ''; });
+                                    tr.style.opacity = '1';
+                                    if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '💾';
+                                }
+                            }
                         }
                     }
-                    
-                    // Lock state
-                    if (data[i].locked) {
-                        tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                            el.disabled = true;
-                            if(el.tagName === 'INPUT' || el.tagName === 'SELECT') {
-                                el.style.background = 'rgba(255,255,255,0.05)';
-                                el.style.border = '1px solid transparent';
-                                el.style.color = '#9ca3af';
-                            }
-                        });
-                        tr.style.opacity = '0.6';
-                        tr.querySelector('.btn-lock').textContent = '✏️';
-                    } else {
-                        tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                            el.disabled = false;
-                            el.style.background = '';
-                            el.style.border = '';
-                            el.style.color = '';
-                        });
-                        tr.style.opacity = '1';
-                        tr.querySelector('.btn-lock').textContent = '💾';
-                    }
                 }
-            }
-            }
-        }
-        
-        if (needsCalculate) {
-            calculateAll();
-        }
-    } catch (err) {
-        console.error("Error updating from Firebase:", err);
-    } finally {
-        windowIsApplyingRemote = false;
-    }
-    
-    // Escuchar bottomStats
-    if (db) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
-            if (snap.exists()) {
-                const stats = snap.val();
-                
-                windowIsApplyingRemote = true;
-                
-                if (stats.noContables !== undefined && document.activeElement !== inputNoContables) {
-                    noContables = stats.noContables;
-                    if (inputNoContables) inputNoContables.value = noContables === 0 ? '' : noContables;
-                }
-                
-                if (stats.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
-                    parejasAfectasManual = stats.parejasAfectasManual;
-                    if (inputAfectas) inputAfectas.value = parejasAfectasManual === 0 ? '' : parejasAfectasManual;
-                }
+                if (needsCalculate) calculateAll();
+            } catch (err) {
+                console.error("Error updating from Firebase:", err);
+            } finally {
                 windowIsApplyingRemote = false;
-                calculateAll();
-                if (typeof renderNameSelects === 'function') renderNameSelects();
             }
-        });
-    }
-    } else {
-        // If Firebase is completely empty, initialize it with the local fallback OR the default empty data
-        let savedSession = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-        if (savedSession) {
-            mainData = JSON.parse(savedSession);
+
+            if (db) {
+                db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
+                    if (snap.exists()) {
+                        const stats = snap.val();
+                        windowIsApplyingRemote = true;
+                        if (stats.noContables !== undefined && document.activeElement !== inputNoContables) {
+                            noContables = stats.noContables;
+                            if (inputNoContables) inputNoContables.value = noContables === 0 ? '' : noContables;
+                        }
+                        if (stats.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
+                            parejasAfectasManual = stats.parejasAfectasManual;
+                            if (inputAfectas) inputAfectas.value = parejasAfectasManual === 0 ? '' : parejasAfectasManual;
+                        }
+                        windowIsApplyingRemote = false;
+                        calculateAll();
+                        if (typeof renderNameSelects === 'function') renderNameSelects();
+                    }
+                });
+            }
+        } else {
+            // Firebase empty — seed from localStorage or blank
+            const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
+            if (saved) mainData = JSON.parse(saved);
+            sanitizeMainData();
+            dbRef.set(mainData);
         }
-        sanitizeMainData();
-        dbRef.set(mainData);
-    }
-});
-} else {
-    // FALLBACK IF FIREBASE IS BLOCKED
-    let savedSession = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-    if (savedSession) {
-        mainData = JSON.parse(savedSession);
-    }
-    sanitizeMainData();
+    });
 }
+
+
 
 let saveTimeouts = {};
 
@@ -1236,72 +1159,30 @@ if (btnGuardarProgreso) {
 }
 
 
-// Inicialización de Bienvenida
-const welcomeModal = document.getElementById('welcomeModal');
-const lobbyBadge = document.getElementById('lobbyBadge');
-const btnLobbySelects = document.querySelectorAll('.btn-lobby-select');
+// ---- App startup — called by auth.js once login + lobby are both done ----
+window._onAppReady = function() {
+    // Re-read lobby in case it was just set
+    GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
-// Ocultar modal si ya hay un lobby elegido en esta sesión
-if (localStorage.getItem('powerline_current_lobby') && welcomeModal) {
-    welcomeModal.style.display = 'none';
-    if (lobbyBadge) {
-        lobbyBadge.innerHTML = `<span>📍 LOBBY ${GLOBAL_LOBBY}</span> <span style="font-size: 0.8rem; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; margin-left: 5px;">Cambiar</span>`;
-        lobbyBadge.style.display = 'inline-flex';
-        if(GLOBAL_LOBBY === 'NIZUC') lobbyBadge.style.background = 'var(--primary)';
-        if(GLOBAL_LOBBY === 'SUNRISE') lobbyBadge.style.background = '#8b5cf6';
-        if(GLOBAL_LOBBY === 'THE GRAND') lobbyBadge.style.background = '#ec4899';
-        lobbyBadge.style.color = 'white';
-        lobbyBadge.style.border = 'none';
-        
-        // Mostrar también el estado de conexión
-        if (connectionStatus) connectionStatus.style.display = 'flex';
+    // Wire up Firebase ref to the correct lobby
+    if (typeof firebase !== 'undefined' && firebase.apps.length) {
+        db = firebase.database();
+        if (isHistoricMode) {
+            dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
+        } else {
+            dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
+        }
+        // Attach real-time listener now that we know the lobby
+        _attachFirebaseListeners();
     }
-}
 
-const btnCancelLobby = document.getElementById('btnCancelLobby');
-if (btnCancelLobby) {
-    btnCancelLobby.addEventListener('click', () => {
-        welcomeModal.style.display = 'none';
-    });
-}
+    initDate();
+    initTables();
+    calculateAll();
+    renderReports();
+};
 
-const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
-if (btnAdminPanelWelcome) {
-    btnAdminPanelWelcome.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
-        if (pin === "1234") {
-            window.location.href = "historico.html";
-        } else if (pin !== null) {
-            alert("❌ Código incorrecto. Acceso denegado.");
-        }
-    });
+// If auth.js already finished (user was already logged in + had lobby), fire immediately.
+if (window._authReady) {
+    window._onAppReady();
 }
-
-// Si el vendedor se equivocó, le pica al letrero para volver a elegir
-if (lobbyBadge && welcomeModal) {
-    lobbyBadge.addEventListener('click', () => {
-        let confirmChange = confirm("Vas a cambiar de Lobby.\n\nCada Lobby tiene sus propios datos guardados por separado. ¿Deseas continuar?");
-        if (confirmChange) {
-            btnCancelLobby.style.display = 'block'; // Mostrar botón de cancelar porque ya tenían un lobby
-            welcomeModal.style.display = 'flex';
-        }
-    });
-}
-
-if (welcomeModal) {
-    btnLobbySelects.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            GLOBAL_LOBBY = e.target.getAttribute('data-lobby');
-            localStorage.setItem('powerline_current_lobby', GLOBAL_LOBBY);
-            
-            // Recargar la página para cargar los datos del nuevo lobby elegido
-            location.reload();
-        });
-    });
-}
-
-// Start
-initDate();
-initTables();
-calculateAll();
-renderReports();
