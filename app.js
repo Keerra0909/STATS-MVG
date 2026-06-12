@@ -830,7 +830,11 @@ function initTables() {
             // Si lo bloquean, revisar la regla de EXP. C y # de habitación
             if (!wasLocked && mainData[idx].locked) {
                 if (mainData[idx].exp) {
-                    const hasSpecialRoom = mainData[idx].rooms.some(r => r.startsWith('0') || r.length === 3);
+                    const hasSpecialRoom = mainData[idx].rooms.some(r => {
+                        if (r === null || r === undefined) return false;
+                        const str = String(r).trim();
+                        return str.startsWith('0') || str.length === 3;
+                    });
                     if (hasSpecialRoom) {
                         alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
                     }
@@ -1689,7 +1693,11 @@ if (btnGuardarProgreso) {
                 
                 // Regla para EXP. C y # habitación (igual que al auto-bloquear/bloquear manual)
                 if (row.exp) {
-                    const hasSpecialRoom = row.rooms.some(r => r.startsWith('0') || r.length === 3);
+                    const hasSpecialRoom = row.rooms.some(r => {
+                        if (r === null || r === undefined) return false;
+                        const str = String(r).trim();
+                        return str.startsWith('0') || str.length === 3;
+                    });
                     if (hasSpecialRoom) {
                         alert('Fila ' + (i+1) + ': ¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
                     }
