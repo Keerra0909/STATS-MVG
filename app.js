@@ -423,11 +423,14 @@ function saveRowToFirebase(idx) {
     if (db) {
         if (saveTimeouts[idx]) clearTimeout(saveTimeouts[idx]);
         saveTimeouts[idx] = setTimeout(() => {
-            if (isHistoricMode) {
-                db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx).set(mainData[idx]);
-            } else {
-                db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx).set(mainData[idx]);
-            }
+            const rowRef = isHistoricMode 
+                ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
+                : db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx);
+                
+            rowRef.set(mainData[idx]).catch(err => {
+                alert("🔥 FATAL SYNC ERROR (Row " + (parseInt(idx)+1) + "): " + err.message + "\nPor favor envíale una foto de este error al desarrollador.");
+                console.error("Firebase Sync Error on Row", idx, err);
+            });
             delete saveTimeouts[idx];
         }, 300);
     }
