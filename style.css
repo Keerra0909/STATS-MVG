@@ -1,29 +1,31 @@
 :root {
-    --bg-main: #f8fafc;
-    --bg-card: #ffffff;
-    --text-main: #0f172a;
-    --border-color: #cbd5e1;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --secondary: #e2e8f0;
-    --highlight: #fef08a;
-    --accent: #10b981;
-    --header-bg: #0f172a;
-    --header-text: #ffffff;
+    /* MODO CLARO PREMIUM */
+    --bg-main: #F3F4F6;      /* Gris perlado muy suave, sin fatiga visual */
+    --bg-card: #FFFFFF;      /* Blanco puro para contraste de lectura */
+    --text-main: #111827;    /* Casi negro absoluto para máxima legibilidad */
+    --border-color: #E5E7EB; /* Divisores sutiles y limpios */
+    --primary: #0F172A;      /* Azul marino/Pizarra oscuro muy elegante para botones */
+    --primary-hover: #334155;
+    --secondary: #E5E7EB;    
+    --highlight: #FEF3C7;    /* Dorado suave para resaltos */
+    --accent: #059669;       /* Verde esmeralda premium para éxito/guardar */
+    --header-bg: #0F172A;    /* Encabezado oscuro y fuerte, da toque ejecutivo */
+    --header-text: #FFFFFF;
 }
 
 [data-theme="dark"] {
-    --bg-main: #0f172a;      
-    --bg-card: #1e293b;      
-    --text-main: #f8fafc;    
-    --border-color: #334155; 
-    --primary: #3b82f6;      
-    --primary-hover: #60a5fa;
-    --secondary: #334155;    
-    --highlight: #b45309;    
-    --accent: #10b981;
-    --header-bg: #0f172a;
-    --header-text: #ffffff;
+    /* MODO OSCURO PREMIUM (High Contrast) */
+    --bg-main: #0B0F19;      /* Azul noche extra profundo y rico */
+    --bg-card: #111827;      /* Elevación sutil para las tarjetas */
+    --text-main: #F9FAFB;    /* Blanco diamante, salta a la vista y resalta */
+    --border-color: #1F2937; /* Bordes invisibles pero estructurados */
+    --primary: #3B82F6;      /* Azul eléctrico para que las acciones resalten de verdad */
+    --primary-hover: #60A5FA;
+    --secondary: #1F2937;    
+    --highlight: #92400E;    /* Ámbar oscuro, elegante */
+    --accent: #10B981;       /* Esmeralda vibrante brillante */
+    --header-bg: #0B0F19;
+    --header-text: #F9FAFB;
 }
 
 * {
@@ -251,6 +253,15 @@ h1 {
     border: 1px solid transparent;
     background: transparent;
     font-size: 0.8rem;
+    color: var(--primary); /* Azul consistente en toda la tabla */
+    font-weight: 600;      /* Letras gruesas para resaltar */
+}
+
+/* Evitar que las opciones desplegables del sistema se vean blancas en modo oscuro */
+.data-table select option {
+    background-color: var(--bg-card);
+    color: var(--primary);
+    font-weight: 600;
 }
 
 /* Reducción drástica a la caja de selección de ventas */
