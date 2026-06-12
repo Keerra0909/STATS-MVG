@@ -64,6 +64,8 @@ if (formLogin) {
             } else {
                 loginError.style.display = 'block';
             }
+        }).catch(err => {
+            alert("Error de conexión o permisos al verificar usuario: " + err.message);
         });
     });
 }
@@ -89,9 +91,11 @@ if (formRegister) {
                     document.getElementById('loginEmp').value = emp;
                     if(tabLogin) tabLogin.click();
                 }).catch(err => {
-                    alert("Ocurrió un error al intentar registrar: " + err.message);
+                    alert("Ocurrió un error al intentar guardar en Firebase: " + err.message);
                 });
             }
+        }).catch(err => {
+            alert("Error de conexión o permisos al verificar usuario: " + err.message);
         });
     });
 }
