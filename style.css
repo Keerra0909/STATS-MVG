@@ -35,9 +35,28 @@
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
+/* Custom Scrollbar Premium */
+::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main); 
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color); 
+    border-radius: 8px;
+    border: 3px solid var(--bg-main);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary); 
+}
+
 body {
     background-color: var(--bg-main);
     color: var(--text-main);
+    overflow-x: hidden;
 }
 
 .app-header {
@@ -715,13 +734,16 @@ tr.salto-row select {
         gap: 2rem;
     }
     
-    /* Quitar alturas fijas y scroll interno para que la página completa crezca.
-       Esto permite tomar "Full Page Screenshots" en el iPad de arriba a abajo. */
-    .main-table-container,
+    /* Mantener las alturas fijas con scroll para que no se alargue la captura al infinito */
+    .main-table-container {
+        max-height: 60vh; 
+        overflow-y: auto;
+    }
+    
     .top-right-table-container, 
     .lobby-table-container {
-        max-height: none; 
-        overflow: visible;
+        max-height: 45vh;
+        overflow-y: auto;
     }
     
     /* En iPad, los botones de arriba a veces no caben, dejar que hagan salto de línea */

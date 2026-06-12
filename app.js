@@ -1,5 +1,5 @@
 // Constantes
-const MAIN_ROWS = 100; // Capacidad de hasta 100 parejas al día
+let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
 // DOM Elements
@@ -349,6 +349,7 @@ function updateRoomData(idx, container) {
 }
 
 function initTables() {
+    mainTbody.innerHTML = ''; // Limpiar la tabla antes de renderizar para evitar duplicados
     // Main Table
     for(let i = 0; i < MAIN_ROWS; i++) {
         const tr = document.createElement('tr');
@@ -873,7 +874,8 @@ function calculateAll() {
 
 function renderTopRightTable(rows) {
     topRTableBody.innerHTML = '';
-    for (let i = 0; i < 50; i++) {
+    const maxRows = Math.max(50, rows.length);
+    for (let i = 0; i < maxRows; i++) {
         const row = rows[i];
         const tr = document.createElement('tr');
         if (row) {
@@ -902,8 +904,9 @@ function renderTopRightTable(rows) {
 function renderLobbyTable(lobbyMap) {
     lobbyTableBody.innerHTML = '';
     const sellers = Object.keys(lobbyMap);
+    const maxRows = Math.max(15, sellers.length);
     
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < maxRows; i++) {
         const sellerName = sellers[i];
         const tr = document.createElement('tr');
         
@@ -1072,6 +1075,29 @@ if (btnAdminPanel) {
 
 // Botón Empezar Nuevo Día
 const btnNewDay = document.getElementById('btnNewDay');
+
+// Botón Agregar Fila Manual
+const btnAddMainRow = document.getElementById('btnAddMainRow');
+if (btnAddMainRow) {
+    btnAddMainRow.addEventListener('click', () => {
+        MAIN_ROWS++;
+        mainData.push({
+            name: '',
+            rooms: [''],
+            agency: '',
+            arpon: '',
+            arponVentas: 0,
+            ventas: "",
+            exp: false,
+            locked: false,
+            bb: false
+        });
+        initTables(); // Renderizar y re-adjuntar listeners
+        calculateAll(); // Refrescar stats
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automático hacia abajo
+    });
+}
+
 if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         let inputConfirm = document.getElementById('inputConfirmDone');
