@@ -46,27 +46,41 @@ if (formLogin) {
     formLogin.addEventListener('submit', (e) => {
         e.preventDefault();
         const emp = document.getElementById('loginEmp').value.trim();
+        const btn = formLogin.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+        btn.textContent = 'Conectando...';
+        btn.disabled = true;
         
-        firebase.database().ref('users/' + emp).once('value').then((snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                // Éxito
-                currentUserData = data;
-                localStorage.setItem('powerline_current_user', JSON.stringify(data));
-                authModal.style.display = 'none';
-                
-                // Si no hay lobby, se mostrará welcomeModal
-                if (!localStorage.getItem('powerline_current_lobby') && welcomeModal) {
-                    welcomeModal.style.display = 'flex';
+        try {
+            firebase.database().ref('users/' + emp).once('value').then((snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    // Éxito
+                    currentUserData = data;
+                    localStorage.setItem('powerline_current_user', JSON.stringify(data));
+                    authModal.style.display = 'none';
+                    
+                    // Si no hay lobby, se mostrará welcomeModal
+                    if (!localStorage.getItem('powerline_current_lobby') && welcomeModal) {
+                        welcomeModal.style.display = 'flex';
+                    }
+                    
+                    if (typeof renderNameSelects === 'function') renderNameSelects();
+                } else {
+                    loginError.style.display = 'block';
                 }
-                
-                if (typeof renderNameSelects === 'function') renderNameSelects();
-            } else {
-                loginError.style.display = 'block';
-            }
-        }).catch(err => {
-            alert("Error de conexión o permisos al verificar usuario: " + err.message);
-        });
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                alert("Error de conexión o permisos al verificar usuario: " + err.message);
+            });
+        } catch (error) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            alert("Error crítico interno: " + error.message);
+        }
     });
 }
 
@@ -76,27 +90,45 @@ if (formRegister) {
         e.preventDefault();
         const name = document.getElementById('regName').value.trim().toUpperCase();
         const emp = document.getElementById('regEmp').value.trim();
+        const btn = formRegister.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+        btn.textContent = 'Registrando...';
+        btn.disabled = true;
         
-        firebase.database().ref('users/' + emp).once('value').then((snapshot) => {
-            if (snapshot.exists()) {
-                regError.style.display = 'block';
-            } else {
-                const newUser = {
-                    employeeId: emp,
-                    firstName: name,
-                    coworkers: []
-                };
-                firebase.database().ref('users/' + emp).set(newUser).then(() => {
-                    alert("¡Registro exitoso! Por favor inicia sesión con tu número de empleado.");
-                    document.getElementById('loginEmp').value = emp;
-                    if(tabLogin) tabLogin.click();
-                }).catch(err => {
-                    alert("Ocurrió un error al intentar guardar en Firebase: " + err.message);
-                });
-            }
-        }).catch(err => {
-            alert("Error de conexión o permisos al verificar usuario: " + err.message);
-        });
+        try {
+            firebase.database().ref('users/' + emp).once('value').then((snapshot) => {
+                if (snapshot.exists()) {
+                    regError.style.display = 'block';
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                } else {
+                    const newUser = {
+                        employeeId: emp,
+                        firstName: name,
+                        coworkers: []
+                    };
+                    firebase.database().ref('users/' + emp).set(newUser).then(() => {
+                        alert("¡Registro exitoso! Por favor inicia sesión con tu número de empleado.");
+                        document.getElementById('loginEmp').value = emp;
+                        btn.textContent = originalText;
+                        btn.disabled = false;
+                        if(tabLogin) tabLogin.click();
+                    }).catch(err => {
+                        btn.textContent = originalText;
+                        btn.disabled = false;
+                        alert("Ocurrió un error al intentar guardar en Firebase: " + err.message);
+                    });
+                }
+            }).catch(err => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                alert("Error de conexión o permisos al verificar usuario: " + err.message);
+            });
+        } catch (error) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            alert("Error crítico interno: " + error.message);
+        }
     });
 }
 
