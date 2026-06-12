@@ -343,7 +343,11 @@ function checkAutoLock(idx) {
         
         // Regla para EXP. C y # habitación
         if (row.exp) {
-            const hasSpecialRoom = row.rooms.some(r => r.startsWith('0') || r.length === 3);
+            const hasSpecialRoom = row.rooms.some(r => {
+                if (r === null || r === undefined) return false;
+                const str = String(r).trim();
+                return str.startsWith('0') || str.length === 3;
+            });
             if (hasSpecialRoom) {
                 alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
             }
