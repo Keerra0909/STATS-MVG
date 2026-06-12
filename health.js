@@ -129,33 +129,19 @@
         }
     }
 
-    // ── 5. Firebase stale check — force re-sync if silent too long ─────────────
+    // ── 5. Firebase stale check — log warning only, never force-reload ─────────
     function checkFirebaseStale() {
         const silentMs = Date.now() - lastFirebaseEventAt;
         if (silentMs > STALE_THRESHOLD_MS) {
             consecutiveFailures++;
-            warn('Firebase silent for ' + Math.round(silentMs / 1000) + 's (failure #' + consecutiveFailures + ').');
-
-            if (consecutiveFailures >= 3) {
-                warn('3 consecutive stale checks — forcing page reload to re-establish connection.');
-                consecutiveFailures = 0;
-                // Give user a moment before reloading
-                setTimeout(() => {
-                    // Only reload if still offline (avoid disrupting active use)
-                    if (Date.now() - lastFirebaseEventAt > STALE_THRESHOLD_MS) {
-                        location.reload();
-                    }
-                }, 2000);
-            } else {
-                // Try to re-establish Firebase connection
-                try {
-                    if (typeof firebase !== 'undefined' && firebase.apps.length) {
-                        firebase.database().goOnline();
-                        log('Forced Firebase goOnline().');
-                    }
-                } catch (e) {
-                    warn('goOnline() failed: ' + e.message);
+            warn('Firebase silent for ' + Math.round(silentMs / 1000) + 's — attempting reconnect.');
+            try {
+                if (typeof firebase !== 'undefined' && firebase.apps.length) {
+                    firebase.database().goOnline();
+                    log('Forced Firebase goOnline().');
                 }
+            } catch (e) {
+                warn('goOnline() failed: ' + e.message);
             }
         } else {
             consecutiveFailures = 0;
