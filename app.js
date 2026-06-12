@@ -102,17 +102,48 @@ window.addEventListener('unhandledrejection', function(event) {
 });
 
 // Create empty array
-let mainData = Array(MAIN_ROWS).fill(null).map(() => ({
-    name: '',
-    rooms: [''],
-    agency: '',
-    arpon: '',
-    arponVentas: 0,
-    ventas: "",
-    exp: false,
-    locked: false,
-    bb: false
-}));
+function createEmptyRow() {
+    return {
+        name: '',
+        rooms: [''],
+        agency: '',
+        arpon: '',
+        arponVentas: 0,
+        ventas: "",
+        exp: false,
+        locked: false,
+        bb: false
+    };
+}
+
+let mainData = Array(MAIN_ROWS).fill(null).map(() => createEmptyRow());
+
+function sanitizeMainData() {
+    if (!Array.isArray(mainData)) {
+        let oldData = mainData;
+        mainData = [];
+        if (typeof oldData === 'object' && oldData !== null) {
+            for (let k in oldData) {
+                if (!isNaN(k)) mainData[parseInt(k)] = oldData[k];
+            }
+        }
+    }
+    for (let i = 0; i < MAIN_ROWS; i++) {
+        if (!mainData[i]) {
+            mainData[i] = createEmptyRow();
+        } else {
+            mainData[i].name = mainData[i].name || '';
+            mainData[i].rooms = mainData[i].rooms || [''];
+            mainData[i].agency = mainData[i].agency || '';
+            mainData[i].arpon = mainData[i].arpon || '';
+            mainData[i].arponVentas = mainData[i].arponVentas || 0;
+            mainData[i].ventas = mainData[i].ventas !== undefined ? mainData[i].ventas : "";
+            mainData[i].exp = mainData[i].exp || false;
+            mainData[i].locked = mainData[i].locked || false;
+            mainData[i].bb = mainData[i].bb || false;
+        }
+    }
+}
 
 // Listen for remote changes
 if (dbRef) {
@@ -279,6 +310,7 @@ dbRef.on('value', (snapshot) => {
         if (savedSession) {
             mainData = JSON.parse(savedSession);
         }
+        sanitizeMainData();
         dbRef.set(mainData);
     }
 });
@@ -288,6 +320,7 @@ dbRef.on('value', (snapshot) => {
     if (savedSession) {
         mainData = JSON.parse(savedSession);
     }
+    sanitizeMainData();
 }
 
 let saveTimeouts = {};
