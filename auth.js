@@ -223,7 +223,7 @@ function buildNameOptions(selectedValue) {
     if (!currentUserData) return '<option value="">-</option>';
     let html = '<option value="">-</option>';
     const myName = (currentUserData.firstName || '').toUpperCase();
-    html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName} (Tú)</option>`;
+    html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
 
     if (currentUserData.coworkers && Array.isArray(currentUserData.coworkers)) {
         currentUserData.coworkers.forEach(cw => {
@@ -231,10 +231,10 @@ function buildNameOptions(selectedValue) {
             html += `<option value="${cwName}" ${selectedValue === cwName ? 'selected' : ''}>${cwName}</option>`;
         });
     }
-    // Preserve inherited name
+    // Preserve inherited name (no label)
     const knownNames = [myName, ...(currentUserData.coworkers || []).map(c => c.toUpperCase())];
     if (selectedValue && selectedValue !== '' && !knownNames.includes(selectedValue)) {
-        html += `<option value="${selectedValue}" selected>${selectedValue} (Heredado)</option>`;
+        html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
     }
     html += '<option disabled>──────────</option>';
     html += '<option value="__ADD__">➕ Agregar Coworker</option>';
