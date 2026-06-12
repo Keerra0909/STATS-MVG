@@ -1208,8 +1208,17 @@ function renderLinkList() {
         item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:0.4rem 0.6rem; border-radius:6px;';
         item.innerHTML = `
             <span style="color:var(--primary); font-weight:bold;">${l.name} <span style="color:#fff;">(x${l.amount})</span></span>
-            <button class="btn btn-danger" style="padding:0.2rem 0.5rem; font-size:0.8rem;" onclick="removeLinkUnit('${l.name}')">Borrar 1</button>
         `;
+        const btnDelete = document.createElement('button');
+        btnDelete.className = 'btn btn-danger';
+        btnDelete.style.padding = '0.2rem 0.5rem';
+        btnDelete.style.fontSize = '0.8rem';
+        btnDelete.textContent = 'Borrar 1';
+        btnDelete.onclick = (e) => {
+            e.preventDefault();
+            removeLinkUnit(l.name);
+        };
+        item.appendChild(btnDelete);
         list.appendChild(item);
     });
 }
