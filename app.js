@@ -1115,7 +1115,7 @@ function removeLinkUnit(name) {
 
 function renderTopRightTable(rows) {
     topRTableBody.innerHTML = '';
-    const maxRows = Math.max(50, rows.length);
+    const maxRows = Math.max(1, rows.length);
     for (let i = 0; i < maxRows; i++) {
         const row = rows[i];
         const tr = document.createElement('tr');
@@ -1147,7 +1147,7 @@ function renderTopRightTable(rows) {
 function renderLobbyTable(lobbyMap) {
     lobbyTableBody.innerHTML = '';
     const sellers = Object.keys(lobbyMap);
-    const maxRows = Math.max(15, sellers.length);
+    const maxRows = Math.max(1, sellers.length);
     
     for (let i = 0; i < maxRows; i++) {
         const sellerName = sellers[i];
