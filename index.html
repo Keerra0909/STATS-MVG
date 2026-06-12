@@ -6,7 +6,7 @@
     <title>Powerline MVG | Prototipo Interactivo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=68">
+    <link rel="stylesheet" href="style.css?v=70">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -48,6 +48,7 @@
             <span id="currentDateDisplay" style="color: #9ca3af; font-size: 1.1rem; font-weight: 500; border-left: 2px solid #374151; padding-left: 1.5rem;"></span>
         </div>
         <div class="header-actions">
+            <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">☀️</button>
             <button id="btnAdminPanel" class="btn btn-secondary">📊 Panel de Supervisores</button>
             <button id="btnGuardarProgreso" class="btn btn-primary">Guardar Progreso</button>
             <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="padding: 0.5rem; border-radius: 6px; border: 1px solid #374151; text-align: center; width: 120px; font-weight: bold;">
@@ -304,6 +305,6 @@
             document.body.prepend(h);
         }
     </script>
-    <script src="app.js?v=68"></script>
+    <script src="app.js?v=70"></script>
 </body>
 </html>

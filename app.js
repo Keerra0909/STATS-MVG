@@ -13,6 +13,29 @@ const inputNoContables = document.getElementById('inputNoContables');
 const statVentas = document.getElementById('statVentas');
 const statCierre = document.getElementById('statCierre');
 
+// THEME LOGIC
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+let currentTheme = localStorage.getItem('powerline_theme') || 'light';
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if(themeToggleBtn) themeToggleBtn.textContent = '🌙';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        if(themeToggleBtn) themeToggleBtn.textContent = '☀️';
+    }
+}
+applyTheme(currentTheme);
+
+if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('powerline_theme', currentTheme);
+        applyTheme(currentTheme);
+    });
+}
+
 // VARIABLE GLOBAL DE LOBBY
 let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || "NIZUC";
 
@@ -385,11 +408,10 @@ function initTables() {
                     <button class="btn-arpon" data-index="${i}" title="Arponear Mesa">⚓</button>
                     <div class="arpon-inputs hidden" data-index="${i}">
                         <input type="text" class="input-arpon" value="${mainData[i].arpon}">
-                        <div class="arpon-stepper" title="Ventas del Arponero">
-                            <button class="btn-step-minus" data-index="${i}">-</button>
-                            <span class="arpon-stepper-val" data-index="${i}">${mainData[i].arponVentas || 1}</span>
-                            <button class="btn-step-plus" data-index="${i}">+</button>
-                        </div>
+                        <select class="select-arpon-ventas" data-index="${i}" title="Ventas del Arponero" ${mainData[i].locked ? 'disabled' : ''}>
+                            <option value="">-</option>
+                            ${Array.from({length: 19}, (_, k) => `<option value="${k}" ${mainData[i].arponVentas === k ? 'selected' : ''}>${k}</option>`).join('')}
+                        </select>
                         <button class="btn-cancel-arpon" title="Cancelar Arpón">×</button>
                     </div>
                 </div>
@@ -489,25 +511,12 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.btn-step-plus').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+    document.querySelectorAll('.select-arpon-ventas').forEach(select => {
+        select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].arponVentas++;
-            e.target.closest('.arpon-stepper').querySelector('.arpon-stepper-val').textContent = mainData[idx].arponVentas;
+            mainData[idx].arponVentas = e.target.value === "" ? 0 : parseInt(e.target.value);
             saveRowToFirebase(idx);
             calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.btn-step-minus').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            if (mainData[idx].arponVentas > 1) {
-                mainData[idx].arponVentas--;
-                e.target.closest('.arpon-stepper').querySelector('.arpon-stepper-val').textContent = mainData[idx].arponVentas;
-            saveRowToFirebase(idx);
-            calculateAll();
-            }
         });
     });
 
@@ -550,7 +559,7 @@ function initTables() {
             inputsContainer.querySelector('.input-arpon').focus();
             
             mainData[idx].arponVentas = 1;
-            inputsContainer.querySelector('.arpon-stepper-val').textContent = "1";
+            inputsContainer.querySelector('.select-arpon-ventas').value = "1";
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -592,7 +601,7 @@ function initTables() {
             arponBtn.classList.remove('hidden');
             
             nameInput.value = '';
-            inputsContainer.querySelector('.arpon-stepper-val').textContent = '1';
+            inputsContainer.querySelector('.select-arpon-ventas').value = "";
             
             mainData[idx].arpon = '';
             mainData[idx].arponVentas = 0;

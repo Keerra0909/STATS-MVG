@@ -8,6 +8,22 @@
     --secondary: #e2e8f0;
     --highlight: #fef08a;
     --accent: #10b981;
+    --header-bg: #0f172a;
+    --header-text: #ffffff;
+}
+
+[data-theme="dark"] {
+    --bg-main: #0f172a;      
+    --bg-card: #1e293b;      
+    --text-main: #f8fafc;    
+    --border-color: #334155; 
+    --primary: #3b82f6;      
+    --primary-hover: #60a5fa;
+    --secondary: #334155;    
+    --highlight: #b45309;    
+    --accent: #10b981;
+    --header-bg: #0f172a;
+    --header-text: #ffffff;
 }
 
 * {
@@ -23,8 +39,8 @@ body {
 }
 
 .app-header {
-    background: var(--text-main);
-    color: white;
+    background: var(--header-bg);
+    color: var(--header-text);
     padding: 0.5rem 1rem; /* Compact header */
     display: flex;
     justify-content: space-between;
@@ -407,37 +423,17 @@ h1 {
 .input-arpon {
     width: 45px !important; /* Más pequeño al expandirse */
 }
-.arpon-stepper {
-    display: flex;
-    align-items: center;
-    background: var(--text-main);
+.select-arpon-ventas {
+    width: 42px !important; /* Espacio para el número y la flecha nativa */
+    padding: 0 !important;
+    text-align: center;
     border: 1px solid var(--border-color);
     border-radius: 4px;
-    overflow: hidden;
-}
-.arpon-stepper button {
     background: transparent;
-    color: white;
-    border: none;
-    width: 15px; /* Botones mini */
-    height: 15px;
+    color: var(--primary);
+    font-weight: bold;
     cursor: pointer;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.2s;
-    font-size: 0.7rem;
-}
-.arpon-stepper button:hover {
-    background: var(--primary);
-}
-.arpon-stepper-val {
-    font-size: 0.7rem; /* Mini */
-    font-weight: bold;
-    width: 10px; /* Mini */
-    text-align: center;
-    color: white;
+    font-size: 0.8rem;
 }
 
 .hidden {
