@@ -221,24 +221,20 @@ if (_btnLogout) {
 // ---- Name management helpers (used by app.js table) ----
 function buildNameOptions(selectedValue) {
     if (!currentUserData) return '<option value="">-</option>';
-    let html = '<option value="">-</option>';
     const myName = (currentUserData.firstName || '').toUpperCase();
+    let html = '<option value="">-</option>';
+
+    // Always show the logged-in rep's own name first
     html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
 
-    if (currentUserData.coworkers && Array.isArray(currentUserData.coworkers)) {
-        currentUserData.coworkers.forEach(cw => {
-            const cwName = cw.toUpperCase();
-            html += `<option value="${cwName}" ${selectedValue === cwName ? 'selected' : ''}>${cwName}</option>`;
-        });
-    }
-    // Preserve inherited name (no label)
-    const knownNames = [myName, ...(currentUserData.coworkers || []).map(c => c.toUpperCase())];
-    if (selectedValue && selectedValue !== '' && !knownNames.includes(selectedValue)) {
+    // If the saved value is someone else (not the logged-in rep), show them as selected so it renders correctly
+    if (selectedValue && selectedValue !== '' && selectedValue !== myName && selectedValue !== '__OTHER__') {
         html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
     }
+
+    // Separator + Otro option
     html += '<option disabled>──────────</option>';
-    html += '<option value="__ADD__">➕ Agregar Coworker</option>';
-    html += '<option value="__MANAGE__">✏️ Administrar Nombres</option>';
+    html += `<option value="__OTHER__">👥 Otro...</option>`;
     return html;
 }
 
@@ -259,46 +255,18 @@ function saveUserToFirebase() {
     }
 }
 
-function addCoworker(name) {
-    name = name.trim().toUpperCase();
-    if (!name || !currentUserData) return;
-    if (!currentUserData.coworkers) currentUserData.coworkers = [];
-    if (!currentUserData.coworkers.includes(name) && name !== currentUserData.firstName.toUpperCase()) {
-        currentUserData.coworkers.push(name);
-        saveUserToFirebase();
-    }
-}
-
-function removeCoworker(name) {
-    if (!currentUserData || !currentUserData.coworkers) return;
-    currentUserData.coworkers = currentUserData.coworkers.filter(c => c !== name);
-    saveUserToFirebase();
-    renderManageCoworkersList();
-}
-
 function openManageNamesModal() {
     const modal     = document.getElementById('manageNamesModal');
     const nameInput = document.getElementById('manageMyName');
     if (currentUserData && modal && nameInput) {
         nameInput.value = currentUserData.firstName;
-        renderManageCoworkersList();
         modal.classList.remove('hidden');
     }
 }
 
-function renderManageCoworkersList() {
-    const list = document.getElementById('manageCoworkersList');
-    if (!list) return;
-    list.innerHTML = '';
-    if (currentUserData && currentUserData.coworkers) {
-        currentUserData.coworkers.forEach(cw => {
-            const li = document.createElement('li');
-            li.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:0.5rem;background:#374151;border-radius:6px;margin-bottom:0.3rem;';
-            li.innerHTML = `<span style="color:white;font-weight:bold;">${cw}</span>
-                <button class="btn btn-danger" style="padding:0.2rem 0.5rem;font-size:0.8rem;" onclick="removeCoworker('${cw}')">Borrar</button>`;
-            list.appendChild(li);
-        });
-    }
+const _btnSettings = document.getElementById('btnSettings');
+if (_btnSettings) {
+    _btnSettings.addEventListener('click', openManageNamesModal);
 }
 
 const _btnCloseManageNames = document.getElementById('btnCloseManageNames');
@@ -331,8 +299,8 @@ function _appStart() {
     if (badge) {
         badge.innerHTML = `<span>📍 LOBBY ${lobby}</span> <span style="font-size:0.8rem;background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;margin-left:5px;">Cambiar</span>`;
         badge.style.display = 'inline-flex';
-        if (lobby === 'NIZUC')     badge.style.background = 'var(--primary)';
-        if (lobby === 'SUNRISE')   badge.style.background = '#8b5cf6';
+        if (lobby === 'NIZUC')     badge.style.background = '#8b5cf6';
+        if (lobby === 'SUNRISE')   badge.style.background = 'var(--primary)';
         if (lobby === 'THE GRAND') badge.style.background = '#ec4899';
         badge.style.color  = 'white';
         badge.style.border = 'none';

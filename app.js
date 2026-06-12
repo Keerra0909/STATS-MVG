@@ -9,9 +9,10 @@ const lobbyTableBody = document.getElementById('lobbyTableBody');
 
 const inputAfectas = document.getElementById('inputAfectas');
 const statContactadas = document.getElementById('statContactadas');
-const inputNoContables = document.getElementById('inputNoContables');
+const statNoContables = document.getElementById('statNoContables');
 const statVentas = document.getElementById('statVentas');
 const statCierre = document.getElementById('statCierre');
+const inputQuote = document.getElementById('inputQuote');
 
 // THEME LOGIC
 const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -144,10 +145,17 @@ function _attachFirebaseListeners() {
         const selName = tr.querySelector('.input-name');
         if (selName && active !== selName && typeof buildNameOptions === 'function') {
             selName.innerHTML = buildNameOptions(row.name);
+            selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+        }
+        const lblName = tr.querySelector('.entered-by-label-name');
+        if (lblName) {
+            lblName.textContent = row.nameEnteredBy ? `(por ${row.nameEnteredBy})` : '';
         }
 
         const selAgency = tr.querySelector('.input-agency');
-        if (selAgency && active !== selAgency) selAgency.value = row.agency;
+        if (selAgency && active !== selAgency) {
+            selAgency.innerHTML = buildAgencyOptions(row.agency);
+        }
 
         const selVentas = tr.querySelector('.input-ventas');
         if (selVentas && active !== selVentas) selVentas.value = row.ventas;
@@ -159,7 +167,14 @@ function _attachFirebaseListeners() {
         if (chkBb && active !== chkBb) chkBb.checked = row.bb;
 
         const inpArpon = tr.querySelector('.input-arpon');
-        if (inpArpon && active !== inpArpon) inpArpon.value = row.arpon;
+        if (inpArpon && active !== inpArpon && typeof buildNameOptions === 'function') {
+            inpArpon.innerHTML = buildNameOptions(row.arpon);
+            inpArpon.title = row.arponEnteredBy ? `Capturado por: ${row.arponEnteredBy}` : '';
+        }
+        const lblArpon = tr.querySelector('.entered-by-label-arpon');
+        if (lblArpon) {
+            lblArpon.textContent = row.arponEnteredBy ? `(por ${row.arponEnteredBy})` : '';
+        }
 
         const selArponVentas = tr.querySelector('.select-arpon-ventas');
         if (selArponVentas && active !== selArponVentas) selArponVentas.value = row.arponVentas;
@@ -244,6 +259,25 @@ function _attachFirebaseListeners() {
                 if (inputAfectas) inputAfectas.value = parejasAfectasManual || '';
             }
             calculateAll();
+        });
+        
+        db.ref('sessions/' + GLOBAL_LOBBY + '/links').on('value', (snap) => {
+            linksData = snap.val() || [];
+            calculateAll();
+            if (typeof renderLinkList === 'function') renderLinkList();
+        });
+        
+        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').on('value', (snap) => {
+            reportsData = snap.val() || [];
+            renderReports();
+            calculateAll();
+        });
+        
+        db.ref('sessions/' + GLOBAL_LOBBY + '/quote').on('value', (snap) => {
+            const q = snap.val() || '';
+            if (inputQuote && document.activeElement !== inputQuote) {
+                inputQuote.value = q;
+            }
         });
     }
 
@@ -346,11 +380,156 @@ let parejasAfectasManual = 0;
 let linksData = [];
 let reportsData = [];
 
+function saveLinksToFirebase() {
+    if (db && !windowIsApplyingRemote) {
+        db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData);
+    }
+}
+
+function saveReportsToFirebase() {
+    if (db && !windowIsApplyingRemote) {
+        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').set(reportsData);
+    }
+}
+
 // Inicialización de la Tabla Izquierda
 function updateRoomData(idx, container) {
     const inputs = container.querySelectorAll('.input-room');
     mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
     if (mainData[idx].rooms.length === 0) mainData[idx].rooms = [''];
+}
+
+function buildAgencyOptions(selectedValue) {
+    const groups = {
+        'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
+        'OPERADORAS': ['AZABACHE', 'CORONADO'],
+        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB'],
+        'CERTS': ['MVG SALA'],
+        'AGENCIAS': [
+            'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
+            'DELTA', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'PRICE TRAVEL', 
+            'SUNWING', 'WESJET'
+        ]
+    };
+    const specialAgencies = ['FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
+
+    // Collect all standard agencies to check for custom ones
+    const allStandard = [...specialAgencies];
+    for (let g in groups) {
+        allStandard.push(...groups[g]);
+    }
+
+    let html = `<option value="" ${selectedValue === '' ? 'selected' : ''}>-</option>`;
+    
+    // Sort and build each group
+    for (const [groupName, agencies] of Object.entries(groups)) {
+        html += `<optgroup label="${groupName}">`;
+        // Sort alphabetically within the group
+        agencies.sort((a, b) => a.localeCompare(b)).forEach(ag => {
+            html += `<option value="${ag}" ${selectedValue === ag ? 'selected' : ''}>${ag}</option>`;
+        });
+        html += `</optgroup>`;
+    }
+
+    html += `<option disabled>──────────</option>`;
+    
+    // Special agencies at the bottom
+    specialAgencies.forEach(ag => {
+        html += `<option value="${ag}" ${selectedValue === ag ? 'selected' : ''}>${ag}</option>`;
+    });
+
+    // Custom agency injected if not in defaults
+    if (selectedValue && selectedValue !== 'OTHER' && !allStandard.includes(selectedValue)) {
+        html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+    }
+
+    html += `<option value="OTHER" ${selectedValue === 'OTHER' ? 'selected' : ''}>OTHER ...</option>`;
+
+    return html;
+}
+
+// Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
+function trackEnteredBy(idx, field) {
+    const val = mainData[idx][field];
+    const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
+    if (val && val !== '' && val !== myName) {
+        mainData[idx][field + 'EnteredBy'] = myName;
+    } else {
+        mainData[idx][field + 'EnteredBy'] = '';
+    }
+}
+
+// ── User picker modal — opens when rep selects "Otro..." ──────────────────────
+function openUserPickerModal(rowIdx, field = 'name') {
+    const modal   = document.getElementById('userPickerModal');
+    const list    = document.getElementById('userPickerList');
+    const loading = document.getElementById('userPickerLoading');
+
+    if (!modal) return;
+    list.innerHTML = '';
+    loading.style.display = 'block';
+    modal.classList.remove('hidden');
+
+    firebase.database().ref('users').once('value').then(snap => {
+        loading.style.display = 'none';
+        const users = snap.val();
+        if (!users) {
+            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados aún.</p>';
+            return;
+        }
+
+        Object.values(users)
+            .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
+            .forEach(u => {
+                const name = (u.firstName || '').toUpperCase();
+                if (!name) return;
+                const btn = document.createElement('button');
+                btn.className = 'user-picker-btn';
+                btn.textContent = name;
+                btn.addEventListener('click', () => {
+                    // CERRAR EL MODAL INMEDIATAMENTE
+                    modal.classList.add('hidden');
+
+                    mainData[rowIdx][field] = name;
+                    trackEnteredBy(rowIdx, field);
+                    
+                    // Manually update the DOM to reflect the new selection immediately
+                    const tbody = document.getElementById('mainTableBody');
+                    if (tbody && tbody.children[rowIdx]) {
+                        const tr = tbody.children[rowIdx];
+                        const sel = tr.querySelector(field === 'name' ? '.input-name' : '.input-arpon');
+                        if (sel && typeof buildNameOptions === 'function') {
+                            sel.innerHTML = buildNameOptions(name);
+                            sel.value = name;
+                            sel.blur(); // Quitar foco para no interferir con patchRow
+                            
+                            const lblClass = field === 'name' ? '.entered-by-label-name' : '.entered-by-label-arpon';
+                            const lbl = tr.querySelector(lblClass);
+                            if (lbl) {
+                                lbl.textContent = mainData[rowIdx][field + 'EnteredBy'] ? `(por ${mainData[rowIdx][field + 'EnteredBy']})` : '';
+                            }
+                        }
+                    }
+
+                    try {
+                        saveRowToFirebase(rowIdx);
+                        calculateAll();
+                        if (field === 'name' && typeof renderNameSelects === 'function') renderNameSelects();
+                    } catch (err) {
+                        console.error('Error actualizando variables tras seleccionar usuario:', err);
+                    }
+                });
+                list.appendChild(btn);
+            });
+    }).catch(() => {
+        loading.style.display = 'none';
+        list.innerHTML = '<p style="color:#ef4444;text-align:center;">Error cargando usuarios.</p>';
+    });
+
+    // Close on backdrop click (assign via onclick to avoid duplicates)
+    modal.onclick = (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+    };
 }
 
 function initTables() {
@@ -362,7 +541,12 @@ function initTables() {
             <td><input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? 'checked' : ''}></td>
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
             <td class="row-index">${i + 1}</td>
-            <td><select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select></td>
+            <td>
+                <select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
+                <div class="entered-by-label-name" style="font-size:0.6rem; color:#9ca3af; text-align:center; height:10px; margin-top:2px;">
+                    ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
+                </div>
+            </td>
             <td>
                 <div class="room-cell">
                     <div class="room-inputs-container">
@@ -376,29 +560,7 @@ function initTables() {
             </td>
             <td>
                 <select class="input-agency" data-index="${i}">
-                    <option value="" ${mainData[i].agency === '' ? 'selected' : ''}>-</option>
-                    <option value="AIR TRANSAT" ${mainData[i].agency === 'AIR TRANSAT' ? 'selected' : ''}>AIR TRANSAT</option>
-                    <option value="BENEFICIARIO" ${mainData[i].agency === 'BENEFICIARIO' ? 'selected' : ''}>BENEFICIARIO</option>
-                    <option value="BODA" ${mainData[i].agency === 'BODA' ? 'selected' : ''}>BODA</option>
-                    <option value="BOOKING" ${mainData[i].agency === 'BOOKING' ? 'selected' : ''}>BOOKING</option>
-                    <option value="CALLCENTER" ${mainData[i].agency === 'CALLCENTER' ? 'selected' : ''}>CALLCENTER</option>
-                    <option value="CLASSIC VACATION" ${mainData[i].agency === 'CLASSIC VACATION' ? 'selected' : ''}>CLASSIC VACATION</option>
-                    <option value="COSTCO" ${mainData[i].agency === 'COSTCO' ? 'selected' : ''}>COSTCO</option>
-                    <option value="DELTA" ${mainData[i].agency === 'DELTA' ? 'selected' : ''}>DELTA</option>
-                    <option value="EXPEDIA" ${mainData[i].agency === 'EXPEDIA' ? 'selected' : ''}>EXPEDIA</option>
-                    <option value="GOM" ${mainData[i].agency === 'GOM' ? 'selected' : ''}>GOM</option>
-                    <option value="GRUPO" ${mainData[i].agency === 'GRUPO' ? 'selected' : ''}>GRUPO</option>
-                    <option value="HOTELBEDS" ${mainData[i].agency === 'HOTELBEDS' ? 'selected' : ''}>HOTELBEDS</option>
-                    <option value="MVG SALA" ${mainData[i].agency === 'MVG SALA' ? 'selected' : ''}>MVG SALA</option>
-                    <option value="PALACE PREMIER" ${mainData[i].agency === 'PALACE PREMIER' ? 'selected' : ''}>PALACE PREMIER</option>
-                    <option value="PRICE TRAVEL" ${mainData[i].agency === 'PRICE TRAVEL' ? 'selected' : ''}>PRICE TRAVEL</option>
-                    <option value="SUNWING" ${mainData[i].agency === 'SUNWING' ? 'selected' : ''}>SUNWING</option>
-                    <option value="WEB" ${mainData[i].agency === 'WEB' ? 'selected' : ''}>WEB</option>
-                    <option value="WESJET" ${mainData[i].agency === 'WESJET' ? 'selected' : ''}>WESJET</option>
-                    <option value="OTHER" ${mainData[i].agency === 'OTHER' ? 'selected' : ''}>OTHER ...</option>
-                    <option value="FREE SHOT" ${mainData[i].agency === 'FREE SHOT' ? 'selected' : ''}>FREE SHOT</option>
-                    <option value="TO EU" ${mainData[i].agency === 'TO EU' ? 'selected' : ''}>TO EU</option>
-                    <option value="SALTO" ${mainData[i].agency === 'SALTO' ? 'selected' : ''}>SALTO</option>
+                    ${buildAgencyOptions(mainData[i].agency)}
                 </select>
             </td>
             <td>
@@ -412,12 +574,17 @@ function initTables() {
                 <div class="arpon-cell">
                     <button class="btn-arpon" data-index="${i}" title="Arponear Mesa">⚓</button>
                     <div class="arpon-inputs hidden" data-index="${i}">
-                        <input type="text" class="input-arpon" value="${mainData[i].arpon}">
+                        <select class="input-arpon" data-index="${i}" style="margin-bottom:2px;">
+                            ${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].arpon) : '<option value="">-</option>'}
+                        </select>
                         <select class="select-arpon-ventas" data-index="${i}" title="Ventas del Arponero" ${mainData[i].locked ? 'disabled' : ''}>
                             <option value="">-</option>
                             ${Array.from({length: 19}, (_, k) => `<option value="${k}" ${mainData[i].arponVentas === k ? 'selected' : ''}>${k}</option>`).join('')}
                         </select>
                         <button class="btn-cancel-arpon" title="Cancelar Arpón">×</button>
+                        <div class="entered-by-label-arpon" style="font-size:0.6rem; color:#9ca3af; text-align:center; height:10px; width:100%;">
+                            ${mainData[i].arponEnteredBy ? `(por ${mainData[i].arponEnteredBy})` : ''}
+                        </div>
                     </div>
                 </div>
             </td>
@@ -435,21 +602,22 @@ function initTables() {
             const idx = e.target.getAttribute('data-index');
             const val = e.target.value;
             
-            if (val === '__ADD__') {
-                const newCw = prompt('Ingresa el primer nombre del nuevo Coworker:');
-                if (newCw && newCw.trim() !== '') {
-                    if (typeof addCoworker === 'function') addCoworker(newCw);
-                    mainData[idx].name = newCw.trim().toUpperCase();
-                } else {
-                    e.target.value = previousValue; // revertir
-                    return;
-                }
-            } else if (val === '__MANAGE__') {
-                if (typeof openManageNamesModal === 'function') openManageNamesModal();
-                e.target.value = previousValue; // revertir selección
+            if (val === '__OTHER__') {
+                // Open Firebase user picker — revert the select immediately
+                e.target.value = previousValue;
+                openUserPickerModal(idx, 'name');
                 return;
             } else {
                 mainData[idx].name = val;
+                trackEnteredBy(idx, 'name');
+            }
+            
+            const cell = e.target.closest('td');
+            if (cell) {
+                const lbl = cell.querySelector('.entered-by-label-name');
+                if (lbl) {
+                    lbl.textContent = mainData[idx].nameEnteredBy ? `(por ${mainData[idx].nameEnteredBy})` : '';
+                }
             }
             
             previousValue = mainData[idx].name;
@@ -518,11 +686,26 @@ function initTables() {
     });
 
     document.querySelectorAll('.input-agency').forEach(select => {
+        let previousAgencyValue = select.value;
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].agency = e.target.value;
+            const val = e.target.value;
+            if (val === 'OTHER') {
+                const customAgency = prompt('Escribe el nombre de la agencia:');
+                if (customAgency && customAgency.trim() !== '') {
+                    mainData[idx].agency = customAgency.trim().toUpperCase();
+                } else {
+                    mainData[idx].agency = previousAgencyValue;
+                    e.target.value = previousAgencyValue;
+                    return;
+                }
+            } else {
+                mainData[idx].agency = val;
+            }
+            previousAgencyValue = mainData[idx].agency;
             saveRowToFirebase(idx);
             calculateAll();
+            e.target.innerHTML = buildAgencyOptions(mainData[idx].agency);
         });
     });
 
@@ -580,27 +763,32 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.input-arpon').forEach(input => {
-        input.addEventListener('input', (e) => {
+    document.querySelectorAll('.input-arpon').forEach(select => {
+        let previousValue = select.value;
+        select.addEventListener('change', (e) => {
             const idx = e.target.closest('.arpon-inputs').getAttribute('data-index');
-            mainData[idx].arpon = e.target.value.trim().toUpperCase();
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-        
-        input.addEventListener('blur', (e) => {
-            let val = e.target.value.trim();
-            if (val) {
-                val = val.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-                e.target.value = val;
+            const val = e.target.value;
+            
+            if (val === '__OTHER__') {
+                e.target.value = previousValue;
+                openUserPickerModal(idx, 'arpon');
+                return;
+            } else {
+                mainData[idx].arpon = val;
+                trackEnteredBy(idx, 'arpon');
             }
-            const idx = e.target.closest('.arpon-inputs').getAttribute('data-index');
-            mainData[idx].arpon = e.target.value.trim().toUpperCase();
+            
+            const inputsContainer = e.target.closest('.arpon-inputs');
+            if (inputsContainer) {
+                const lbl = inputsContainer.querySelector('.entered-by-label-arpon');
+                if (lbl) {
+                    lbl.textContent = mainData[idx].arponEnteredBy ? `(por ${mainData[idx].arponEnteredBy})` : '';
+                }
+            }
+            
+            previousValue = mainData[idx].arpon;
             saveRowToFirebase(idx);
             calculateAll();
-        });
-        input.addEventListener('keypress', (e) => {
-            if(e.key === 'Enter') e.target.blur();
         });
     });
 
@@ -650,7 +838,6 @@ function initTables() {
         });
     });
 
-    let noContables = 0;
     let parejasAfectasManual = 0;
 
     function saveBottomStatsToFirebase() {
@@ -663,19 +850,21 @@ function initTables() {
         }
     }
 
-    if (inputNoContables) {
-        inputNoContables.addEventListener('input', (e) => {
-            noContables = parseInt(e.target.value) || 0;
-            saveBottomStatsToFirebase();
-            calculateAll();
-        });
-    }
-
+    // noContables is AUTO-CALCULATED from reportsData (see calculateAll)
+    
     if (inputAfectas) {
         inputAfectas.addEventListener('input', (e) => {
             parejasAfectasManual = parseInt(e.target.value) || 0;
             saveBottomStatsToFirebase();
             calculateAll();
+        });
+    }
+    
+    if (inputQuote) {
+        inputQuote.addEventListener('change', (e) => {
+            if (db) {
+                db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set(e.target.value);
+            }
         });
     }
 }
@@ -812,7 +1001,8 @@ function calculateAll() {
                     name: name,
                     isAds: isAds,
                     isArpon: false,
-                    exp: row.exp
+                    exp: row.exp,
+                    enteredBy: row.nameEnteredBy || ''
                 });
             }
         }
@@ -849,7 +1039,8 @@ function calculateAll() {
                     name: arponName,
                     isAds: isAds,
                     isArpon: true,
-                    exp: row.exp
+                    exp: row.exp,
+                    enteredBy: row.arponEnteredBy || ''
                 });
             }
         }
@@ -879,11 +1070,28 @@ function calculateAll() {
         }
     });
 
+    // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
+    const contables = ['COLGADOS', 'EARLIES', 'LATE CHECKOUT'];
+    noContables = reportsData.filter(r => !contables.includes(r.reason)).length;
+    if (statNoContables) statNoContables.textContent = noContables || '0';
+
     renderTopRightTable(topRRows);
     renderLobbyTable(lobbyMap);
     renderStats(totalContactadas, totalVentas);
+    saveBottomStatsToFirebase();
     // Auto-Save a LocalStorage especifico para el lobby
     localStorage.setItem('powerline_current_session_' + GLOBAL_LOBBY, JSON.stringify(mainData));
+}
+
+function removeLinkUnit(name) {
+    const idx = linksData.findIndex(l => l.name === name);
+    if (idx !== -1) {
+        linksData[idx].amount--;
+        if (linksData[idx].amount <= 0) linksData.splice(idx, 1);
+        saveLinksToFirebase();
+        calculateAll();
+        renderLinkList();
+    }
 }
 
 function renderTopRightTable(rows) {
@@ -893,17 +1101,19 @@ function renderTopRightTable(rows) {
         const row = rows[i];
         const tr = document.createElement('tr');
         if (row) {
-            let arponCheck = row.isArpon ? "checked disabled" : "disabled";
-            let linkCheck = row.isLink ? "checked disabled" : "disabled"; /* Ya no es clickeable */
-            let deleteBtn = row.isLink ? `<button class="btn-cancel-arpon" onclick="removeLinkUnit('${row.name}')" style="font-size:0.8rem; float:right; margin-top:2px;" title="Borrar 1 Link">✖</button>` : '';
+            const checkIcon = `<span style="color:var(--primary); font-weight:bold; font-size:0.75rem; line-height:1;">✓</span>`;
+            let arponCheck = row.isArpon ? checkIcon : "";
+            let linkCheck = row.isLink ? checkIcon : "";
+            let adsCheck = row.isAds ? checkIcon : "";
+            let expCheck = row.exp ? checkIcon : "";
             
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
-                <td style="font-weight:600; color:var(--primary)">${row.name} ${deleteBtn}</td>
-                <td><input type="checkbox" ${row.isAds ? 'checked disabled' : 'disabled'}></td>
-                <td><input type="checkbox" ${linkCheck}></td>
-                <td><input type="checkbox" ${row.exp ? 'checked disabled' : 'disabled'}></td>
-                <td><input type="checkbox" ${arponCheck}></td>
+                <td style="font-weight:600; color:var(--primary); line-height:1.2;">${row.name}</td>
+                <td>${adsCheck}</td>
+                <td>${linkCheck}</td>
+                <td>${expCheck}</td>
+                <td>${arponCheck}</td>
             `;
         } else {
             tr.innerHTML = `
@@ -926,14 +1136,14 @@ function renderLobbyTable(lobbyMap) {
         
         if (sellerName) {
             const data = lobbyMap[sellerName];
-            let arponHtml = data.isArpon ? '<input type="checkbox" checked disabled>' : '<input type="checkbox" disabled>'; /* Ya no es clickeable */
+            const arponCount = data.arpon || 0;
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
                 <td style="font-weight:bold">${sellerName}</td>
                 <td>${data.shots}</td>
                 <td>${data.ventas}</td>
                 <td>${data.ads}</td>
-                <td>${arponHtml}</td>
+                <td style="font-weight:bold; color:${arponCount > 0 ? 'var(--primary)' : 'inherit'}">${arponCount > 0 ? arponCount : '-'}</td>
             `;
         } else {
             tr.innerHTML = `
@@ -958,38 +1168,82 @@ function renderStats(totalContactadas, totalVentas) {
 }
 
 const linkModal = document.getElementById('linkModal');
-const inputLinkName = document.getElementById('inputLinkName');
 const valLinkQty = document.getElementById('valLinkQty');
-let currentLinkQty = 1;
+const inputLinkName = document.getElementById('inputLinkName');
+
+function renderLinkList() {
+    const list = document.getElementById('linkList');
+    const container = document.getElementById('linkListContainer');
+    if (!list || !container) return;
+    
+    if (!linksData || linksData.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+    
+    container.style.display = 'block';
+    list.innerHTML = '';
+    
+    linksData.forEach((l) => {
+        const item = document.createElement('div');
+        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:0.4rem 0.6rem; border-radius:6px;';
+        item.innerHTML = `
+            <span style="color:var(--primary); font-weight:bold;">${l.name} <span style="color:#fff;">(x${l.amount})</span></span>
+            <button class="btn btn-danger" style="padding:0.2rem 0.5rem; font-size:0.8rem;" onclick="removeLinkUnit('${l.name}')">Borrar 1</button>
+        `;
+        list.appendChild(item);
+    });
+}
 
 document.getElementById('btnOpenLinkModal').addEventListener('click', () => {
+    valLinkQty.value = '1';
     inputLinkName.value = '';
-    currentLinkQty = 1;
-    valLinkQty.textContent = currentLinkQty;
+    renderLinkList();
     linkModal.classList.remove('hidden');
+
+    // Populate name dropdown from Firebase registered users
+    inputLinkName.innerHTML = '<option value="">-- Selecciona vendedor --</option>';
+    try {
+        firebase.database().ref('users').once('value').then(snap => {
+            const users = snap.val();
+            if (users) {
+                Object.values(users)
+                    .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
+                    .forEach(u => {
+                        const name = (u.firstName || '').toUpperCase();
+                        if (!name) return;
+                        const opt = document.createElement('option');
+                        opt.value = name;
+                        opt.textContent = name;
+                        inputLinkName.appendChild(opt);
+                    });
+            }
+        });
+    } catch(e) {
+        // Firebase unavailable — leave the dropdown empty
+    }
     inputLinkName.focus();
 });
 
 document.getElementById('btnCancelLink').addEventListener('click', () => linkModal.classList.add('hidden'));
 
-document.getElementById('btnLinkPlus').addEventListener('click', () => {
-    currentLinkQty++;
-    valLinkQty.textContent = currentLinkQty;
-});
-
-document.getElementById('btnLinkMinus').addEventListener('click', () => {
-    if(currentLinkQty > 1) {
-        currentLinkQty--;
-        valLinkQty.textContent = currentLinkQty;
-    }
-});
-
 document.getElementById('btnSaveLink').addEventListener('click', () => {
-    let name = inputLinkName.value.trim().toUpperCase();
+    let name = (inputLinkName.value || '').trim().toUpperCase();
+    const qty = parseInt(valLinkQty.value) || 1;
     if (name) {
-        linksData.push({ name: name, amount: currentLinkQty });
-        linkModal.classList.add('hidden');
+        const existingIdx = linksData.findIndex(l => l.name === name);
+        if (existingIdx !== -1) {
+            linksData[existingIdx].amount += qty;
+        } else {
+            linksData.push({ name: name, amount: qty });
+        }
+        saveLinksToFirebase();
         calculateAll();
+        renderLinkList();
+        
+        // Reset inputs
+        inputLinkName.value = '';
+        valLinkQty.value = '1';
     }
 });
 
@@ -1011,28 +1265,192 @@ document.getElementById('btnSaveReport').addEventListener('click', () => {
     let reason = selectReportReason.value;
     if (room && reason) {
         reportsData.push({ room: room, reason: reason });
+        saveReportsToFirebase();
         reportModal.classList.add('hidden');
         renderReports();
+        calculateAll(); // update NO CONTABLES immediately
     }
 });
 
 function renderReports() {
     const tbody = document.getElementById('reportsTableBody');
     tbody.innerHTML = '';
+
+    if (reportsData.length === 0) return;
+
+    const ORDER = ['EARLIES', 'NEW MEMBER', 'EXTENSIONS', 'COLGADOS', 'LATE CHECKOUT', 'BENEFICIARIO', 'REPETIDA', 'SOCIO'];
+    const groups = {};
+    ORDER.forEach(r => groups[r] = []);
+
     reportsData.forEach((rep, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td class="row-index">${idx + 1}</td>
-            <td style="font-weight:bold; color:var(--primary)">${rep.room}</td>
-            <td>${rep.reason}</td>
-            <td><button class="btn-cancel-arpon" onclick="deleteReport(${idx})" title="Eliminar Reporte">✖</button></td>
-        `;
-        tbody.appendChild(tr);
+        const key = ORDER.includes(rep.reason) ? rep.reason : rep.reason;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push({ ...rep, originalIdx: idx });
+    });
+
+    let rowNum = 1;
+    ORDER.forEach(reason => {
+        const items = groups[reason];
+        if (!items || items.length === 0) return;
+
+        // Group header
+        const headerTr = document.createElement('tr');
+        headerTr.innerHTML = `<td colspan="4" style="background:rgba(59,130,246,0.12); color:var(--primary); font-weight:bold; font-size:0.75rem; letter-spacing:1px; padding:0.3rem 0.5rem; border-top:1px solid rgba(59,130,246,0.3);">${reason} (${items.length})</td>`;
+        tbody.appendChild(headerTr);
+
+        items.forEach(rep => {
+            const tr = document.createElement('tr');
+            const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:24px;height:24px;font-size:1rem;font-weight:bold;">–</button>`;
+
+            let actionCell = '';
+
+            if (reason === 'EARLIES' || reason === 'COLGADOS') {
+                let contactInfo = '';
+                if (reason === 'EARLIES') {
+                    if (rep.contactedBy) {
+                        contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✓ ${rep.contactedBy}</span>`;
+                    } else {
+                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">✓ Vendedor</button>`;
+                    }
+                }
+
+                actionCell = `
+                    <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            ${contactInfo}
+                            ${delBtn}
+                        </div>
+                        <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
+                            <option value="">- Contestó? -</option>
+                            <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestó</option>
+                            <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestó</option>
+                        </select>
+                        ${rep.respuesta === 'SI' ? `
+                            <div style="display:flex; gap:4px; align-items:center;">
+                                <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
+                                    <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
+                                    <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
+                                    <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
+                                    <option value="8:00 AM" ${rep.horaBajar === '8:00 AM' ? 'selected' : ''}>8:00 AM</option>
+                                    <option value="8:30 AM" ${rep.horaBajar === '8:30 AM' ? 'selected' : ''}>8:30 AM</option>
+                                    <option value="9:00 AM" ${rep.horaBajar === '9:00 AM' ? 'selected' : ''}>9:00 AM</option>
+                                    <option value="9:30 AM" ${rep.horaBajar === '9:30 AM' ? 'selected' : ''}>9:30 AM</option>
+                                    <option value="10:00 AM" ${rep.horaBajar === '10:00 AM' ? 'selected' : ''}>10:00 AM</option>
+                                    <option value="10:30 AM" ${rep.horaBajar === '10:30 AM' ? 'selected' : ''}>10:30 AM</option>
+                                    <option value="11:00 AM" ${rep.horaBajar === '11:00 AM' ? 'selected' : ''}>11:00 AM</option>
+                                    <option value="11:30 AM" ${rep.horaBajar === '11:30 AM' ? 'selected' : ''}>11:30 AM</option>
+                                    <option value="12:00 PM" ${rep.horaBajar === '12:00 PM' ? 'selected' : ''}>12:00 PM</option>
+                                    <option value="12:30 PM" ${rep.horaBajar === '12:30 PM' ? 'selected' : ''}>12:30 PM</option>
+                                    <option value="1:00 PM" ${rep.horaBajar === '1:00 PM' ? 'selected' : ''}>1:00 PM</option>
+                                    <option value="1:30 PM" ${rep.horaBajar === '1:30 PM' ? 'selected' : ''}>1:30 PM</option>
+                                    <option value="2:00 PM" ${rep.horaBajar === '2:00 PM' ? 'selected' : ''}>2:00 PM</option>
+                                </select>
+                                <label style="font-size:0.7rem; display:flex; align-items:center; gap:2px; color:#9ca3af; cursor:pointer;" title="Bajaron y fueron Pitchadas">
+                                    <input type="checkbox" ${rep.pitchada ? 'checked' : ''} onchange="updateReportField(${rep.originalIdx}, 'pitchada', this.checked)"> Pitch
+                                </label>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (reason === 'LATE CHECKOUT') {
+                const timeVal = rep.checkoutTime || '';
+                actionCell = `
+                    <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
+                        <select onchange="saveCheckoutTime(${rep.originalIdx}, this.value)"
+                            style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
+                            title="Hora de salida del cliente">
+                            <option value="" ${timeVal === '' ? 'selected' : ''}>-</option>
+                            <option value="3:00 PM" ${timeVal === '3:00 PM' ? 'selected' : ''}>3:00 PM</option>
+                            <option value="3:30 PM" ${timeVal === '3:30 PM' ? 'selected' : ''}>3:30 PM</option>
+                            <option value="4:00 PM" ${timeVal === '4:00 PM' ? 'selected' : ''}>4:00 PM</option>
+                            <option value="4:30 PM" ${timeVal === '4:30 PM' ? 'selected' : ''}>4:30 PM</option>
+                            <option value="5:00 PM" ${timeVal === '5:00 PM' ? 'selected' : ''}>5:00 PM</option>
+                            <option value="5:30 PM" ${timeVal === '5:30 PM' ? 'selected' : ''}>5:30 PM</option>
+                            <option value="6:00 PM" ${timeVal === '6:00 PM' ? 'selected' : ''}>6:00 PM</option>
+                            <option value="6:30 PM" ${timeVal === '6:30 PM' ? 'selected' : ''}>6:30 PM</option>
+                            <option value="7:00 PM" ${timeVal === '7:00 PM' ? 'selected' : ''}>7:00 PM</option>
+                            <option value="7:30 PM" ${timeVal === '7:30 PM' ? 'selected' : ''}>7:30 PM</option>
+                            <option value="8:00 PM" ${timeVal === '8:00 PM' ? 'selected' : ''}>8:00 PM</option>
+                        </select>
+                        ${delBtn}
+                    </div>`;
+            } else {
+                actionCell = delBtn;
+            }
+
+            tr.innerHTML = `
+                <td class="row-index">${rowNum++}</td>
+                <td style="font-weight:bold; color:var(--primary)">${rep.room}</td>
+                <td>${rep.reason}</td>
+                <td>${actionCell}</td>
+            `;
+            tbody.appendChild(tr);
+        });
     });
 }
 
 window.deleteReport = function(idx) {
     reportsData.splice(idx, 1);
+    saveReportsToFirebase();
+    renderReports();
+    calculateAll();
+};
+
+window.updateReportField = function(idx, field, value) {
+    if (reportsData[idx]) {
+        reportsData[idx][field] = value;
+        saveReportsToFirebase();
+        renderReports();
+        calculateAll();
+    }
+};
+
+// Opens the shared user picker modal but wired to confirm an EARLIES report contact
+window.openUserPickerForReport = function(repIdx) {
+    const modal   = document.getElementById('userPickerModal');
+    const list    = document.getElementById('userPickerList');
+    const loading = document.getElementById('userPickerLoading');
+    if (!modal) return;
+
+    list.innerHTML = '';
+    loading.style.display = 'block';
+    modal.classList.remove('hidden');
+
+    firebase.database().ref('users').once('value').then(snap => {
+        loading.style.display = 'none';
+        const users = snap.val();
+        if (!users) {
+            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados.</p>';
+            return;
+        }
+        Object.values(users)
+            .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
+            .forEach(u => {
+                const name = (u.firstName || '').toUpperCase();
+                if (!name) return;
+                const btn = document.createElement('button');
+                btn.className = 'user-picker-btn';
+                btn.textContent = name;
+                btn.addEventListener('click', () => {
+                    reportsData[repIdx].contactedBy = name;
+                    saveReportsToFirebase();
+                    modal.classList.add('hidden');
+                    renderReports();
+                    calculateAll();
+                });
+                list.appendChild(btn);
+            });
+    }).catch(() => {
+        loading.style.display = 'none';
+        list.innerHTML = '<p style="color:#ef4444;text-align:center;">Error cargando usuarios.</p>';
+    });
+
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+};
+
+window.saveCheckoutTime = function(repIdx, time) {
+    reportsData[repIdx].checkoutTime = time;
+    saveReportsToFirebase();
     renderReports();
 };
 
@@ -1043,6 +1461,7 @@ window.removeLinkUnit = function(name) {
         if (linksData[linkIdx].amount <= 0) {
             linksData.splice(linkIdx, 1);
         }
+        saveLinksToFirebase();
         calculateAll();
     }
 };

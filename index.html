@@ -58,8 +58,8 @@
             <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
             
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY NIZUC</button>
-                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY SUNRISE</button>
+                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY NIZUC</button>
+                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY SUNRISE</button>
                 <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY THE GRAND</button>
             </div>
             
@@ -85,8 +85,8 @@
             </div>
             <span id="currentDateDisplay" style="color: #9ca3af; font-size: 1.1rem; font-weight: 500; border-left: 2px solid #374151; padding-left: 1.5rem;"></span>
         </div>
-        <div class="header-actions">
             <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">☀️</button>
+            <button id="btnSettings" class="btn btn-secondary" title="Configuración" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">⚙️</button>
             <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444;">🚪 Cerrar Sesión</button>
             <button id="btnAdminPanel" class="btn btn-secondary">📊 Panel de Supervisores</button>
             <button id="btnGuardarProgreso" class="btn btn-primary">Guardar Progreso</button>
@@ -97,9 +97,15 @@
     <main class="dashboard">
         
         <!-- BARRA DE ACCIÓN SUPERIOR -->
-        <div class="action-bar" style="grid-column: 1 / -1;">
-            <h1 style="color: white; font-size: 1.5rem; margin: 0;">POWERLINE MVG</h1>
-            <div class="action-buttons">
+        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap: 1.5rem; flex-grow: 1;">
+                <h1 style="color: white; font-size: 1.5rem; margin: 0; white-space: nowrap;">POWERLINE MVG</h1>
+                <div style="display:flex; align-items:center; gap: 0.5rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:0.3rem 0.6rem; border-radius:6px; flex-grow: 1; max-width: 1000px;">
+                    <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap;">💡 QUOTE OF THE DAY:</span>
+                    <input type="text" id="inputQuote" placeholder="ESCRIBE AQUÍ LA FRASE DEL DÍA..." style="background:transparent; border:none; color:#fbbf24; font-size:1.15rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+                </div>
+            </div>
+            <div class="action-buttons" style="margin-left: 1rem;">
                 <button id="btnOpenLinkModal" class="btn-action btn-link">🔗 Agregar Venta Link</button>
                 <button id="btnOpenReportModal" class="btn-action btn-report">🚩 Reportar Habitación</button>
             </div>
@@ -144,7 +150,7 @@
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">NO CONTABLES</span>
-                    <input type="number" id="inputNoContables" class="stat-input" value="0" min="0">
+                    <span id="statNoContables" class="stat-value">0</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">VENTAS</span>
@@ -229,19 +235,44 @@
         <div class="modal-content">
             <h3 style="color:var(--primary); margin-top:0;">🔗 Agregar Venta Link</h3>
             <div class="modal-body">
-                <input type="text" id="inputLinkName" class="stat-input" placeholder="Nombre del vendedor..." style="width:100%; margin-bottom:1rem;">
-                <div style="display:flex; align-items:center; justify-content:space-between;">
+                <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
+                    <option value="">-- Selecciona vendedor --</option>
+                </select>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem;">
                     <span style="color:white; font-size: 0.9rem;">Cantidad de Links:</span>
-                    <div class="arpon-stepper" style="border: 1px solid var(--primary);">
-                        <button id="btnLinkMinus">-</button>
-                        <span id="valLinkQty" class="arpon-stepper-val">1</span>
-                        <button id="btnLinkPlus">+</button>
-                    </div>
+                    <select id="valLinkQty" class="stat-input" style="width:100px; font-size:1.1rem; font-weight:bold; text-align:center; cursor:pointer;">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                    </select>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button id="btnCancelLink" class="btn-modal btn-cancel">Cancelar</button>
-                <button id="btnSaveLink" class="btn-modal btn-save">Guardar</button>
+            
+            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #374151; padding-top: 1rem; display: none;">
+                <h4 style="color:#9ca3af; margin-top:0; margin-bottom: 0.5rem; font-size: 0.85rem;">LINKS AGREGADOS</h4>
+                <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="modal-footer" style="margin-top:1.5rem;">
+                <button id="btnCancelLink" class="btn-modal btn-cancel">Cerrar</button>
+                <button id="btnSaveLink" class="btn-modal btn-primary">Guardar / Agregar</button>
             </div>
         </div>
     </div>
@@ -253,14 +284,33 @@
                 <input type="text" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
                 <select id="selectReportReason" class="stat-input" style="width:100%;">
                     <option value="">Selecciona el motivo...</option>
-                    <option value="NEW MEMBER">NEW MEMBER</option>
-                    <option value="EXTENTIONS">EXTENTIONS</option>
+                    <option value="COLGADOS">COLGADOS</option>
                     <option value="EARLIES">EARLIES</option>
+                    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
+                    <optgroup label="NO CONTABLES">
+                        <option value="BENEFICIARIO">BENEFICIARIO</option>
+                        <option value="EXTENSIONS">EXTENSIONS</option>
+                        <option value="NEW MEMBER">NEW MEMBER</option>
+                        <option value="REPETIDA">REPETIDA</option>
+                        <option value="SOCIO">SOCIO</option>
+                    </optgroup>
                 </select>
             </div>
             <div class="modal-footer">
                 <button id="btnCancelReport" class="btn-modal btn-cancel">Cancelar</button>
                 <button id="btnSaveReport" class="btn-modal btn-save">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
+    <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
+        <div class="modal-content" style="max-width:300px;">
+            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;">👥 Seleccionar Vendedor</h3>
+            <p id="userPickerLoading" style="color:#9ca3af;text-align:center;display:none;">Cargando... ⏳</p>
+            <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
+            <div class="modal-footer" style="margin-top:1rem;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
             </div>
         </div>
     </div>
@@ -277,14 +327,6 @@
                         <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
                         <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
                     </div>
-                </div>
-
-                <!-- Mis Coworkers -->
-                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
-                    <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mis Coworkers</label>
-                    <ul id="manageCoworkersList" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
-                        <!-- Se llena con JS -->
-                    </ul>
                 </div>
             </div>
             <div class="modal-footer" style="margin-top: 1.5rem;">

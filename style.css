@@ -233,15 +233,15 @@ h1 {
 }
 
 /* Restaurar distribución proporcional del navegador (Todo en pixeles fijos) */
-.data-table th:nth-child(1), .data-table td:nth-child(1) { width: 30px; }
-.data-table th:nth-child(2), .data-table td:nth-child(2) { width: 30px; }
+.data-table th:nth-child(1), .data-table td:nth-child(1) { width: 35px; }
+.data-table th:nth-child(2), .data-table td:nth-child(2) { width: 35px; }
 .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 30px; }
-.data-table th:nth-child(4), .data-table td:nth-child(4) { width: 25px; }
-.data-table th:nth-child(5), .data-table td:nth-child(5) { width: 75px; } /* Regresado a fijo para evitar empuje extremo */
-.data-table th:nth-child(6), .data-table td:nth-child(6) { width: 95px; } /* Ajuste intermedio para ROOM */
-.data-table th:nth-child(7), .data-table td:nth-child(7) { width: 75px; } 
-.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 30px; } 
-.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 55px; } 
+.data-table th:nth-child(4), .data-table td:nth-child(4) { width: 90px; } /* NOMBRE */
+.data-table th:nth-child(5), .data-table td:nth-child(5) { width: 85px; } /* ROOM */
+.data-table th:nth-child(6), .data-table td:nth-child(6) { width: 100px; } /* AGENCY */
+.data-table th:nth-child(7), .data-table td:nth-child(7) { width: 50px; } /* VTS */
+.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÓN */
+.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* 🔒 */
 .data-table th:nth-child(10), .data-table td:nth-child(10) { width: 30px; }
 
 /* VENTAS DETALLE (TOP RIGHT) Widths */
@@ -333,20 +333,21 @@ h1 {
     gap: 2px;
 }
 .input-room {
-    width: 38px !important; /* Espacio para 5 caracteres comprimido */
+    width: 38px !important;
     padding: 0 !important;
     font-size: 0.8rem !important;
     font-weight: 600;
     letter-spacing: -0.5px; 
     color: var(--primary); 
     text-align: center;
-    background: #e2e8f0 !important; /* Fondo gris sutil en vez de borde */
-    border: none !important; /* Quitar borde para no robar espacio interno */
-    border-radius: 4px;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(59,130,246,0.3) !important;
+    border-radius: 0;
 }
 .input-name {
-    width: 75px !important; /* Nombre mucho más ajustado */
-    font-size: 0.95rem !important; /* Letra más grande para visibilidad */
+    width: 120px !important;
+    font-size: 0.95rem !important;
     font-weight: bold;
     color: var(--primary);
 }
@@ -403,6 +404,26 @@ h1 {
     border-color: #64748b;
 }
 
+/* User picker modal buttons */
+.user-picker-btn {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 6px;
+    color: var(--primary);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+    letter-spacing: 0.5px;
+}
+.user-picker-btn:hover {
+    background: rgba(59,130,246,0.22);
+    border-color: var(--primary);
+}
+
 .status-indicator {
     display: flex;
     align-items: center;
@@ -451,7 +472,13 @@ h1 {
     color: #dc2626;
 }
 .input-arpon {
-    width: 45px !important; /* Más pequeño al expandirse */
+    width: 85px !important;
+    font-size: 0.95rem !important;
+    font-weight: bold;
+    color: var(--primary);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(59,130,246,0.3);
 }
 .select-arpon-ventas {
     width: 42px !important; /* Espacio para el número y la flecha nativa */
@@ -752,4 +779,73 @@ tr.salto-row select {
         gap: 1rem;
         justify-content: center;
     }
+
+/* Custom Checkboxes Premium */
+input[type="checkbox"] {
+    appearance: none;
+    background-color: var(--bg-main);
+    margin: 0;
+    font: inherit;
+    color: currentColor;
+    width: 1.25em;
+    height: 1.25em;
+    border: 2px solid var(--primary);
+    border-radius: 0.2em;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: 0.2s all ease-in-out;
+}
+
+input[type="checkbox"]::before {
+    content: "";
+    width: 0.65em;
+    height: 0.65em;
+    transform: scale(0);
+    transition: 120ms transform ease-in-out;
+    box-shadow: inset 1em 1em white;
+    background-color: white;
+    transform-origin: center;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+input[type="checkbox"]:checked {
+    background-color: var(--primary);
+}
+
+input[type="checkbox"]:checked::before {
+    transform: scale(1);
+}
+
+[data-theme="dark"] input[type="checkbox"] {
+    border-color: #3B82F6;
+    background-color: rgba(59,130,246,0.15);
+}
+
+[data-theme="dark"] input[type="checkbox"]:checked {
+    background-color: #3B82F6;
+}
+
+/* Evitar que se pongan grises/borrosas cuando están 'disabled' */
+input[type="checkbox"]:disabled {
+    cursor: default;
+    opacity: 1; 
+}
+input[type="checkbox"]:checked:disabled {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+[data-theme="dark"] input[type="checkbox"]:checked:disabled {
+    background-color: #3B82F6;
+    border-color: #3B82F6;
+}
+
+/* Ocultar flechas en los inputs de tipo number */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none; 
+    margin: 0; 
+}
+input[type=number] {
+    -moz-appearance: textfield;
 }
