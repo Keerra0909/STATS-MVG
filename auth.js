@@ -85,14 +85,11 @@ if (formRegister) {
                     coworkers: []
                 };
                 firebase.database().ref('users/' + emp).set(newUser).then(() => {
-                    currentUserData = newUser;
-                    localStorage.setItem('powerline_current_user', JSON.stringify(newUser));
-                    authModal.style.display = 'none';
-                    
-                    if (!localStorage.getItem('powerline_current_lobby') && welcomeModal) {
-                        welcomeModal.style.display = 'flex';
-                    }
-                    if (typeof renderNameSelects === 'function') renderNameSelects();
+                    alert("¡Registro exitoso! Por favor inicia sesión con tu número de empleado.");
+                    document.getElementById('loginEmp').value = emp;
+                    if(tabLogin) tabLogin.click();
+                }).catch(err => {
+                    alert("Ocurrió un error al intentar registrar: " + err.message);
                 });
             }
         });
@@ -214,6 +211,17 @@ if (btnSaveMyName) {
             currentUserData.firstName = newName;
             saveUserToFirebase();
             alert("Nombre actualizado exitosamente.");
+        }
+    });
+}
+
+const btnLogout = document.getElementById('btnLogout');
+if (btnLogout) {
+    btnLogout.addEventListener('click', () => {
+        if(confirm("¿Estás seguro de que deseas cerrar sesión?")) {
+            localStorage.removeItem('powerline_current_user');
+            localStorage.removeItem('powerline_current_lobby');
+            location.reload();
         }
     });
 }

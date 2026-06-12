@@ -56,6 +56,7 @@
         </div>
         <div class="header-actions">
             <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">☀️</button>
+            <button class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444;" onclick="if(confirm('¿Estás seguro de que deseas cerrar sesión?')) { localStorage.removeItem('powerline_current_user'); localStorage.removeItem('powerline_current_lobby'); window.location.href = 'index.html'; }">🚪 Cerrar Sesión</button>
             <a href="index.html" class="btn btn-secondary" style="text-decoration: none; display: inline-block;">⬅ Volver a Operación</a>
         </div>
     </header>
