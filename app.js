@@ -441,6 +441,36 @@ let parejasAfectasManual = 0;
 let linksData = [];
 let reportsData = [];
 
+function saveBottomStatsToFirebase() {
+    if (windowIsApplyingRemote) return;
+    if (db) {
+        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').set({
+            noContables: noContables,
+            parejasAfectasManual: parejasAfectasManual
+        }).catch(err => {
+            console.error("Firebase Sync Error on bottomStats", err);
+        });
+    }
+}
+
+// noContables is AUTO-CALCULATED from reportsData (see calculateAll)
+
+if (typeof inputAfectas !== 'undefined' && inputAfectas) {
+    inputAfectas.addEventListener('input', (e) => {
+        parejasAfectasManual = parseInt(e.target.value) || 0;
+        saveBottomStatsToFirebase();
+        calculateAll();
+    });
+}
+
+if (typeof inputQuote !== 'undefined' && inputQuote) {
+    inputQuote.addEventListener('change', (e) => {
+        if (db) {
+            db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set(e.target.value);
+        }
+    });
+}
+
 function saveLinksToFirebase() {
     if (db && !windowIsApplyingRemote) {
         db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData);
@@ -913,36 +943,6 @@ function initTables() {
             saveRowToFirebase(idx);
         });
     });
-
-    let parejasAfectasManual = 0;
-
-    function saveBottomStatsToFirebase() {
-        if (windowIsApplyingRemote) return;
-        if (db) {
-            db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').set({
-                noContables: noContables,
-                parejasAfectasManual: parejasAfectasManual
-            });
-        }
-    }
-
-    // noContables is AUTO-CALCULATED from reportsData (see calculateAll)
-    
-    if (inputAfectas) {
-        inputAfectas.addEventListener('input', (e) => {
-            parejasAfectasManual = parseInt(e.target.value) || 0;
-            saveBottomStatsToFirebase();
-            calculateAll();
-        });
-    }
-    
-    if (inputQuote) {
-        inputQuote.addEventListener('change', (e) => {
-            if (db) {
-                db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set(e.target.value);
-            }
-        });
-    }
 }
 
 // Variables Globales de Exportación
