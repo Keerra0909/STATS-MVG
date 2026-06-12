@@ -1075,6 +1075,15 @@ const btnNewDay = document.getElementById('btnNewDay');
 if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         let inputConfirm = document.getElementById('inputConfirmDone');
+        
+        // Two-step verification logic: reveal input first
+        if (inputConfirm && inputConfirm.style.display === 'none') {
+            inputConfirm.style.display = 'inline-block';
+            inputConfirm.focus();
+            btnNewDay.textContent = 'Confirmar Borrado';
+            return; // Esperar al segundo click
+        }
+
         let pwd = inputConfirm ? inputConfirm.value.trim().toUpperCase() : '';
         
         if (pwd === "DONE") {

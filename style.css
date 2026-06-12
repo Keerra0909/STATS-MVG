@@ -708,22 +708,22 @@ tr.salto-row select {
 /* =========================================================
    RESPONSIVE DESIGN (IPAD PORTRAIT & MOBILE)
    ========================================================= */
-@media screen and (max-width: 950px) {
+@media screen and (max-width: 1100px) {
     /* Mover el panel derecho debajo de la tabla principal para que la tabla principal ocupe el 100% del ancho */
     .dashboard {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        gap: 2rem;
     }
     
-    /* Quitar alturas fijas para que fluya hacia abajo naturalmente */
-    .main-table-container {
-        max-height: 65vh; /* Aún scrolleable hacia abajo pero ocupa toda la pantalla a lo ancho */
+    /* Quitar alturas fijas y scroll interno para que la página completa crezca.
+       Esto permite tomar "Full Page Screenshots" en el iPad de arriba a abajo. */
+    .main-table-container,
+    .top-right-table-container, 
+    .lobby-table-container {
+        max-height: none; 
+        overflow: visible;
     }
     
-    .top-right-table-container, .lobby-table-container {
-        max-height: 40vh;
-    }
-
     /* En iPad, los botones de arriba a veces no caben, dejar que hagan salto de línea */
     .controls-section {
         flex-wrap: wrap;

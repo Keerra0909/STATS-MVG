@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Supervisores</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=75">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         .lobby-btn {
             padding: 0.75rem 2rem;
-            background: #374151;
-            border: 2px solid transparent;
-            color: white;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
             font-size: 1.1rem;
             border-radius: 8px;
             cursor: pointer;
@@ -45,7 +45,7 @@
         .date-title {
             font-size: 1.25rem;
             font-weight: bold;
-            color: white;
+            color: var(--text-main);
         }
     </style>
 </head>
@@ -55,6 +55,7 @@
             <h1>PANEL DE SUPERVISORES <span class="badge" style="background:#8b5cf6;">HISTÓRICO</span></h1>
         </div>
         <div class="header-actions">
+            <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">☀️</button>
             <a href="index.html" class="btn btn-secondary" style="text-decoration: none; display: inline-block;">⬅ Volver a Operación</a>
         </div>
     </header>
@@ -79,6 +80,6 @@
         </div>
     </main>
 
-    <script src="historico.js?v=7"></script>
+    <script src="historico.js?v=8"></script>
 </body>
 </html>

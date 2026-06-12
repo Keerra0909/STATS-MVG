@@ -1,3 +1,26 @@
+// THEME LOGIC
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+let currentTheme = localStorage.getItem('powerline_theme') || 'light';
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if(themeToggleBtn) themeToggleBtn.textContent = '🌙';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        if(themeToggleBtn) themeToggleBtn.textContent = '☀️';
+    }
+}
+applyTheme(currentTheme);
+
+if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('powerline_theme', currentTheme);
+        applyTheme(currentTheme);
+    });
+}
+
 const lobbyBtns = document.querySelectorAll('.lobby-btn');
 const historicoList = document.getElementById('historicoList');
 
