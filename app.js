@@ -267,9 +267,9 @@ dbRef.on('value', (snapshot) => {
                     parejasAfectasManual = stats.parejasAfectasManual;
                     if (inputAfectas) inputAfectas.value = parejasAfectasManual === 0 ? '' : parejasAfectasManual;
                 }
-                
                 windowIsApplyingRemote = false;
                 calculateAll();
+                if (typeof renderNameSelects === 'function') renderNameSelects();
             }
         });
     }
@@ -358,7 +358,7 @@ function initTables() {
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
             <td><input type="checkbox"></td>
             <td class="row-index">${i + 1}</td>
-            <td><input type="text" class="input-name" data-index="${i}" value="${mainData[i].name}"></td>
+            <td><select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select></td>
             <td>
                 <div class="room-cell">
                     <div class="room-inputs-container">
@@ -425,23 +425,33 @@ function initTables() {
     }
 
     // Event Listeners
-    document.querySelectorAll('.input-name').forEach(input => {
-        const updateName = (e) => {
+    document.querySelectorAll('.input-name').forEach(select => {
+        let previousValue = select.value;
+        select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].name = e.target.value.trim().toUpperCase();
+            const val = e.target.value;
+            
+            if (val === '__ADD__') {
+                const newCw = prompt('Ingresa el primer nombre del nuevo Coworker:');
+                if (newCw && newCw.trim() !== '') {
+                    if (typeof addCoworker === 'function') addCoworker(newCw);
+                    mainData[idx].name = newCw.trim().toUpperCase();
+                } else {
+                    e.target.value = previousValue; // revertir
+                    return;
+                }
+            } else if (val === '__MANAGE__') {
+                if (typeof openManageNamesModal === 'function') openManageNamesModal();
+                e.target.value = previousValue; // revertir selección
+                return;
+            } else {
+                mainData[idx].name = val;
+            }
+            
+            previousValue = mainData[idx].name;
             saveRowToFirebase(idx);
             calculateAll();
-        };
-        input.addEventListener('input', updateName);
-        input.addEventListener('change', updateName);
-
-        input.addEventListener('blur', (e) => {
-            let val = e.target.value.trim();
-            if (val) {
-                val = val.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-                e.target.value = val;
-            }
-            updateName(e);
+            if (typeof renderNameSelects === 'function') renderNameSelects();
         });
     });
 
