@@ -134,32 +134,140 @@ function sanitizeMainData() {
 
 // Real-time Firebase sync — fires instantly whenever ANY user saves a change
 function _attachFirebaseListeners() {
-    if (!dbRef) {
-        // No Firebase — render from local data and stop
-        initTables();
-        calculateAll();
-        renderReports();
-        return;
+    // ── Helper: patch one row's DOM from a data object ────────────────────────
+    function patchRow(i, row) {
+        const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
+        if (!tr) return;
+        const active = document.activeElement;
+
+        // NOMBRE: always rebuild options so ANY name (ISA, NANCY, etc.) has a matching option
+        const selName = tr.querySelector('.input-name');
+        if (selName && active !== selName && typeof buildNameOptions === 'function') {
+            selName.innerHTML = buildNameOptions(row.name);
+        }
+
+        const selAgency = tr.querySelector('.input-agency');
+        if (selAgency && active !== selAgency) selAgency.value = row.agency;
+
+        const selVentas = tr.querySelector('.input-ventas');
+        if (selVentas && active !== selVentas) selVentas.value = row.ventas;
+
+        const chkExp = tr.querySelector('.input-exp');
+        if (chkExp && active !== chkExp) chkExp.checked = row.exp;
+
+        const chkBb = tr.querySelector('.input-bb');
+        if (chkBb && active !== chkBb) chkBb.checked = row.bb;
+
+        const inpArpon = tr.querySelector('.input-arpon');
+        if (inpArpon && active !== inpArpon) inpArpon.value = row.arpon;
+
+        const selArponVentas = tr.querySelector('.select-arpon-ventas');
+        if (selArponVentas && active !== selArponVentas) selArponVentas.value = row.arponVentas;
+
+        const btnArpon    = tr.querySelector('.btn-arpon');
+        const arponInputs = tr.querySelector('.arpon-inputs');
+        if (row.arponVentas > 0 || row.arpon !== '') {
+            if (btnArpon)    btnArpon.classList.add('hidden');
+            if (arponInputs) arponInputs.classList.remove('hidden');
+        } else {
+            if (btnArpon)    btnArpon.classList.remove('hidden');
+            if (arponInputs) arponInputs.classList.add('hidden');
+        }
+
+        const roomBox = tr.querySelector('.room-inputs-container');
+        if (roomBox) {
+            let roomFocused = false;
+            roomBox.querySelectorAll('.input-room').forEach(r => { if (active === r) roomFocused = true; });
+            if (!roomFocused) {
+                const rooms = (row.rooms && row.rooms.length) ? row.rooms : [''];
+                roomBox.innerHTML = rooms.map(r =>
+                    "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>"
+                ).join('');
+                roomBox.querySelectorAll('.input-room').forEach(inp => {
+                    const fn = e => {
+                        const idx = e.target.getAttribute('data-index');
+                        updateRoomData(idx, e.target.closest('.room-inputs-container'));
+                        saveRowToFirebase(idx);
+                        calculateAll();
+                    };
+                    inp.addEventListener('input', fn);
+                    inp.addEventListener('change', fn);
+                    inp.addEventListener('blur', fn);
+                });
+            }
+        }
+
+        // Lock state
+        if (row.locked) {
+            tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
+                el.disabled = true;
+                if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
+                    el.style.background = 'rgba(255,255,255,0.05)';
+                    el.style.border     = '1px solid transparent';
+                    el.style.color      = '#9ca3af';
+                }
+            });
+            tr.style.opacity = '0.6';
+            const bl = tr.querySelector('.btn-lock');
+            if (bl) bl.textContent = '✏️';
+        } else {
+            tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
+                el.disabled = false;
+                el.style.background = '';
+                el.style.border     = '';
+                el.style.color      = '';
+            });
+            tr.style.opacity = '1';
+            const bl = tr.querySelector('.btn-lock');
+            if (bl) bl.textContent = '💾';
+        }
     }
 
+    // ── Render the table immediately (fast) then fill with Firebase data ───────
+    initTables();
+    calculateAll();
+    renderReports();
+
+    if (!dbRef) return; // No Firebase — done
+
+    // ── Wire bottomStats ───────────────────────────────────────────────────────
+    if (db) {
+        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
+            if (!snap.exists()) return;
+            const s = snap.val();
+            if (s.noContables !== undefined && document.activeElement !== inputNoContables) {
+                noContables = s.noContables;
+                if (inputNoContables) inputNoContables.value = noContables || '';
+            }
+            if (s.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
+                parejasAfectasManual = s.parejasAfectasManual;
+                if (inputAfectas) inputAfectas.value = parejasAfectasManual || '';
+            }
+            calculateAll();
+        });
+    }
+
+    // ── Main rows listener: fires on load + every time any user makes a change ─
     dbRef.on('value', (snapshot) => {
         const data = snapshot.val();
 
         if (!data) {
-            // Firebase empty — seed with local or blank data then render once
+            // Firebase is empty — seed it and return
             const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
             if (saved) { try { mainData = JSON.parse(saved); } catch(e) {} }
             sanitizeMainData();
             dbRef.set(mainData);
-            if (!mainTbody.dataset.ready) { initTables(); calculateAll(); renderReports(); }
             return;
         }
 
-        // --- Merge incoming data into mainData ---
-        for (let i = 0; i < MAIN_ROWS; i++) {
-            if (data[i]) {
+        // Merge incoming data and patch any changed rows
+        windowIsApplyingRemote = true;
+        try {
+            for (let i = 0; i < MAIN_ROWS; i++) {
+                if (!data[i]) continue;
+                // Sanitize
                 data[i].name        = data[i].name        || '';
-                data[i].rooms       = data[i].rooms       || [''];
+                data[i].rooms       = Array.isArray(data[i].rooms) ? data[i].rooms : [''];
                 data[i].agency      = data[i].agency      || '';
                 data[i].arpon       = data[i].arpon       || '';
                 data[i].arponVentas = data[i].arponVentas ?? 0;
@@ -167,120 +275,12 @@ function _attachFirebaseListeners() {
                 data[i].exp         = data[i].exp    ?? false;
                 data[i].locked      = data[i].locked ?? false;
                 data[i].bb          = data[i].bb     ?? false;
+
+                // Always merge into mainData
                 mainData[i] = data[i];
-            }
-        }
 
-        // --- First load: build the full table at once ---
-        if (!mainTbody.dataset.ready) {
-            mainTbody.dataset.ready = '1';
-            initTables();
-            calculateAll();
-            renderReports();
-
-            // Wire bottomStats listener once
-            if (db) {
-                db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
-                    if (!snap.exists()) return;
-                    const s = snap.val();
-                    if (s.noContables !== undefined && document.activeElement !== inputNoContables) {
-                        noContables = s.noContables;
-                        if (inputNoContables) inputNoContables.value = noContables || '';
-                    }
-                    if (s.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
-                        parejasAfectasManual = s.parejasAfectasManual;
-                        if (inputAfectas) inputAfectas.value = parejasAfectasManual || '';
-                    }
-                    calculateAll();
-                });
-            }
-            return;
-        }
-
-        // --- Live update: patch only cells that changed, skip focused fields ---
-        windowIsApplyingRemote = true;
-        try {
-            for (let i = 0; i < MAIN_ROWS; i++) {
-                if (!data[i]) continue;
-                const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
-                if (!tr) continue;
-
-                const active = document.activeElement;
-
-                const selName = tr.querySelector('.input-name');
-                if (selName && active !== selName) selName.value = data[i].name;
-
-                const selAgency = tr.querySelector('.input-agency');
-                if (selAgency && active !== selAgency) selAgency.value = data[i].agency;
-
-                const selVentas = tr.querySelector('.input-ventas');
-                if (selVentas && active !== selVentas) selVentas.value = data[i].ventas;
-
-                const chkExp = tr.querySelector('.input-exp');
-                if (chkExp && active !== chkExp) chkExp.checked = data[i].exp;
-
-                const chkBb = tr.querySelector('.input-bb');
-                if (chkBb && active !== chkBb) chkBb.checked = data[i].bb;
-
-                const inpArpon = tr.querySelector('.input-arpon');
-                if (inpArpon && active !== inpArpon) inpArpon.value = data[i].arpon;
-
-                const btnArpon    = tr.querySelector('.btn-arpon');
-                const arponInputs = tr.querySelector('.arpon-inputs');
-                if (data[i].arponVentas > 0 || data[i].arpon !== '') {
-                    if (btnArpon)    btnArpon.classList.add('hidden');
-                    if (arponInputs) arponInputs.classList.remove('hidden');
-                } else {
-                    if (btnArpon)    btnArpon.classList.remove('hidden');
-                    if (arponInputs) arponInputs.classList.add('hidden');
-                }
-
-                const roomBox = tr.querySelector('.room-inputs-container');
-                if (roomBox) {
-                    let roomFocused = false;
-                    roomBox.querySelectorAll('.input-room').forEach(r => { if (active === r) roomFocused = true; });
-                    if (!roomFocused) {
-                        roomBox.innerHTML = data[i].rooms.map((r, ri) =>
-                            "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>"
-                        ).join('') || "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value=''>";
-                        roomBox.querySelectorAll('.input-room').forEach(inp => {
-                            const fn = e => {
-                                const idx = e.target.getAttribute('data-index');
-                                updateRoomData(idx, e.target.closest('.room-inputs-container'));
-                                saveRowToFirebase(idx);
-                                calculateAll();
-                            };
-                            inp.addEventListener('input', fn);
-                            inp.addEventListener('change', fn);
-                            inp.addEventListener('blur', fn);
-                        });
-                    }
-                }
-
-                // Lock state
-                if (data[i].locked) {
-                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                        el.disabled = true;
-                        if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
-                            el.style.background = 'rgba(255,255,255,0.05)';
-                            el.style.border = '1px solid transparent';
-                            el.style.color = '#9ca3af';
-                        }
-                    });
-                    tr.style.opacity = '0.6';
-                    const bl = tr.querySelector('.btn-lock');
-                    if (bl) bl.textContent = '✏️';
-                } else {
-                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                        el.disabled = false;
-                        el.style.background = '';
-                        el.style.border = '';
-                        el.style.color = '';
-                    });
-                    tr.style.opacity = '1';
-                    const bl = tr.querySelector('.btn-lock');
-                    if (bl) bl.textContent = '💾';
-                }
+                // Patch this row's DOM
+                patchRow(i, data[i]);
             }
             calculateAll();
         } catch (err) {
@@ -290,6 +290,8 @@ function _attachFirebaseListeners() {
         }
     });
 }
+
+
 
 
 let saveTimeouts = {};
@@ -1211,11 +1213,6 @@ window._onAppReady = function() {
 
     initDate();
 
-    // Show a loading indicator while Firebase connects
-    if (mainTbody) {
-        mainTbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:#9ca3af;">⏳ Cargando datos...</td></tr>';
-    }
-
     if (typeof firebase !== 'undefined' && firebase.apps.length) {
         db = firebase.database();
         if (isHistoricMode) {
@@ -1223,21 +1220,14 @@ window._onAppReady = function() {
         } else {
             dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
         }
-        // _attachFirebaseListeners will call initTables+calculateAll+renderReports
-        // on the first snapshot, ensuring all 3 tables render simultaneously
-        _attachFirebaseListeners();
-    } else {
-        // No Firebase — render immediately from local data
-        const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-        if (saved) mainData = JSON.parse(saved);
-        sanitizeMainData();
-        initTables();
-        calculateAll();
-        renderReports();
     }
+
+    // Renders table immediately, then overlays Firebase data as soon as it arrives
+    _attachFirebaseListeners();
 };
 
 // If auth.js already finished (user was already logged in + had lobby), fire immediately.
 if (window._authReady) {
     window._onAppReady();
 }
+
