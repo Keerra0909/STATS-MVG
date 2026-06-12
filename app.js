@@ -133,116 +133,142 @@ function sanitizeMainData() {
 
 // Listen for remote changes — called from _onAppReady after lobby is confirmed
 function _attachFirebaseListeners() {
-    if (!dbRef) return;
+    if (!dbRef) {
+        // No Firebase — render immediately from local data
+        initTables();
+        calculateAll();
+        renderReports();
+        return;
+    }
+
+    let firstLoad = true;
+
     dbRef.on('value', (snapshot) => {
         const data = snapshot.val();
+
         if (data) {
-            windowIsApplyingRemote = true;
-            let needsCalculate = false;
-            try {
-                for (let i = 0; i < MAIN_ROWS; i++) {
-                    if (data[i]) {
-                        data[i].name        = data[i].name       || '';
-                        data[i].rooms       = data[i].rooms      || [''];
-                        data[i].agency      = data[i].agency     || '';
-                        data[i].arpon       = data[i].arpon      || '';
-                        data[i].arponVentas = data[i].arponVentas ?? 0;
-                        data[i].ventas      = data[i].ventas !== undefined ? data[i].ventas : "";
-                        data[i].exp         = data[i].exp    ?? false;
-                        data[i].locked      = data[i].locked ?? false;
-                        data[i].bb          = data[i].bb     ?? false;
+            // Merge/sanitize incoming Firebase data into mainData
+            for (let i = 0; i < MAIN_ROWS; i++) {
+                if (data[i]) {
+                    data[i].name        = data[i].name        || '';
+                    data[i].rooms       = data[i].rooms       || [''];
+                    data[i].agency      = data[i].agency      || '';
+                    data[i].arpon       = data[i].arpon       || '';
+                    data[i].arponVentas = data[i].arponVentas ?? 0;
+                    data[i].ventas      = data[i].ventas !== undefined ? data[i].ventas : '';
+                    data[i].exp         = data[i].exp    ?? false;
+                    data[i].locked      = data[i].locked ?? false;
+                    data[i].bb          = data[i].bb     ?? false;
+                    if (data[i].name === '' && data[i].ventas === 0) data[i].ventas = '';
+                    mainData[i] = data[i];
+                }
+            }
 
-                        if (data[i].name === '' && data[i].ventas === 0) data[i].ventas = "";
+            if (firstLoad) {
+                // FIRST LOAD: render full table at once so all 3 tables appear simultaneously
+                firstLoad = false;
+                initTables();
+                calculateAll();
+                renderReports();
 
-                        if (JSON.stringify(data[i]) !== JSON.stringify(mainData[i])) {
-                            mainData[i] = data[i];
-                            needsCalculate = true;
-
-                            const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
-                            if (tr) {
-                                const inpName = tr.querySelector('.input-name');
-                                if (inpName && document.activeElement !== inpName) inpName.value = data[i].name;
-                                const selAgency = tr.querySelector('.input-agency');
-                                if (selAgency && document.activeElement !== selAgency) selAgency.value = data[i].agency;
-                                const selVentas = tr.querySelector('.input-ventas');
-                                if (selVentas && document.activeElement !== selVentas) selVentas.value = data[i].ventas;
-                                const chkExp = tr.querySelector('.input-exp');
-                                if (chkExp && document.activeElement !== chkExp) chkExp.checked = data[i].exp;
-                                const chkBb = tr.querySelector('.input-bb');
-                                if (chkBb && document.activeElement !== chkBb) chkBb.checked = data[i].bb;
-                                const inpArpon = tr.querySelector('.input-arpon');
-                                if (inpArpon && document.activeElement !== inpArpon) inpArpon.value = data[i].arpon;
-                                const btnArpon = tr.querySelector('.btn-arpon');
-                                const arponInputs = tr.querySelector('.arpon-inputs');
-                                if (data[i].arponVentas > 0 || data[i].arpon !== '') {
-                                    if (btnArpon) btnArpon.classList.add('hidden');
-                                    if (arponInputs) arponInputs.classList.remove('hidden');
-                                } else {
-                                    if (btnArpon) btnArpon.classList.remove('hidden');
-                                    if (arponInputs) arponInputs.classList.add('hidden');
-                                }
-                                const roomContainer = tr.querySelector('.room-inputs-container');
-                                let isRoomFocused = false;
-                                if (roomContainer) {
-                                    roomContainer.querySelectorAll('.input-room').forEach(r => { if (document.activeElement === r) isRoomFocused = true; });
-                                    if (!isRoomFocused) {
-                                        roomContainer.innerHTML = data[i].rooms.length > 0
-                                            ? data[i].rooms.map(r => "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>").join('')
-                                            : "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value=''>";
-                                        roomContainer.querySelectorAll('.input-room').forEach(inp => {
-                                            const fn = (e) => { const idx = e.target.getAttribute('data-index'); updateRoomData(idx, e.target.closest('.room-inputs-container')); saveRowToFirebase(idx); calculateAll(); };
-                                            inp.addEventListener('input', fn); inp.addEventListener('change', fn); inp.addEventListener('blur', fn);
-                                        });
-                                    }
-                                }
-                                if (data[i].locked) {
-                                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = true; if (el.tagName==='INPUT'||el.tagName==='SELECT') { el.style.background='rgba(255,255,255,0.05)'; el.style.border='1px solid transparent'; el.style.color='#9ca3af'; } });
-                                    tr.style.opacity = '0.6';
-                                    if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '✏️';
-                                } else {
-                                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = false; el.style.background = ''; el.style.border = ''; el.style.color = ''; });
-                                    tr.style.opacity = '1';
-                                    if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '💾';
+                // Subscribe to bottomStats after first load
+                if (db) {
+                    db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
+                        if (snap.exists()) {
+                            const stats = snap.val();
+                            windowIsApplyingRemote = true;
+                            if (stats.noContables !== undefined && document.activeElement !== inputNoContables) {
+                                noContables = stats.noContables;
+                                if (inputNoContables) inputNoContables.value = noContables === 0 ? '' : noContables;
+                            }
+                            if (stats.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
+                                parejasAfectasManual = stats.parejasAfectasManual;
+                                if (inputAfectas) inputAfectas.value = parejasAfectasManual === 0 ? '' : parejasAfectasManual;
+                            }
+                            windowIsApplyingRemote = false;
+                            calculateAll();
+                        }
+                    });
+                }
+            } else {
+                // SUBSEQUENT UPDATES: patch only changed cells
+                windowIsApplyingRemote = true;
+                let needsCalculate = false;
+                try {
+                    for (let i = 0; i < MAIN_ROWS; i++) {
+                        if (data[i]) {
+                            const tr = document.querySelector('#mainTableBody tr:nth-child(' + (i + 1) + ')');
+                            if (!tr) continue;
+                            const inpName = tr.querySelector('.input-name');
+                            if (inpName && document.activeElement !== inpName) inpName.value = data[i].name;
+                            const selAgency = tr.querySelector('.input-agency');
+                            if (selAgency && document.activeElement !== selAgency) selAgency.value = data[i].agency;
+                            const selVentas = tr.querySelector('.input-ventas');
+                            if (selVentas && document.activeElement !== selVentas) selVentas.value = data[i].ventas;
+                            const chkExp = tr.querySelector('.input-exp');
+                            if (chkExp && document.activeElement !== chkExp) chkExp.checked = data[i].exp;
+                            const chkBb = tr.querySelector('.input-bb');
+                            if (chkBb && document.activeElement !== chkBb) chkBb.checked = data[i].bb;
+                            const inpArpon = tr.querySelector('.input-arpon');
+                            if (inpArpon && document.activeElement !== inpArpon) inpArpon.value = data[i].arpon;
+                            const btnArpon = tr.querySelector('.btn-arpon');
+                            const arponInputs = tr.querySelector('.arpon-inputs');
+                            if (data[i].arponVentas > 0 || data[i].arpon !== '') {
+                                if (btnArpon) btnArpon.classList.add('hidden');
+                                if (arponInputs) arponInputs.classList.remove('hidden');
+                            } else {
+                                if (btnArpon) btnArpon.classList.remove('hidden');
+                                if (arponInputs) arponInputs.classList.add('hidden');
+                            }
+                            const roomContainer = tr.querySelector('.room-inputs-container');
+                            if (roomContainer) {
+                                let focused = false;
+                                roomContainer.querySelectorAll('.input-room').forEach(r => { if (document.activeElement === r) focused = true; });
+                                if (!focused) {
+                                    roomContainer.innerHTML = data[i].rooms.length > 0
+                                        ? data[i].rooms.map(r => "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>" ).join('')
+                                        : "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value=''>";
+                                    roomContainer.querySelectorAll('.input-room').forEach(inp => {
+                                        const fn = (e) => { const idx = e.target.getAttribute('data-index'); updateRoomData(idx, e.target.closest('.room-inputs-container')); saveRowToFirebase(idx); calculateAll(); };
+                                        inp.addEventListener('input', fn); inp.addEventListener('change', fn); inp.addEventListener('blur', fn);
+                                    });
                                 }
                             }
+                            if (data[i].locked) {
+                                tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = true; if (el.tagName==='INPUT'||el.tagName==='SELECT') { el.style.background='rgba(255,255,255,0.05)'; el.style.border='1px solid transparent'; el.style.color='#9ca3af'; } });
+                                tr.style.opacity = '0.6';
+                                if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '✏️';
+                            } else {
+                                tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => { el.disabled = false; el.style.background = ''; el.style.border = ''; el.style.color = ''; });
+                                tr.style.opacity = '1';
+                                if (tr.querySelector('.btn-lock')) tr.querySelector('.btn-lock').textContent = '💾';
+                            }
+                            needsCalculate = true;
                         }
                     }
+                    if (needsCalculate) calculateAll();
+                } catch (err) {
+                    console.error('Error updating from Firebase:', err);
+                } finally {
+                    windowIsApplyingRemote = false;
                 }
-                if (needsCalculate) calculateAll();
-            } catch (err) {
-                console.error("Error updating from Firebase:", err);
-            } finally {
-                windowIsApplyingRemote = false;
-            }
-
-            if (db) {
-                db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
-                    if (snap.exists()) {
-                        const stats = snap.val();
-                        windowIsApplyingRemote = true;
-                        if (stats.noContables !== undefined && document.activeElement !== inputNoContables) {
-                            noContables = stats.noContables;
-                            if (inputNoContables) inputNoContables.value = noContables === 0 ? '' : noContables;
-                        }
-                        if (stats.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
-                            parejasAfectasManual = stats.parejasAfectasManual;
-                            if (inputAfectas) inputAfectas.value = parejasAfectasManual === 0 ? '' : parejasAfectasManual;
-                        }
-                        windowIsApplyingRemote = false;
-                        calculateAll();
-                        if (typeof renderNameSelects === 'function') renderNameSelects();
-                    }
-                });
             }
         } else {
-            // Firebase empty — seed from localStorage or blank
+            // Firebase is empty — seed from localStorage or blank
             const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
             if (saved) mainData = JSON.parse(saved);
             sanitizeMainData();
             dbRef.set(mainData);
+            if (firstLoad) {
+                firstLoad = false;
+                initTables();
+                calculateAll();
+                renderReports();
+            }
         }
     });
 }
+
 
 
 
@@ -312,7 +338,6 @@ function initTables() {
         tr.innerHTML = `
             <td><input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? 'checked' : ''}></td>
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
-            <td><input type="checkbox"></td>
             <td class="row-index">${i + 1}</td>
             <td><select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select></td>
             <td>
@@ -1161,10 +1186,15 @@ if (btnGuardarProgreso) {
 
 // ---- App startup — called by auth.js once login + lobby are both done ----
 window._onAppReady = function() {
-    // Re-read lobby in case it was just set
     GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
-    // Wire up Firebase ref to the correct lobby
+    initDate();
+
+    // Show a loading indicator while Firebase connects
+    if (mainTbody) {
+        mainTbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:#9ca3af;">⏳ Cargando datos...</td></tr>';
+    }
+
     if (typeof firebase !== 'undefined' && firebase.apps.length) {
         db = firebase.database();
         if (isHistoricMode) {
@@ -1172,14 +1202,18 @@ window._onAppReady = function() {
         } else {
             dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
         }
-        // Attach real-time listener now that we know the lobby
+        // _attachFirebaseListeners will call initTables+calculateAll+renderReports
+        // on the first snapshot, ensuring all 3 tables render simultaneously
         _attachFirebaseListeners();
+    } else {
+        // No Firebase — render immediately from local data
+        const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
+        if (saved) mainData = JSON.parse(saved);
+        sanitizeMainData();
+        initTables();
+        calculateAll();
+        renderReports();
     }
-
-    initDate();
-    initTables();
-    calculateAll();
-    renderReports();
 };
 
 // If auth.js already finished (user was already logged in + had lobby), fire immediately.
