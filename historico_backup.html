@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerline MVG | Dashboard de Supervisores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-crm.css?v=2">
+    <!-- Firebase JS SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- HTML2Canvas para Exportar Reportes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); }
+        .hidden { display: none !important; }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .spinner { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="dark-mode" data-theme="dark">
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="color: white; margin: 0;">Sincronizando Base de Datos...</h3>
+        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando histÃƒÂ³rico completo de la empresa</p>
+    </div>
+
+    <!-- MAIN CRM LAYOUT -->
+    <div class="crm-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="crm-sidebar">
+            <div class="crm-sidebar-header">
+                <h2>Ã°Å¸â€œÅ  Powerline MVG</h2>
+            </div>
+            
+            <div class="crm-nav">
+                <div class="crm-nav-section">
+                    <div class="crm-nav-title">Vistas Dashboard</div>
+                    <div class="crm-nav-link active" id="navPodio" onclick="showView('podio')">
+                        <span>Ã°Å¸Ââ€ </span> El Podio
+                    </div>
+                    <div class="crm-nav-link" id="navResultados" onclick="showView('resultados')">
+                        <span>Ã°Å¸â€œÅ </span> Resultados Generales
+                    </div>
+                </div>
+
+                <div class="crm-nav-section" id="navFiltrosTiempo">
+                    <div class="crm-nav-title">Periodo a Evaluar</div>
+                    <div class="crm-nav-sublink active" data-time="daily" onclick="setTimeFilter('daily', this)">Diario</div>
+                    <div class="crm-nav-sublink" data-time="weekly" onclick="setTimeFilter('weekly', this)">Semanal</div>
+                    <div class="crm-nav-sublink" data-time="monthly" onclick="setTimeFilter('monthly', this)">Mensual</div>
+                    <div class="crm-nav-sublink" data-time="annually" onclick="setTimeFilter('annually', this)">Anual</div>
+                    <button id="btnExportReport" class="btn btn-primary hidden" onclick="generateAdvancedReport()" style="width: 100%; margin-top: 1rem; font-size: 0.9rem; padding: 0.5rem;">ðŸ“¸ Exportar Reporte</button>
+                </div>
+
+                <div class="crm-nav-section">
+                    <div class="crm-nav-title">Recursos Humanos</div>
+                    <div class="crm-nav-link" id="navVacacionesMain" onclick="showView('vacaciones')">
+                        <span>Ã°Å¸â€œâ€¦</span> Vacaciones
+                    </div>
+                </div>
+            </div>
+
+            <div class="crm-sidebar-footer">
+                <div class="crm-nav-link" id="btnToggleTheme" style="padding: 0;">
+                    <span>Ã¢Ëœâ‚¬Ã¯Â¸Â</span> <span id="themeText">Modo Claro</span>
+                </div>
+                <div class="crm-user-profile" style="margin-top: 1rem;">
+                    <div class="crm-avatar" id="sidebarAvatar">S</div>
+                    <div class="crm-user-info">
+                        <span class="crm-user-name" id="sidebarUserName">Supervisor</span>
+                        <span class="crm-user-role" id="sidebarUserRole">ADMIN</span>
+                    </div>
+                </div>
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary" style="width: 100%; border-color: #374151; margin-top: 1rem;">Ã°Å¸â€â„¢ Volver al Inicio</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="crm-main-content">
+            
+            <div class="crm-content-area" id="mainContentArea">
+                
+                <!-- ========================================== -->
+                <!-- COMMON FILTERS (LOBBYS & DATE)             -->
+                <!-- ========================================== -->
+                <div id="commonFilters" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button class="filter-btn active" data-lobby="ALL" style="background: linear-gradient(135deg, #1f2937, #111827); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">Ã°Å¸Å’Â TODOS</button>
+                            <button class="filter-btn" data-lobby="NIZUC" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">Ã°Å¸â€œÂ NIZUC</button>
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: #6366f1; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">Ã°Å¸â€œÂ SUNRISE</button>
+                            <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">Ã°Å¸â€œÂ THE GRAND</button>
+                        </div>
+                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: white;">
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 1: EL PODIO                           -->
+                <!-- ========================================== -->
+                <div id="viewPodio">
+                    <div class="podium-section" style="margin-top: 0;">
+                        <h3 class="podium-title" id="podioTitleDisplay">Ã°Å¸Ââ€  EL PODIO</h3>
+                        <div class="podium-card" style="min-width: 250px;">
+                            <h4>Ã°Å¸Â¥â€¡ Top 3 en Ventas</h4>
+                            <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                                <!-- DinÃƒÂ¡mico -->
+                            </div>
+                        </div>
+                        <div class="podium-card" style="min-width: 250px;">
+                            <h4>Ã°Å¸â€™Å½ Top 3 % Cierre</h4>
+                            <div id="podiumCierreList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                                <!-- DinÃƒÂ¡mico -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 2: RESULTADOS GENERALES (TABLA)       -->
+                <!-- ========================================== -->
+                <div id="viewResultados" class="hidden">
+                    <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
+                        <button class="filter-btn active" data-view="vendedores" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">Ã°Å¸Â§â€˜Ã¢â‚¬ÂÃ°Å¸â€™Â¼ POR VENDEDORES</button>
+                        <button class="filter-btn" data-view="agencias" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">Ã°Å¸ÂÂ¢ POR AGENCIAS</button>
+                    </div>
+
+                    <!-- TABLE HEADER & SEARCH -->
+                    <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                        <h2 id="resultsTitle" class="results-title" style="color: white; font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
+                        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                            <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">Ã¢Å“ÂÃ¯Â¸Â Abrir Hoja Diaria</button>
+                            <input type="text" id="searchInput" class="search-bar" placeholder="Ã°Å¸â€Â Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: white;">
+                        </div>
+                    </div>
+
+                    <!-- DATA TABLE -->
+                    <div style="overflow-x: auto; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color);">
+                        <table class="dash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(255,255,255,0.05);">
+                                    <th id="colNameHeader" style="text-align: left; padding: 1rem;">Ã°Å¸Â§â€˜Ã¢â‚¬ÂÃ°Å¸â€™Â¼ VENDEDOR</th>
+                                    <th style="padding: 1rem;">SHOTS</th>
+                                    <th style="padding: 1rem;">VENTAS</th>
+                                    <th style="color: #f59e0b; padding: 1rem;">ADS</th>
+                                    <th style="color: #ef4444; padding: 1rem;">ARPÃƒâ€œN</th>
+                                    <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashTbody">
+                                <tr><td colspan="6" style="padding: 3rem; color: #9ca3af; text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 3: GESTIÃƒâ€œN DE VACACIONES              -->
+                <!-- ========================================== -->
+                <div id="viewVacaciones" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">Ã°Å¸â€œâ€¦ GestiÃƒÂ³n de Vacaciones</h2>
+                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Registro y control de periodos vacacionales.</p>
+                        </div>
+                        <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR VACACIONES</button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="vacation-stats">
+                        <div class="stat-card">
+                            <h4>Solicitudes Totales</h4>
+                            <p class="stat-value" id="statTotalReq">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Mes de Mayor Carga</h4>
+                            <p class="stat-value" id="statBusyMonth" style="color: #3b82f6;">---</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Pendientes</h4>
+                            <p class="stat-value" id="statConflicts" style="color: #f59e0b;">0</p>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">Ã°Å¸â€œâ€¦ Calendario Anual <span id="vacationYearDisplay" style="color: var(--primary);">2026</span></h3>
+                    
+                    <!-- 12 Month Grid -->
+                    <div class="year-grid" id="yearGrid">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- CONTENEDOR OCULTO PARA EL REPORTE AVANZADO (Render para HTML2Canvas) -->
+    <div id="advancedReportContainer" style="position: absolute; top: -10000px; left: -10000px; background: white; padding: 2rem; color: black; font-family: 'Plus Jakarta Sans', sans-serif;">
+        <!-- AquÃ­ se inyectarÃ¡ dinÃ¡micamente la tabla generada -->
+    </div>
+
+    <!-- MODAL SOLICITAR VACACIONES -->
+    <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 100000;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 2rem;">
+            <h2 style="font-size: 1.5rem; color: white; margin-top: 0;">Ã¢Å“Ë†Ã¯Â¸Â Solicitar Vacaciones</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem;">Tu Nombre:</label>
+                    <input type="text" id="vacName" class="stat-input" style="width: 100%; margin-top: 0.3rem;" placeholder="Ej. Nancy">
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <label style="color: #9ca3af; font-size: 0.9rem;">Fecha de Inicio:</label>
+                        <input type="date" id="vacStart" class="stat-input" style="width: 100%; margin-top: 0.3rem;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="color: #9ca3af; font-size: 0.9rem;">Fecha de Fin:</label>
+                        <input type="date" id="vacEnd" class="stat-input" style="width: 100%; margin-top: 0.3rem;">
+                    </div>
+                </div>
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem;">Comentarios / RazÃƒÂ³n (Opcional):</label>
+                    <textarea id="vacReason" class="stat-input" rows="3" style="width: 100%; margin-top: 0.3rem; resize: none;"></textarea>
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('vacationModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveVacation" class="btn-modal btn-primary">Enviar Solicitud</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="historico.js?v=17"></script>
+</body>
+</html>

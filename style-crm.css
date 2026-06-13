@@ -1157,3 +1157,13 @@ input[type=number] {
     align-items: center;
     gap: 0.3rem;
 }
+
+.filter-btn {
+    transition: all 0.2s ease;
+}
+.filter-btn.active {
+    border-color: #ffffff !important;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
