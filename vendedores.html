@@ -169,7 +169,7 @@
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Gestión de Vacaciones</h2>
                             <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Registro y control de periodos vacacionales.</p>
                         </div>
-                        <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR VACACIONES</button>
+                        <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
                     </div>
 
                     <!-- Stats -->
@@ -200,11 +200,18 @@
         </main>
     </div>
 
-    <!-- MODAL SOLICITAR VACACIONES -->
+    <!-- MODAL SOLICITAR -->
     <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 100000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 2rem;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Solicitar Vacaciones</h2>
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem;">Tipo de Solicitud:</label>
+                    <select id="vacType" class="stat-input" style="width: 100%; margin-top: 0.3rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);">
+                        <option value="Días de descanso">Días de descanso</option>
+                        <option value="Días de permisos">Días de permisos</option>
+                    </select>
+                </div>
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem;">Tu Nombre:</label>
                     <input type="text" id="vacName" class="stat-input" style="width: 100%; margin-top: 0.3rem;" placeholder="Ej. Nancy">
@@ -231,6 +238,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=105"></script>
+    <script src="historico.js?v=107"></script>
 </body>
 </html>

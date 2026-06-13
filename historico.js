@@ -432,6 +432,7 @@ if (btnSaveVacation) {
         const start = document.getElementById('vacStart').value;
         const end = document.getElementById('vacEnd').value;
         const reason = document.getElementById('vacReason').value.trim();
+        const reqType = document.getElementById('vacType') ? document.getElementById('vacType').value : 'Días de descanso';
 
         if (!name || !start || !end) {
             alert('Por favor completa tu Nombre, Fecha de Inicio y Fecha de Fin.');
@@ -448,6 +449,7 @@ if (btnSaveVacation) {
             start: start,
             end: end,
             reason: reason,
+            type: reqType,
             status: 'PENDIENTE',
             timestamp: Date.now()
         };
@@ -556,7 +558,10 @@ function renderVacaciones() {
                 bodyHtml += `
                     <div class="vacation-request ${statusClass}">
                         <div class="vr-header">
-                            <span class="vr-name">${r.name}</span>
+                            <div>
+                                <span class="vr-name">${r.name}</span>
+                                <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 2px;">${r.type || 'Días de descanso'}</div>
+                            </div>
                             <span class="vr-status ${statusClass}">${r.status}</span>
                         </div>
                         <div class="vr-dates">
