@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=2">
+    <link rel="stylesheet" href="style-crm.css?v=19">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -29,7 +29,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: white; margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
+        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -38,17 +38,17 @@
         <!-- SIDEBAR -->
         <aside class="crm-sidebar">
             <div class="crm-sidebar-header">
-                <h2>ðŸ“Š Powerline MVG</h2>
+                <h2>📊 Powerline MVG</h2>
             </div>
             
             <div class="crm-nav">
                 <div class="crm-nav-section">
                     <div class="crm-nav-title">Vistas Dashboard</div>
                     <div class="crm-nav-link active" id="navPodio" onclick="showView('podio')">
-                        <span>ðŸ†</span> El Podio
+                        <span>🏆</span> El Podio
                     </div>
                     <div class="crm-nav-link" id="navResultados" onclick="showView('resultados')">
-                        <span>ðŸ“Š</span> Resultados Generales
+                        <span>📊</span> Resultados Generales
                     </div>
                 </div>
 
@@ -64,14 +64,14 @@
                 <div class="crm-nav-section">
                     <div class="crm-nav-title">Recursos Humanos</div>
                     <div class="crm-nav-link" id="navVacacionesMain" onclick="showView('vacaciones')">
-                        <span>ðŸ“…</span> Vacaciones
+                        <span>📅</span> Vacaciones
                     </div>
                 </div>
             </div>
 
             <div class="crm-sidebar-footer">
                 <div class="crm-nav-link" id="btnToggleTheme" style="padding: 0;">
-                    <span>â˜€ï¸</span> <span id="themeText">Modo Claro</span>
+                    <span>☀️</span> <span id="themeText">Modo Claro</span>
                 </div>
                 <div class="crm-user-profile" style="margin-top: 1rem;">
                     <div class="crm-avatar" id="sidebarAvatar">S</div>
@@ -80,7 +80,7 @@
                         <span class="crm-user-role" id="sidebarUserRole">ADMIN</span>
                     </div>
                 </div>
-                <button onclick="window.location.href='index.html'" class="btn btn-secondary" style="width: 100%; border-color: #374151; margin-top: 1rem;">ðŸ”™ Volver al Inicio</button>
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary" style="width: 100%; border-color: #374151; margin-top: 1rem;">🔙 Volver al Inicio</button>
             </div>
         </aside>
 
@@ -95,10 +95,10 @@
                 <div id="commonFilters" style="margin-bottom: 2rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                         <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                            <button class="filter-btn active" data-lobby="ALL" style="background: linear-gradient(135deg, #1f2937, #111827); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸŒ TODOS</button>
-                            <button class="filter-btn" data-lobby="NIZUC" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ NIZUC</button>
-                            <button class="filter-btn" data-lobby="SUNRISE" style="background: #6366f1; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ SUNRISE</button>
-                            <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ THE GRAND</button>
+                            <button class="filter-btn active" data-lobby="ALL" style="background: linear-gradient(135deg, #1f2937, #111827); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">🌐 TODOS</button>
+                            <button class="filter-btn" data-lobby="NIZUC" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 NIZUC</button>
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: #6366f1; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 SUNRISE</button>
+                            <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 THE GRAND</button>
                         </div>
                         <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: white;">
                     </div>
@@ -109,17 +109,17 @@
                 <!-- ========================================== -->
                 <div id="viewPodio">
                     <div class="podium-section" style="margin-top: 0;">
-                        <h3 class="podium-title" id="podioTitleDisplay">ðŸ† EL PODIO</h3>
+                        <h3 class="podium-title" id="podioTitleDisplay">🏆 EL PODIO</h3>
                         <div class="podium-card" style="min-width: 250px;">
-                            <h4>ðŸ¥‡ Top 3 en Ventas</h4>
+                            <h4>🥇 Top 3 en Ventas</h4>
                             <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
-                                <!-- DinÃ¡mico -->
+                                <!-- Dinámico -->
                             </div>
                         </div>
                         <div class="podium-card" style="min-width: 250px;">
-                            <h4>ðŸ’Ž Top 3 % Cierre</h4>
+                            <h4>💎 Top 3 % Cierre</h4>
                             <div id="podiumCierreList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
-                                <!-- DinÃ¡mico -->
+                                <!-- Dinámico -->
                             </div>
                         </div>
                     </div>
@@ -130,16 +130,16 @@
                 <!-- ========================================== -->
                 <div id="viewResultados" class="hidden">
                     <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
-                        <button class="filter-btn active" data-view="vendedores" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">ðŸ§‘â€ðŸ’¼ POR VENDEDORES</button>
-                        <button class="filter-btn" data-view="agencias" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">ðŸ¢ POR AGENCIAS</button>
+                        <button class="filter-btn active" data-view="vendedores" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">🧑‍💼 POR VENDEDORES</button>
+                        <button class="filter-btn" data-view="agencias" style="background: #374151; font-size: 0.9rem; padding: 0.6rem 1rem; color: white; border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">🏢 POR AGENCIAS</button>
                     </div>
 
                     <!-- TABLE HEADER & SEARCH -->
                     <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
                         <h2 id="resultsTitle" class="results-title" style="color: white; font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                            <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">âœï¸ Abrir Hoja Diaria</button>
-                            <input type="text" id="searchInput" class="search-bar" placeholder="ðŸ” Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: white;">
+                            <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">✏️ Abrir Hoja Diaria</button>
+                            <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: white;">
                         </div>
                     </div>
 
@@ -148,11 +148,11 @@
                         <table class="dash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
                             <thead>
                                 <tr style="background: rgba(255,255,255,0.05);">
-                                    <th id="colNameHeader" style="text-align: left; padding: 1rem;">ðŸ§‘â€ðŸ’¼ VENDEDOR</th>
+                                    <th id="colNameHeader" style="text-align: left; padding: 1rem;">🧑‍💼 VENDEDOR</th>
                                     <th style="padding: 1rem;">SHOTS</th>
                                     <th style="padding: 1rem;">VENTAS</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
-                                    <th style="color: #ef4444; padding: 1rem;">ARPÃ“N</th>
+                                    <th style="color: #ef4444; padding: 1rem;">ARPÓN</th>
                                     <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
                                 </tr>
                             </thead>
@@ -164,12 +164,12 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- VIEW 3: GESTIÃ“N DE VACACIONES              -->
+                <!-- VIEW 3: GESTIÓN DE VACACIONES              -->
                 <!-- ========================================== -->
                 <div id="viewVacaciones" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">ðŸ“… GestiÃ³n de Vacaciones</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">📅 Gestión de Vacaciones</h2>
                             <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Registro y control de periodos vacacionales.</p>
                         </div>
                         <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR VACACIONES</button>
@@ -191,7 +191,7 @@
                         </div>
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">ðŸ“… Calendario Anual <span id="vacationYearDisplay" style="color: var(--primary);">2026</span></h3>
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">📅 Calendario Anual <span id="vacationYearDisplay" style="color: var(--primary);">2026</span></h3>
                     
                     <!-- 12 Month Grid -->
                     <div class="year-grid" id="yearGrid">
@@ -211,7 +211,7 @@
     <!-- MODAL SOLICITAR VACACIONES -->
     <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 100000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 2rem;">
-            <h2 style="font-size: 1.5rem; color: white; margin-top: 0;">âœˆï¸ Solicitar Vacaciones</h2>
+            <h2 style="font-size: 1.5rem; color: white; margin-top: 0;">✈️ Solicitar Vacaciones</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem;">Tu Nombre:</label>
@@ -228,7 +228,7 @@
                     </div>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem;">Comentarios / RazÃ³n (Opcional):</label>
+                    <label style="color: #9ca3af; font-size: 0.9rem;">Comentarios / Razón (Opcional):</label>
                     <textarea id="vacReason" class="stat-input" rows="3" style="width: 100%; margin-top: 0.3rem; resize: none;"></textarea>
                 </div>
             </div>
@@ -239,6 +239,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=17"></script>
+    <script src="historico.js?v=19"></script>
 </body>
 </html>
