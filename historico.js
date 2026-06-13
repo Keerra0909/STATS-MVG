@@ -381,7 +381,6 @@ function renderDashboard() {
         <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
         <td style="color: #a78bfa; font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
     `;
-    dashTbody.appendChild(totalsTr);
 
     resultsArray.forEach(r => {
         const tr = document.createElement('tr');
@@ -396,6 +395,10 @@ function renderDashboard() {
         `;
         dashTbody.appendChild(tr);
     });
+
+    totalsTr.style.borderTop = '2px solid var(--primary)';
+    totalsTr.style.borderBottom = 'none';
+    dashTbody.appendChild(totalsTr);
 }
 
 // ==========================================
