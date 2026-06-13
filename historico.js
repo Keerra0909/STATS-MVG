@@ -371,12 +371,12 @@ function renderDashboard() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td class="col-name">${r.name}</td>
-            <td>${r.shots}</td>
-            <td>${r.ventas}</td>
-            <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
-            <td style="color: #ef4444;">${r.arpon > 0 ? r.arpon : '-'}</td>
-            <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
-            <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
+              <td>${r.shots}</td>
+              <td>${r.ventas}</td>
+              <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
+              <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
+              <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
+              <td style="color: #ef4444;">${r.arpon > 0 ? r.arpon : '-'}</td>
         `;
         dashTbody.appendChild(tr);
     });
