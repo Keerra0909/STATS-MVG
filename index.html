@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=139">
+    <link rel="stylesheet" href="style-crm.css?v=140">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -229,22 +229,40 @@
         </section>
 
         <!-- TABLA INFERIOR DE REPORTES -->
-        <div class="reports-section">
-            <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">🚩 HABITACIONES REPORTADAS</h3>
-            <table class="data-table" style="width: 50%; margin: 0 auto;">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>ROOM</th>
-                        <th>MOTIVO</th>
-                        <th>ACCIÓN</th>
-                    </tr>
-                </thead>
-                <tbody id="reportsTableBody">
-                    <!-- Llenado por JS -->
-                </tbody>
-            </table>
-        </div>
+                  <div class="reports-section" style="display: flex; gap: 2rem; justify-content: center; width: 100%; max-width: 1200px; margin: 0 auto; margin-top: 2rem;">
+              <div style="flex: 1;">
+                  <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#x1F4CB; NO CONTABLES</h3>
+                  <table class="data-table" style="width: 100%; margin: 0 auto;">
+                      <thead>
+                          <tr>
+                              <th>#</th>
+                              <th>ROOM</th>
+                              <th>MOTIVO</th>
+                              <th>ACCIÓN</th>
+                          </tr>
+                      </thead>
+                      <tbody id="reportsTableLeft">
+                          <!-- Llenado por JS -->
+                      </tbody>
+                  </table>
+              </div>
+              <div style="flex: 1;">
+                  <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#x23F0; REPORTES OP.</h3>
+                  <table class="data-table" style="width: 100%; margin: 0 auto;">
+                      <thead>
+                          <tr>
+                              <th>#</th>
+                              <th>ROOM</th>
+                              <th>MOTIVO</th>
+                              <th>ACCIÓN</th>
+                          </tr>
+                      </thead>
+                      <tbody id="reportsTableRight">
+                          <!-- Llenado por JS -->
+                      </tbody>
+                  </table>
+              </div>
+          </div>
 
     </main>
 
@@ -453,7 +471,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=139"></script>
-    <script src="app.js?v=139"></script>
+    <script src="auth.js?v=140"></script>
+    <script src="app.js?v=140"></script>
 </body>
 </html>
