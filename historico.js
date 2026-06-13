@@ -95,6 +95,15 @@ let viewFilter = 'vendedores';
 const _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
 let searchQuery = '';
 
+let currentUser = localStorage.getItem('powerline_user_name') || '';
+if (isVendedoresPage && !currentUser) {
+    let prompted = prompt('Por favor, ingresa tu nombre (tal como aparece en los reportes) para acceder a tu panel:');
+    if (prompted) {
+        currentUser = prompted.trim().toUpperCase();
+        localStorage.setItem('powerline_user_name', currentUser);
+    }
+}
+
 // State - Vacaciones
 let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
 
@@ -371,9 +380,9 @@ function renderDashboard() {
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
     totalsTr.innerHTML = `
-        <td class="col-name" style="color: white; font-weight: 800;">&#x1F4CA; TOTALES</td>
-        <td style="color: white; font-weight: 800;">${tShots}</td>
-        <td style="color: white; font-weight: 800;">${tVentas}</td>
+        <td class="col-name" style="color: var(--text-main); font-weight: 800;">&#x1F4CA; TOTALES</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tVentas}</td>
         <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
         <td style="color: #ef4444; font-weight: 800;">${tArpon}</td>
         <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
@@ -406,6 +415,13 @@ const btnSaveVacation = document.getElementById('btnSaveVacation');
 
 if (btnSolicitarVacaciones) {
     btnSolicitarVacaciones.addEventListener('click', () => {
+        if (isVendedoresPage && currentUser) {
+            const vacNameInput = document.getElementById('vacName');
+            if(vacNameInput) {
+                vacNameInput.value = currentUser;
+                vacNameInput.readOnly = true;
+            }
+        }
         vacationModal.style.display = 'flex';
     });
 }
@@ -472,6 +488,12 @@ function renderVacaciones() {
     Object.keys(vacacionesData).forEach(key => {
         const req = vacacionesData[key];
         req.id = key; // Attach ID for actions
+        
+        // Si estamos en Vendedores, ocultar las peticiones de los demás
+        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
+            return;
+        }
+
         const startDate = new Date(req.start + "T00:00:00");
         if (startDate.getFullYear() === currentYear) {
             const monthIndex = startDate.getMonth();
@@ -509,11 +531,24 @@ function renderVacaciones() {
                 const statusClass = r.status.toLowerCase(); // 'pendiente', 'aprobada', 'rechazada'
                 
                 let actionBtns = '';
-                if (r.status === 'PENDIENTE') {
+                if (!isVendedoresPage && r.status === 'PENDIENTE') {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Aprobar</button>
-                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Rechazar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Aprobar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Rechazar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">🗑️</button>
+                        </div>
+                    `;
+                } else if (!isVendedoresPage) {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem;">🗑️ Borrar Solicitud</button>
+                        </div>
+                    `;
+                } else if (isVendedoresPage && r.status === 'PENDIENTE') {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar Solicitud</button>
                         </div>
                     `;
                 }
@@ -547,6 +582,23 @@ function renderVacaciones() {
         yearGrid.appendChild(card);
     });
 }
+
+window.deleteVacation = function(id) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta solicitud permanentemente?')) {
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        db.ref('vacaciones/' + id).remove().then(() => {
+            delete vacacionesData[id];
+            renderVacaciones();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al eliminar: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
 
 // Function to update vacation status
 window.updateVacationStatus = function(id, newStatus) {
