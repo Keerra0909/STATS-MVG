@@ -333,19 +333,19 @@ function renderDashboard() {
     }
 
     if (podiumVentasList) {
-        let topVentas = resultsArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
+        let sortedArray = [...resultsArray].sort((a, b) => {
+            let salesA = a.ventas + a.arpon;
+            let salesB = b.ventas + b.arpon;
+            if (salesB !== salesA) return salesB - salesA;
+            return b.cierre - a.cierre; // Empate: mejor % de cierre
+        });
+        let topVentas = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
         renderPodium(podiumVentasList, topVentas, false);
     }
 
     if (podiumCierreList) {
-        let eligibleForCierre = resultsArray.filter(r => r.shots >= 3 && (r.ventas + r.arpon) > 0);
-        if (eligibleForCierre.length === 0) eligibleForCierre = resultsArray.filter(r => (r.ventas + r.arpon) > 0);
-        
-        if (eligibleForCierre.length > 0) {
-            eligibleForCierre.sort((a, b) => b.cierre - a.cierre);
-            let topCierre = eligibleForCierre.slice(0, 3);
-            renderPodium(podiumCierreList, topCierre, true);
-        } else {
+        // Obsolete, left for safety if the DOM still has it
+    } else {
             renderPodium(podiumCierreList, [], true);
         }
     }
@@ -645,6 +645,47 @@ function renderPodium(container, topArray, isCierre) {
         container.innerHTML = `<div style="text-align: center; color: #9ca3af; padding: 2rem 0; font-style: italic;">Sin datos para mostrar</div>`;
         return;
     }
+    
+    const p1 = topArray[0] || null;
+    const p2 = topArray[1] || null;
+    const p3 = topArray[2] || null;
+
+    const renderBar = (place, data, height, bg, color, textcolor, emoji) => {
+        if (!data) return `<div style="width: 30%;"></div>`;
+        const scoreVentas = (data.ventas + data.arpon) + ' Vts';
+        const scoreCierre = data.cierre.toFixed(1) + '%';
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; width: 32%; animation: slideUp 0.6s ease-out; position: relative;">
+                ${emoji ? `<div style="font-size: 1.5rem; margin-bottom: -5px; animation: bounce 2s infinite;">${emoji}</div>` : ''}
+                <span style="font-size: ${place===1?'1.1rem':'0.9rem'}; font-weight: 800; margin-bottom: 5px; text-align: center; color: ${textcolor}; text-shadow: 0 2px 4px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${data.name}</span>
+                <div style="background: ${bg}; width: 100%; height: ${height}px; border-radius: 8px 8px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 10px; font-size: ${place===1?'2rem':'1.5rem'}; font-weight: 900; color: ${color}; box-shadow: 0 -4px 15px rgba(0,0,0,0.3); position: relative; overflow: hidden;">
+                    ${place}
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%);"></div>
+                </div>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;">
+                    <span style="font-weight: 900; color: ${textcolor}; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 12px; font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.1);">${scoreVentas}</span>
+                    <span style="font-weight: bold; color: #cbd5e1; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 8px;">Cierre: ${scoreCierre}</span>
+                </div>
+            </div>
+        `;
+    };
+
+    const c1 = 'linear-gradient(to top, #b45309, #fbbf24)';
+    const c2 = 'linear-gradient(to top, #334155, #94a3b8)';
+    const c3 = 'linear-gradient(to top, #78350f, #b45309)';
+    
+    const tc1 = '#fcd34d';
+    const tc2 = '#cbd5e1';
+    const tc3 = '#d97706';
+
+    container.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: flex-end; height: 180px; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">
+            ${renderBar(2, p2, 80, c2, '#1e293b', tc2, '')}
+            ${renderBar(1, p1, 130, c1, '#fff', tc1, '&#x1F451;')}
+            ${renderBar(3, p3, 50, c3, '#fff', tc3, '')}
+        </div>
+    `;
+}
     
     const p1 = topArray[0] || null;
     const p2 = topArray[1] || null;
