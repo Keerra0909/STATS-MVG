@@ -538,13 +538,13 @@ function renderVacaciones() {
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
                             <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Aprobar</button>
                             <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Rechazar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">🗑️</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">Eliminar</button>
                         </div>
                     `;
                 } else if (!isVendedoresPage) {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem;">🗑️ Borrar Solicitud</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem;">Borrar Solicitud</button>
                         </div>
                     `;
                 } else if (isVendedoresPage && r.status === 'PENDIENTE') {
