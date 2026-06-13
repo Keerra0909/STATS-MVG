@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -367,10 +367,10 @@ function renderDashboard() {
         <td style="color: #ef4444; font-weight: 800;">${tArpon}</td>
     `;
 
-    resultsArray.forEach(r => {
+    resultsArray.forEach((r, index) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td class="col-name">${r.name}</td>
+            <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
               <td>${r.shots}</td>
               <td>${r.ventas}</td>
               <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
