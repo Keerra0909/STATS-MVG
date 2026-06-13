@@ -1206,3 +1206,8 @@ input[type=number] {
 .dash-table tbody tr:last-child {
     border-bottom: none;
 }
+
+/* Table Cell Spacing */
+.dash-table td {
+    padding: 0.8rem 1rem;
+}
