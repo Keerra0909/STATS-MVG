@@ -115,30 +115,25 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 datePicker.value = currentDate;
 showView('podio'); // Default view
 
-// Load Data
-// Safety timeout: if Firebase takes more than 8s, remove overlay anyway
-const loadingTimeout = setTimeout(() => {
-    if (loadingOverlay) loadingOverlay.style.display = 'none';
-    renderDashboard();
-    renderVacaciones();
-}, 8000);
+// Show UI immediately — no loading screen
+if (loadingOverlay) loadingOverlay.style.display = 'none';
+renderDashboard();
+renderVacaciones();
 
+// Load Firebase data silently in background, refresh UI when ready
 Promise.all([
     db.ref('historico').once('value'),
     db.ref('vacaciones').once('value')
 ]).then(([histSnap, vacSnap]) => {
-    clearTimeout(loadingTimeout);
-    if (histSnap.exists()) fullHistoryData = histSnap.val();
-    if (vacSnap.exists()) vacacionesData = vacSnap.val();
-    
-    loadingOverlay.style.display = 'none';
-    renderDashboard();
-    renderVacaciones();
+    let changed = false;
+    if (histSnap.exists()) { fullHistoryData = histSnap.val(); changed = true; }
+    if (vacSnap.exists()) { vacacionesData = vacSnap.val(); changed = true; }
+    if (changed) {
+        renderDashboard();
+        renderVacaciones();
+    }
 }).catch(err => {
-    clearTimeout(loadingTimeout);
-    console.error(err);
-    loadingOverlay.style.display = 'none';
-    renderDashboard();
+    console.error('Firebase load error:', err);
 });
 
 // Sidebar Filters Logic
