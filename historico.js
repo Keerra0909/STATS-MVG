@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -116,10 +116,18 @@ datePicker.value = currentDate;
 showView('podio'); // Default view
 
 // Load Data
+// Safety timeout: if Firebase takes more than 8s, remove overlay anyway
+const loadingTimeout = setTimeout(() => {
+    if (loadingOverlay) loadingOverlay.style.display = 'none';
+    renderDashboard();
+    renderVacaciones();
+}, 8000);
+
 Promise.all([
     db.ref('historico').once('value'),
     db.ref('vacaciones').once('value')
 ]).then(([histSnap, vacSnap]) => {
+    clearTimeout(loadingTimeout);
     if (histSnap.exists()) fullHistoryData = histSnap.val();
     if (vacSnap.exists()) vacacionesData = vacSnap.val();
     
@@ -127,9 +135,10 @@ Promise.all([
     renderDashboard();
     renderVacaciones();
 }).catch(err => {
+    clearTimeout(loadingTimeout);
     console.error(err);
-    alert("Error al cargar datos: " + err.message);
     loadingOverlay.style.display = 'none';
+    renderDashboard();
 });
 
 // Sidebar Filters Logic
