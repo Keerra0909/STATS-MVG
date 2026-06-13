@@ -405,12 +405,34 @@ function renderDashboard() {
 // VACATION MODULE LOGIC
 // ==========================================
 
+let editingVacationId = null;
 const btnSolicitarVacaciones = document.getElementById('btnSolicitarVacaciones');
 const vacationModal = document.getElementById('vacationModal');
 const btnSaveVacation = document.getElementById('btnSaveVacation');
 
+window.editVacation = function(id) {
+    const req = vacacionesData[id];
+    if (!req) return;
+    editingVacationId = id;
+    document.getElementById('vacName').value = req.name;
+    document.getElementById('vacStart').value = req.start;
+    document.getElementById('vacEnd').value = req.end;
+    document.getElementById('vacReason').value = req.reason || '';
+    if (document.getElementById('vacType')) {
+        document.getElementById('vacType').value = req.type || 'Días de descanso';
+    }
+    vacationModal.style.display = 'flex';
+};
+
 if (btnSolicitarVacaciones) {
     btnSolicitarVacaciones.addEventListener('click', () => {
+        editingVacationId = null;
+        document.getElementById('vacName').value = '';
+        document.getElementById('vacStart').value = '';
+        document.getElementById('vacEnd').value = '';
+        document.getElementById('vacReason').value = '';
+        if (document.getElementById('vacType')) document.getElementById('vacType').value = 'Días de descanso';
+        
         if (isVendedoresPage && currentUser) {
             const vacNameInput = document.getElementById('vacName');
             if(vacNameInput) {
@@ -532,21 +554,24 @@ function renderVacaciones() {
                 if (!isVendedoresPage && r.status === 'PENDIENTE') {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Aprobar</button>
-                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Rechazar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">Eliminar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
                         </div>
                     `;
                 } else if (!isVendedoresPage) {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem;">Borrar Solicitud</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                         </div>
                     `;
-                } else if (isVendedoresPage && r.status === 'PENDIENTE') {
+                } else {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar Solicitud</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                         </div>
                     `;
                 }
