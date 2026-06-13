@@ -1167,3 +1167,19 @@ input[type=number] {
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
 
+
+.month-card-body {
+    max-height: 250px;
+    overflow-y: auto;
+}
+.month-card-body::-webkit-scrollbar {
+    width: 6px;
+}
+.month-card-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.month-card-body::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 4px;
+}
+

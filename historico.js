@@ -572,11 +572,13 @@ function renderVacaciones() {
         const card = document.createElement('div');
         card.className = 'month-card';
         card.innerHTML = `
-            <div class="month-card-header">
-                <h3 class="month-card-title">${monthName}</h3>
+            <div class="month-card-header" style="cursor: pointer;" onclick="const b = this.nextElementSibling; b.style.display = b.style.display === 'none' ? 'flex' : 'none';">
+                <h3 class="month-card-title" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 0.8rem; color: #9ca3af;">&#x25BC;</span> ${monthName}
+                </h3>
                 <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
             </div>
-            <div class="month-card-body">
+            <div class="month-card-body" style="display: ${reqs.length > 0 ? 'flex' : 'none'};">
                 ${bodyHtml}
             </div>
         `;
