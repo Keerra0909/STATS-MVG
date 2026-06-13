@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=128">
+    <link rel="stylesheet" href="style-crm.css?v=129">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -88,8 +88,7 @@
                 <!-- ========================================== -->
                 <!-- COMMON FILTERS (LOBBYS & DATE)             -->
                 <!-- ========================================== -->
-                <div id="commonFilters" style="margin-bottom: 1.5rem;">
-                    <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; display: block; font-weight: bold;">Filtro de Zona</span>
+                <div id="commonFilters" style="margin-bottom: 2rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                         <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                             <button class="filter-btn active" data-lobby="ALL" style="background: var(--primary); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F310; TODOS</button>
@@ -114,15 +113,13 @@
                               </div>
                           </div>
                       </div>
-                <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0 0 2rem 0; width: 100%;">
-                  </div>
+                </div>
 
                   <!-- ========================================== -->
                   <!-- VIEW 2: RESULTADOS GENERALES (TABLA)       -->
                 <!-- ========================================== -->
                 <div id="viewResultados" class="hidden">
-                    <span style="font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; display: block; font-weight: bold;">Agrupar Tabla</span>
-                        <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
+                    <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
                         <button class="filter-btn active" data-view="vendedores" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F9D1;&#x200D;&#x1F4BC; POR VENDEDORES</button>
                         <button class="filter-btn" data-view="agencias" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F3E2; POR AGENCIAS</button>
                         <button class="filter-btn" data-view="lobbies" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F4CD; POR LOBBIES</button>
@@ -236,6 +233,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=128"></script>
+    <script src="historico.js?v=129"></script>
 </body>
 </html>
