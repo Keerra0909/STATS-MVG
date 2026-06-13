@@ -92,8 +92,7 @@ let fullHistoryData = {};
 let timeFilter = 'daily'; 
 let lobbyFilter = 'ALL';  
 let viewFilter = 'vendedores'; 
-let tempDate = new Date();
-let currentDate = tempDate.getFullYear() + '-' + String(tempDate.getMonth() + 1).padStart(2, '0') + '-' + String(tempDate.getDate()).padStart(2, '0');
+let currentDate = new Date().toISOString().split('T')[0]; 
 let searchQuery = '';
 
 // State - Vacaciones
@@ -115,25 +114,21 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 datePicker.value = currentDate;
 showView('podio'); // Default view
 
-// Show UI immediately — no loading screen
-if (loadingOverlay) loadingOverlay.style.display = 'none';
-renderDashboard();
-renderVacaciones();
-
-// Load Firebase data silently in background, refresh UI when ready
+// Load Data
 Promise.all([
     db.ref('historico').once('value'),
     db.ref('vacaciones').once('value')
 ]).then(([histSnap, vacSnap]) => {
-    let changed = false;
-    if (histSnap.exists()) { fullHistoryData = histSnap.val(); changed = true; }
-    if (vacSnap.exists()) { vacacionesData = vacSnap.val(); changed = true; }
-    if (changed) {
-        renderDashboard();
-        renderVacaciones();
-    }
+    if (histSnap.exists()) fullHistoryData = histSnap.val();
+    if (vacSnap.exists()) vacacionesData = vacSnap.val();
+    
+    loadingOverlay.style.display = 'none';
+    renderDashboard();
+    renderVacaciones();
 }).catch(err => {
-    console.error('Firebase load error:', err);
+    console.error(err);
+    alert("Error al cargar datos: " + err.message);
+    loadingOverlay.style.display = 'none';
 });
 
 // Sidebar Filters Logic
@@ -146,18 +141,9 @@ window.setTimeFilter = function(time, element) {
     element.classList.add('active');
     timeFilter = time;
     
-    if (time === 'daily') {
-        if (document.getElementById('btnExportReport')) document.getElementById('btnExportReport').classList.add('hidden');
-    } else {
-        if (document.getElementById('btnExportReport')) document.getElementById('btnExportReport').classList.remove('hidden');
-    }
-    
     if (timeFilter === 'monthly') {
         datePicker.type = 'month';
         datePicker.value = currentDate.substring(0, 7);
-    } else if (timeFilter === 'annually') {
-        datePicker.type = 'number';
-        datePicker.value = currentDate.substring(0, 4);
     } else {
         datePicker.type = 'date';
         datePicker.value = currentDate;
@@ -226,18 +212,6 @@ function getDatesInRange() {
         });
         return dates;
     } 
-    else if (timeFilter === 'annually') {
-        const prefix = currentDate.substring(0, 4); 
-        const dates = [];
-        Object.keys(fullHistoryData).forEach(lobby => {
-            Object.keys(fullHistoryData[lobby]).forEach(dateStr => {
-                if (dateStr.startsWith(prefix) && !dates.includes(dateStr)) {
-                    dates.push(dateStr);
-                }
-            });
-        });
-        return dates;
-    }
     else if (timeFilter === 'weekly') {
         const d = new Date(currentDate + "T00:00:00"); 
         const day = d.getDay() || 7; 
@@ -311,8 +285,7 @@ function renderDashboard() {
     let displayTitle = '';
     if (timeFilter === 'daily') displayTitle = `Resultados del ${currentDate}`;
     else if (timeFilter === 'monthly') displayTitle = `Resultados de ${currentDate.substring(0,7)}`;
-    else if (timeFilter === 'annually') displayTitle = `Resultados Anuales de ${currentDate.substring(0,4)}`;
-    else if (timeFilter === 'weekly') displayTitle = `Semana del ${validDates[0] || '?'} al ${validDates[validDates.length-1] || '?'}`;
+    else if (timeFilter === 'weekly') displayTitle = `Semana del ${validDates[0]} al ${validDates[6]}`;
     
     displayTitle += ` (${lobbyFilter})`;
     resultsTitle.textContent = displayTitle;
@@ -549,188 +522,3 @@ function renderVacaciones() {
         yearGrid.appendChild(card);
     });
 }
-// ==========================================
-// ADVANCED REPORT GENERATOR
-// ==========================================
-window.generateAdvancedReport = function() {
-    if (timeFilter === 'daily') return; // Diario doesn't need advanced report
-
-    const container = document.getElementById('advancedReportContainer');
-    container.innerHTML = '<h3 style="color: black;">Generando reporte, por favor espera...</h3>';
-    
-    // 1. Determine sub-periods based on timeFilter
-    let subPeriods = [];
-    let validDates = getDatesInRange();
-    
-    if (timeFilter === 'weekly') {
-        // Sub-periods are the 7 days of the week
-        validDates.forEach(date => {
-            subPeriods.push({ id: date, label: date.split('-').reverse().join('/') });
-        });
-    } else if (timeFilter === 'monthly') {
-        // Group by weeks
-        // Grouping logic: divide the dates of the month into weeks (e.g. week 1, week 2)
-        // A simple way: chunk the month into 7-day blocks, or just dynamically create weeks based on Monday-Sunday
-        let currentWeek = [];
-        validDates.forEach(date => {
-            const d = new Date(date + "T00:00:00");
-            currentWeek.push(date);
-            if (d.getDay() === 0 || date === validDates[validDates.length - 1]) { // Sunday or last day of month
-                const start = currentWeek[0].split('-')[2];
-                const end = currentWeek[currentWeek.length - 1].split('-')[2];
-                subPeriods.push({ id: \W_\_\\, label: \DEL \ AL \\, dates: [...currentWeek] });
-                currentWeek = [];
-            }
-        });
-    } else if (timeFilter === 'annually') {
-        // Group by months
-        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-        for (let i = 1; i <= 12; i++) {
-            const monthStr = String(i).padStart(2, '0');
-            const monthDates = validDates.filter(d => d.split('-')[1] === monthStr);
-            if (monthDates.length > 0) {
-                subPeriods.push({ id: \M_\\, label: months[i-1], dates: monthDates });
-            }
-        }
-    }
-
-    // 2. Aggregate Data per Vendor per Sub-Period
-    const lobbiesToSearch = lobbyFilter === 'ALL' ? Object.keys(fullHistoryData) : [lobbyFilter];
-    const vendorData = {}; // { vendorName: { subPeriodId: { shots, ventas }, totalShots, totalVentas } }
-
-    lobbiesToSearch.forEach(lobby => {
-        if (!fullHistoryData[lobby]) return;
-        
-        validDates.forEach(date => {
-            if (!fullHistoryData[lobby][date]) return;
-            const rows = fullHistoryData[lobby][date];
-            if (!Array.isArray(rows)) return;
-
-            // Find which subPeriod this date belongs to
-            let subId = date;
-            if (timeFilter === 'monthly') {
-                const sp = subPeriods.find(s => s.dates.includes(date));
-                if (sp) subId = sp.id;
-            } else if (timeFilter === 'annually') {
-                const sp = subPeriods.find(s => s.dates.includes(date));
-                if (sp) subId = sp.id;
-            }
-
-            rows.forEach(row => {
-                if (row.isSummary) return;
-                const name = row.vendedor.toUpperCase();
-                if (!vendorData[name]) vendorData[name] = { totalShots: 0, totalVentas: 0 };
-                if (!vendorData[name][subId]) vendorData[name][subId] = { shots: 0, ventas: 0 };
-                
-                vendorData[name][subId].shots += (parseInt(row.shots) || 0);
-                vendorData[name][subId].ventas += (parseInt(row.ventas) || 0);
-                vendorData[name].totalShots += (parseInt(row.shots) || 0);
-                vendorData[name].totalVentas += (parseInt(row.ventas) || 0);
-            });
-        });
-    });
-
-    // 3. Sort vendors (e.g. by Total Ventas descending)
-    const sortedVendors = Object.keys(vendorData).sort((a, b) => vendorData[b].totalVentas - vendorData[a].totalVentas);
-
-    // 4. Build HTML Table
-    let tableHtml = \<table style="border-collapse: collapse; width: max-content; font-family: Arial, sans-serif; font-size: 12px; border: 2px solid black;">\;
-    
-    // Header Row 1 (Sub-periods)
-    tableHtml += \<tr style="background-color: #0070c0; color: white; text-align: center; font-weight: bold;">\;
-    tableHtml += \<th rowspan="2" style="border: 1px solid black; padding: 8px; min-width: 150px;">\</th>\;
-    
-    subPeriods.forEach(sp => {
-        tableHtml += \<th colspan="2" style="border: 1px solid black; padding: 8px;">\</th>\;
-    });
-    tableHtml += \<th rowspan="2" style="border: 1px solid black; padding: 8px;">SHOTS</th>\;
-    tableHtml += \<th rowspan="2" style="border: 1px solid black; padding: 8px;">VENTAS</th>\;
-    tableHtml += \<th rowspan="2" style="border: 1px solid black; padding: 8px;">% CIERRE</th>\;
-    tableHtml += \</tr>\;
-
-    // Header Row 2 (Shots / Ventas)
-    tableHtml += \<tr style="background-color: #00b0f0; color: white; text-align: center; font-weight: bold;">\;
-    subPeriods.forEach(sp => {
-        tableHtml += \<th style="border: 1px solid black; padding: 4px 8px;">SHOTS</th>\;
-        tableHtml += \<th style="border: 1px solid black; padding: 4px 8px;">VENTAS</th>\;
-    });
-    tableHtml += \</tr>\;
-
-    // Data Rows
-    let grandTotalShots = 0;
-    let grandTotalVentas = 0;
-    let subTotals = {};
-    subPeriods.forEach(sp => subTotals[sp.id] = { shots: 0, ventas: 0 });
-
-    sortedVendors.forEach((v, index) => {
-        const d = vendorData[v];
-        const rowBg = index % 2 === 0 ? '#eaebf2' : '#d4d5e3';
-        
-        tableHtml += \<tr style="background-color: \; text-align: center;">\;
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px; text-align: left; font-weight: bold;">\</td>\;
-        
-        subPeriods.forEach(sp => {
-            const spData = d[sp.id] || { shots: 0, ventas: 0 };
-            tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-            tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-            
-            subTotals[sp.id].shots += spData.shots;
-            subTotals[sp.id].ventas += spData.ventas;
-        });
-
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px; font-weight: bold;">\</td>\;
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px; font-weight: bold;">\</td>\;
-        
-        const pct = d.totalShots > 0 ? ((d.totalVentas / d.totalShots) * 100).toFixed(2) + '%' : '0.00%';
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px; font-weight: bold;">\</td>\;
-        tableHtml += \</tr>\;
-        
-        grandTotalShots += d.totalShots;
-        grandTotalVentas += d.totalVentas;
-    });
-
-    // Totals Row
-    tableHtml += \<tr style="background-color: white; text-align: center; font-weight: bold;">\;
-    tableHtml += \<td style="border: 1px solid black; padding: 4px 8px; text-align: left;">TOTALES</td>\;
-    subPeriods.forEach(sp => {
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-        tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-    });
-    tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-    tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-    
-    const grandPct = grandTotalShots > 0 ? ((grandTotalVentas / grandTotalShots) * 100).toFixed(2) + '%' : '0.00%';
-    tableHtml += \<td style="border: 1px solid black; padding: 4px 8px;">\</td>\;
-    tableHtml += \</tr>\;
-    
-    tableHtml += \</table>\;
-    
-    // Header Info
-    const reportTitle = \<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-family: Arial;">
-        <div>
-            <h2 style="margin: 0; color: #0070c0;">POWERLINE MVG</h2>
-            <h3 style="margin: 5px 0 0 0; color: #333;">Reporte \ - \</h3>
-        </div>
-        <div style="text-align: right;">
-            <p style="margin: 0; font-weight: bold; font-size: 24px;">\</p>
-            <p style="margin: 0; color: #666;">Ventas Totales</p>
-        </div>
-    </div>\;
-
-    container.innerHTML = \<div style="background: white; padding: 30px; border-radius: 8px; display: inline-block;">\\</div>\;
-
-    // 5. Render to Canvas
-    setTimeout(() => {
-        html2canvas(container.children[0], { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = \Reporte_\_\.png\;
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-            container.innerHTML = ''; // Cleanup
-        }).catch(err => {
-            console.error("Error generating report:", err);
-            alert("Hubo un error al generar el reporte.");
-            container.innerHTML = '';
-        });
-    }, 500);
-};
