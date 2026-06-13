@@ -672,7 +672,7 @@ function initTables() {
                             <option value="">-</option>
                             ${Array.from({length: 19}, (_, k) => `<option value="${k}" ${mainData[i].arponVentas === k ? 'selected' : ''}>${k}</option>`).join('')}
                         </select>
-                        <button class="btn-cancel-arpon" title="Cancelar Arpón">×</button>
+                        
                         <div class="entered-by-label-arpon" style="font-size:0.6rem; color:#9ca3af; text-align:center; height:10px; width:100%;">
                             ${mainData[i].arponEnteredBy ? `(por ${mainData[i].arponEnteredBy})` : ''}
                         </div>
@@ -800,10 +800,28 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.select-arpon-ventas').forEach(select => {
+        document.querySelectorAll('.select-arpon-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].arponVentas = e.target.value === "" ? 0 : parseInt(e.target.value);
+            const val = e.target.value;
+            
+            if (val === "") {
+                const cell = e.target.closest('.arpon-cell');
+                const inputsContainer = cell.querySelector('.arpon-inputs');
+                const arponBtn = cell.querySelector('.btn-arpon');
+                const nameInput = inputsContainer.querySelector('.input-arpon');
+                
+                inputsContainer.classList.add('hidden');
+                arponBtn.classList.remove('hidden');
+                
+                nameInput.value = '';
+                e.target.value = '';
+                
+                mainData[idx].arpon = '';
+                mainData[idx].arponVentas = 0;
+            } else {
+                mainData[idx].arponVentas = parseInt(val);
+            }
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -854,7 +872,7 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.input-arpon').forEach(select => {
+        document.querySelectorAll('.input-arpon').forEach(select => {
         let previousValue = select.value;
         select.addEventListener('change', (e) => {
             const idx = e.target.closest('.arpon-inputs').getAttribute('data-index');
@@ -864,6 +882,20 @@ function initTables() {
                 e.target.value = previousValue;
                 openUserPickerModal(idx, 'arpon');
                 return;
+            } else if (val === "") {
+                const cell = e.target.closest('.arpon-cell');
+                const inputsContainer = cell.querySelector('.arpon-inputs');
+                const arponBtn = cell.querySelector('.btn-arpon');
+                const selectVentas = inputsContainer.querySelector('.select-arpon-ventas');
+                
+                inputsContainer.classList.add('hidden');
+                arponBtn.classList.remove('hidden');
+                
+                e.target.value = '';
+                if (selectVentas) selectVentas.value = '';
+                
+                mainData[idx].arpon = '';
+                mainData[idx].arponVentas = 0;
             } else {
                 mainData[idx].arpon = val;
                 trackEnteredBy(idx, 'arpon');
@@ -877,32 +909,12 @@ function initTables() {
                 }
             }
             
-            previousValue = mainData[idx].arpon;
             saveRowToFirebase(idx);
             calculateAll();
         });
     });
 
-    document.querySelectorAll('.btn-cancel-arpon').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const cell = e.target.closest('.arpon-cell');
-            const inputsContainer = cell.querySelector('.arpon-inputs');
-            const arponBtn = cell.querySelector('.btn-arpon');
-            const nameInput = inputsContainer.querySelector('.input-arpon');
-            const idx = inputsContainer.getAttribute('data-index');
-            
-            inputsContainer.classList.add('hidden');
-            arponBtn.classList.remove('hidden');
-            
-            nameInput.value = '';
-            inputsContainer.querySelector('.select-arpon-ventas').value = "";
-            
-            mainData[idx].arpon = '';
-            mainData[idx].arponVentas = 0;
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
+    
 
     document.querySelectorAll('.btn-lock').forEach(btn => {
         btn.addEventListener('click', (e) => {
