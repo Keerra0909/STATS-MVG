@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,17 +7,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-crm.css?v=1">
-    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <!-- Firebase JS SDK (v8) para mÃ¡xima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="html2canvas.min.js"></script>
 </head>
 <body>
-    <!-- MODAL DE AUTENTICACIÓN -->
+    <!-- MODAL DE AUTENTICACIÃ“N -->
     <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
             <div style="display: flex; border-bottom: 1px solid #374151;">
-                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
+                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar SesiÃ³n</button>
                 <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: #9ca3af; font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
             </div>
             
@@ -31,7 +31,7 @@
                         <input type="text" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
-                    <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
+                    <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">NÃºmero de empleado no registrado.</p>
                 </form>
 
                 <!-- REGISTER FORM -->
@@ -45,20 +45,20 @@
                         <input type="text" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
-                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
+                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya estÃ¡ registrado.</p>
                 </form>
             </div>
         </div>
     </div>
-    <!-- MODAL DE SELECCIÓN DE PANEL -->
+    <!-- MODAL DE SELECCIÃ“N DE PANEL -->
     <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: #1f2937; border: 1px solid #374151; border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2rem; text-align: center;">
-            <h2 style="font-size: 1.8rem; color: white; margin-bottom: 0.5rem; margin-top: 0;">📂 Selecciona un Panel</h2>
-            <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
+            <h2 style="font-size: 1.8rem; color: white; margin-bottom: 0.5rem; margin-top: 0;">ðŸ“‚ Selecciona un Panel</h2>
+            <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Elige la secciÃ³n a la que deseas ingresar.</p>
             
             <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <button id="btnSelectSupervisores" class="btn btn-primary" style="padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">📊 Panel de Supervisores</button>
-                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">🧑‍💼 Panel de Vendedores</button>
+                <button id="btnSelectSupervisores" class="btn btn-primary" style="padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">ðŸ“Š Panel de Supervisores</button>
+                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">ðŸ§‘â€ðŸ’¼ Panel de Vendedores</button>
             </div>
             
             <div style="margin-top: 2rem;">
@@ -70,18 +70,18 @@
     <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
     <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: #1f2937; border: 1px solid #374151; border-radius: 12px;">
-            <h2 style="font-size: 2rem; color: white; margin-bottom: 0.5rem;">¿En qué lobby vas a operar hoy?</h2>
-            <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
+            <h2 style="font-size: 2rem; color: white; margin-bottom: 0.5rem;">Â¿En quÃ© lobby vas a operar hoy?</h2>
+            <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locaciÃ³n para desbloquear el sistema.</p>
             
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY NIZUC</button>
-                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY SUNRISE</button>
-                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">📍 LOBBY THE GRAND</button>
+                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ LOBBY NIZUC</button>
+                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ LOBBY SUNRISE</button>
+                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">ðŸ“ LOBBY THE GRAND</button>
             </div>
             
             <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
                 <button id="btnCancelLobby" class="btn btn-secondary" style="display: none; padding: 1rem; border-color: #4b5563; color: white;">Cancelar</button>
-                <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: white;">📂 Ir a Paneles</button>
+                <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: white;">ðŸ“‚ Ir a Paneles</button>
             </div>
         </div>
     </div>
@@ -91,39 +91,39 @@
             <h1>MOON VACATION GETAWAY</h1>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
                 <button id="lobbyBadge" class="btn" style="display: none; font-size: 1rem; padding: 0.5rem 1rem; border: 2px solid rgba(255,255,255,0.2); color: white; align-items: center; gap: 0.5rem; transition: 0.2s;" onmouseover="this.style.borderColor='white'" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)'">
-                    <span>📍 LOBBY</span>
+                    <span>ðŸ“ LOBBY</span>
                     <span style="font-size: 0.8rem; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;">Cambiar</span>
                 </button>
-                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexión con el servidor" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; color: #fff;">
+                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexiÃ³n con el servidor" style="display: none; align-items: center; gap: 0.5rem; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; color: #fff;">
                     <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></span> 
                     <span class="status-text">Offline</span>
                 </div>
             </div>
             <span id="currentDateDisplay" style="color: #9ca3af; font-size: 1.1rem; font-weight: 500; border-left: 2px solid #374151; padding-left: 1.5rem;"></span>
         </div>
-            <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">☀️</button>
-            <button id="btnSettings" class="btn btn-secondary" title="Configuración" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">⚙️</button>
-            <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444;">🚪 Cerrar Sesión</button>
-            <button id="btnAdminPanel" class="btn btn-secondary">📂 Paneles</button>
+            <button id="themeToggleBtn" class="btn btn-secondary" title="Alternar Modo Oscuro/Claro" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">â˜€ï¸</button>
+            <button id="btnSettings" class="btn btn-secondary" title="ConfiguraciÃ³n" style="font-size: 1.2rem; padding: 0.2rem 0.6rem; border-radius: 50%;">âš™ï¸</button>
+            <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444;">ðŸšª Cerrar SesiÃ³n</button>
+            <button id="btnAdminPanel" class="btn btn-secondary">ðŸ“‚ Paneles</button>
             <button id="btnGuardarProgreso" class="btn btn-primary">Guardar Progreso</button>
             <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="display: none; padding: 0.5rem; border-radius: 6px; border: 1px solid #374151; text-align: center; width: 120px; font-weight: bold;">
-            <button id="btnNewDay" class="btn btn-danger">Finalizar Día</button>
+            <button id="btnNewDay" class="btn btn-danger">Finalizar DÃ­a</button>
         </div>
     </header>
     <main class="dashboard">
         
-        <!-- BARRA DE ACCIÓN SUPERIOR -->
+        <!-- BARRA DE ACCIÃ“N SUPERIOR -->
         <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between;">
             <div style="display:flex; align-items:center; gap: 1.5rem; flex-grow: 1;">
                 <h1 style="color: white; font-size: 1.5rem; margin: 0; white-space: nowrap;">POWERLINE MVG</h1>
                 <div style="display:flex; align-items:center; gap: 0.5rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:0.3rem 0.6rem; border-radius:6px; flex-grow: 1; max-width: 1000px;">
-                    <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap;">💡 QUOTE OF THE DAY:</span>
-                    <input type="text" id="inputQuote" placeholder="ESCRIBE AQUÍ LA FRASE DEL DÍA..." style="background:transparent; border:none; color:#fbbf24; font-size:1.15rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+                    <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap;">ðŸ’¡ QUOTE OF THE DAY:</span>
+                    <input type="text" id="inputQuote" placeholder="ESCRIBE AQUÃ LA FRASE DEL DÃA..." style="background:transparent; border:none; color:#fbbf24; font-size:1.15rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
                 </div>
             </div>
             <div class="action-buttons" style="margin-left: 1rem;">
-                <button id="btnOpenLinkModal" class="btn-action btn-link">🔗 Agregar Venta Link</button>
-                <button id="btnOpenReportModal" class="btn-action btn-report">🚩 Reportar Habitación</button>
+                <button id="btnOpenLinkModal" class="btn-action btn-link">ðŸ”— Agregar Venta Link</button>
+                <button id="btnOpenReportModal" class="btn-action btn-report">ðŸš© Reportar HabitaciÃ³n</button>
             </div>
         </div>
 
@@ -141,8 +141,8 @@
                             <th>ROOM</th>
                             <th>AGENCY</th>
                             <th>VTS</th>
-                            <th>ARPÓN</th>
-                            <th>🔒</th>
+                            <th>ARPÃ“N</th>
+                            <th>ðŸ”’</th>
                         </tr>
                     </thead>
                     <tbody id="mainTableBody">
@@ -150,11 +150,11 @@
                     </tbody>
                 </table>
                 <div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
-                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">➕ Agregar Fila Manual</button>
+                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">âž• Agregar Fila Manual</button>
                 </div>
             </div>
 
-            <!-- ESTADISTICAS (Movido aquí) -->
+            <!-- ESTADISTICAS (Movido aquÃ­) -->
             <div class="stats-card horizontal-stats">
                 <div class="stat-item">
                     <span class="stat-label">PAREJAS AFECTAS</span>
@@ -181,7 +181,7 @@
 
         <!-- LADO DERECHO -->
         <section class="side-tables-container">
-            <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+            <!-- TABLA SUPERIOR DERECHA (MÃ¡s larga) -->
             <div class="card-wrapper">
                 <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
                 <div class="top-right-table-container">
@@ -215,7 +215,7 @@
                                 <th>SHOTS</th>
                                 <th>VENTAS</th>
                                 <th>ADS</th>
-                                <th>ARPÓN</th>
+                                <th>ARPÃ“N</th>
                             </tr>
                         </thead>
                         <tbody id="lobbyTableBody">
@@ -228,14 +228,14 @@
 
         <!-- TABLA INFERIOR DE REPORTES -->
         <div class="reports-section">
-            <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">🚩 HABITACIONES REPORTADAS</h3>
+            <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">ðŸš© HABITACIONES REPORTADAS</h3>
             <table class="data-table" style="width: 50%; margin: 0 auto;">
                 <thead>
                     <tr>
                         <th>#</th>
                         <th>ROOM</th>
                         <th>MOTIVO</th>
-                        <th>ACCIÓN</th>
+                        <th>ACCIÃ“N</th>
                     </tr>
                 </thead>
                 <tbody id="reportsTableBody">
@@ -249,7 +249,7 @@
     <!-- MODALES -->
     <div id="linkModal" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 style="color:var(--primary); margin-top:0;">🔗 Agregar Venta Link</h3>
+            <h3 style="color:var(--primary); margin-top:0;">ðŸ”— Agregar Venta Link</h3>
             <div class="modal-body">
                 <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
                     <option value="">-- Selecciona vendedor --</option>
@@ -295,13 +295,13 @@
 
     <div id="reportModal" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 style="color:#ef4444; margin-top:0;">🚩 Reportar Habitación</h3>
+            <h3 style="color:#ef4444; margin-top:0;">ðŸš© Reportar HabitaciÃ³n</h3>
             <div class="modal-body">
-                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de HabitaciÃ³n..." style="width:100%; margin-bottom:1rem;">
                 <select id="selectReportReason" class="stat-input" style="width:100%;">
                     <option value="">Selecciona el motivo...</option>
                     <option value="COLGADOS">COLGADOS</option>
-                    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+                    <option value="EARLIES DE MAÃ‘ANA">EARLIES DE MAÃ‘ANA</option>
                     <option value="EARLIES HOY">EARLIES HOY</option>
                     <option value="LATE CHECKOUT">LATE CHECKOUT</option>
                     <optgroup label="NO CONTABLES">
@@ -323,8 +323,8 @@
     <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
     <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
         <div class="modal-content" style="max-width:300px;">
-            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;">👥 Seleccionar Vendedor</h3>
-            <p id="userPickerLoading" style="color:#9ca3af;text-align:center;display:none;">Cargando... ⏳</p>
+            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;">ðŸ‘¥ Seleccionar Vendedor</h3>
+            <p id="userPickerLoading" style="color:#9ca3af;text-align:center;display:none;">Cargando... â³</p>
             <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
             <div class="modal-footer" style="margin-top:1rem;">
                 <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
@@ -332,14 +332,14 @@
         </div>
     </div>
 
-    <!-- MODAL DE ADMINISTRACIÓN DE NOMBRES -->
+    <!-- MODAL DE ADMINISTRACIÃ“N DE NOMBRES -->
     <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
         <div class="modal-content" style="max-width: 400px; padding: 2rem;">
-            <h3 style="color:var(--primary); margin-top:0;">✏️ Administrar Nombres</h3>
+            <h3 style="color:var(--primary); margin-top:0;">âœï¸ Administrar Nombres</h3>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
                 <!-- Editar mi nombre -->
                 <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
-                    <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
+                    <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (TÃº)</label>
                     <div style="display: flex; gap: 0.5rem;">
                         <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
                         <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
@@ -355,16 +355,16 @@
     <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
     <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: #1f2937; border: 1px solid #374151;">
-            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">📸 ¡Tu Hoja está Lista!</h2>
-            <p style="color: #9ca3af; margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
+            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">ðŸ“¸ Â¡Tu Hoja estÃ¡ Lista!</h2>
+            <p style="color: #9ca3af; margin-bottom: 1.5rem;">Hemos rellenado mÃ¡gicamente el formato Moon Vacation Getaway. DescÃ¡rgalo y envÃ­alo por tu grupo de WhatsApp.</p>
             
             <!-- Vista Previa de la Imagen Generada -->
             <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 400px; object-fit: contain; border: 2px solid white; margin-bottom: 1.5rem; display: none;">
-            <div id="loadingCapture" style="color: white; font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... 📸</div>
+            <div id="loadingCapture" style="color: white; font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografÃ­a... ðŸ“¸</div>
             
             <div style="display: flex; gap: 1rem; justify-content: center;">
-                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">📥</span> Descargar Foto (PNG)</button>
-                <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">ðŸ“¥</span> Descargar Foto (PNG)</button>
+                <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo DÃ­a</button>
                 <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
             </div>
         </div>
@@ -397,13 +397,13 @@
 
                 <!-- REPORTADAS -->
                 <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151;">
-                    <h3 style="color: #ef4444; margin-top: 0; text-align: center; font-size: 1.3rem;">🚩 HABITACIONES REPORTADAS</h3>
+                    <h3 style="color: #ef4444; margin-top: 0; text-align: center; font-size: 1.3rem;">ðŸš© HABITACIONES REPORTADAS</h3>
                     <div id="export-reportadas"></div>
                 </div>
             </div>
             
             <div style="text-align: center; margin-top: 2rem; color: #6b7280; font-size: 0.9rem;">
-                Generado automáticamente por Powerline MVG
+                Generado automÃ¡ticamente por Powerline MVG
             </div>
         </div>
     </div>
@@ -430,13 +430,13 @@
             
             h.innerHTML = `
                 <div style="display:flex; align-items:center; gap: 10px;">
-                    <span>🛑 ESTÁS EN MODO HISTÓRICO - EDITANDO FECHA: </span>
+                    <span>ðŸ›‘ ESTÃS EN MODO HISTÃ“RICO - EDITANDO FECHA: </span>
                     <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
                     <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
                 </div>
                 <div style="display:flex; gap: 10px;">
-                    <button onclick="window.location.href='historico.html'" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">🔙 Volver al Dashboard</button>
-                    <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">💾 Guardar Cambios del Histórico</button>
+                    <button onclick="window.location.href='historico.html'" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">ðŸ”™ Volver al Dashboard</button>
+                    <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">ðŸ’¾ Guardar Cambios del HistÃ³rico</button>
                 </div>
             `;
             document.body.prepend(h);
@@ -444,7 +444,7 @@
             // Bind top save button to existing save logic, but add confirmation
             setTimeout(() => {
                 document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                    if(confirm('¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+                    if(confirm('Â¿EstÃ¡s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histÃ³rica?')) {
                         document.getElementById('btnGuardarProgreso').click();
                     }
                 });

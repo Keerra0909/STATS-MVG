@@ -92,7 +92,8 @@ let fullHistoryData = {};
 let timeFilter = 'daily'; 
 let lobbyFilter = 'ALL';  
 let viewFilter = 'vendedores'; 
-let currentDate = new Date().toISOString().split('T')[0]; 
+let tempDate = new Date();
+let currentDate = tempDate.getFullYear() + '-' + String(tempDate.getMonth() + 1).padStart(2, '0') + '-' + String(tempDate.getDate()).padStart(2, '0');
 let searchQuery = '';
 
 // State - Vacaciones
