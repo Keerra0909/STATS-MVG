@@ -358,7 +358,7 @@ function renderDashboard() {
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
     totalsTr.innerHTML = `
-        <td class="col-name" style="color: var(--text-main); font-weight: 800;">&#x1F4CA; TOTALES</td>
+        <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tVentas}</td>
         <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
