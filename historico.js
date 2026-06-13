@@ -471,6 +471,7 @@ function renderVacaciones() {
 
     Object.keys(vacacionesData).forEach(key => {
         const req = vacacionesData[key];
+        req.id = key; // Attach ID for actions
         const startDate = new Date(req.start + "T00:00:00");
         if (startDate.getFullYear() === currentYear) {
             const monthIndex = startDate.getMonth();
@@ -507,6 +508,16 @@ function renderVacaciones() {
                 const endStr = r.end.split('-')[2] + '/' + r.end.split('-')[1];
                 const statusClass = r.status.toLowerCase(); // 'pendiente', 'aprobada', 'rechazada'
                 
+                let actionBtns = '';
+                if (r.status === 'PENDIENTE') {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Aprobar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Rechazar</button>
+                        </div>
+                    `;
+                }
+                
                 bodyHtml += `
                     <div class="vacation-request ${statusClass}">
                         <div class="vr-header">
@@ -514,8 +525,9 @@ function renderVacaciones() {
                             <span class="vr-status ${statusClass}">${r.status}</span>
                         </div>
                         <div class="vr-dates">
-                            📅 ${startStr} - ${endStr}
+                            &#x1F4C5; ${startStr} - ${endStr}
                         </div>
+                        ${actionBtns}
                     </div>
                 `;
             });
@@ -535,3 +547,21 @@ function renderVacaciones() {
         yearGrid.appendChild(card);
     });
 }
+
+// Function to update vacation status
+window.updateVacationStatus = function(id, newStatus) {
+    if (confirm(`¿Estás seguro de marcar esta solicitud como ${newStatus}?`)) {
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        db.ref('vacaciones/' + id).update({ status: newStatus }).then(() => {
+            vacacionesData[id].status = newStatus;
+            renderVacaciones();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al actualizar el estado: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
