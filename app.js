@@ -286,9 +286,9 @@ function _attachFirebaseListeners() {
         db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
             if (!snap.exists()) return;
             const s = snap.val();
-            if (s.noContables !== undefined && document.activeElement !== inputNoContables) {
+            if (s.noContables !== undefined) {
                 noContables = s.noContables;
-                if (inputNoContables) inputNoContables.value = noContables || '';
+                
             }
             if (s.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
                 parejasAfectasManual = s.parejasAfectasManual;
@@ -304,7 +304,9 @@ function _attachFirebaseListeners() {
         });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/reports').on('value', (snap) => {
-            reportsData = snap.val() || [];
+                        let arr = snap.val() || [];
+            if (!Array.isArray(arr)) arr = Object.values(arr);
+            reportsData = arr.filter(r => r !== null && r !== undefined);
             renderReports();
             calculateAll();
         });
@@ -1160,7 +1162,7 @@ function calculateAll() {
 
     // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
     const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
-    noContables = reportsData.filter(r => !contables.includes(r.reason)).length;
+    noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
     renderTopRightTable(topRRows);
@@ -1389,7 +1391,8 @@ function renderReports() {
         const groups = {};
     [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
 
-    reportsData.forEach((rep, idx) => {
+        reportsData.forEach((rep, idx) => {
+        if (!rep) return;
         if (rep.reason && rep.reason.startsWith('EARLIES DE MA')) {
             rep.reason = 'EARLIES DE MAÑANA';
         }
