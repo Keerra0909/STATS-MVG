@@ -98,15 +98,23 @@
         <!-- PODIUM -->
         <div class="podium-section">
             <h3 class="podium-title">🏆 EL PODIO</h3>
-            <div class="podium-card">
-                <h4>🥇 Estrella en Ventas</h4>
-                <p id="podiumVentasName" class="winner-name">---</p>
-                <p id="podiumVentasScore" class="winner-score">---</p>
+            <div class="podium-card" style="min-width: 250px;">
+                <h4>🥇 Top 3 en Ventas</h4>
+                <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
+                        <span class="winner-name" style="font-size:1.1rem;">1. ---</span>
+                        <span class="winner-score" style="font-size:1.1rem;">---</span>
+                    </div>
+                </div>
             </div>
-            <div class="podium-card">
-                <h4>💎 Mejor % Cierre</h4>
-                <p id="podiumCierreName" class="winner-name" style="color: #8b5cf6;">---</p>
-                <p id="podiumCierreScore" class="winner-score">---</p>
+            <div class="podium-card" style="min-width: 250px;">
+                <h4>💎 Top 3 % Cierre</h4>
+                <div id="podiumCierreList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
+                        <span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">1. ---</span>
+                        <span class="winner-score" style="font-size:1.1rem;">---</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -134,7 +142,10 @@
         <!-- TABLE HEADER & SEARCH -->
         <div class="results-header">
             <h2 id="resultsTitle" class="results-title">Resultados Generales</h2>
-            <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Buscar un nombre en específico...">
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">✏️ Abrir Hoja Diaria (Editable)</button>
+                <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Buscar un nombre en específico..." style="margin-left: 0;">
+            </div>
         </div>
 
         <!-- DATA TABLE -->

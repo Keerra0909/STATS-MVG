@@ -53,10 +53,17 @@ const dashTbody = document.getElementById('dashTbody');
 const colNameHeader = document.getElementById('colNameHeader');
 const loadingOverlay = document.getElementById('loadingOverlay');
 
-const podiumVentasName = document.getElementById('podiumVentasName');
-const podiumVentasScore = document.getElementById('podiumVentasScore');
-const podiumCierreName = document.getElementById('podiumCierreName');
-const podiumCierreScore = document.getElementById('podiumCierreScore');
+const podiumVentasList = document.getElementById('podiumVentasList');
+const podiumCierreList = document.getElementById('podiumCierreList');
+const btnEditDailySheet = document.getElementById('btnEditDailySheet');
+
+if (btnEditDailySheet) {
+    btnEditDailySheet.addEventListener('click', () => {
+        if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
+        localStorage.setItem('powerline_current_lobby', lobbyFilter);
+        window.location.href = `index.html?date=${currentDate}`;
+    });
+}
 
 // Initialize State
 datePicker.value = currentDate;
@@ -259,28 +266,47 @@ function renderDashboard() {
         return b.cierre - a.cierre;
     });
 
-    // Calculate Podium
-    // Best Sales
-    if (resultsArray.length > 0 && (resultsArray[0].ventas + resultsArray[0].arpon) > 0) {
-        podiumVentasName.textContent = resultsArray[0].name;
-        podiumVentasScore.textContent = `${resultsArray[0].ventas + resultsArray[0].arpon} Cierres`;
-    } else {
-        podiumVentasName.textContent = '---';
-        podiumVentasScore.textContent = '---';
+    // btnEditDailySheet visibility
+    if (btnEditDailySheet) {
+        if (timeFilter === 'daily' && lobbyFilter !== 'ALL') {
+            btnEditDailySheet.style.display = 'block';
+        } else {
+            btnEditDailySheet.style.display = 'none';
+        }
     }
 
-    // Best Cierre (Requires at least 1 sale to qualify, to prevent 0/0 = 0% or 1/1 = 100% noise)
-    // Let's require at least 3 shots to qualify for best cierre if possible, otherwise anyone with >0 sales.
+    // Calculate Podium Top 3 Ventas
+    if (podiumVentasList) podiumVentasList.innerHTML = '';
+    let topVentas = resultsArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
+    if (topVentas.length === 0) {
+        if (podiumVentasList) podiumVentasList.innerHTML = `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem;">---</span><span class="winner-score" style="font-size:1.1rem;">---</span></div>`;
+    } else {
+        topVentas.forEach((v, idx) => {
+            let icon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : '🥉');
+            if (podiumVentasList) podiumVentasList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
+                <span class="winner-name" style="font-size:1.1rem;">${icon} ${v.name}</span>
+                <span class="winner-score" style="font-size:1.1rem;">${v.ventas + v.arpon}</span>
+            </div>`;
+        });
+    }
+
+    // Top 3 Cierre
+    if (podiumCierreList) podiumCierreList.innerHTML = '';
     let eligibleForCierre = resultsArray.filter(r => r.shots >= 3 && (r.ventas + r.arpon) > 0);
     if (eligibleForCierre.length === 0) eligibleForCierre = resultsArray.filter(r => (r.ventas + r.arpon) > 0);
-
+    
     if (eligibleForCierre.length > 0) {
         eligibleForCierre.sort((a, b) => b.cierre - a.cierre);
-        podiumCierreName.textContent = eligibleForCierre[0].name;
-        podiumCierreScore.textContent = `${eligibleForCierre[0].cierre.toFixed(1)}%`;
+        let topCierre = eligibleForCierre.slice(0, 3);
+        topCierre.forEach((v, idx) => {
+            let icon = idx === 0 ? '💎' : (idx === 1 ? '✨' : '⭐');
+            if (podiumCierreList) podiumCierreList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
+                <span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">${icon} ${v.name}</span>
+                <span class="winner-score" style="font-size:1.1rem;">${v.cierre.toFixed(1)}%</span>
+            </div>`;
+        });
     } else {
-        podiumCierreName.textContent = '---';
-        podiumCierreScore.textContent = '---';
+        if (podiumCierreList) podiumCierreList.innerHTML = `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">---</span><span class="winner-score" style="font-size:1.1rem;">---</span></div>`;
     }
 
     // Render Table
