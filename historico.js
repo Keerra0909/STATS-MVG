@@ -167,7 +167,9 @@ document.querySelectorAll('#viewFilters .filter-btn').forEach(btn => {
         document.querySelectorAll('#viewFilters .filter-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         viewFilter = e.target.getAttribute('data-view');
-        colNameHeader.textContent = viewFilter === 'vendedores' ? '🧑‍💼 VENDEDOR' : '🏢 AGENCIA';
+        if (viewFilter === 'vendedores') colNameHeader.textContent = '🧑‍💼 VENDEDOR';
+        else if (viewFilter === 'agencias') colNameHeader.textContent = '🏢 AGENCIA';
+        else if (viewFilter === 'lobbies') colNameHeader.textContent = '📍 LOBBY';
         renderDashboard();
     });
 });
@@ -249,7 +251,10 @@ function renderDashboard() {
                 if (!row) return;
 
                 if (row.name && row.name.trim() !== '') {
-                    const key = viewFilter === 'vendedores' ? row.name.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
+                    let key;
+                    if (viewFilter === 'vendedores') key = row.name.trim().toUpperCase();
+                    else if (viewFilter === 'agencias') key = (row.agency || 'S/A').trim().toUpperCase();
+                    else if (viewFilter === 'lobbies') key = lobby.toUpperCase();
                     if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
                     
                     // Count Express Checkout
@@ -273,7 +278,10 @@ function renderDashboard() {
                 }
 
                 if (row.arpon && row.arpon.trim() !== '') {
-                    const arponKey = viewFilter === 'vendedores' ? row.arpon.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
+                    let arponKey;
+                    if (viewFilter === 'vendedores') arponKey = row.arpon.trim().toUpperCase();
+                    else if (viewFilter === 'agencias') arponKey = (row.agency || 'S/A').trim().toUpperCase();
+                    else if (viewFilter === 'lobbies') arponKey = lobby.toUpperCase();
                     if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
                     
                     if (row.arponVentas > 0) {
