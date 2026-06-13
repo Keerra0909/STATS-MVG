@@ -671,7 +671,7 @@ function renderPodium(container, topArray, isCierre) {
     const tc3 = '#d97706';
 
     container.innerHTML = `
-        <div style="display: flex; justify-content: center; align-items: flex-end; height: 180px; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">
+        <div style="display: flex; justify-content: center; align-items: flex-end; min-height: 260px; gap: 0.5rem; margin-top: 2.5rem; padding-bottom: 0.5rem;">
             ${renderBar(2, p2, 80, c2, '#1e293b', tc2, '')}
             ${renderBar(1, p1, 130, c1, '#fff', tc1, '&#x1F451;')}
             ${renderBar(3, p3, 50, c3, '#fff', tc3, '')}
