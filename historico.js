@@ -332,30 +332,22 @@ function renderDashboard() {
         }
     }
 
-    if (podiumVentasList) podiumVentasList.innerHTML = '';
-    let topVentas = resultsArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
-    if (topVentas.length === 0) {
-        if (podiumVentasList) podiumVentasList.innerHTML = `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem;">---</span><span class="winner-score" style="font-size:1.1rem;">---</span></div>`;
-    } else {
-        topVentas.forEach((v, idx) => {
-            let icon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : '🥉');
-            if (podiumVentasList) podiumVentasList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem;">${icon} ${v.name}</span><span class="winner-score" style="font-size:1.1rem;">${v.ventas + v.arpon}</span></div>`;
-        });
+    if (podiumVentasList) {
+        let topVentas = resultsArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
+        renderPodium(podiumVentasList, topVentas, false);
     }
 
-    if (podiumCierreList) podiumCierreList.innerHTML = '';
-    let eligibleForCierre = resultsArray.filter(r => r.shots >= 3 && (r.ventas + r.arpon) > 0);
-    if (eligibleForCierre.length === 0) eligibleForCierre = resultsArray.filter(r => (r.ventas + r.arpon) > 0);
-    
-    if (eligibleForCierre.length > 0) {
-        eligibleForCierre.sort((a, b) => b.cierre - a.cierre);
-        let topCierre = eligibleForCierre.slice(0, 3);
-        topCierre.forEach((v, idx) => {
-            let icon = idx === 0 ? '💎' : (idx === 1 ? '✨' : '⭐');
-            if (podiumCierreList) podiumCierreList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">${icon} ${v.name}</span><span class="winner-score" style="font-size:1.1rem;">${v.cierre.toFixed(1)}%</span></div>`;
-        });
-    } else {
-        if (podiumCierreList) podiumCierreList.innerHTML = `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">---</span><span class="winner-score" style="font-size:1.1rem;">---</span></div>`;
+    if (podiumCierreList) {
+        let eligibleForCierre = resultsArray.filter(r => r.shots >= 3 && (r.ventas + r.arpon) > 0);
+        if (eligibleForCierre.length === 0) eligibleForCierre = resultsArray.filter(r => (r.ventas + r.arpon) > 0);
+        
+        if (eligibleForCierre.length > 0) {
+            eligibleForCierre.sort((a, b) => b.cierre - a.cierre);
+            let topCierre = eligibleForCierre.slice(0, 3);
+            renderPodium(podiumCierreList, topCierre, true);
+        } else {
+            renderPodium(podiumCierreList, [], true);
+        }
     }
 
     dashTbody.innerHTML = '';
@@ -645,3 +637,48 @@ window.updateVacationStatus = function(id, newStatus) {
         });
     }
 };
+
+// Helper para dibujar el podio dinamico
+function renderPodium(container, topArray, isCierre) {
+    if (!container) return;
+    if (!topArray || topArray.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: #9ca3af; padding: 2rem 0; font-style: italic;">Sin datos para mostrar</div>`;
+        return;
+    }
+    
+    const p1 = topArray[0] || null;
+    const p2 = topArray[1] || null;
+    const p3 = topArray[2] || null;
+
+    const renderBar = (place, data, height, bg, color, textcolor, emoji) => {
+        if (!data) return `<div style="width: 30%;"></div>`;
+        const score = isCierre ? data.cierre.toFixed(1) + '%' : (data.ventas + data.arpon);
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; width: 32%; animation: slideUp 0.6s ease-out; position: relative;">
+                ${emoji ? `<div style="font-size: 1.5rem; margin-bottom: -5px; animation: bounce 2s infinite;">${emoji}</div>` : ''}
+                <span style="font-size: ${place===1?'1.1rem':'0.9rem'}; font-weight: 800; margin-bottom: 5px; text-align: center; color: ${textcolor}; text-shadow: 0 2px 4px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${data.name}</span>
+                <div style="background: ${bg}; width: 100%; height: ${height}px; border-radius: 8px 8px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 10px; font-size: ${place===1?'2rem':'1.5rem'}; font-weight: 900; color: ${color}; box-shadow: 0 -4px 15px rgba(0,0,0,0.3); position: relative; overflow: hidden;">
+                    ${place}
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%);"></div>
+                </div>
+                <span style="font-weight: 900; margin-top: 8px; color: ${textcolor}; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 12px; font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.1);">${score}</span>
+            </div>
+        `;
+    };
+
+    const c1 = isCierre ? 'linear-gradient(to top, #2563eb, #60a5fa)' : 'linear-gradient(to top, #b45309, #fbbf24)';
+    const c2 = 'linear-gradient(to top, #334155, #94a3b8)';
+    const c3 = 'linear-gradient(to top, #78350f, #b45309)';
+    
+    const tc1 = isCierre ? '#93c5fd' : '#fcd34d';
+    const tc2 = '#cbd5e1';
+    const tc3 = '#d97706';
+
+    container.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: flex-end; height: 180px; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">
+            ${renderBar(2, p2, 80, c2, '#1e293b', tc2, '')}
+            ${renderBar(1, p1, 130, c1, '#fff', tc1, '&#x1F451;')}
+            ${renderBar(3, p3, 50, c3, '#fff', tc3, '')}
+        </div>
+    `;
+}
