@@ -250,7 +250,10 @@ function renderDashboard() {
 
                 if (row.name && row.name.trim() !== '') {
                     const key = viewFilter === 'vendedores' ? row.name.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
-                    if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0 };
+                    if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
+                    
+                    // Count Express Checkout
+                    if (row.exp === true) aggregatedData[key].exp += 1;
                     
                     const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
                     const isSalto = (row.agency === 'SALTO');
@@ -271,7 +274,7 @@ function renderDashboard() {
 
                 if (row.arpon && row.arpon.trim() !== '') {
                     const arponKey = viewFilter === 'vendedores' ? row.arpon.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
-                    if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0 };
+                    if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
                     
                     if (row.arponVentas > 0) {
                         aggregatedData[arponKey].arpon += row.arponVentas;
@@ -352,20 +355,21 @@ function renderDashboard() {
         return;
     }
 
-    let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0;
-    resultsArray.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; });
+    let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+    resultsArray.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
     let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
 
     const totalsTr = document.createElement('tr');
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
     totalsTr.innerHTML = `
-        <td class="col-name" style="color: white; font-weight: 800;">📊 TOTALES</td>
+        <td class="col-name" style="color: white; font-weight: 800;">&#x1F4CA; TOTALES</td>
         <td style="color: white; font-weight: 800;">${tShots}</td>
         <td style="color: white; font-weight: 800;">${tVentas}</td>
         <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
         <td style="color: #ef4444; font-weight: 800;">${tArpon}</td>
         <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
+        <td style="color: #a78bfa; font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
     `;
     dashTbody.appendChild(totalsTr);
 
@@ -378,6 +382,7 @@ function renderDashboard() {
             <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
             <td style="color: #ef4444;">${r.arpon > 0 ? r.arpon : '-'}</td>
             <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
+            <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
         `;
         dashTbody.appendChild(tr);
     });
