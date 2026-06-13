@@ -781,6 +781,7 @@ tr.salto-row select {
         gap: 1rem;
         justify-content: center;
     }
+}
 
 /* Custom Checkboxes Premium */
 input[type="checkbox"] {
