@@ -1655,8 +1655,7 @@ if (btnNewDay) {
                 return;
             }
 
-            const tempToday = new Date();
-            const todayStr = tempToday.getFullYear() + '-' + String(tempToday.getMonth() + 1).padStart(2, '0') + '-' + String(tempToday.getDate()).padStart(2, '0');
+            const _td = new Date(); const todayStr = _td.getFullYear() + '-' + String(_td.getMonth()+1).padStart(2,'0') + '-' + String(_td.getDate()).padStart(2,'0');
             const currentLobby = GLOBAL_LOBBY;
             
             // La captura se genera AHORA (en vivo), pero el guardado y borrado
