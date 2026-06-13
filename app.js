@@ -1384,14 +1384,20 @@ function renderReports() {
     if (reportsData.length === 0) return;
 
     const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
-    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAA`ANA', 'EARLIES HOY', 'LATE CHECKOUT'];
+    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
 
-    const groups = {};
+        const groups = {};
     [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
 
     reportsData.forEach((rep, idx) => {
-        const key = groups[rep.reason] ? rep.reason : rep.reason;
-        if (!groups[key]) groups[key] = [];
+        if (rep.reason && rep.reason.startsWith('EARLIES DE MA')) {
+            rep.reason = 'EARLIES DE MAÑANA';
+        }
+        let key = rep.reason;
+        if (!groups[key]) {
+            groups[key] = [];
+            LEFT_ORDER.push(key);
+        }
         groups[key].push({ ...rep, originalIdx: idx });
     });
 
@@ -1412,7 +1418,7 @@ function renderReports() {
 
                 let actionCell = '';
 
-                if (reason === 'EARLIES DE MAA`ANA') {
+                if (reason === 'EARLIES DE MAÑANA') {
                     let contactInfo = '';
                     if (rep.contactedBy) {
                         contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✅ ${rep.contactedBy}</span>`;
