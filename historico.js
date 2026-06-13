@@ -37,23 +37,35 @@ if (isVendedoresPage) {
 }
 
 // Sidebar Navigation Logic
+let currentDashboardView = 'podio';
+
 function showView(viewId) {
-    document.getElementById('viewDashboard').classList.add('hidden');
-    document.getElementById('viewVacaciones').classList.add('hidden');
+    if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
+    if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
+    if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
+    if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
+    if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.add('hidden');
     
     // Deactivate all main nav links
-    document.getElementById('navDashboardMain').classList.remove('active');
-    document.getElementById('navVacacionesMain').classList.remove('active');
-    document.getElementById('navVacacionesSub').classList.remove('active');
+    if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.remove('active');
+    if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.remove('active');
+    if (document.getElementById('navVacacionesMain')) document.getElementById('navVacacionesMain').classList.remove('active');
     
-    if (viewId === 'dashboard') {
-        document.getElementById('viewDashboard').classList.remove('hidden');
-        document.getElementById('navDashboardMain').classList.add('active');
-        // Restore active sublink for dashboard if needed (handled by setTimeFilter)
+    if (viewId === 'podio') {
+        currentDashboardView = 'podio';
+        if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.remove('hidden');
+        if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
+        if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.remove('hidden');
+        if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.add('active');
+    } else if (viewId === 'resultados') {
+        currentDashboardView = 'resultados';
+        if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.remove('hidden');
+        if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
+        if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.remove('hidden');
+        if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.add('active');
     } else if (viewId === 'vacaciones') {
-        document.getElementById('viewVacaciones').classList.remove('hidden');
-        document.getElementById('navVacacionesMain').classList.add('active');
-        document.getElementById('navVacacionesSub').classList.add('active');
+        if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.remove('hidden');
+        if (document.getElementById('navVacacionesMain')) document.getElementById('navVacacionesMain').classList.add('active');
         // Clear sublinks for dashboard
         document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(el => el.classList.remove('active'));
     }
@@ -100,7 +112,7 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 
 // Initialization
 datePicker.value = currentDate;
-showView('dashboard'); // Default view
+showView('podio'); // Default view
 
 // Load Data
 Promise.all([
@@ -121,7 +133,10 @@ Promise.all([
 
 // Sidebar Filters Logic
 window.setTimeFilter = function(time, element) {
-    showView('dashboard'); // Switch back to dashboard if clicking a time filter
+    if (document.getElementById('viewVacaciones') && !document.getElementById('viewVacaciones').classList.contains('hidden')) {
+        showView(currentDashboardView);
+    }
+    
     document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(b => b.classList.remove('active'));
     element.classList.add('active');
     timeFilter = time;
@@ -274,6 +289,9 @@ function renderDashboard() {
     
     displayTitle += ` (${lobbyFilter})`;
     resultsTitle.textContent = displayTitle;
+    
+    const podioTitleDisplay = document.getElementById('podioTitleDisplay');
+    if (podioTitleDisplay) podioTitleDisplay.textContent = `🏆 EL PODIO - ${lobbyFilter} (${timeFilter})`;
 
     let resultsArray = Object.keys(aggregatedData).map(k => {
         const d = aggregatedData[k];
