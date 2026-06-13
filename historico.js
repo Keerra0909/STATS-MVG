@@ -343,13 +343,6 @@ function renderDashboard() {
         renderPodium(podiumVentasList, topVentas, false);
     }
 
-    if (podiumCierreList) {
-        // Obsolete, left for safety if the DOM still has it
-    } else {
-            renderPodium(podiumCierreList, [], true);
-        }
-    }
-
     dashTbody.innerHTML = '';
     
     if (resultsArray.length === 0) {
