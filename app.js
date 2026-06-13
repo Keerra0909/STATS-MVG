@@ -1580,12 +1580,33 @@ function initDate() {
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
+        document.getElementById('panelSelectionModal').style.display = 'flex';
+    });
+}
+
+const btnClosePanelModal = document.getElementById('btnClosePanelModal');
+if (btnClosePanelModal) {
+    btnClosePanelModal.addEventListener('click', () => {
+        document.getElementById('panelSelectionModal').style.display = 'none';
+    });
+}
+
+const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+if (btnSelectSupervisores) {
+    btnSelectSupervisores.addEventListener('click', () => {
         let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {
             alert("❌ Código incorrecto. Acceso denegado.");
         }
+    });
+}
+
+const btnSelectVendedores = document.getElementById('btnSelectVendedores');
+if (btnSelectVendedores) {
+    btnSelectVendedores.addEventListener('click', () => {
+        window.location.href = "vendedores.html";
     });
 }
 

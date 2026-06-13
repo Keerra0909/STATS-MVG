@@ -186,12 +186,7 @@ if (_btnCancelLobby) {
 const _btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
 if (_btnAdminPanelWelcome) {
     _btnAdminPanelWelcome.addEventListener('click', () => {
-        const pin = prompt('🔒 Ingresa el código de acceso de supervisores:');
-        if (pin === '1234') {
-            window.location.href = 'historico.html';
-        } else if (pin !== null) {
-            alert('❌ Código incorrecto.');
-        }
+        document.getElementById('panelSelectionModal').style.display = 'flex';
     });
 }
 
