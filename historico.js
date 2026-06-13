@@ -1,24 +1,62 @@
+// Identificar si estamos en Vendedores o Supervisores
+const isVendedoresPage = window.location.pathname.includes('vendedores.html');
+
 // Theme Logic
-const themeToggleBtn = document.getElementById('themeToggleBtn');
+const btnToggleTheme = document.getElementById('btnToggleTheme');
+const themeText = document.getElementById('themeText');
 let currentTheme = localStorage.getItem('powerline_theme') || 'dark';
 
 function applyTheme(theme) {
     if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
-        if(themeToggleBtn) themeToggleBtn.textContent = '🌙';
+        document.body.classList.add('dark-mode');
+        if(themeText) themeText.textContent = 'Modo Claro';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '☀️';
     } else {
         document.documentElement.removeAttribute('data-theme');
-        if(themeToggleBtn) themeToggleBtn.textContent = '☀️';
+        document.body.classList.remove('dark-mode');
+        if(themeText) themeText.textContent = 'Modo Oscuro';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '🌙';
     }
 }
 applyTheme(currentTheme);
 
-if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
+if (btnToggleTheme) {
+    btnToggleTheme.addEventListener('click', () => {
         currentTheme = currentTheme === 'light' ? 'dark' : 'light';
         localStorage.setItem('powerline_theme', currentTheme);
         applyTheme(currentTheme);
     });
+}
+
+// Adjust Sidebar Profile based on page
+if (isVendedoresPage) {
+    document.getElementById('sidebarAvatar').textContent = 'V';
+    document.getElementById('sidebarUserName').textContent = 'Panel Público';
+    document.getElementById('sidebarUserRole').textContent = 'VENDEDORES';
+}
+
+// Sidebar Navigation Logic
+function showView(viewId) {
+    document.getElementById('viewDashboard').classList.add('hidden');
+    document.getElementById('viewVacaciones').classList.add('hidden');
+    
+    // Deactivate all main nav links
+    document.getElementById('navDashboardMain').classList.remove('active');
+    document.getElementById('navVacacionesMain').classList.remove('active');
+    document.getElementById('navVacacionesSub').classList.remove('active');
+    
+    if (viewId === 'dashboard') {
+        document.getElementById('viewDashboard').classList.remove('hidden');
+        document.getElementById('navDashboardMain').classList.add('active');
+        // Restore active sublink for dashboard if needed (handled by setTimeFilter)
+    } else if (viewId === 'vacaciones') {
+        document.getElementById('viewVacaciones').classList.remove('hidden');
+        document.getElementById('navVacacionesMain').classList.add('active');
+        document.getElementById('navVacacionesSub').classList.add('active');
+        // Clear sublinks for dashboard
+        document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(el => el.classList.remove('active'));
+    }
 }
 
 // Firebase Config
@@ -37,13 +75,16 @@ if (!firebase.apps.length) {
 }
 const db = firebase.database();
 
-// State
-let fullHistoryData = {}; // { LOBBY: { 'YYYY-MM-DD': [ rows ] } }
-let timeFilter = 'daily'; // daily, weekly, monthly
-let lobbyFilter = 'ALL';  // ALL, NIZUC, SUNRISE, THE GRAND
-let viewFilter = 'vendedores'; // vendedores, agencias
-let currentDate = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+// State - Dashboard
+let fullHistoryData = {}; 
+let timeFilter = 'daily'; 
+let lobbyFilter = 'ALL';  
+let viewFilter = 'vendedores'; 
+let currentDate = new Date().toISOString().split('T')[0]; 
 let searchQuery = '';
+
+// State - Vacaciones
+let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
 
 // DOM Elements
 const datePicker = document.getElementById('datePicker');
@@ -57,50 +98,46 @@ const podiumVentasList = document.getElementById('podiumVentasList');
 const podiumCierreList = document.getElementById('podiumCierreList');
 const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 
-if (btnEditDailySheet) {
-    btnEditDailySheet.addEventListener('click', () => {
-        if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
-        localStorage.setItem('powerline_current_lobby', lobbyFilter);
-        window.location.href = `index.html?date=${currentDate}`;
-    });
-}
-
-// Initialize State
+// Initialization
 datePicker.value = currentDate;
+showView('dashboard'); // Default view
 
 // Load Data
-db.ref('historico').once('value').then((snapshot) => {
-    if (snapshot.exists()) {
-        fullHistoryData = snapshot.val();
-    }
+Promise.all([
+    db.ref('historico').once('value'),
+    db.ref('vacaciones').once('value')
+]).then(([histSnap, vacSnap]) => {
+    if (histSnap.exists()) fullHistoryData = histSnap.val();
+    if (vacSnap.exists()) vacacionesData = vacSnap.val();
+    
     loadingOverlay.style.display = 'none';
     renderDashboard();
+    renderVacaciones();
 }).catch(err => {
     console.error(err);
-    alert("Error al cargar el historial: " + err.message);
+    alert("Error al cargar datos: " + err.message);
     loadingOverlay.style.display = 'none';
 });
 
-// Event Listeners
-document.querySelectorAll('#timeFilters .filter-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        document.querySelectorAll('#timeFilters .filter-btn').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        timeFilter = e.target.getAttribute('data-time');
-        
-        // Change datePicker type if needed
-        if (timeFilter === 'monthly') {
-            datePicker.type = 'month';
-            datePicker.value = currentDate.substring(0, 7);
-        } else {
-            datePicker.type = 'date';
-            datePicker.value = currentDate;
-        }
-        
-        renderDashboard();
-    });
-});
+// Sidebar Filters Logic
+window.setTimeFilter = function(time, element) {
+    showView('dashboard'); // Switch back to dashboard if clicking a time filter
+    document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(b => b.classList.remove('active'));
+    element.classList.add('active');
+    timeFilter = time;
+    
+    if (timeFilter === 'monthly') {
+        datePicker.type = 'month';
+        datePicker.value = currentDate.substring(0, 7);
+    } else {
+        datePicker.type = 'date';
+        datePicker.value = currentDate;
+    }
+    
+    renderDashboard();
+};
 
+// Event Listeners Dashboard
 document.querySelectorAll('#lobbyFilters .filter-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
         document.querySelectorAll('#lobbyFilters .filter-btn').forEach(b => b.classList.remove('active'));
@@ -132,18 +169,25 @@ datePicker.addEventListener('change', (e) => {
 
 searchInput.addEventListener('input', (e) => {
     searchQuery = e.target.value.toLowerCase().trim();
-    renderDashboard(); // Quick re-render
+    renderDashboard(); 
 });
 
-// Utilities
+if (btnEditDailySheet) {
+    btnEditDailySheet.addEventListener('click', () => {
+        if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
+        localStorage.setItem('powerline_current_lobby', lobbyFilter);
+        window.location.href = `index.html?date=${currentDate}`;
+    });
+}
+
+// Utilities Dashboard
 function getDatesInRange() {
     if (timeFilter === 'daily') {
         return [currentDate];
     } 
     else if (timeFilter === 'monthly') {
-        const prefix = currentDate.substring(0, 7); // YYYY-MM
+        const prefix = currentDate.substring(0, 7); 
         const dates = [];
-        // Extract all dates from fullHistoryData that start with this prefix
         Object.keys(fullHistoryData).forEach(lobby => {
             Object.keys(fullHistoryData[lobby]).forEach(dateStr => {
                 if (dateStr.startsWith(prefix) && !dates.includes(dateStr)) {
@@ -154,10 +198,9 @@ function getDatesInRange() {
         return dates;
     } 
     else if (timeFilter === 'weekly') {
-        // Monday to Sunday of the selected date
-        const d = new Date(currentDate + "T00:00:00"); // local timezone force
-        const day = d.getDay() || 7; // 1-7 (Mon-Sun)
-        d.setDate(d.getDate() - day + 1); // Monday
+        const d = new Date(currentDate + "T00:00:00"); 
+        const day = d.getDay() || 7; 
+        d.setDate(d.getDate() - day + 1); 
         
         const dates = [];
         for (let i = 0; i < 7; i++) {
@@ -177,8 +220,7 @@ function renderDashboard() {
     const validDates = getDatesInRange();
     const lobbiesToSearch = lobbyFilter === 'ALL' ? Object.keys(fullHistoryData) : [lobbyFilter];
     
-    // Process Data
-    const aggregatedData = {}; // key: name/agency, value: { shots, ventas, ads, arpon }
+    const aggregatedData = {}; 
 
     lobbiesToSearch.forEach(lobby => {
         if (!fullHistoryData[lobby]) return;
@@ -186,13 +228,11 @@ function renderDashboard() {
         validDates.forEach(date => {
             if (!fullHistoryData[lobby][date]) return;
             const rows = fullHistoryData[lobby][date];
-            
             if (!Array.isArray(rows)) return;
 
             rows.forEach(row => {
                 if (!row) return;
 
-                // Process Principal Seller
                 if (row.name && row.name.trim() !== '') {
                     const key = viewFilter === 'vendedores' ? row.name.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
                     if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0 };
@@ -210,29 +250,23 @@ function renderDashboard() {
 
                     if (row.ventas > 0) {
                         aggregatedData[key].ventas += row.ventas;
-                        if (row.ventas > 1) {
-                            aggregatedData[key].ads += (row.ventas - 1);
-                        }
+                        if (row.ventas > 1) aggregatedData[key].ads += (row.ventas - 1);
                     }
                 }
 
-                // Process Arpon Seller (Treat as a separate entry if grouping by seller)
                 if (row.arpon && row.arpon.trim() !== '') {
                     const arponKey = viewFilter === 'vendedores' ? row.arpon.trim().toUpperCase() : (row.agency || 'S/A').trim().toUpperCase();
                     if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0 };
                     
                     if (row.arponVentas > 0) {
-                        aggregatedData[arponKey].arpon += row.arponVentas; // Arpon logic: they get arpon points
-                        if (row.arponVentas > 1) {
-                            aggregatedData[arponKey].ads += (row.arponVentas - 1);
-                        }
+                        aggregatedData[arponKey].arpon += row.arponVentas;
+                        if (row.arponVentas > 1) aggregatedData[arponKey].ads += (row.arponVentas - 1);
                     }
                 }
             });
         });
     });
 
-    // Update Title
     let displayTitle = '';
     if (timeFilter === 'daily') displayTitle = `Resultados del ${currentDate}`;
     else if (timeFilter === 'monthly') displayTitle = `Resultados de ${currentDate.substring(0,7)}`;
@@ -241,24 +275,16 @@ function renderDashboard() {
     displayTitle += ` (${lobbyFilter})`;
     resultsTitle.textContent = displayTitle;
 
-    // Build Array for sorting and filtering
     let resultsArray = Object.keys(aggregatedData).map(k => {
         const d = aggregatedData[k];
         let cierre = 0;
-        if (d.shots > 0) {
-            cierre = ((d.ventas + d.arpon) / d.shots) * 100;
-        } else if ((d.ventas + d.arpon) > 0) {
-            cierre = 100; // Has sales but 0 shots (Free shot)
-        }
+        if (d.shots > 0) cierre = ((d.ventas + d.arpon) / d.shots) * 100;
+        else if ((d.ventas + d.arpon) > 0) cierre = 100;
         return { name: k, ...d, cierre: cierre };
     });
 
-    // Filter by Search Query
-    if (searchQuery) {
-        resultsArray = resultsArray.filter(r => r.name.toLowerCase().includes(searchQuery));
-    }
+    if (searchQuery) resultsArray = resultsArray.filter(r => r.name.toLowerCase().includes(searchQuery));
 
-    // Sort by Ventas+Arpon descending, then Cierre
     resultsArray.sort((a, b) => {
         const totalA = a.ventas + a.arpon;
         const totalB = b.ventas + b.arpon;
@@ -266,16 +292,15 @@ function renderDashboard() {
         return b.cierre - a.cierre;
     });
 
-    // btnEditDailySheet visibility
+    // btnEditDailySheet visibility (HIDE if Vendedores Page)
     if (btnEditDailySheet) {
-        if (timeFilter === 'daily' && lobbyFilter !== 'ALL') {
+        if (!isVendedoresPage && timeFilter === 'daily' && lobbyFilter !== 'ALL') {
             btnEditDailySheet.style.display = 'block';
         } else {
             btnEditDailySheet.style.display = 'none';
         }
     }
 
-    // Calculate Podium Top 3 Ventas
     if (podiumVentasList) podiumVentasList.innerHTML = '';
     let topVentas = resultsArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
     if (topVentas.length === 0) {
@@ -283,14 +308,10 @@ function renderDashboard() {
     } else {
         topVentas.forEach((v, idx) => {
             let icon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : '🥉');
-            if (podiumVentasList) podiumVentasList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
-                <span class="winner-name" style="font-size:1.1rem;">${icon} ${v.name}</span>
-                <span class="winner-score" style="font-size:1.1rem;">${v.ventas + v.arpon}</span>
-            </div>`;
+            if (podiumVentasList) podiumVentasList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem;">${icon} ${v.name}</span><span class="winner-score" style="font-size:1.1rem;">${v.ventas + v.arpon}</span></div>`;
         });
     }
 
-    // Top 3 Cierre
     if (podiumCierreList) podiumCierreList.innerHTML = '';
     let eligibleForCierre = resultsArray.filter(r => r.shots >= 3 && (r.ventas + r.arpon) > 0);
     if (eligibleForCierre.length === 0) eligibleForCierre = resultsArray.filter(r => (r.ventas + r.arpon) > 0);
@@ -300,34 +321,23 @@ function renderDashboard() {
         let topCierre = eligibleForCierre.slice(0, 3);
         topCierre.forEach((v, idx) => {
             let icon = idx === 0 ? '💎' : (idx === 1 ? '✨' : '⭐');
-            if (podiumCierreList) podiumCierreList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">
-                <span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">${icon} ${v.name}</span>
-                <span class="winner-score" style="font-size:1.1rem;">${v.cierre.toFixed(1)}%</span>
-            </div>`;
+            if (podiumCierreList) podiumCierreList.innerHTML += `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">${icon} ${v.name}</span><span class="winner-score" style="font-size:1.1rem;">${v.cierre.toFixed(1)}%</span></div>`;
         });
     } else {
         if (podiumCierreList) podiumCierreList.innerHTML = `<div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;"><span class="winner-name" style="font-size:1.1rem; color: #8b5cf6;">---</span><span class="winner-score" style="font-size:1.1rem;">---</span></div>`;
     }
 
-    // Render Table
     dashTbody.innerHTML = '';
     
     if (resultsArray.length === 0) {
-        dashTbody.innerHTML = `<tr><td colspan="6" style="padding: 3rem; color: #9ca3af;">No se encontraron resultados para los filtros seleccionados.</td></tr>`;
+        dashTbody.innerHTML = `<tr><td colspan="6" style="padding: 3rem; color: #9ca3af; text-align: center;">No se encontraron resultados para los filtros seleccionados.</td></tr>`;
         return;
     }
 
-    // Calculate Totals Row
     let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0;
-    resultsArray.forEach(r => {
-        tShots += r.shots;
-        tVentas += r.ventas;
-        tAds += r.ads;
-        tArpon += r.arpon;
-    });
+    resultsArray.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; });
     let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
 
-    // Append Totals Row first
     const totalsTr = document.createElement('tr');
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
@@ -341,7 +351,6 @@ function renderDashboard() {
     `;
     dashTbody.appendChild(totalsTr);
 
-    // Append All Rows
     resultsArray.forEach(r => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -353,5 +362,145 @@ function renderDashboard() {
             <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
         `;
         dashTbody.appendChild(tr);
+    });
+}
+
+// ==========================================
+// VACATION MODULE LOGIC
+// ==========================================
+
+const btnSolicitarVacaciones = document.getElementById('btnSolicitarVacaciones');
+const vacationModal = document.getElementById('vacationModal');
+const btnSaveVacation = document.getElementById('btnSaveVacation');
+
+if (btnSolicitarVacaciones) {
+    btnSolicitarVacaciones.addEventListener('click', () => {
+        vacationModal.style.display = 'flex';
+    });
+}
+
+if (btnSaveVacation) {
+    btnSaveVacation.addEventListener('click', () => {
+        const name = document.getElementById('vacName').value.trim();
+        const start = document.getElementById('vacStart').value;
+        const end = document.getElementById('vacEnd').value;
+        const reason = document.getElementById('vacReason').value.trim();
+
+        if (!name || !start || !end) {
+            alert('Por favor completa tu Nombre, Fecha de Inicio y Fecha de Fin.');
+            return;
+        }
+
+        if (new Date(start) > new Date(end)) {
+            alert('La Fecha de Fin no puede ser anterior a la Fecha de Inicio.');
+            return;
+        }
+
+        const payload = {
+            name: name,
+            start: start,
+            end: end,
+            reason: reason,
+            status: 'PENDIENTE',
+            timestamp: Date.now()
+        };
+
+        db.ref('vacaciones').push(payload).then(() => {
+            alert('✅ Solicitud enviada correctamente.');
+            vacationModal.style.display = 'none';
+            // Reset form
+            document.getElementById('vacName').value = '';
+            document.getElementById('vacStart').value = '';
+            document.getElementById('vacEnd').value = '';
+            document.getElementById('vacReason').value = '';
+            // Refresh
+            db.ref('vacaciones').once('value').then(snap => {
+                if(snap.exists()) vacacionesData = snap.val();
+                renderVacaciones();
+            });
+        });
+    });
+}
+
+function renderVacaciones() {
+    const yearGrid = document.getElementById('yearGrid');
+    if (!yearGrid) return;
+    yearGrid.innerHTML = '';
+
+    const currentYear = new Date().getFullYear();
+    document.getElementById('vacationYearDisplay').textContent = currentYear;
+
+    const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    
+    // Aggregate data by month based on start date
+    const monthlyReqs = Array(12).fill().map(() => []);
+
+    let totalReqs = 0;
+    let pendingReqs = 0;
+
+    Object.keys(vacacionesData).forEach(key => {
+        const req = vacacionesData[key];
+        const startDate = new Date(req.start + "T00:00:00");
+        if (startDate.getFullYear() === currentYear) {
+            const monthIndex = startDate.getMonth();
+            monthlyReqs[monthIndex].push(req);
+            totalReqs++;
+            if (req.status === 'PENDIENTE') pendingReqs++;
+        }
+    });
+
+    // Find busy month
+    let maxLen = 0;
+    let busyMonthIdx = -1;
+    monthlyReqs.forEach((arr, idx) => {
+        if(arr.length > maxLen) { maxLen = arr.length; busyMonthIdx = idx; }
+    });
+
+    document.getElementById('statTotalReq').textContent = totalReqs;
+    document.getElementById('statConflicts').textContent = pendingReqs;
+    document.getElementById('statBusyMonth').textContent = busyMonthIdx > -1 ? months[busyMonthIdx] : '---';
+
+    // Render Grid
+    months.forEach((monthName, idx) => {
+        const reqs = monthlyReqs[idx];
+        
+        let bodyHtml = '';
+        if (reqs.length === 0) {
+            bodyHtml = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color: #4b5563; font-size: 0.9rem;">Sin registros</div>`;
+        } else {
+            // Sort requests by start date
+            reqs.sort((a,b) => new Date(a.start) - new Date(b.start));
+            
+            reqs.forEach(r => {
+                const startStr = r.start.split('-')[2] + '/' + r.start.split('-')[1];
+                const endStr = r.end.split('-')[2] + '/' + r.end.split('-')[1];
+                const statusClass = r.status.toLowerCase(); // 'pendiente', 'aprobada', 'rechazada'
+                
+                bodyHtml += `
+                    <div class="vacation-request ${statusClass}">
+                        <div class="vr-header">
+                            <span class="vr-name">${r.name}</span>
+                            <span class="vr-status ${statusClass}">${r.status}</span>
+                        </div>
+                        <div class="vr-dates">
+                            📅 ${startStr} - ${endStr}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        const card = document.createElement('div');
+        card.className = 'month-card';
+        card.innerHTML = `
+            <div class="month-card-header">
+                <h3 class="month-card-title">${monthName}</h3>
+                <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
+            </div>
+            <div class="month-card-body">
+                ${bodyHtml}
+            </div>
+        `;
+        yearGrid.appendChild(card);
     });
 }
