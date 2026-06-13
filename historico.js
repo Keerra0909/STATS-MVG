@@ -95,14 +95,7 @@ let viewFilter = 'vendedores';
 const _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
 let searchQuery = '';
 
-let currentUser = localStorage.getItem('powerline_user_name') || '';
-if (isVendedoresPage && !currentUser) {
-    let prompted = prompt('Por favor, ingresa tu nombre (tal como aparece en los reportes) para acceder a tu panel:');
-    if (prompted) {
-        currentUser = prompted.trim().toUpperCase();
-        localStorage.setItem('powerline_user_name', currentUser);
-    }
-}
+let currentUser = '';
 
 // State - Vacaciones
 let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
