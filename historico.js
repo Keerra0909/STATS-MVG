@@ -235,6 +235,8 @@ function getDatesInRange() {
     return [];
 }
 
+window.currentExportData = [];
+
 function renderDashboard() {
     const validDates = getDatesInRange();
     const lobbiesToSearch = lobbyFilter === 'ALL' ? Object.keys(fullHistoryData) : [lobbyFilter];
@@ -331,6 +333,22 @@ function renderDashboard() {
             btnEditDailySheet.style.display = 'none';
         }
     }
+
+    // Export buttons visibility (Supervisors only, Weekly/Monthly only, Resultados Generales only)
+    const btnPdf = document.getElementById('btnExportPDF');
+    const btnExcel = document.getElementById('btnExportExcel');
+    if (btnPdf && btnExcel) {
+        if (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly')) {
+            btnPdf.style.display = 'block';
+            btnExcel.style.display = 'block';
+        } else {
+            btnPdf.style.display = 'none';
+            btnExcel.style.display = 'none';
+        }
+    }
+
+    window.currentExportData = resultsArray;
+
 
     if (podiumVentasList) {
         let sortedArray = [...resultsArray].sort((a, b) => {
@@ -677,4 +695,231 @@ function renderPodium(container, topArray, isCierre) {
             ${renderBar(3, p3, 50, c3, '#fff', tc3, '')}
         </div>
     `;
+}
+
+// ============================================================
+// EXPORT LOGIC — PDF (jsPDF + AutoTable) & EXCEL (SheetJS)
+// ============================================================
+
+function getColorByCierre(pct) {
+    if (pct >= 25) return { bg: '#166534', fg: '#bbf7d0' }; // green
+    if (pct >= 15) return { bg: '#713f12', fg: '#fef08a' }; // yellow
+    return { bg: '#7f1d1d', fg: '#fecaca' };                 // red
+}
+
+function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return [r, g, b];
+}
+
+const btnExportPDF = document.getElementById('btnExportPDF');
+if (btnExportPDF) {
+    btnExportPDF.addEventListener('click', () => {
+        if (typeof window.jspdf === 'undefined') {
+            alert('jsPDF no cargó todavía, intenta en unos segundos.');
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        const rows = window.currentExportData || [];
+        if (rows.length === 0) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+
+        let displayTitle = document.getElementById('resultsTitle').textContent;
+        const today = new Date();
+        const exportDateStr = today.toISOString().slice(0,10);
+
+        // Header
+        doc.setFillColor(15, 23, 42); // dark bg
+        doc.rect(0, 0, 297, 297, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(255, 255, 255);
+        doc.text('POWERLINE MVG - RESULTADOS GENERALES', 148.5, 16, { align: 'center' });
+
+        doc.setFontSize(10);
+        doc.setTextColor(156, 163, 175);
+        doc.text(displayTitle, 148.5, 23, { align: 'center' });
+
+        // Stats summary bar
+        let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+        rows.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
+        let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
+
+        const summaryY = 28;
+        doc.setFillColor(30, 41, 59);
+        doc.roundedRect(14, summaryY, 269, 12, 3, 3, 'F');
+        doc.setFontSize(9);
+        doc.setTextColor(148, 163, 184);
+        doc.text(`SHOTS: ${tShots}    VENTAS: ${tVentas}    % CIERRE: ${tCierre}%    PERSONAS: ${rows.length}`, 148.5, summaryY + 8, { align: 'center' });
+
+        // Table
+        const tableRows = rows.map((r, i) => [
+            i + 1,
+            r.name.toUpperCase(),
+            r.shots,
+            r.ventas,
+            r.cierre.toFixed(1) + '%',
+            r.ads || '-',
+            r.exp || '-',
+            r.arpon || '-'
+        ]);
+
+        // Totals row
+        tableRows.push([
+            '—',
+            'TOTALES',
+            tShots,
+            tVentas,
+            tCierre + '%',
+            tAds || '-',
+            tExp || '-',
+            tArpon || '-'
+        ]);
+
+        doc.autoTable({
+            startY: summaryY + 16,
+            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']],
+            body: tableRows,
+            theme: 'grid',
+            styles: {
+                fillColor: [15, 23, 42],
+                textColor: [226, 232, 240],
+                fontSize: 9,
+                cellPadding: 3,
+                font: 'helvetica',
+                lineColor: [51, 65, 85],
+                lineWidth: 0.3
+            },
+            headStyles: {
+                fillColor: [30, 58, 138],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold',
+                fontSize: 9,
+                halign: 'center'
+            },
+            columnStyles: {
+                0: { halign: 'center', cellWidth: 10 },
+                1: { halign: 'left', cellWidth: 55 },
+                2: { halign: 'center' },
+                3: { halign: 'center' },
+                4: { halign: 'center' },
+                5: { halign: 'center' },
+                6: { halign: 'center' },
+                7: { halign: 'center' }
+            },
+            didParseCell: (data) => {
+                // Color the % CIERRE column
+                if (data.column.index === 4 && data.section === 'body') {
+                    const raw = rows[data.row.index];
+                    if (raw) {
+                        const col = getColorByCierre(raw.cierre);
+                        data.cell.styles.fillColor = hexToRgb(col.bg);
+                        data.cell.styles.textColor = hexToRgb(col.fg);
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+                // Last row (totals) gets a special style
+                if (data.row.index === tableRows.length - 1 && data.section === 'body') {
+                    data.cell.styles.fillColor = [30, 41, 59];
+                    data.cell.styles.textColor = [255, 255, 255];
+                    data.cell.styles.fontStyle = 'bold';
+                }
+            },
+            alternateRowStyles: { fillColor: [22, 33, 54] }
+        });
+
+        doc.save(`Resultados_${exportDateStr}.pdf`);
+    });
+}
+
+const btnExportExcel = document.getElementById('btnExportExcel');
+if (btnExportExcel) {
+    btnExportExcel.addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+            alert('SheetJS no cargó todavía, intenta en unos segundos.');
+            return;
+        }
+
+        const rows = window.currentExportData || [];
+        if (rows.length === 0) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+
+        let displayTitle = document.getElementById('resultsTitle').textContent;
+        const today = new Date();
+        const exportDateStr = today.toISOString().slice(0,10);
+
+        // Build worksheet data
+        const wsData = [
+            ['POWERLINE MVG — RESULTADOS GENERALES'],
+            [displayTitle],
+            [],
+            ['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']
+        ];
+
+        let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+
+        rows.forEach((r, i) => {
+            tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0);
+            wsData.push([
+                i + 1,
+                r.name.toUpperCase(),
+                r.shots,
+                r.ventas,
+                r.cierre / 100,  // as decimal for Excel %
+                r.ads || 0,
+                r.exp || 0,
+                r.arpon || 0
+            ]);
+        });
+
+        // Totals row
+        wsData.push([
+            '',
+            'TOTALES',
+            tShots,
+            tVentas,
+            tShots > 0 ? (tVentas+tArpon) / tShots : 0,
+            tAds,
+            tExp,
+            tArpon
+        ]);
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+        // Column widths
+        ws['!cols'] = [
+            { wch: 4 }, { wch: 28 }, { wch: 8 }, { wch: 8 },
+            { wch: 12 }, { wch: 8 }, { wch: 8 }, { wch: 8 }
+        ];
+
+        // Format % column (E5 onwards)
+        for (let rowIdx = 4; rowIdx < wsData.length; rowIdx++) {
+            const cellAddr = XLSX.utils.encode_cell({ r: rowIdx, c: 4 });
+            if (ws[cellAddr]) {
+                ws[cellAddr].z = '0.0%';
+                ws[cellAddr].t = 'n';
+            }
+        }
+
+        // Merge title row
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+
+        XLSX.writeFile(wb, `Resultados_${exportDateStr}.xlsx`);
+    });
 }

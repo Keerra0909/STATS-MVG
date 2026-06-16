@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,16 +7,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=159">
+    <link rel="stylesheet" href="style-crm.css?v=160">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="html2canvas.min.js"></script>
-    <!-- jsPDF + AutoTable (free, open source) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-    <!-- SheetJS (free community edition) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
     <!-- MODAL DE AUTENTICACIÓN -->
@@ -131,8 +126,6 @@
                 <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
                 <button id="btnOpenReportModal" class="btn-action btn-report">&#x1F6A9; Reportar Habitaci&#xF3;n</button>
                 <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: white; border: none;">&#x1F48E; Diamantes</button>
-                <button id="btnExportPDF" class="btn-action" style="background: linear-gradient(135deg,#dc2626,#b91c1c); color:white; border:none;">&#x1F4C4; PDF</button>
-                <button id="btnExportExcel" class="btn-action" style="background: linear-gradient(135deg,#16a34a,#15803d); color:white; border:none;">&#x1F4CA; Excel</button>
             </div>
         </div>
         <!-- POWERLINE MVG como título de sección -->
@@ -586,7 +579,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=158"></script>
-    <script src="app.js?v=158"></script>
+    <script src="auth.js?v=160"></script>
+    <script src="app.js?v=160"></script>
 </body>
 </html>

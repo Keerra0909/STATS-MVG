@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=139">
+    <link rel="stylesheet" href="style-crm.css?v=160">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- jsPDF + AutoTable (free, open source) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS (free community edition) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); }
         .hidden { display: none !important; }
@@ -131,6 +136,8 @@
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                             <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">&#x270F;&#xFE0F; Abrir Hoja Diaria</button>
                             <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: var(--bg-main); color: var(--text-main);">
+                            <button id="btnExportPDF" class="btn btn-action" style="background: linear-gradient(135deg,#dc2626,#b91c1c); color:white; border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4C4; PDF</button>
+                            <button id="btnExportExcel" class="btn btn-action" style="background: linear-gradient(135deg,#16a34a,#15803d); color:white; border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4CA; Excel</button>
                         </div>
                     </div>
 
@@ -233,6 +240,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=139"></script>
+    <script src="historico.js?v=160"></script>
 </body>
 </html>
