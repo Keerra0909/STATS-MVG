@@ -95,7 +95,48 @@ let viewFilter = 'vendedores';
 const _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
 let searchQuery = '';
 
-let currentUser = '';
+let currentUserData = null;
+try {
+    const savedUser = localStorage.getItem('powerline_current_user');
+    if (savedUser) {
+        currentUserData = JSON.parse(savedUser);
+    }
+} catch(e) {}
+let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+let currentVacationTab = 'Días de descanso';
+
+window.toggleVacacionesMenu = function() {
+    const menu = document.getElementById('vacacionesSubMenu');
+    const arrow = document.getElementById('vacArrow');
+    if (menu) {
+        if (menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.showVacaciones = function(type, element) {
+    currentVacationTab = type;
+    showView('vacaciones');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#vacacionesSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+    
+    // Update titles to reflect current tab
+    const viewTitle = document.querySelector('#viewVacaciones h2');
+    if (viewTitle) {
+        viewTitle.innerHTML = type === 'Días de descanso' ? '&#x1F3D6;&#xFE0F; Días de Descanso' : '&#x2708;&#xFE0F; Días de Vacaciones';
+    }
+    
+    renderVacaciones();
+};
 
 // State - Vacaciones
 let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
@@ -434,7 +475,12 @@ if (btnSolicitarVacaciones) {
         document.getElementById('vacStart').value = '';
         document.getElementById('vacEnd').value = '';
         document.getElementById('vacReason').value = '';
-        if (document.getElementById('vacType')) document.getElementById('vacType').value = 'Días de descanso';
+        
+        // Auto-select based on current tab and disable changing it if we are using tabs
+        const vacTypeEl = document.getElementById('vacType');
+        if (vacTypeEl) {
+            vacTypeEl.value = currentVacationTab;
+        }
         
         if (isVendedoresPage && currentUser) {
             const vacNameInput = document.getElementById('vacName');
@@ -514,6 +560,12 @@ function renderVacaciones() {
         
         // Si estamos en Vendedores, ocultar las peticiones de los demás
         if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
+            return;
+        }
+
+        // Filtro por tab (Días de descanso vs Vacaciones)
+        const dbType = req.type || 'Días de descanso';
+        if (dbType !== currentVacationTab) {
             return;
         }
 
