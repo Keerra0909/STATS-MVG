@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=150">
+    <link rel="stylesheet" href="style-crm.css?v=151">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -123,6 +123,7 @@
             <div class="action-buttons" style="margin-left: 1rem;">
                 <button id="btnOpenLinkModal" class="btn-action btn-link">🔗 Agregar Venta Link</button>
                 <button id="btnOpenReportModal" class="btn-action btn-report">🚩 Reportar Habitación</button>
+                <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: white; border: none;">💎 Diamantes</button>
             </div>
         </div>
 
@@ -234,37 +235,37 @@
         <!-- TABLA INFERIOR DE REPORTES -->
                   <div class="reports-section" style="display: flex; gap: 2rem; justify-content: center; width: 100%; max-width: 1200px; margin: 0 auto; margin-top: 2rem;">
               <div style="flex: 1;">
-                  <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#x1F4CB; NO CONTABLES</h3>
-                  <table class="data-table" style="width: 100%; margin: 0 auto;">
-                      <thead>
-                          <tr>
-                              <th>#</th>
-                              <th>ROOM</th>
-                              <th>MOTIVO</th>
-                              <th>ACCIÓN</th>
-                          </tr>
-                      </thead>
-                      <tbody id="reportsTableLeft">
-                          <!-- Llenado por JS -->
-                      </tbody>
-                  </table>
-              </div>
-              <div style="flex: 1;">
-                  <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#x23F0; REPORTADAS</h3>
-                  <table class="data-table" style="width: 100%; margin: 0 auto;">
-                      <thead>
-                          <tr>
-                              <th>#</th>
-                              <th>ROOM</th>
-                              <th>MOTIVO</th>
-                              <th>ACCIÓN</th>
-                          </tr>
-                      </thead>
-                      <tbody id="reportsTableRight">
-                          <!-- Llenado por JS -->
-                      </tbody>
-                  </table>
-              </div>
+                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">⏰ REPORTADAS</h3>
+                    <table class="data-table" style="width: 100%; margin: 0 auto;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ROOM</th>
+                                <th>MOTIVO</th>
+                                <th>ACCIÓN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableRight">
+                            <!-- Llenado por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div style="flex: 1;">
+                    <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">💎 DIAMANTES</h3>
+                    <table class="data-table" style="width: 100%; margin: 0 auto;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ROOM</th>
+                                <th>SALIDA</th>
+                                <th>ACCIÓN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="diamantesTable">
+                            <!-- Llenado por JS -->
+                        </tbody>
+                    </table>
+                </div>
           </div>
 
     </main>
@@ -339,6 +340,64 @@
             <div class="modal-footer">
                 <button id="btnCancelReport" class="btn-modal btn-cancel">Cancelar</button>
                 <button id="btnSaveReport" class="btn-modal btn-save">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DIAMANTES -->
+    <div id="diamanteModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>💎 Agregar Diamante</h3>
+            <div class="modal-body">
+                <input type="text" id="diamanteRoom" class="modal-input" placeholder="No. Habitación">
+                <select id="diamanteTime" class="modal-input">
+                    <option value="">Horario de salida...</option>
+                    <option value="07:00">07:00 AM</option>
+                    <option value="07:15">07:15 AM</option>
+                    <option value="07:30">07:30 AM</option>
+                    <option value="07:45">07:45 AM</option>
+                    <option value="08:00">08:00 AM</option>
+                    <option value="08:15">08:15 AM</option>
+                    <option value="08:30">08:30 AM</option>
+                    <option value="08:45">08:45 AM</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="09:15">09:15 AM</option>
+                    <option value="09:30">09:30 AM</option>
+                    <option value="09:45">09:45 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="10:15">10:15 AM</option>
+                    <option value="10:30">10:30 AM</option>
+                    <option value="10:45">10:45 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="11:15">11:15 AM</option>
+                    <option value="11:30">11:30 AM</option>
+                    <option value="11:45">11:45 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="12:15">12:15 PM</option>
+                    <option value="12:30">12:30 PM</option>
+                    <option value="12:45">12:45 PM</option>
+                    <option value="13:00">01:00 PM</option>
+                    <option value="13:15">01:15 PM</option>
+                    <option value="13:30">01:30 PM</option>
+                    <option value="13:45">01:45 PM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="14:15">02:15 PM</option>
+                    <option value="14:30">02:30 PM</option>
+                    <option value="14:45">02:45 PM</option>
+                    <option value="15:00">03:00 PM</option>
+                    <option value="15:15">03:15 PM</option>
+                    <option value="15:30">03:30 PM</option>
+                    <option value="15:45">03:45 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                    <option value="16:15">04:15 PM</option>
+                    <option value="16:30">04:30 PM</option>
+                    <option value="16:45">04:45 PM</option>
+                    <option value="17:00">05:00 PM</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button id="btnCancelDiamante" class="btn-modal btn-cancel">Cancelar</button>
+                <button id="btnSaveDiamante" class="btn-modal btn-save">Guardar</button>
             </div>
         </div>
     </div>
@@ -491,7 +550,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=150"></script>
-    <script src="app.js?v=150"></script>
+    <script src="auth.js?v=151"></script>
+    <script src="app.js?v=151"></script>
 </body>
 </html>

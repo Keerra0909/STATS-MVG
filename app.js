@@ -310,6 +310,13 @@ function _attachFirebaseListeners() {
             renderReports();
             calculateAll();
         });
+
+        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').on('value', (snap) => {
+            let arr = snap.val() || [];
+            if (!Array.isArray(arr)) arr = Object.values(arr);
+            diamantesData = arr.filter(d => d !== null && d !== undefined);
+            renderDiamantes();
+        });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/quote').on('value', (snap) => {
             const q = snap.val() || '';
@@ -442,6 +449,7 @@ let noContables = 0;
 let parejasAfectasManual = 0;
 let linksData = [];
 let reportsData = [];
+let diamantesData = [];
 
 function saveBottomStatsToFirebase() {
     if (windowIsApplyingRemote) return;
@@ -1371,6 +1379,35 @@ document.getElementById('btnSaveReport').addEventListener('click', () => {
     }
 });
 
+// DIAMANTE MODAL LOGIC
+const diamanteModal = document.getElementById('diamanteModal');
+const diamanteRoom = document.getElementById('diamanteRoom');
+const diamanteTime = document.getElementById('diamanteTime');
+
+document.getElementById('btnOpenDiamanteModal').addEventListener('click', () => {
+    diamanteRoom.value = '';
+    diamanteTime.value = '';
+    diamanteModal.classList.remove('hidden');
+    diamanteRoom.focus();
+});
+
+document.getElementById('btnCancelDiamante').addEventListener('click', () => diamanteModal.classList.add('hidden'));
+
+document.getElementById('btnSaveDiamante').addEventListener('click', () => {
+    let room = diamanteRoom.value.trim().toUpperCase();
+    let time = diamanteTime.value;
+    if (room && time) {
+        diamantesData.push({ room: room, time: time, reminded: false });
+        if (typeof firebase !== 'undefined') {
+            db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData);
+        } else {
+            renderDiamantes();
+        }
+        diamanteModal.classList.add('hidden');
+    }
+});
+
+
 function renderReports() {
     const tbodyLeft = document.getElementById('reportsTableLeft');
     const tbodyRight = document.getElementById('reportsTableRight');
@@ -1755,6 +1792,7 @@ if (btnNewDay) {
                         db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData);
                         db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData);
                         db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData);
+                        db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData);
                         db.ref('historico_stats/' + currentLobby + '/' + todayStr).set({
                             noContables: noContables,
                             parejasAfectasManual: parejasAfectasManual
