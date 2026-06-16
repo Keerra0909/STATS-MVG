@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     /* MODO CLARO PREMIUM */
     --bg-main: #F3F4F6;      /* Gris perlado muy suave, sin fatiga visual */
     --bg-card: #FFFFFF;      /* Blanco puro para contraste de lectura */
@@ -924,7 +924,7 @@ input[type=number] {
 }
 
 .crm-nav-link:hover {
-    background: rgba(255,255,255,0.03);
+    background: rgba(128, 128, 128, 0.03);
     color: var(--primary);
 }
 
@@ -952,7 +952,7 @@ input[type=number] {
 .crm-nav-sublink.active {
     color: white;
     font-weight: bold;
-    background: rgba(255,255,255,0.05);
+    background: rgba(128, 128, 128, 0.05);
 }
 
 .crm-sidebar-footer {
@@ -1077,7 +1077,7 @@ input[type=number] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255,255,255,0.02);
+    background: rgba(128, 128, 128, 0.02);
 }
 
 .month-card-title {
@@ -1112,7 +1112,7 @@ input[type=number] {
 .vacation-request {
     padding: 0.8rem;
     border-radius: 8px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(128, 128, 128, 0.03);
     border-left: 3px solid #10b981;
 }
 
@@ -1197,11 +1197,11 @@ input[type=number] {
 
 /* Table Row Borders */
 .dash-table tbody tr {
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.06);
     transition: background 0.2s;
 }
 .dash-table tbody tr:hover {
-    background: rgba(255,255,255,0.03);
+    background: rgba(128, 128, 128, 0.03);
 }
 .dash-table tbody tr:last-child {
     border-bottom: none;

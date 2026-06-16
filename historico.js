@@ -37,7 +37,7 @@ if (isVendedoresPage) {
 }
 
 // Sidebar Navigation Logic
-let currentDashboardView = 'podio';
+let currentDashboardView = 'resultados';
 
 function showView(viewId) {
     if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
@@ -114,7 +114,7 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 
 // Initialization
 datePicker.value = currentDate;
-showView('podio'); // Default view
+showView('resultados'); // Default view
 
 // Load Data
 Promise.all([
