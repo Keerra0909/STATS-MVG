@@ -1746,10 +1746,16 @@ if (btnNewDay) {
                     });
                 }, 500);
 
-                document.getElementById('btnCloseWhatsapp').onclick = () => {
+                                document.getElementById('btnCloseWhatsapp').onclick = () => {
                     // SAVE TO FIREBASE HISTORY AND WIPE LIVE
                     if (typeof firebase !== 'undefined' && db) {
                         db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData);
+                        db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData);
+                        db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData);
+                        db.ref('historico_stats/' + currentLobby + '/' + todayStr).set({
+                            noContables: noContables,
+                            parejasAfectasManual: parejasAfectasManual
+                        });
                         
                         let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
                             name: '',
@@ -1763,6 +1769,13 @@ if (btnNewDay) {
                             bb: false
                         }));
                         db.ref('sessions/' + currentLobby + '/rows').set(emptyData);
+                        db.ref('sessions/' + currentLobby + '/links').remove();
+                        db.ref('sessions/' + currentLobby + '/reports').remove();
+                        db.ref('sessions/' + currentLobby + '/quote').remove();
+                        db.ref('sessions/' + currentLobby + '/bottomStats').set({
+                            noContables: 0,
+                            parejasAfectasManual: 0
+                        });
                     }
                     
                     alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
