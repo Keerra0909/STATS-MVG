@@ -1,4 +1,4 @@
-﻿// Constantes
+// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -298,13 +298,17 @@ function _attachFirebaseListeners() {
         });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/links').on('value', (snap) => {
-            linksData = snap.val() || [];
+            // Normalize: Firebase can return object or array, always flatten to array
+            let arr = snap.val() || [];
+            if (!Array.isArray(arr)) arr = Object.values(arr);
+            linksData = arr.filter(l => l !== null && l !== undefined);
             calculateAll();
             if (typeof renderLinkList === 'function') renderLinkList();
         });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/reports').on('value', (snap) => {
-                        let arr = snap.val() || [];
+            // Normalize: Firebase can return object or array, always flatten to array
+            let arr = snap.val() || [];
             if (!Array.isArray(arr)) arr = Object.values(arr);
             reportsData = arr.filter(r => r !== null && r !== undefined);
             renderReports();
@@ -312,6 +316,8 @@ function _attachFirebaseListeners() {
         });
 
         db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').on('value', (snap) => {
+            if (windowIsApplyingRemote) return; // skip if we triggered this ourselves
+            // Normalize: Firebase can return object or array, always flatten to array
             let arr = snap.val() || [];
             if (!Array.isArray(arr)) arr = Object.values(arr);
             diamantesData = arr.filter(d => d !== null && d !== undefined);
@@ -483,13 +489,30 @@ if (typeof inputQuote !== 'undefined' && inputQuote) {
 
 function saveLinksToFirebase() {
     if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData);
+        db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData)
+            .catch(err => console.error('[Firebase] Error saving links:', err));
     }
 }
 
 function saveReportsToFirebase() {
     if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').set(reportsData);
+        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').set(reportsData)
+            .catch(err => console.error('[Firebase] Error saving reports:', err));
+    }
+}
+
+window.deleteDiamante = function(index) {
+    if (confirm('¿Eliminar este diamante?')) {
+        diamantesData.splice(index, 1);
+        renderDiamantes(); // Immediate local update
+        saveDiamantesToFirebase(); // Sync to Firebase
+    }
+};
+
+function saveDiamantesToFirebase() {
+    if (db && !windowIsApplyingRemote) {
+        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData)
+            .catch(err => console.error('[Firebase] Error saving diamantes:', err));
     }
 }
 
@@ -1398,10 +1421,8 @@ document.getElementById('btnSaveDiamante').addEventListener('click', () => {
     let time = diamanteTime.value;
     if (room && time) {
         diamantesData.push({ room: room, time: time, reminded: false });
-        renderDiamantes(); // Render immediately for instant feedback
-        if (typeof firebase !== 'undefined') {
-            db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData);
-        }
+        renderDiamantes(); // Render immediately for instant local feedback
+        saveDiamantesToFirebase(); // Persist to Firebase (all other clients update via listener)
         diamanteModal.classList.add('hidden');
     }
 });
@@ -1788,15 +1809,21 @@ if (btnNewDay) {
                                 document.getElementById('btnCloseWhatsapp').onclick = () => {
                     // SAVE TO FIREBASE HISTORY AND WIPE LIVE
                     if (typeof firebase !== 'undefined' && db) {
-                        db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData);
-                        db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData);
-                        db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData);
-                        db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData);
+                        // --- ARCHIVE everything to historico ---
+                        db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData)
+                            .catch(err => console.error('[Firebase] Error archiving mainData:', err));
+                        db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData)
+                            .catch(err => console.error('[Firebase] Error archiving links:', err));
+                        db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData)
+                            .catch(err => console.error('[Firebase] Error archiving reports:', err));
+                        db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData)
+                            .catch(err => console.error('[Firebase] Error archiving diamantes:', err));
                         db.ref('historico_stats/' + currentLobby + '/' + todayStr).set({
                             noContables: noContables,
                             parejasAfectasManual: parejasAfectasManual
-                        });
+                        }).catch(err => console.error('[Firebase] Error archiving stats:', err));
                         
+                        // --- WIPE live session ---
                         let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
                             name: '',
                             rooms: [''],
@@ -1808,14 +1835,20 @@ if (btnNewDay) {
                             locked: false,
                             bb: false
                         }));
-                        db.ref('sessions/' + currentLobby + '/rows').set(emptyData);
-                        db.ref('sessions/' + currentLobby + '/links').remove();
-                        db.ref('sessions/' + currentLobby + '/reports').remove();
-                        db.ref('sessions/' + currentLobby + '/quote').remove();
+                        db.ref('sessions/' + currentLobby + '/rows').set(emptyData)
+                            .catch(err => console.error('[Firebase] Error wiping rows:', err));
+                        db.ref('sessions/' + currentLobby + '/links').remove()
+                            .catch(err => console.error('[Firebase] Error wiping links:', err));
+                        db.ref('sessions/' + currentLobby + '/reports').remove()
+                            .catch(err => console.error('[Firebase] Error wiping reports:', err));
+                        db.ref('sessions/' + currentLobby + '/diamantes').remove()
+                            .catch(err => console.error('[Firebase] Error wiping diamantes:', err));
+                        db.ref('sessions/' + currentLobby + '/quote').remove()
+                            .catch(err => console.error('[Firebase] Error wiping quote:', err));
                         db.ref('sessions/' + currentLobby + '/bottomStats').set({
                             noContables: 0,
                             parejasAfectasManual: 0
-                        });
+                        }).catch(err => console.error('[Firebase] Error wiping bottomStats:', err));
                     }
                     
                     alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
