@@ -1708,7 +1708,13 @@ if (btnNewDay) {
                     // Populate the export container
                     document.getElementById('export-lobby').textContent = GLOBAL_LOBBY;
                     document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-                    document.getElementById('export-quote').textContent = document.getElementById('inputQuote') ? document.getElementById('inputQuote').value : '';
+                                        document.getElementById('export-quote').textContent = document.getElementById('inputQuote') ? document.getElementById('inputQuote').value : '';
+                    
+                    if (document.getElementById('export-afectas')) document.getElementById('export-afectas').textContent = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : '0';
+                    if (document.getElementById('export-contactadas')) document.getElementById('export-contactadas').textContent = document.getElementById('statContactadas') ? document.getElementById('statContactadas').textContent : '0';
+                    if (document.getElementById('export-nocontables')) document.getElementById('export-nocontables').textContent = document.getElementById('statNoContables') ? document.getElementById('statNoContables').textContent : '0';
+                    if (document.getElementById('export-ventas')) document.getElementById('export-ventas').textContent = document.getElementById('statVentas') ? document.getElementById('statVentas').textContent : '0';
+                    if (document.getElementById('export-cierre')) document.getElementById('export-cierre').textContent = document.getElementById('statCierre') ? document.getElementById('statCierre').textContent : '0.00%';
                     
                     // Clone tables
                     document.getElementById('export-ventas-detalle').innerHTML = '';
