@@ -1717,9 +1717,6 @@ if (btnNewDay) {
                     if (document.getElementById('export-cierre')) document.getElementById('export-cierre').textContent = document.getElementById('statCierre') ? document.getElementById('statCierre').textContent : '0.00%';
                     
                     // Clone tables
-                    document.getElementById('export-ventas-detalle').innerHTML = '';
-                    const trTable = document.getElementById('topRightTable');
-                    if (trTable) document.getElementById('export-ventas-detalle').appendChild(trTable.cloneNode(true));
                     
                     document.getElementById('export-lobby-stats').innerHTML = '';
                     const lTable = document.getElementById('lobbyTable');
