@@ -1398,10 +1398,9 @@ document.getElementById('btnSaveDiamante').addEventListener('click', () => {
     let time = diamanteTime.value;
     if (room && time) {
         diamantesData.push({ room: room, time: time, reminded: false });
+        renderDiamantes(); // Render immediately for instant feedback
         if (typeof firebase !== 'undefined') {
             db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData);
-        } else {
-            renderDiamantes();
         }
         diamanteModal.classList.add('hidden');
     }
