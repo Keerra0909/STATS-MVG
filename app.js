@@ -524,6 +524,12 @@ function renderDiamantes() {
 
     tbody.innerHTML = '';
 
+    // Sort by departure time (HH:MM) chronologically
+    const sorted = [...diamantesData].sort((a, b) => {
+        const toMins = t => { const p = (t||'').split(':'); return parseInt(p[0]||0)*60+parseInt(p[1]||0); };
+        return toMins(a.time) - toMins(b.time);
+    });
+
     let exportHTML = `<table style="width:100%;border-collapse:collapse;color:white;font-size:0.85rem;">
         <thead>
             <tr>
@@ -537,18 +543,19 @@ function renderDiamantes() {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280;padding:1rem;">Sin diamantes registrados</td></tr>';
         exportHTML += `<tr><td colspan="3" style="text-align:center;color:#6b7280;padding:0.5rem;">-</td></tr>`;
     } else {
-        diamantesData.forEach((d, index) => {
+        sorted.forEach((d, displayIndex) => {
+            const originalIndex = diamantesData.indexOf(d);
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${index + 1}</td>
+                <td>${displayIndex + 1}</td>
                 <td style="font-weight:bold;color:#a855f7;">${d.room}</td>
                 <td style="color:#e5e7eb;">${d.time}</td>
-                <td><button class="btn-delete" onclick="deleteDiamante(${index})" style="background:transparent;border:none;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;">❌</button></td>
+                <td><button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;">❌</button></td>
             `;
             tbody.appendChild(tr);
 
             exportHTML += `<tr style="border-top:1px solid #374151;">
-                <td style="padding:0.4rem 0.5rem;">${index + 1}</td>
+                <td style="padding:0.4rem 0.5rem;">${displayIndex + 1}</td>
                 <td style="font-weight:bold;color:#a855f7;padding:0.4rem 0.5rem;">${d.room}</td>
                 <td style="color:#e5e7eb;padding:0.4rem 0.5rem;">${d.time}</td>
             </tr>`;
