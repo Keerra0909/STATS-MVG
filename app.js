@@ -516,6 +516,70 @@ function saveDiamantesToFirebase() {
     }
 }
 
+function renderDiamantes() {
+    const tbody = document.getElementById('diamantesTable');
+    const exportTbody = document.getElementById('export-diamantes');
+
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    let exportHTML = `<table style="width:100%;border-collapse:collapse;color:white;font-size:0.85rem;">
+        <thead>
+            <tr>
+                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">#</th>
+                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">ROOM</th>
+                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">SALIDA</th>
+            </tr>
+        </thead><tbody>`;
+
+    if (diamantesData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280;padding:1rem;">Sin diamantes registrados</td></tr>';
+        exportHTML += `<tr><td colspan="3" style="text-align:center;color:#6b7280;padding:0.5rem;">-</td></tr>`;
+    } else {
+        diamantesData.forEach((d, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td style="font-weight:bold;color:#a855f7;">${d.room}</td>
+                <td style="color:#e5e7eb;">${d.time}</td>
+                <td><button class="btn-delete" onclick="deleteDiamante(${index})" style="background:transparent;border:none;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;">❌</button></td>
+            `;
+            tbody.appendChild(tr);
+
+            exportHTML += `<tr style="border-top:1px solid #374151;">
+                <td style="padding:0.4rem 0.5rem;">${index + 1}</td>
+                <td style="font-weight:bold;color:#a855f7;padding:0.4rem 0.5rem;">${d.room}</td>
+                <td style="color:#e5e7eb;padding:0.4rem 0.5rem;">${d.time}</td>
+            </tr>`;
+        });
+    }
+
+    exportHTML += `</tbody></table>`;
+    if (exportTbody) exportTbody.innerHTML = exportHTML;
+}
+
+// ── 10-minute departure reminder (checks every 60 seconds) ───────────────────
+setInterval(() => {
+    if (!diamantesData || diamantesData.length === 0) return;
+    const now = new Date();
+    const currentMins = now.getHours() * 60 + now.getMinutes();
+    let updated = false;
+    diamantesData.forEach((d) => {
+        if (!d.time || d.reminded) return;
+        const parts = d.time.split(':');
+        if (parts.length !== 2) return;
+        const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        const diff = diamMins - currentMins;
+        if (diff <= 10 && diff > 0) {
+            alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
+            d.reminded = true;
+            updated = true;
+        }
+    });
+    if (updated) saveDiamantesToFirebase();
+}, 60000);
+
 // Inicialización de la Tabla Izquierda
 function updateRoomData(idx, container) {
     const inputs = container.querySelectorAll('.input-room');
