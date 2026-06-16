@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=146">
+    <link rel="stylesheet" href="style-crm.css?v=148">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -399,14 +399,35 @@
             <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
                 <h1 style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase;">POWERLINE MVG</h1>
                 <h2 style="color: #9ca3af; margin: 0.5rem 0 0 0; font-size: 1.2rem;">LOBBY: <span id="export-lobby" style="color: white;"></span> | FECHA: <span id="export-date" style="color: white;"></span></h2>
-                <div style="margin-top: 1rem; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; border: 1px solid #374151;">
-                    <span style="color: #9ca3af; font-size: 0.9rem;">QUOTE OF THE DAY</span>
-                    <h3 id="export-quote" style="color: #fbbf24; margin: 0.5rem 0 0 0; font-size: 1.5rem; text-transform: uppercase;"></h3>
-                </div>
+                
             </div>
             
-            <div style="display: flex; flex-direction: column; gap: 2rem;">
-                <!-- VENTAS DETALLE -->
+                          <div style="display: flex; flex-direction: column; gap: 2rem;">
+                  <!-- RESUMEN ESTADISTICAS -->
+                  <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151; display: flex; justify-content: space-around; text-align: center;">
+                      <div>
+                          <div style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">PAREJAS AFECTAS</div>
+                          <div id="export-afectas" style="color: white; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">CONTACTADAS</div>
+                          <div id="export-contactadas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">NO CONTABLES</div>
+                          <div id="export-nocontables" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">VENTAS</div>
+                          <div id="export-ventas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">% CIERRE</div>
+                          <div id="export-cierre" style="color: #10b981; font-size: 1.5rem; font-weight: bold;">0.00%</div>
+                      </div>
+                  </div>
+
+                  <!-- VENTAS DETALLE -->
                 <div style="background: #1f2937; border-radius: 12px; padding: 1.5rem; border: 1px solid #374151;">
                     <h3 style="color: white; margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS DETALLE</h3>
                     <div id="export-ventas-detalle"></div>
@@ -474,7 +495,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=146"></script>
-    <script src="app.js?v=146"></script>
+    <script src="auth.js?v=148"></script>
+    <script src="app.js?v=148"></script>
 </body>
 </html>
