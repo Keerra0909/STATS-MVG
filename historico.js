@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -836,7 +836,20 @@ if (btnExportPDF) {
             alternateRowStyles: { fillColor: [22, 33, 54] }
         });
 
-        doc.save(`Resultados_${exportDateStr}.pdf`);
+        // iOS Forced Download Workaround
+        const blob = doc.output('blob');
+        const forcedBlob = new Blob([blob], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(forcedBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `Resultados_${exportDateStr}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 500);
     });
 }
 
@@ -920,6 +933,19 @@ if (btnExportExcel) {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
 
-        XLSX.writeFile(wb, `Resultados_${exportDateStr}.xlsx`);
+        // iOS Forced Download Workaround
+        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const forcedBlob = new Blob([wbout], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(forcedBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `Resultados_${exportDateStr}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 500);
     });
 }
