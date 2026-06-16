@@ -1394,7 +1394,7 @@ document.getElementById('btnOpenDiamanteModal').addEventListener('click', () => 
 document.getElementById('btnCancelDiamante').addEventListener('click', () => diamanteModal.classList.add('hidden'));
 
 document.getElementById('btnSaveDiamante').addEventListener('click', () => {
-    let room = diamanteRoom.value.trim().toUpperCase();
+    let room = diamanteRoom.value.trim();
     let time = diamanteTime.value;
     if (room && time) {
         diamantesData.push({ room: room, time: time, reminded: false });

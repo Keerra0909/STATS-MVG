@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=152">
+    <link rel="stylesheet" href="style-crm.css?v=153">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -180,9 +180,9 @@
         </section>
 
                   <!-- LADO DERECHO -->
-          <section class="side-tables-container">
+          <section class="side-tables-container" style="display:flex; flex-direction:column;">
               
-              <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:1rem; border-radius:12px; margin-bottom: 1.5rem; text-align: center;">
+              <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:1rem; border-radius:12px; margin-bottom: 1.5rem; text-align: center; order: -1;">
                   <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap; display:block; margin-bottom:0.5rem;">&#x1F4A1; QUOTE OF THE DAY</span>
                   <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:1rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); text-align: center;">
               </div>
@@ -233,40 +233,59 @@
         </section>
 
         <!-- TABLA INFERIOR DE REPORTES -->
-                  <div class="reports-section" style="display: flex; gap: 2rem; justify-content: center; width: 100%; max-width: 1200px; margin: 0 auto; margin-top: 2rem;">
-              <div style="flex: 1;">
-                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">⏰ REPORTADAS</h3>
-                    <table class="data-table" style="width: 100%; margin: 0 auto;">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>ROOM</th>
-                                <th>MOTIVO</th>
-                                <th>ACCIÓN</th>
-                            </tr>
-                        </thead>
-                        <tbody id="reportsTableRight">
-                            <!-- Llenado por JS -->
-                        </tbody>
-                    </table>
-                </div>
-                <div style="flex: 1;">
-                    <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">💎 DIAMANTES</h3>
-                    <table class="data-table" style="width: 100%; margin: 0 auto;">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>ROOM</th>
-                                <th>SALIDA</th>
-                                <th>ACCIÓN</th>
-                            </tr>
-                        </thead>
-                        <tbody id="diamantesTable">
-                            <!-- Llenado por JS -->
-                        </tbody>
-                    </table>
-                </div>
-          </div>
+        <div class="reports-section" style="display: flex; gap: 1rem; justify-content: center; width: 100%; max-width: 1400px; margin: 0 auto; margin-top: 2rem; flex-wrap: wrap;">
+            <!-- NO CONTABLES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">📋 NO CONTABLES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ROOM</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableLeft">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- REPORTADAS -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">⏰ REPORTADAS</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ROOM</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableRight">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- DIAMANTES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">💎 DIAMANTES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ROOM</th>
+                            <th>SALIDA</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="diamantesTable">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
     </main>
 
@@ -559,7 +578,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=152"></script>
-    <script src="app.js?v=152"></script>
+    <script src="auth.js?v=153"></script>
+    <script src="app.js?v=153"></script>
 </body>
 </html>
