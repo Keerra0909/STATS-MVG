@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=145">
+    <link rel="stylesheet" href="style-crm.css?v=146">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -118,10 +118,7 @@
         <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between;">
             <div style="display:flex; align-items:center; gap: 1.5rem; flex-grow: 1;">
                 <h1 style="color: white; font-size: 1.5rem; margin: 0; white-space: nowrap;">POWERLINE MVG</h1>
-                <div style="display:flex; align-items:center; gap: 0.5rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:0.3rem 0.6rem; border-radius:6px; flex-grow: 1; max-width: 1000px;">
-                    <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap;">💡 QUOTE OF THE DAY:</span>
-                    <input type="text" id="inputQuote" placeholder="ESCRIBE AQUÍ LA FRASE DEL DÍA..." style="background:transparent; border:none; color:#fbbf24; font-size:1.15rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
-                </div>
+                
             </div>
             <div class="action-buttons" style="margin-left: 1rem;">
                 <button id="btnOpenLinkModal" class="btn-action btn-link">🔗 Agregar Venta Link</button>
@@ -181,9 +178,15 @@
             </div>
         </section>
 
-        <!-- LADO DERECHO -->
-        <section class="side-tables-container">
-            <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+                  <!-- LADO DERECHO -->
+          <section class="side-tables-container">
+              
+              <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:1rem; border-radius:12px; margin-bottom: 1.5rem; text-align: center;">
+                  <span style="color:#fcd34d; font-size:0.9rem; font-weight:bold; letter-spacing:1px; white-space:nowrap; display:block; margin-bottom:0.5rem;">&#x1F4A1; QUOTE OF THE DAY</span>
+                  <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:1rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); text-align: center;">
+              </div>
+
+              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
             <div class="card-wrapper">
                 <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
                 <div class="top-right-table-container">
@@ -471,7 +474,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=145"></script>
-    <script src="app.js?v=145"></script>
+    <script src="auth.js?v=146"></script>
+    <script src="app.js?v=146"></script>
 </body>
 </html>
