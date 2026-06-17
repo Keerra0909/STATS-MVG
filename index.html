@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=207">
+    <link rel="stylesheet" href="style-crm.css?v=208">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -542,10 +542,11 @@
 
     <script>
         const qs = new URLSearchParams(window.location.search);
-        if (qs.has('date')) {
-            const date = qs.get('date');
+        const isReadonly = qs.get('readonly') === 'true';
+        if (qs.has('date') || isReadonly) {
+            const date = qs.get('date') || new Date().toISOString().split('T')[0];
             const h = document.createElement('div');
-            h.style.background = '#dc2626';
+            h.style.background = isReadonly ? '#f59e0b' : '#dc2626';
             h.style.color = 'white';
             h.style.textAlign = 'center';
             h.style.padding = '10px 20px';
@@ -560,30 +561,42 @@
             h.style.top = '0';
             h.style.zIndex = '99999';
             
-            h.innerHTML = `
-                <div style="display:flex; align-items:center; gap: 10px;">
-                    <span>🛑 ESTÁS EN MODO HISTÓRICO - EDITANDO FECHA: </span>
-                    <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
-                    <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
-                </div>
-                <div style="display:flex; gap: 10px;">
-                    <button onclick="window.location.href='historico.html'" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">🔙 Volver al Dashboard</button>
-                    <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">💾 Guardar Cambios del Histórico</button>
-                </div>
-            `;
-            document.body.prepend(h);
+            if (isReadonly) {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span>⚠️ MODO LECTURA: ESTÁS VISUALIZANDO LA HOJA DIARIA DEL DÍA: ${date}</span>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">⬅️ Volver</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+            } else {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span>⚠️ ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
+                        <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.location.href='historico.html'" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">⬅️ Volver al Dashboard</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">💾 Guardar Cambios del Histórico</button>
+                    </div>
+                `;
+                document.body.prepend(h);
 
-            // Bind top save button to existing save logic, but add confirmation
-            setTimeout(() => {
-                document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                    if(confirm('¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
-                        document.getElementById('btnGuardarProgreso').click();
-                    }
-                });
-            }, 500);
+                // Bind top save button to existing save logic, but add confirmation
+                setTimeout(() => {
+                    document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
+                        if(confirm('¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+                            document.getElementById('btnGuardarProgreso').click();
+                        }
+                    });
+                }, 500);
+            }
         }
     </script>
-    <script src="auth.js?v=207"></script>
-    <script src="app.js?v=207"></script>
+    <script src="auth.js?v=208"></script>
+    <script src="app.js?v=208"></script>
 </body>
 </html>

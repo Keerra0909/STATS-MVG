@@ -1,3 +1,8 @@
+﻿// Parametros de solo lectura
+const urlParams = new URLSearchParams(window.location.search);
+const isReadOnly = urlParams.get('readonly') === 'true';
+if (isReadOnly) document.body.classList.add('readonly-mode');
+
 // Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;

@@ -1235,3 +1235,24 @@ input[type=number] {
 }
 
 .data-table tbody tr { border-bottom: 1px solid #374151; }
+/* MODO LECTURA */
+.readonly-mode input, 
+.readonly-mode select, 
+.readonly-mode textarea {
+    pointer-events: none !important;
+}
+
+.readonly-mode .btn-lock,
+.readonly-mode #btnGuardarProgreso,
+.readonly-mode #btnNewDay,
+.readonly-mode #btnAddMainRow,
+.readonly-mode .btn-action,
+.readonly-mode #btnSaveMyName,
+.readonly-mode #btnCloseManageNames,
+.readonly-mode #btnAdminPanelWelcome {
+    display: none !important;
+}
+
+.readonly-mode #btnAdminPanel {
+    display: none !important;
+}

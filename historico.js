@@ -332,7 +332,8 @@ if (btnEditDailySheet) {
     btnEditDailySheet.addEventListener('click', () => {
         if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
         localStorage.setItem('powerline_current_lobby', lobbyFilter);
-        window.location.href = `index.html?date=${currentDate}`;
+        const readOnlyParam = isVendedoresPage ? '&readonly=true' : '';
+        window.location.href = `index.html?date=${currentDate}${readOnlyParam}`;
     });
 }
 
@@ -460,10 +461,13 @@ function renderDashboard() {
         return b.cierre - a.cierre;
     });
 
-    // btnEditDailySheet visibility (HIDE if Vendedores Page)
+    // btnEditDailySheet visibility
     if (btnEditDailySheet) {
-        if (!isVendedoresPage && timeFilter === 'daily' && lobbyFilter !== 'ALL') {
+        if (timeFilter === 'daily' && lobbyFilter !== 'ALL') {
             btnEditDailySheet.style.display = 'block';
+            if (isVendedoresPage) {
+                btnEditDailySheet.innerHTML = '&#x1F441;&#xFE0F; Ver Hoja Diaria';
+            }
         } else {
             btnEditDailySheet.style.display = 'none';
         }
