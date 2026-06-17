@@ -164,14 +164,22 @@ window.showHorario = function(type, element) {
                         </div>
                         
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">M\u00e9tricas de Decisi\u00f3n</h4>
-                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="checkbox" id="metricVentas" checked disabled> Ventas (Volumen)
-                                </label>
-                                <label style="color: white; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="checkbox" id="metricCierre" checked disabled> % de Cierre
-                                </label>
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #374151; padding-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
+                                <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en The Grand</label>
+                                <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Sunrise</label>
+                                <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Nizuc</label>
+                                <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                         </div>
 
@@ -332,6 +340,10 @@ window.loadLimites = function() {
             if (data.maxCierre && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
             if (data.maxE && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
             if (data.maxEA && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
+            if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
+            if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
+            if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
+            if (data.topNizuc !== undefined && document.getElementById('limitTopNizuc')) document.getElementById('limitTopNizuc').value = data.topNizuc;
         }
     });
 };
@@ -341,15 +353,24 @@ window.saveLimites = function() {
     const lC = document.getElementById('limitCierre').value;
     const lE = document.getElementById('limitE').value;
     const lEA = document.getElementById('limitEA').value;
+    const tN = document.getElementById('limitTopN').value;
+    const tG = document.getElementById('limitTopGrand').value;
+    const tS = document.getElementById('limitTopSunrise').value;
+    const tNz = document.getElementById('limitTopNizuc').value;
+
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
         max6am: parseInt(l6) || 2,
         maxCierre: parseInt(lC) || 2,
         maxE: parseInt(lE) || 2,
-        maxEA: parseInt(lEA) || 2
+        maxEA: parseInt(lEA) || 2,
+        topN: parseInt(tN) || 5,
+        topGrand: parseInt(tG) || 0,
+        topSunrise: parseInt(tS) || 0,
+        topNizuc: parseInt(tNz) || 0
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
-        alert('L\u00edmites guardados exitosamente.');
+        alert('L\u00edmites y asignaciones guardadas exitosamente.');
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
@@ -361,14 +382,23 @@ window.saveLimites = function() {
 window.loadExcepciones = function() {
     // Fill select with users
     const select = document.getElementById('excVendor');
-    if (select && window.usersData) {
+    if (select) {
         select.innerHTML = '<option value="">Selecciona un vendedor...</option>';
-        Object.values(window.usersData).forEach(u => {
-            if (u.name) {
-                const opt = document.createElement('option');
-                opt.value = u.name;
-                opt.textContent = u.name;
-                select.appendChild(opt);
+        db.ref('users').once('value').then(snap => {
+            if (snap.exists()) {
+                const users = snap.val();
+                const names = [];
+                Object.values(users).forEach(u => {
+                    if (u.firstName && u.firstName.trim() !== '') {
+                        names.push(u.firstName.trim().toUpperCase());
+                    }
+                });
+                names.sort().forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    select.appendChild(opt);
+                });
             }
         });
     }
