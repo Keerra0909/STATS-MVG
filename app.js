@@ -1,6 +1,6 @@
-﻿// Parametros de solo lectura
-const urlParams = new URLSearchParams(window.location.search);
-const isReadOnly = urlParams.get('readonly') === 'true';
+// Parametros de solo lectura
+const readonlyUrlParams = new URLSearchParams(window.location.search);
+const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
