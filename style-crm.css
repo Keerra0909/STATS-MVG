@@ -216,7 +216,6 @@ h1 {
 /* Tablas */
 .data-table {
     width: 100%;
-    min-width: 0;
     border-collapse: collapse;
     font-size: 0.8rem; /* Smaller font for table */
 }
@@ -271,7 +270,6 @@ h1 {
 .data-table input[type="text"], 
 .data-table select {
     width: 100%;
-    min-width: 0;
     padding: 0.15rem; /* Tighter inputs */
     border: 1px solid transparent;
     background: transparent;
@@ -413,7 +411,6 @@ h1 {
 /* User picker modal buttons */
 .user-picker-btn {
     width: 100%;
-    min-width: 0;
     padding: 0.6rem 1rem;
     background: rgba(59,130,246,0.08);
     border: 1px solid rgba(59,130,246,0.2);
@@ -687,7 +684,8 @@ tr.salto-row select {
 
 .modal-input {
     width: 100%;
-    min-width: 0;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
     padding: 0.8rem 1rem;
     font-size: 1rem;
     color: var(--text-main);
@@ -739,7 +737,6 @@ tr.salto-row select {
 }
 .paper-table {
     width: 100%;
-    min-width: 0;
     border-collapse: collapse;
     font-size: 0.8rem;
 }

@@ -1250,7 +1250,8 @@ function calculateAll() {
                     isAds: isAds,
                     isArpon: true,
                     exp: row.exp,
-                    enteredBy: row.arponEnteredBy || ''
+                    enteredBy: row.arponEnteredBy || '',
+                    arponeado: name
                 });
             }
         }
@@ -1317,9 +1318,14 @@ function renderTopRightTable(rows) {
             let adsCheck = row.isAds ? checkIcon : "";
             let expCheck = row.exp ? checkIcon : "";
             
+            let displayName = row.name;
+            if (row.isArpon && row.arponeado) {
+                displayName = `${row.name} <span style="font-size:0.6rem; color:#9ca3af; margin-left:4px;">(${row.arponeado})</span>`;
+            }
+
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
-                <td style="font-weight:600; color:var(--primary); line-height:1.2;">${row.name}</td>
+                <td style="font-weight:600; color:var(--primary); line-height:1.2;">${displayName}</td>
                 <td>${adsCheck}</td>
                 <td>${linkCheck}</td>
                 <td>${expCheck}</td>
