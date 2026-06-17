@@ -1318,8 +1318,10 @@ if (btnSaveEstancia) {
             return;
         }
 
+        const lobby = localStorage.getItem('powerline_current_lobby') || '';
+
         const payload = {
-            type, name, hotel, dateStart, dateEnd, wonWeek, pax, occupancy,
+            type, name, hotel, dateStart, dateEnd, wonWeek, pax, occupancy, lobby,
             status: 'PENDIENTE',
             timestamp: Date.now(),
             employeeId: (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR')
@@ -1408,6 +1410,7 @@ window.downloadEstanciaFormat = async function(id) {
             ws.getCell('D10').value = (req.dateStart && req.dateEnd) ? `${req.dateStart} al ${req.dateEnd}` : req.dateStart || req.date;
         }
         ws.getCell('E10').value = req.pax;
+        ws.getCell('G10').value = req.lobby || '';
         ws.getCell('J10').value = req.hotel;
         ws.getCell('N10').value = req.wonWeek || req.weeks || '';
         ws.getCell('Q10').value = ''; 
