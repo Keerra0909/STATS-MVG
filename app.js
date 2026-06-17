@@ -1,4 +1,4 @@
-﻿// Constantes
+// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -1180,8 +1180,9 @@ function calculateAll() {
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
+        const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
 
-        const countsAsShot = (!isFreeShot && !isSalto) || (isFreeShot && hasSale);
+        const countsAsShot = ((!isFreeShot && !isSalto) || (isFreeShot && hasSale)) && hasRoom;
 
         if (isSalto) {
             tr.classList.add('salto-row');
@@ -1196,10 +1197,10 @@ function calculateAll() {
             agencyMap[agency].shots += multiplier;
             totalContactadas += multiplier;
         } else {
-            rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">❌</span>`;
+            rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>`;
         }
 
-        if (row.ventas > 0) {
+        if (hasRoom && row.ventas > 0) {
             totalVentas += row.ventas;
             lobbyMap[name].ventas += row.ventas;
             agencyMap[agency].ventas += row.ventas;
@@ -1231,7 +1232,7 @@ function calculateAll() {
             }
         }
 
-        if (isArpon && row.arponVentas > 0) {
+        if (hasRoom && isArpon && row.arponVentas > 0) {
             totalVentas += row.arponVentas;
             const arponName = row.arpon || "PENDIENTE...";
 
