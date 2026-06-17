@@ -38,6 +38,7 @@ function showView(viewId) {
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
     if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
     if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.add('hidden');
+    if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.add('hidden');
     if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
     
     // Deactivate all main nav links
