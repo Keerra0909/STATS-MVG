@@ -68,6 +68,10 @@ function showView(viewId) {
         if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.remove('hidden');
         if (document.getElementById('navHorarioGroup')) document.getElementById('navHorarioGroup').classList.add('active');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'usuarios') {
+        if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.remove('hidden');
+        if (document.getElementById('navUsuariosMain')) document.getElementById('navUsuariosMain').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     }
 }
 
@@ -110,7 +114,7 @@ window.showHorario = function(type, element) {
 
     const titleEl = document.getElementById('horarioTitle');
     const subEl = document.getElementById('horarioSubtitle');
-    const contentEl = document.getElementById('horarioContentArea');
+    const contentEl = document.getElementById('horarioContent');
     const btnGen = document.getElementById('btnGenerarHorario');
     const btnPub = document.getElementById('btnPublicarHorario');
     const btnDesc = document.getElementById('btnDescargarHorario');
@@ -481,7 +485,7 @@ window.deleteExcepcion = function(key) {
 let currentUsersManagementData = {};
 
 window.showUsuarios = function(element) {
-    showView('viewUsuarios');
+    showView('usuarios');
     document.querySelectorAll('.crm-nav-link, .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     if(element) element.classList.add('active');
     loadUsersManagement();
