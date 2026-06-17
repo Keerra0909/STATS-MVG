@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -72,7 +72,7 @@
                 <div class="crm-nav-section">
                     <div class="crm-nav-title">Recursos Humanos</div>
                     <div class="crm-nav-link" id="navVacacionesGroup" onclick="toggleVacacionesMenu()">
-                        <span>&#x1F4C5;</span> Vacaciones <span id="vacArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                        <span>&#x1F4C5;</span> Request <span id="vacArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
                     </div>
                     <div id="vacacionesSubMenu" style="display: none; flex-direction: column; padding-left: 2rem; margin-top: 0.5rem; gap: 0.5rem;">
                         <div class="crm-nav-sublink" id="navDescanso" onclick="showVacaciones('Días de descanso', this)">&#x1F3D6;&#xFE0F; Días de Descanso</div>
@@ -350,6 +350,31 @@
         </div>
     </div>
 
-    <script src="historico.js?v=211"></script>
+    <!-- MODAL DESCUENTOS Y COMENTARIOS -->
+    <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 100000;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">💲 Descuentos / Comentarios</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
+                    <input type="text" id="descAdulto" class="modal-input" placeholder="Ej. 50% ESPOSO">
+                </div>
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Menor (Parentesco):</label>
+                    <input type="text" id="descMenor" class="modal-input" placeholder="Ej. 50% HIJO">
+                </div>
+                <div>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios:</label>
+                    <textarea id="comentariosEstancia" class="modal-input" rows="3" style="resize: vertical;" placeholder="Ingresa un comentario..."></textarea>
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('descuentosModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveDescuentos" class="btn-modal btn-primary">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="historico.js?v=212"></script>
 </body>
 </html>

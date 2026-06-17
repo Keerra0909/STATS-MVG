@@ -1221,6 +1221,7 @@ function renderEstancias() {
                 <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
                     <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
                     <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                    <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
                     ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
                 </div>
             `;
@@ -1384,6 +1385,45 @@ window.toggleEstanciaMenu = function() {
         }
     }
 };
+
+let currentDescuentosId = null;
+
+window.openDescuentosModal = function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+    currentDescuentosId = id;
+    
+    document.getElementById('descAdulto').value = req.descAdulto || '';
+    document.getElementById('descMenor').value = req.descMenor || '';
+    document.getElementById('comentariosEstancia').value = req.comentariosEstancia || '';
+    
+    document.getElementById('descuentosModal').style.display = 'flex';
+};
+
+document.getElementById('btnSaveDescuentos')?.addEventListener('click', () => {
+    if (!currentDescuentosId) return;
+    
+    const descAdulto = document.getElementById('descAdulto').value.trim();
+    const descMenor = document.getElementById('descMenor').value.trim();
+    const comentarios = document.getElementById('comentariosEstancia').value.trim();
+    
+    const req = estanciasData[currentDescuentosId];
+    if (!req) return;
+    
+    req.descAdulto = descAdulto;
+    req.descMenor = descMenor;
+    req.comentariosEstancia = comentarios;
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('estancias/' + currentDescuentosId).set(req)
+        .then(() => {
+            document.getElementById('descuentosModal').style.display = 'none';
+        })
+        .finally(() => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+});
+
 window.downloadEstanciaFormat = async function(id) {
     const req = estanciasData[id];
     if (!req) return;
@@ -1401,8 +1441,17 @@ window.downloadEstanciaFormat = async function(id) {
         await workbook.xlsx.load(arrayBuffer);
         const ws = workbook.worksheets[0];
 
+        // Find full name if possible
+        let fullNameToUse = req.name;
+        if (usersData) {
+            let foundUser = Object.values(usersData).find(u => u.firstName && u.firstName.trim().toUpperCase() === (req.name || '').trim().toUpperCase());
+            if (foundUser && foundUser.fullName) {
+                fullNameToUse = foundUser.fullName;
+            }
+        }
+
         // Fill data
-        ws.getCell('B10').value = req.name;
+        ws.getCell('B10').value = fullNameToUse;
         if (req.type === 'Day Pass') {
             ws.getCell('C10').value = req.dateStart || req.date;
             ws.getCell('D10').value = '';
@@ -1414,7 +1463,9 @@ window.downloadEstanciaFormat = async function(id) {
         ws.getCell('G10').value = req.lobby || '';
         ws.getCell('J10').value = req.hotel;
         ws.getCell('N10').value = req.wonWeek || req.weeks || '';
-        ws.getCell('Q10').value = ''; 
+        ws.getCell('O10').value = req.descAdulto || '';
+        ws.getCell('P10').value = req.descMenor || '';
+        ws.getCell('Q10').value = req.comentariosEstancia || ''; 
 
         // Set print options
         ws.pageSetup.fitToPage = true;
