@@ -1148,11 +1148,6 @@ function calculateAll() {
         if (!lobbyMap[name]) lobbyMap[name] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
         if (!agencyMap[agency]) agencyMap[agency] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
 
-        if (row.exp) {
-            lobbyMap[name].exp += 1;
-            agencyMap[agency].exp += 1;
-        }
-
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
         const isSalto = (row.agency === 'SALTO');
         
@@ -1181,6 +1176,11 @@ function calculateAll() {
             totalVentas += row.ventas;
             lobbyMap[name].ventas += row.ventas;
             agencyMap[agency].ventas += row.ventas;
+
+            if (row.exp) {
+                lobbyMap[name].exp += row.ventas;
+                agencyMap[agency].exp += row.ventas;
+            }
             
             if (row.ventas > 1) {
                 lobbyMap[name].ads += (row.ventas - 1);
@@ -1209,7 +1209,7 @@ function calculateAll() {
             const arponName = row.arpon || "PENDIENTE...";
 
             if (!lobbyMap[arponName]) {
-                lobbyMap[arponName] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, isArpon: true };
+                lobbyMap[arponName] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0, isArpon: true };
             }
 
             lobbyMap[arponName].ventas += row.arponVentas;
@@ -1217,6 +1217,11 @@ function calculateAll() {
             
             agencyMap[agency].ventas += row.arponVentas;
             agencyMap[agency].arpon += row.arponVentas;
+
+            if (row.exp) {
+                lobbyMap[arponName].exp += row.arponVentas;
+                agencyMap[agency].exp += row.arponVentas;
+            }
             
             if (row.arponVentas > 1) {
                 lobbyMap[arponName].ads += (row.arponVentas - 1);

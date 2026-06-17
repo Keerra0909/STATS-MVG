@@ -328,9 +328,7 @@ function renderDashboard() {
                     else if (viewFilter === 'lobbies') key = lobby.toUpperCase();
                     if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
                     
-                    // Count Express Checkout
-                    if (row.exp === true) aggregatedData[key].exp += 1;
-                    
+                    // Express Checkout is added during ventas calculation
                     const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
                     const isSalto = (row.agency === 'SALTO');
                     const hasSale = (row.ventas > 0 || row.arponVentas > 0);
@@ -344,6 +342,7 @@ function renderDashboard() {
 
                     if (row.ventas > 0) {
                         aggregatedData[key].ventas += row.ventas;
+                        if (row.exp === true) aggregatedData[key].exp += row.ventas;
                         if (row.ventas > 1) aggregatedData[key].ads += (row.ventas - 1);
                     }
                 }
@@ -357,6 +356,7 @@ function renderDashboard() {
                     
                     if (row.arponVentas > 0) {
                         aggregatedData[arponKey].arpon += row.arponVentas;
+                        if (row.exp === true) aggregatedData[arponKey].exp += row.arponVentas;
                         if (row.arponVentas > 1) aggregatedData[arponKey].ads += (row.arponVentas - 1);
                     }
                 }
