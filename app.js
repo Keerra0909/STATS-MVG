@@ -1,4 +1,4 @@
-﻿// Constantes
+// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -550,7 +550,7 @@ function renderDiamantes() {
                 <td>${displayIndex + 1}</td>
                 <td style="font-weight:bold;color:#a855f7;">${d.room}</td>
                 <td style="color:#e5e7eb;">${d.time}</td>
-                <td><button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;">❌</button></td>
+                <td><button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:0.85rem;padding:0.2rem 0.4rem;color:#fb7185;">&#x2715;</button></td>
             `;
             tbody.appendChild(tr);
 
@@ -1545,7 +1545,7 @@ function renderReports() {
 
             items.forEach(rep => {
                 const tr = document.createElement('tr');
-                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:24px;height:24px;font-size:1rem;font-weight:bold;">❌</button>`;
+                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
 
                 let actionCell = '';
 
