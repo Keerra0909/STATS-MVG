@@ -1226,11 +1226,7 @@ function renderEstancias() {
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'APROBADA') {
-            actionBtns = `
-                <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Descargar Formato</button>
-                </div>
-            `;
+            actionBtns = ``;
         }
 
         const card = document.createElement('div');
