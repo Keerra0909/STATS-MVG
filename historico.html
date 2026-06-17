@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=199">
+    <link rel="stylesheet" href="style-crm.css?v=200">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -52,7 +52,7 @@
                     <div class="crm-nav-link active" id="navPodio" onclick="togglePodioMenu()">
                         <span>&#x1F3C6;</span> El Podio <span id="podioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
                     </div>
-                    <div id="podioSubMenu" style="display: flex; flex-direction: column; padding-left: 2rem; margin-top: 0.5rem; gap: 0.5rem;">
+                    <div id="podioSubMenu" style="display: none; flex-direction: column; padding-left: 2rem; margin-top: 0.5rem; gap: 0.5rem;">
                         <div class="crm-nav-sublink active" onclick="setCombinedFilter('podio', 'daily', this)">Diario</div>
                         <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'weekly', this)">Semanal</div>
                         <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'monthly', this)">Mensual</div>
@@ -350,6 +350,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=199"></script>
+    <script src="historico.js?v=200"></script>
 </body>
 </html>
