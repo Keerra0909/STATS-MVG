@@ -181,19 +181,51 @@ window.showHorario = function(type, element) {
                                 <label style="color: white; font-size: 0.9rem;">M\u00e1x. turnos 6:00 a.m.</label>
                                 <input type="number" id="limit6am" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles de Cierre (*)</label>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Cierre (*)</label>
                                 <input type="number" id="limitCierre" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Encargado (E)</label>
+                                <input type="number" id="limitE" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Earlys (EA)</label>
+                                <input type="number" id="limitEA" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <button onclick="saveLimites()" class="btn btn-primary" style="background: #3b82f6; padding: 0.4rem 1rem; font-size: 0.9rem; border-radius: 6px; width: 100%; margin-top: 1rem;">
                                 Guardar L\u00edmites
                             </button>
                         </div>
                     </div>
+
+                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                        <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            &#x1F6A7; Excepciones (Casos Especiales)
+                        </h4>
+                        
+                        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <input type="text" id="excVendor" placeholder="Nombre del vendedor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;" list="vendorsList">
+                            <datalist id="vendorsList"></datalist>
+                            <select id="excType" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
+                                <option value="solo_6am_fines">Solo puede entrar a las 6am en S\u00e1bado y Domingo</option>
+                                <option value="nunca_cierre">Nunca puede mandar el cierre (*)</option>
+                                <option value="fijo_nizuc">Solo puede estar fijo en Nizuc</option>
+                                <option value="fijo_grand">Solo puede estar fijo en The Grand</option>
+                                <option value="fijo_sunrise">Solo puede estar fijo en Sunrise</option>
+                            </select>
+                            <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
+                        </div>
+                        
+                        <div id="excepcionesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="color: #64748b; font-size: 0.9rem;">Cargando excepciones...</div>
+                        </div>
+                    </div>
                 </div>
             `;
             renderAfectosForm();
             loadLimites();
+            loadExcepciones();
         }
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
@@ -303,6 +335,8 @@ window.loadLimites = function() {
             const data = snap.val();
             if (data.max6am && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
             if (data.maxCierre && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
+            if (data.maxE && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
+            if (data.maxEA && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
         }
     });
 };
@@ -310,10 +344,14 @@ window.loadLimites = function() {
 window.saveLimites = function() {
     const l6 = document.getElementById('limit6am').value;
     const lC = document.getElementById('limitCierre').value;
+    const lE = document.getElementById('limitE').value;
+    const lEA = document.getElementById('limitEA').value;
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
         max6am: parseInt(l6) || 2,
-        maxCierre: parseInt(lC) || 2
+        maxCierre: parseInt(lC) || 2,
+        maxE: parseInt(lE) || 2,
+        maxEA: parseInt(lEA) || 2
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('L\u00edmites guardados exitosamente.');
@@ -322,6 +360,87 @@ window.saveLimites = function() {
         console.error(err);
         alert('Error al guardar: ' + err.message);
     });
+};
+
+// Excepciones
+window.loadExcepciones = function() {
+    // Fill datalist with users
+    const datalist = document.getElementById('vendorsList');
+    if (datalist && window.usersData) {
+        datalist.innerHTML = '';
+        Object.values(window.usersData).forEach(u => {
+            if (u.name) {
+                const opt = document.createElement('option');
+                opt.value = u.name;
+                datalist.appendChild(opt);
+            }
+        });
+    }
+
+    db.ref('horario_settings/excepciones').on('value', snap => {
+        const container = document.getElementById('excepcionesList');
+        if (!container) return;
+        if (!snap.exists()) {
+            container.innerHTML = '<div style="color: #64748b; font-size: 0.9rem;">No hay excepciones registradas.</div>';
+            return;
+        }
+
+        const data = snap.val();
+        let html = '';
+        Object.keys(data).forEach(key => {
+            const exc = data[key];
+            const typeLabels = {
+                'solo_6am_fines': 'Solo puede entrar a las 6am en S\u00e1bado y Domingo',
+                'nunca_cierre': 'Nunca puede mandar el cierre (*)',
+                'fijo_nizuc': 'Solo puede estar fijo en Nizuc',
+                'fijo_grand': 'Solo puede estar fijo en The Grand',
+                'fijo_sunrise': 'Solo puede estar fijo en Sunrise'
+            };
+            const lbl = typeLabels[exc.type] || exc.type;
+            
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 0.8rem; border-radius: 6px; border-left: 3px solid #f43f5e;">
+                    <div>
+                        <strong style="color: white; font-size: 1rem;">${exc.vendorName}</strong>
+                        <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 2px;">${lbl}</div>
+                    </div>
+                    <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    });
+};
+
+window.addExcepcion = function() {
+    const vendor = document.getElementById('excVendor').value.trim();
+    const type = document.getElementById('excType').value;
+    
+    if (!vendor) {
+        alert('Por favor ingresa o selecciona el nombre del vendedor.');
+        return;
+    }
+
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    const ref = db.ref('horario_settings/excepciones').push();
+    ref.set({
+        vendorName: vendor,
+        type: type,
+        timestamp: Date.now()
+    }).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        document.getElementById('excVendor').value = '';
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error: ' + err.message);
+    });
+};
+
+window.deleteExcepcion = function(key) {
+    if (confirm('¿Est\u00e1s seguro de eliminar esta excepci\u00f3n?')) {
+        db.ref('horario_settings/excepciones/' + key).remove();
+    }
 };
 
 window.setCombinedFilter = function(view, time, element) {
