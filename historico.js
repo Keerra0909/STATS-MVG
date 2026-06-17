@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -734,6 +734,7 @@ function renderVacaciones() {
                             <div>
                                 <span class="vr-name">${r.name}</span>
                                 <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 2px;">${r.type || 'Dias de descanso'}</div>
+                                ${r.fromEstanciaId ? `<div style="font-size: 0.7rem; color: #f59e0b; margin-top: 3px; display: flex; align-items: center; gap: 3px;">&#x2705; Generado por estancia autorizada</div>` : ''}
                             </div>
                             <span class="vr-status ${statusClass}">${r.status}</span>
                         </div>
