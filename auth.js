@@ -137,7 +137,7 @@ if (formRegister) {
                     btn.textContent = origText;
                     btn.disabled = false;
                 } else {
-                    const newUser = { employeeId: emp, fullName: fullName, firstName: name, coworkers: [] };
+                    const newUser = { employeeId: emp, fullName: fullName, firstName: name };
                     firebase.database().ref('users/' + emp).set(newUser)
                         .then(() => {
                             alert('¡Registro exitoso! Ahora inicia sesión con tu número de empleado.');
