@@ -124,11 +124,31 @@ window.showHorario = function(type, element) {
         if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Pr\u00f3ximamente)</h3>';
     } else if (type === 'Variables') {
         if(titleEl) titleEl.innerHTML = '&#x2699;&#xFE0F; Reglas y Variables';
-        if(subEl) subEl.innerHTML = 'Ajusta proyecciones y l\u00f3gica del algoritmo.';
+        if(subEl) subEl.innerHTML = 'Ingresa las proyecciones de Afectos (Salidas) para la pr\u00f3xima semana.';
         if(btnGen) btnGen.style.display = 'none';
         if(btnPub) btnPub.style.display = 'none';
         if(btnDesc) btnDesc.style.display = 'none';
-        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Panel de Configuraci\u00f3n (Pr\u00f3ximamente)</h3>';
+        if(contentEl) {
+            contentEl.innerHTML = `
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
+                    </h3>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por d\u00eda para cada lobby. Esto dictar\u00e1 cu\u00e1ntos vendedores se asignar\u00e1n a cada hotel.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;" id="afectosFormsContainer">
+                        <!-- Generado por JS -->
+                    </div>
+
+                    <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                        <button onclick="saveAfectos()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                            &#x1F4BE; Guardar Proyecciones
+                        </button>
+                    </div>
+                </div>
+            `;
+            renderAfectosForm();
+        }
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
         if(subEl) subEl.innerHTML = 'Consulta el horario grupal publicado.';
@@ -151,6 +171,84 @@ window.toggleResultadosMenu = function() {
             if(arrow) arrow.style.transform = 'rotate(0deg)';
         }
     }
+};
+
+// Variables para Horario
+const diasSemana = ['Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado', 'Domingo'];
+const lobbiesConfig = [
+    { id: 'grand', name: 'The Grand', color: '#10b981' },
+    { id: 'sunrise', name: 'Sunrise', color: '#8b5cf6' },
+    { id: 'nizuc', name: 'Nizuc', color: '#f59e0b' }
+];
+
+window.renderAfectosForm = function() {
+    const container = document.getElementById('afectosFormsContainer');
+    if (!container) return;
+    
+    let html = '';
+    lobbiesConfig.forEach(lobby => {
+        html += `
+            <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobby.color};">
+                <h4 style="color: ${lobby.color}; margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">${lobby.name}</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        `;
+        
+        diasSemana.forEach(dia => {
+            const inputId = `afecto_${lobby.id}_${dia}`;
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="color: #cbd5e1; font-size: 0.9rem;">${dia}</label>
+                    <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px 8px; border-radius: 4px; text-align: center;">
+                </div>
+            `;
+        });
+        
+        html += `</div></div>`;
+    });
+    
+    container.innerHTML = html;
+
+    // Load existing data if any
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/afectos_semana').once('value').then(snap => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        if (snap.exists()) {
+            const data = snap.val();
+            lobbiesConfig.forEach(lobby => {
+                diasSemana.forEach(dia => {
+                    const val = data[lobby.id] && data[lobby.id][dia];
+                    if (val !== undefined) {
+                        const input = document.getElementById(`afecto_${lobby.id}_${dia}`);
+                        if (input) input.value = val;
+                    }
+                });
+            });
+        }
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+    });
+};
+
+window.saveAfectos = function() {
+    const payload = {};
+    lobbiesConfig.forEach(lobby => {
+        payload[lobby.id] = {};
+        diasSemana.forEach(dia => {
+            const input = document.getElementById(`afecto_${lobby.id}_${dia}`);
+            payload[lobby.id][dia] = input && input.value ? parseInt(input.value) : 0;
+        });
+    });
+
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/afectos_semana').set(payload).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        alert('Proyecciones guardadas exitosamente. El generador usar\u00e1 estos datos para armar el horario.');
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error al guardar: ' + err.message);
+    });
 };
 
 window.setCombinedFilter = function(view, time, element) {
