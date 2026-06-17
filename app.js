@@ -1043,7 +1043,26 @@ function initTables() {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
+                        alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
+                    }
+                }
+
+                // Regla para SALIDA DE MAÑANA
+                if (mainData[idx].agency === 'SALIDA DE MAÑANA') {
+                    let roomsAdded = 0;
+                    mainData[idx].rooms.forEach(r => {
+                        if (r && String(r).trim() !== '') {
+                            let roomStr = String(r).trim().toUpperCase();
+                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
+                                roomsAdded++;
+                            }
+                        }
+                    });
+                    if (roomsAdded > 0) {
+                        saveReportsToFirebase();
+                        renderReports();
+                        alert('Recuerda mandar aviso en grupo Whatsapp');
                     }
                 }
             }
@@ -1282,7 +1301,7 @@ function calculateAll() {
     });
 
     // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
-    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
+    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
     noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
@@ -1546,7 +1565,7 @@ function renderReports() {
     if (reportsData.length === 0) return;
 
     const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
-    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT'];
+    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
 
         const groups = {};
     [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
@@ -2016,6 +2035,7 @@ const btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
 if (btnGuardarProgreso) {
     btnGuardarProgreso.addEventListener('click', () => {
         let lockedCount = 0;
+        let salidaDeMananaCount = 0;
         for (let i = 0; i < MAIN_ROWS; i++) {
             const row = mainData[i];
             const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
@@ -2023,7 +2043,7 @@ if (btnGuardarProgreso) {
                 row.locked = true;
                 row.autoLocked = true;
                 
-                // Regla para EXP. C y # habitación (igual que al auto-bloquear/bloquear manual)
+                // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
                 if (row.exp) {
                     const hasSpecialRoom = row.rooms.some(r => {
                         if (r === null || r === undefined) return false;
@@ -2031,8 +2051,21 @@ if (btnGuardarProgreso) {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('Fila ' + (i+1) + ': ¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
+                        alert('Atención! Se seleccionó EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
                     }
+                }
+
+                // Regla para SALIDA DE MAÑANA
+                if (row.agency === 'SALIDA DE MAÑANA') {
+                    row.rooms.forEach(r => {
+                        if (r && String(r).trim() !== '') {
+                            let roomStr = String(r).trim().toUpperCase();
+                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
+                                salidaDeMananaCount++;
+                            }
+                        }
+                    });
                 }
 
                 saveRowToFirebase(i);
