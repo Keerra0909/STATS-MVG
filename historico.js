@@ -161,11 +161,18 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci\u00f3n.</p>
-                            <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0;">
+                            <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
                                 <li>The Grand</li>
                                 <li>Sunrise</li>
                                 <li>Nizuc</li>
                             </ol>
+                            <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Umbral para Invertir Prioridad</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitUmbralSalidas" value="40" min="0" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">diferencia de salidas</span>
+                                </div>
+                            </div>
                         </div>
                         
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
@@ -377,6 +384,7 @@ window.loadLimites = function() {
             if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
             if (data.topNizuc !== undefined && document.getElementById('limitTopNizuc')) document.getElementById('limitTopNizuc').value = data.topNizuc;
+            if (data.umbralSalidas !== undefined && document.getElementById('limitUmbralSalidas')) document.getElementById('limitUmbralSalidas').value = data.umbralSalidas;
         }
     });
 };
@@ -395,6 +403,7 @@ window.saveLimites = function() {
     const tG = document.getElementById('limitTopGrand').value;
     const tS = document.getElementById('limitTopSunrise').value;
     const tNz = document.getElementById('limitTopNizuc').value;
+    const umbral = document.getElementById('limitUmbralSalidas') ? document.getElementById('limitUmbralSalidas').value : 40;
 
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
@@ -409,7 +418,8 @@ window.saveLimites = function() {
         topN: parseInt(tN) || 5,
         topGrand: parseInt(tG) || 0,
         topSunrise: parseInt(tS) || 0,
-        topNizuc: parseInt(tNz) || 0
+        topNizuc: parseInt(tNz) || 0,
+        umbralSalidas: parseInt(umbral) || 0
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('L\u00edmites y asignaciones guardadas exitosamente.');
