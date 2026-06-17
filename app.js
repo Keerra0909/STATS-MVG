@@ -1667,6 +1667,7 @@ function renderReports() {
 }
 
 window.deleteReport = function(idx) {
+    if (!confirm("\u00BFEliminar este reporte?")) return;
     reportsData.splice(idx, 1);
     saveReportsToFirebase();
     renderReports();
