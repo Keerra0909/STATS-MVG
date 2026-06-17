@@ -1,4 +1,4 @@
-﻿// Constantes
+// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -614,7 +614,7 @@ function buildAgencyOptions(selectedValue) {
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
         'OPERADORAS': ['AZABACHE', 'CORONADO']
     };
-    const specialAgencies = ['EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
+    const specialAgencies = ['SALIDA DE MA\u00D1ANA', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
 
     // Collect all standard agencies to check for custom ones
     const allStandard = [...specialAgencies];
