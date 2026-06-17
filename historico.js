@@ -204,6 +204,7 @@ let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, s
 let estanciasData = {};
 let usersData = {}; // To store all registered users for dropdowns
 let currentEstanciaTab = 'Noches';
+let showArchivedEstancias = false;
 let editingEstanciaId = null;
 
 // DOM Elements
@@ -1199,6 +1200,21 @@ window.updateEstanciaStatus = function(id, newStatus) {
     }
 };
 
+window.archiveEstancia = function(id) {
+    if(confirm('\u00bfArchivar esta estancia? Ya no aparecer\u00e1 en la lista activa.')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ archived: true }).then(function() {
+            if(estanciasData[id]) estanciasData[id].archived = true;
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(function(err) {
+            console.error(err);
+            alert('Error al archivar: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
 function renderEstancias() {
     const grid = document.getElementById('estanciasGrid');
     if (!grid) return;
@@ -1212,8 +1228,18 @@ function renderEstancias() {
         return req;
     });
 
-    // Filter by type (Noches or Day Pass)
-    const filteredEstancias = estanciasArray.filter(req => req.type === currentEstanciaTab);
+    // Filter by type (Noches or Day Pass) and archive state
+    const filteredEstancias = estanciasArray.filter(req => {
+        if (req.type !== currentEstanciaTab) return false;
+        if (showArchivedEstancias) return req.archived === true;
+        return req.archived !== true;
+    });
+
+    // Archive toggle button
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: ${showArchivedEstancias ? '#3b82f6' : '#374151'}; color: white; border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    grid.appendChild(toggleBtn);
 
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
 
@@ -1251,7 +1277,8 @@ function renderEstancias() {
                     <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
                     <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                     <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
-                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
+                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
