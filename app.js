@@ -1145,8 +1145,13 @@ function calculateAll() {
         const name = row.name;
         const agency = row.agency || 'S/A';
         
-        if (!lobbyMap[name]) lobbyMap[name] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0 };
-        if (!agencyMap[agency]) agencyMap[agency] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0 };
+        if (!lobbyMap[name]) lobbyMap[name] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
+        if (!agencyMap[agency]) agencyMap[agency] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
+
+        if (row.exp) {
+            lobbyMap[name].exp += 1;
+            agencyMap[agency].exp += 1;
+        }
 
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
         const isSalto = (row.agency === 'SALTO');
@@ -1336,11 +1341,13 @@ function renderLobbyTable(lobbyMap) {
                 <td>${data.ventas}</td>
                 <td>${data.ads}</td>
                 <td style="font-weight:bold; color:${arponCount > 0 ? 'var(--primary)' : 'inherit'}">${arponCount > 0 ? arponCount : '-'}</td>
+                <td style="border-left: 2px double var(--border-color); font-weight:bold; color:#a78bfa;">${data.exp > 0 ? data.exp : '-'}</td>
             `;
         } else {
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
                 <td></td><td></td><td></td><td></td><td></td>
+                <td style="border-left: 2px double var(--border-color);">-</td>
             `;
         }
         lobbyTableBody.appendChild(tr);
