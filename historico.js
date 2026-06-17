@@ -230,6 +230,71 @@ window.showHorario = function(type, element) {
             loadLimites();
             loadExcepciones();
         }
+    } else if (type === 'Usuarios') {
+        if(titleEl) titleEl.innerHTML = '&#x1F465; Gesti\u00f3n de Usuarios';
+        if(subEl) subEl.innerHTML = 'Administra los vendedores registrados en el sistema.';
+        if(btnGen) btnGen.style.display = 'none';
+        if(btnPub) btnPub.style.display = 'none';
+        if(btnDesc) btnDesc.style.display = 'none';
+        if(contentEl) {
+            contentEl.innerHTML = `
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="color: white; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                            &#x1F4CB; Base de Datos
+                        </h3>
+                        <button onclick="openUserModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Nuevo Usuario</button>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; color: white;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #374151;">
+                                    <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Nombre Completo</th>
+                                    <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Correo</th>
+                                    <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Rol</th>
+                                    <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="userModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+                    <div style="background: #1e293b; width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid #374151;">
+                        <h3 id="userModalTitle" style="color: white; margin-top: 0; margin-bottom: 1.5rem;">Agregar Usuario</h3>
+                        <input type="hidden" id="userModalId">
+                        
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Nombre Completo</label>
+                            <input type="text" id="userModalName" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                        </div>
+                        
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Correo</label>
+                            <input type="email" id="userModalEmail" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                        </div>
+                        
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Rol</label>
+                            <select id="userModalRole" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                <option value="user">Vendedor</option>
+                                <option value="supervisor">Supervisor</option>
+                            </select>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button onclick="closeUserModal()" class="btn" style="background: #475569; color: white; padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
+                            <button onclick="saveUserModal()" class="btn btn-primary" style="background: #3b82f6; padding: 0.6rem 1.2rem; border-radius: 6px;">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            loadUsersManagement();
+        }
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
         if(subEl) subEl.innerHTML = 'Consulta el horario grupal publicado.';
@@ -464,6 +529,128 @@ window.addExcepcion = function() {
 window.deleteExcepcion = function(key) {
     if (confirm('¿Est\u00e1s seguro de eliminar esta excepci\u00f3n?')) {
         db.ref('horario_settings/excepciones/' + key).remove();
+    }
+};
+
+// Gesti\u00f3n de Usuarios
+let currentUsersManagementData = {};
+window.loadUsersManagement = function() {
+    db.ref('users').on('value', snap => {
+        const tbody = document.getElementById('usersTableBody');
+        if (!tbody) return;
+        
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No hay usuarios.</td></tr>';
+            return;
+        }
+
+        currentUsersManagementData = snap.val();
+        let html = '';
+        const sortedKeys = Object.keys(currentUsersManagementData).sort((a, b) => {
+            const nameA = (currentUsersManagementData[a].firstName || '').toUpperCase();
+            const nameB = (currentUsersManagementData[b].firstName || '').toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        sortedKeys.forEach(uid => {
+            const u = currentUsersManagementData[uid];
+            const name = u.firstName || u.name || 'Sin nombre';
+            const email = u.email || 'Sin correo';
+            const role = u.role === 'supervisor' ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            
+            html += `
+                <tr style="border-bottom: 1px solid #1e293b; background: #0f172a;">
+                    <td style="padding: 0.8rem;">${name}</td>
+                    <td style="padding: 0.8rem; color: #9ca3af;">${email}</td>
+                    <td style="padding: 0.8rem;">${role}</td>
+                    <td style="padding: 0.8rem; text-align: right;">
+                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
+                        <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    });
+};
+
+window.openUserModal = function() {
+    document.getElementById('userModalTitle').innerText = 'Agregar Usuario';
+    document.getElementById('userModalId').value = '';
+    document.getElementById('userModalName').value = '';
+    document.getElementById('userModalEmail').value = '';
+    document.getElementById('userModalEmail').disabled = false;
+    document.getElementById('userModalRole').value = 'user';
+    document.getElementById('userModal').style.display = 'flex';
+};
+
+window.closeUserModal = function() {
+    document.getElementById('userModal').style.display = 'none';
+};
+
+window.editUser = function(uid) {
+    const u = currentUsersManagementData[uid];
+    if (!u) return;
+    
+    document.getElementById('userModalTitle').innerText = 'Editar Usuario';
+    document.getElementById('userModalId').value = uid;
+    document.getElementById('userModalName').value = u.firstName || u.name || '';
+    document.getElementById('userModalEmail').value = u.email || '';
+    document.getElementById('userModalEmail').disabled = true; // No editamos el correo (es la key en auth)
+    document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : 'user';
+    document.getElementById('userModal').style.display = 'flex';
+};
+
+window.saveUserModal = function() {
+    const uid = document.getElementById('userModalId').value;
+    const name = document.getElementById('userModalName').value.trim();
+    const email = document.getElementById('userModalEmail').value.trim();
+    const role = document.getElementById('userModalRole').value;
+    
+    if (!name) { alert('El nombre es obligatorio.'); return; }
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    
+    if (uid) {
+        // Actualizar
+        db.ref('users/' + uid).update({
+            firstName: name,
+            name: name,
+            role: role
+        }).then(() => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            closeUserModal();
+        }).catch(err => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            alert('Error: ' + err.message);
+        });
+    } else {
+        // Crear nuevo. Como no tenemos Auth.createUser aqu\u00ed, s\u00f3lo se puede a\u00f1adir a la base de datos RTDB.
+        // Lo ideal ser\u00eda usar UUID
+        const newId = email.replace(/[^a-zA-Z0-9]/g, '');
+        if(!newId) {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            alert('El correo es obligatorio para crear uno nuevo.');
+            return;
+        }
+        db.ref('users/' + newId).set({
+            firstName: name,
+            name: name,
+            email: email,
+            role: role
+        }).then(() => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            closeUserModal();
+        }).catch(err => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            alert('Error: ' + err.message);
+        });
+    }
+};
+
+window.deleteUser = function(uid) {
+    if (confirm('¿Est\u00e1s seguro de eliminar este usuario de la base de datos? (Esto no borra su cuenta de acceso a la app)')) {
+        db.ref('users/' + uid).remove();
     }
 };
 
