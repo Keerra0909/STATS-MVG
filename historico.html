@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=189">
+    <link rel="stylesheet" href="style-crm.css?v=190">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -307,7 +307,14 @@
                 </div>
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Hotel:</label>
-                    <input type="text" id="estHotel" class="modal-input" placeholder="Ej. Moon Palace">
+                    <select id="estHotel" class="modal-input">
+                        <option value="NIZUC">NIZUC</option>
+                        <option value="THE GRAND">THE GRAND</option>
+                        <option value="SUNRISE">SUNRISE</option>
+                        <option value="BEACH PALACE">BEACH PALACE</option>
+                        <option value="SUN PALACE">SUN PALACE</option>
+                        <option value="LEBLANC">LEBLANC</option>
+                    </select>
                 </div>
                 <div style="display: flex; gap: 1rem;">
                     <div style="flex: 1;">
@@ -343,6 +350,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=189"></script>
+    <script src="historico.js?v=190"></script>
 </body>
 </html>

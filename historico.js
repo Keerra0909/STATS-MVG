@@ -1283,7 +1283,7 @@ if (btnSolicitarEstancia) {
         if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
 
         document.getElementById('estName').value = localName;
-        document.getElementById('estHotel').value = '';
+        document.getElementById('estHotel').value = 'NIZUC';
         document.getElementById('estDateStart').value = '';
         document.getElementById('estDateEnd').value = '';
         document.getElementById('estWonWeek').value = '';
