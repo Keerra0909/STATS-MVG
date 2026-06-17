@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=214">
+    <link rel="stylesheet" href="style-crm.css?v=216">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -269,12 +269,12 @@
                         <option value="">Cargando nombres...</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
-                    <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
                         <input type="date" id="vacStart" class="modal-input">
                     </div>
-                    <div style="flex: 1; min-width: 0;">
+                    <div style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
                         <input type="date" id="vacEnd" class="modal-input">
                     </div>
@@ -318,22 +318,22 @@
                         <option value="LEBLANC">LEBLANC</option>
                     </select>
                 </div>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
-                    <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
                         <label id="estDateStartLabel" style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Llegada:</label>
                         <input type="date" id="estDateStart" class="modal-input">
                     </div>
-                    <div style="flex: 1; min-width: 0;" id="estDateEndContainer">
+                    <div style="width: 100%;" id="estDateEndContainer">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Salida:</label>
                         <input type="date" id="estDateEnd" class="modal-input">
                     </div>
                 </div>
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
-                    <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
                         <input type="date" id="estWonWeek" class="modal-input">
                     </div>
-                    <div style="flex: 1; min-width: 0;">
+                    <div style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
@@ -375,6 +375,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=214"></script>
+    <script src="historico.js?v=216"></script>
 </body>
 </html>
