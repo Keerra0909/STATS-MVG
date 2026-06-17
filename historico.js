@@ -333,7 +333,8 @@ if (btnEditDailySheet) {
         if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
         localStorage.setItem('powerline_current_lobby', lobbyFilter);
         const readOnlyParam = isVendedoresPage ? '&readonly=true' : '';
-        window.location.href = `index.html?date=${currentDate}${readOnlyParam}`;
+        const cb = '&cb=' + Date.now();
+        window.location.href = `index.html?date=${currentDate}${readOnlyParam}${cb}`;
     });
 }
 
