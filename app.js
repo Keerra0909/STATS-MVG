@@ -276,7 +276,9 @@ function _attachFirebaseListeners() {
 
     // ── Render the table immediately (fast) then fill with Firebase data ───────
     initTables();
+    windowIsApplyingRemote = true;
     calculateAll();
+    windowIsApplyingRemote = false;
     renderReports();
 
     if (!dbRef) return; // No Firebase — done
