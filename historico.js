@@ -1399,18 +1399,18 @@ window.downloadEstanciaFormat = async function(id) {
         const ws = workbook.worksheets[0];
 
         // Fill data
-        ws.getCell('B9').value = req.name;
+        ws.getCell('B10').value = req.name;
         if (req.type === 'Day Pass') {
-            ws.getCell('C9').value = req.dateStart || req.date;
-            ws.getCell('D9').value = '';
+            ws.getCell('C10').value = req.dateStart || req.date;
+            ws.getCell('D10').value = '';
         } else {
-            ws.getCell('C9').value = '';
-            ws.getCell('D9').value = (req.dateStart && req.dateEnd) ? `${req.dateStart} al ${req.dateEnd}` : req.dateStart || req.date;
+            ws.getCell('C10').value = '';
+            ws.getCell('D10').value = (req.dateStart && req.dateEnd) ? `${req.dateStart} al ${req.dateEnd}` : req.dateStart || req.date;
         }
-        ws.getCell('E9').value = req.pax;
-        ws.getCell('J9').value = req.hotel;
-        ws.getCell('N9').value = req.wonWeek || req.weeks || '';
-        ws.getCell('Q9').value = ''; 
+        ws.getCell('E10').value = req.pax;
+        ws.getCell('J10').value = req.hotel;
+        ws.getCell('N10').value = req.wonWeek || req.weeks || '';
+        ws.getCell('Q10').value = ''; 
 
         // Set print options
         ws.pageSetup.fitToPage = true;
