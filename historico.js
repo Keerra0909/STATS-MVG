@@ -797,13 +797,15 @@ if (btnExportPDF) {
         }
 
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
         const rows = window.currentExportData || [];
         if (rows.length === 0) {
             alert('No hay datos para exportar.');
             return;
         }
+        
+        const requiredHeight = Math.max(210, 60 + (rows.length * 10));
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [297, requiredHeight] });
 
         let displayTitle = document.getElementById('resultsTitle').textContent;
         const today = new Date();
@@ -811,7 +813,7 @@ if (btnExportPDF) {
 
         // Header
         doc.setFillColor(15, 23, 42); // dark bg
-        doc.rect(0, 0, 297, 297, 'F');
+        doc.rect(0, 0, 297, requiredHeight, 'F');
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(18);
