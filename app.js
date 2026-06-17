@@ -1764,6 +1764,23 @@ function initDate() {
     }
 }
 
+function initUser() {
+    const userDisplay = document.getElementById('currentUserDisplay');
+    const userNameSpan = document.getElementById('currentUserName');
+    if(userDisplay && userNameSpan) {
+        let savedUser = localStorage.getItem('powerline_ipad_user') || 'Vendedor';
+        userNameSpan.textContent = savedUser;
+        
+        userDisplay.addEventListener('click', () => {
+            let newUser = prompt("Ingresa tu nombre para saber qui\u00E9n est\u00E1 operando este iPad:", userNameSpan.textContent === 'Vendedor' ? '' : userNameSpan.textContent);
+            if(newUser && newUser.trim() !== '') {
+                userNameSpan.textContent = newUser.trim();
+                localStorage.setItem('powerline_ipad_user', newUser.trim());
+            }
+        });
+    }
+}
+
 // Botón Panel de Control (Acceso Restringido)
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
@@ -2034,6 +2051,7 @@ window._onAppReady = function() {
     GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
     initDate();
+    initUser();
 
     if (typeof firebase !== 'undefined' && firebase.apps.length) {
         db = firebase.database();

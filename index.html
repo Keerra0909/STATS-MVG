@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=174">
+    <link rel="stylesheet" href="style-crm.css?v=175">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -101,6 +101,7 @@
                 </div>
             </div>
             <span id="currentDateDisplay" style="color: #9ca3af; font-size: 0.85rem; font-weight: 500; border-left: 1px solid #374151; padding-left: 0.8rem;"></span>
+            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #374151; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
         </div>
         <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
             <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
@@ -581,7 +582,7 @@
             }, 500);
         }
     </script>
-    <script src="auth.js?v=174"></script>
-    <script src="app.js?v=174"></script>
+    <script src="auth.js?v=175"></script>
+    <script src="app.js?v=175"></script>
 </body>
 </html>
