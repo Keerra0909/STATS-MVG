@@ -239,6 +239,41 @@ window.showHorario = function(type, element) {
                         </div>
                     </div>
 
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cu&aacute;ntos turnos de 6:00 a.m. se necesitan seg&uacute;n las salidas que tenga el hotel?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+                        </div>
+
                     <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
                         <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F6A7; Excepciones (Casos Especiales)
@@ -380,6 +415,13 @@ window.loadLimites = function() {
             if (data.minE !== undefined && document.getElementById('limitEMin')) document.getElementById('limitEMin').value = data.minE;
             if (data.maxEA !== undefined && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
             if (data.minEA !== undefined && document.getElementById('limitEAMin')) document.getElementById('limitEAMin').value = data.minEA;
+            if (data.vol6am_1 !== undefined && document.getElementById('limitVol6am_1')) document.getElementById('limitVol6am_1').value = data.vol6am_1;
+            if (data.vol6am_1_reps !== undefined && document.getElementById('limitVol6am_1_reps')) document.getElementById('limitVol6am_1_reps').value = data.vol6am_1_reps;
+            if (data.vol6am_2 !== undefined && document.getElementById('limitVol6am_2')) document.getElementById('limitVol6am_2').value = data.vol6am_2;
+            if (data.vol6am_2_reps !== undefined && document.getElementById('limitVol6am_2_reps')) document.getElementById('limitVol6am_2_reps').value = data.vol6am_2_reps;
+            if (data.vol6am_3 !== undefined && document.getElementById('limitVol6am_3')) document.getElementById('limitVol6am_3').value = data.vol6am_3;
+            if (data.vol6am_3_reps !== undefined && document.getElementById('limitVol6am_3_reps')) document.getElementById('limitVol6am_3_reps').value = data.vol6am_3_reps;
+            
             if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
             if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
@@ -405,6 +447,13 @@ window.saveLimites = function() {
     const tNz = document.getElementById('limitTopNizuc').value;
     const umbral = document.getElementById('limitUmbralSalidas') ? document.getElementById('limitUmbralSalidas').value : 40;
 
+    const v6_1 = document.getElementById('limitVol6am_1') ? document.getElementById('limitVol6am_1').value : 15;
+    const v6_1_r = document.getElementById('limitVol6am_1_reps') ? document.getElementById('limitVol6am_1_reps').value : 1;
+    const v6_2 = document.getElementById('limitVol6am_2') ? document.getElementById('limitVol6am_2').value : 30;
+    const v6_2_r = document.getElementById('limitVol6am_2_reps') ? document.getElementById('limitVol6am_2_reps').value : 2;
+    const v6_3 = document.getElementById('limitVol6am_3') ? document.getElementById('limitVol6am_3').value : 50;
+    const v6_3_r = document.getElementById('limitVol6am_3_reps') ? document.getElementById('limitVol6am_3_reps').value : 3;
+
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
         max6am: parseInt(l6Max) || 0,
@@ -415,6 +464,12 @@ window.saveLimites = function() {
         minE: parseInt(lEMin) || 0,
         maxEA: parseInt(lEAMax) || 0,
         minEA: parseInt(lEAMin) || 0,
+        vol6am_1: parseInt(v6_1) || 15,
+        vol6am_1_reps: parseInt(v6_1_r) || 1,
+        vol6am_2: parseInt(v6_2) || 30,
+        vol6am_2_reps: parseInt(v6_2_r) || 2,
+        vol6am_3: parseInt(v6_3) || 50,
+        vol6am_3_reps: parseInt(v6_3_r) || 3,
         topN: parseInt(tN) || 5,
         topGrand: parseInt(tG) || 0,
         topSunrise: parseInt(tS) || 0,
