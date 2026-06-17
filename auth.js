@@ -120,9 +120,10 @@ if (formLogin) {
 if (formRegister) {
     formRegister.addEventListener('submit', (e) => {
         e.preventDefault();
+        const fullName = document.getElementById('regFullName').value.trim().toUpperCase();
         const name = document.getElementById('regName').value.trim().toUpperCase();
         const emp  = document.getElementById('regEmp').value.trim();
-        if (!name || !emp) return;
+        if (!fullName || !name || !emp) return;
 
         const btn = formRegister.querySelector('button[type="submit"]');
         const origText = btn.textContent;
@@ -136,7 +137,7 @@ if (formRegister) {
                     btn.textContent = origText;
                     btn.disabled = false;
                 } else {
-                    const newUser = { employeeId: emp, firstName: name, coworkers: [] };
+                    const newUser = { employeeId: emp, fullName: fullName, firstName: name, coworkers: [] };
                     firebase.database().ref('users/' + emp).set(newUser)
                         .then(() => {
                             alert('¡Registro exitoso! Ahora inicia sesión con tu número de empleado.');
