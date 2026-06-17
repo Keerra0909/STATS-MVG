@@ -44,7 +44,6 @@ function showView(viewId) {
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
     if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
-    if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.add('hidden');
     
     // Deactivate all main nav links
     if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.remove('active');
@@ -55,21 +54,65 @@ function showView(viewId) {
         currentDashboardView = 'podio';
         if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.remove('hidden');
         if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
-        if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.remove('hidden');
         if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.add('active');
     } else if (viewId === 'resultados') {
         currentDashboardView = 'resultados';
         if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.remove('hidden');
         if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
-        if (document.getElementById('navFiltrosTiempo')) document.getElementById('navFiltrosTiempo').classList.remove('hidden');
         if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.add('active');
     } else if (viewId === 'vacaciones') {
         if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.remove('hidden');
         if (document.getElementById('navVacacionesMain')) document.getElementById('navVacacionesMain').classList.add('active');
         // Clear sublinks for dashboard
-        document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     }
 }
+
+window.togglePodioMenu = function() {
+    const menu = document.getElementById('podioSubMenu');
+    const arrow = document.getElementById('podioArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.toggleResultadosMenu = function() {
+    const menu = document.getElementById('resultadosSubMenu');
+    const arrow = document.getElementById('resultadosArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.setCombinedFilter = function(view, time, element) {
+    showView(view);
+    
+    document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) element.classList.add('active');
+    
+    timeFilter = time;
+    if (timeFilter === 'monthly') {
+        datePicker.type = 'month';
+        datePicker.value = currentDate.substring(0, 7);
+    } else {
+        datePicker.type = 'date';
+        datePicker.value = currentDate;
+    }
+    
+    renderDashboard();
+};
 
 // Firebase Config
 const firebaseConfig = {
