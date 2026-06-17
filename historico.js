@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -1182,32 +1182,31 @@ function renderEstancias() {
         totalReqs++;
         if (req.status === 'PENDIENTE') pendingReqs++;
 
-        const dateStr = req.date.split('-').reverse().join('/');
-        const statusClass = req.status.toLowerCase();
-
+        const dateStr = req.date ? req.date.split('-').reverse().join('/') : '';
+        const statusClass = req.status ? req.status.toLowerCase() : '';
         let actionBtns = '';
         if (!isVendedoresPage && req.status === 'PENDIENTE') {
-            actionBtns = \
+            actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="updateEstanciaStatus('\', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
-                    <button onclick="updateEstanciaStatus('\', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
-                    <button onclick="editEstancia('\')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
-                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                    <button onclick="updateEstanciaStatus('${req.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
+                    <button onclick="updateEstanciaStatus('${req.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
                 </div>
-            \;
+            `;
         } else if (!isVendedoresPage) {
-            actionBtns = \
+            actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="editEstancia('\')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                 </div>
-            \;
+            `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
-            actionBtns = \
+            actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
                 </div>
-            \;
+            `;
         }
 
         const card = document.createElement('div');
@@ -1215,20 +1214,20 @@ function renderEstancias() {
         card.style.padding = '1rem';
         card.style.borderRadius = '8px';
         card.style.border = '1px solid #334155';
-        card.innerHTML = \
+        card.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">\</div>
-                <div class="status-badge \">\</div>
+                <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">${req.name}</div>
+                <div class="status-badge ${statusClass}">${req.status}</div>
             </div>
             <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                <div><strong>Hotel:</strong> \</div>
-                <div><strong>Fecha:</strong> \</div>
-                <div><strong>Semanas:</strong> \</div>
-                <div><strong>Pax:</strong> \</div>
-                <div><strong>Ocupaci�n:</strong> \%</div>
+                <div><strong>Hotel:</strong> ${req.hotel}</div>
+                <div><strong>Fecha:</strong> ${dateStr}</div>
+                <div><strong>Semanas:</strong> ${req.weeks}</div>
+                <div><strong>Pax:</strong> ${req.pax}</div>
+                <div><strong>Ocupación:</strong> ${req.occupancy}%</div>
             </div>
-            \
-        \;
+            ${actionBtns}
+        `;
         grid.appendChild(card);
     });
 
