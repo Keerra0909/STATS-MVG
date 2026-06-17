@@ -1120,10 +1120,11 @@ window.editEstancia = function(id) {
     document.getElementById('estType').value = req.type;
     document.getElementById('estName').value = req.name;
     document.getElementById('estHotel').value = req.hotel;
-    document.getElementById('estDate').value = req.date;
-    document.getElementById('estWeeks').value = req.weeks;
+    document.getElementById('estDateStart').value = req.dateStart || req.date || '';
+    document.getElementById('estDateEnd').value = req.dateEnd || '';
+    document.getElementById('estWonWeek').value = req.wonWeek || req.weeks || '';
     document.getElementById('estPax').value = req.pax;
-    document.getElementById('estOccupancy').value = req.occupancy;
+    document.getElementById('estOccupancy').value = req.occupancy || '';
     
     document.getElementById('estanciaModal').style.display = 'flex';
 };
@@ -1174,7 +1175,7 @@ function renderEstancias() {
     // Filter by type (Noches or Day Pass)
     const filteredEstancias = estanciasArray.filter(req => req.type === currentEstanciaTab);
 
-    filteredEstancias.sort((a,b) => new Date(a.date) - new Date(b.date));
+    filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
 
     filteredEstancias.forEach(req => {
         // Si estamos en Vendedores, ocultar las peticiones de los dem�s
@@ -1185,7 +1186,11 @@ function renderEstancias() {
         totalReqs++;
         if (req.status === 'PENDIENTE') pendingReqs++;
 
-        const dateStr = req.date ? req.date.split('-').reverse().join('/') : '';
+        const dateStrStart = req.dateStart ? req.dateStart.split('-').reverse().join('/') : '';
+        const dateStrEnd = req.dateEnd ? req.dateEnd.split('-').reverse().join('/') : '';
+        const dateStr = dateStrStart && dateStrEnd ? `${dateStrStart} al ${dateStrEnd}` : dateStrStart || (req.date ? req.date.split('-').reverse().join('/') : '');
+        const wonWeekStr = req.wonWeek ? req.wonWeek.split('-').reverse().join('/') : req.weeks || '';
+        
         const statusClass = req.status ? req.status.toLowerCase() : '';
         let actionBtns = '';
         if (!isVendedoresPage && req.status === 'PENDIENTE') {
@@ -1225,9 +1230,9 @@ function renderEstancias() {
             <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                 <div><strong>Hotel:</strong> ${req.hotel}</div>
                 <div><strong>Fecha:</strong> ${dateStr}</div>
-                <div><strong>Semanas:</strong> ${req.weeks}</div>
+                <div><strong>Semana ganada:</strong> ${wonWeekStr}</div>
                 <div><strong>Pax:</strong> ${req.pax}</div>
-                <div><strong>Ocupación:</strong> ${req.occupancy}%</div>
+                <div><strong>Ocupación:</strong> ${req.occupancy ? req.occupancy + '%' : '-'}</div>
             </div>
             ${actionBtns}
         `;
@@ -1264,10 +1269,11 @@ if (btnSolicitarEstancia) {
         document.getElementById('estType').value = currentEstanciaTab;
         document.getElementById('estName').value = localName;
         document.getElementById('estHotel').value = '';
-        document.getElementById('estDate').value = '';
-        document.getElementById('estWeeks').value = '0';
+        document.getElementById('estDateStart').value = '';
+        document.getElementById('estDateEnd').value = '';
+        document.getElementById('estWonWeek').value = '';
         document.getElementById('estPax').value = '0';
-        document.getElementById('estOccupancy').value = '100';
+        document.getElementById('estOccupancy').value = '';
         
         document.getElementById('estanciaModal').style.display = 'flex';
     });
@@ -1278,18 +1284,19 @@ if (btnSaveEstancia) {
         const type = document.getElementById('estType').value;
         const name = document.getElementById('estName').value.trim();
         const hotel = document.getElementById('estHotel').value.trim();
-        const date = document.getElementById('estDate').value;
-        const weeks = document.getElementById('estWeeks').value;
+        const dateStart = document.getElementById('estDateStart').value;
+        const dateEnd = document.getElementById('estDateEnd').value;
+        const wonWeek = document.getElementById('estWonWeek').value;
         const pax = document.getElementById('estPax').value;
         const occupancy = document.getElementById('estOccupancy').value;
 
-        if (!name || !hotel || !date) {
-            alert('Por favor completa Nombre, Hotel y Fecha de uso.');
+        if (!name || !hotel || !dateStart || !dateEnd) {
+            alert('Por favor completa Nombre, Hotel y Fechas de uso.');
             return;
         }
 
         const payload = {
-            type, name, hotel, date, weeks, pax, occupancy,
+            type, name, hotel, dateStart, dateEnd, wonWeek, pax, occupancy,
             status: 'PENDIENTE',
             timestamp: Date.now(),
             employeeId: (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR')
