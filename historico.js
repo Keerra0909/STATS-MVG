@@ -1118,6 +1118,12 @@ window.editEstancia = function(id) {
     editingEstanciaId = id;
     
     document.getElementById('estType').value = req.type;
+    const isDayPass = req.type === 'Day Pass';
+    const startLabel = document.getElementById('estDateStartLabel');
+    if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
+    const endCont = document.getElementById('estDateEndContainer');
+    if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
+
     document.getElementById('estName').value = req.name;
     document.getElementById('estHotel').value = req.hotel;
     document.getElementById('estDateStart').value = req.dateStart || req.date || '';
@@ -1188,7 +1194,10 @@ function renderEstancias() {
 
         const dateStrStart = req.dateStart ? req.dateStart.split('-').reverse().join('/') : '';
         const dateStrEnd = req.dateEnd ? req.dateEnd.split('-').reverse().join('/') : '';
-        const dateStr = dateStrStart && dateStrEnd ? `${dateStrStart} al ${dateStrEnd}` : dateStrStart || (req.date ? req.date.split('-').reverse().join('/') : '');
+        let dateStr = dateStrStart || (req.date ? req.date.split('-').reverse().join('/') : '');
+        if (req.type === 'Noches' && dateStrStart && dateStrEnd) {
+            dateStr = `${dateStrStart} al ${dateStrEnd}`;
+        }
         const wonWeekStr = req.wonWeek ? req.wonWeek.split('-').reverse().join('/') : req.weeks || '';
         
         const statusClass = req.status ? req.status.toLowerCase() : '';
@@ -1267,6 +1276,12 @@ if (btnSolicitarEstancia) {
         }
         
         document.getElementById('estType').value = currentEstanciaTab;
+        const isDayPass = currentEstanciaTab === 'Day Pass';
+        const startLabel = document.getElementById('estDateStartLabel');
+        if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
+        const endCont = document.getElementById('estDateEndContainer');
+        if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
+
         document.getElementById('estName').value = localName;
         document.getElementById('estHotel').value = '';
         document.getElementById('estDateStart').value = '';
@@ -1282,6 +1297,7 @@ if (btnSolicitarEstancia) {
 if (btnSaveEstancia) {
     btnSaveEstancia.addEventListener('click', () => {
         const type = document.getElementById('estType').value;
+        const isDayPass = type === 'Day Pass';
         const name = document.getElementById('estName').value.trim();
         const hotel = document.getElementById('estHotel').value.trim();
         const dateStart = document.getElementById('estDateStart').value;
@@ -1290,8 +1306,8 @@ if (btnSaveEstancia) {
         const pax = document.getElementById('estPax').value;
         const occupancy = document.getElementById('estOccupancy').value;
 
-        if (!name || !hotel || !dateStart || !dateEnd) {
-            alert('Por favor completa Nombre, Hotel y Fechas de uso.');
+        if (!name || !hotel || !dateStart || (!isDayPass && !dateEnd)) {
+            alert('Por favor completa Nombre, Hotel y Fechas.');
             return;
         }
 
