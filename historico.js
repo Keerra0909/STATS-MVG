@@ -191,20 +191,40 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. turnos 6:00 a.m.</label>
-                                <input type="number" id="limit6am" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limit6amMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limit6am" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Cierre (*)</label>
-                                <input type="number" id="limitCierre" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitCierreMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitCierre" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Encargado (E)</label>
-                                <input type="number" id="limitE" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Encargado (E)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitEMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitE" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles Earlys (EA)</label>
-                                <input type="number" id="limitEA" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Earlys (EA)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitEAMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitEA" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
                             </div>
                             <button onclick="saveLimites()" class="btn btn-primary" style="background: #3b82f6; padding: 0.4rem 1rem; font-size: 0.9rem; border-radius: 6px; width: 100%; margin-top: 1rem;">
                                 Guardar L\u00edmites
@@ -345,10 +365,14 @@ window.loadLimites = function() {
     db.ref('horario_settings/limites').once('value').then(snap => {
         if (snap.exists()) {
             const data = snap.val();
-            if (data.max6am && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
-            if (data.maxCierre && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
-            if (data.maxE && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
-            if (data.maxEA && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
+            if (data.max6am !== undefined && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
+            if (data.min6am !== undefined && document.getElementById('limit6amMin')) document.getElementById('limit6amMin').value = data.min6am;
+            if (data.maxCierre !== undefined && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
+            if (data.minCierre !== undefined && document.getElementById('limitCierreMin')) document.getElementById('limitCierreMin').value = data.minCierre;
+            if (data.maxE !== undefined && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
+            if (data.minE !== undefined && document.getElementById('limitEMin')) document.getElementById('limitEMin').value = data.minE;
+            if (data.maxEA !== undefined && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
+            if (data.minEA !== undefined && document.getElementById('limitEAMin')) document.getElementById('limitEAMin').value = data.minEA;
             if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
             if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
@@ -358,10 +382,15 @@ window.loadLimites = function() {
 };
 
 window.saveLimites = function() {
-    const l6 = document.getElementById('limit6am').value;
-    const lC = document.getElementById('limitCierre').value;
-    const lE = document.getElementById('limitE').value;
-    const lEA = document.getElementById('limitEA').value;
+    const l6Max = document.getElementById('limit6am').value;
+    const l6Min = document.getElementById('limit6amMin').value;
+    const lCMax = document.getElementById('limitCierre').value;
+    const lCMin = document.getElementById('limitCierreMin').value;
+    const lEMax = document.getElementById('limitE').value;
+    const lEMin = document.getElementById('limitEMin').value;
+    const lEAMax = document.getElementById('limitEA').value;
+    const lEAMin = document.getElementById('limitEAMin').value;
+    
     const tN = document.getElementById('limitTopN').value;
     const tG = document.getElementById('limitTopGrand').value;
     const tS = document.getElementById('limitTopSunrise').value;
@@ -369,10 +398,14 @@ window.saveLimites = function() {
 
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
-        max6am: parseInt(l6) || 2,
-        maxCierre: parseInt(lC) || 2,
-        maxE: parseInt(lE) || 2,
-        maxEA: parseInt(lEA) || 2,
+        max6am: parseInt(l6Max) || 0,
+        min6am: parseInt(l6Min) || 0,
+        maxCierre: parseInt(lCMax) || 0,
+        minCierre: parseInt(lCMin) || 0,
+        maxE: parseInt(lEMax) || 0,
+        minE: parseInt(lEMin) || 0,
+        maxEA: parseInt(lEAMax) || 0,
+        minEA: parseInt(lEAMin) || 0,
         topN: parseInt(tN) || 5,
         topGrand: parseInt(tG) || 0,
         topSunrise: parseInt(tS) || 0,
