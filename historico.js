@@ -140,6 +140,7 @@ window.showVacaciones = function(type, element) {
 
 // State - Vacaciones
 let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
+let usersData = {}; // To store all registered users for dropdowns
 
 // DOM Elements
 const datePicker = document.getElementById('datePicker');
@@ -160,10 +161,15 @@ showView('resultados'); // Default view
 // Load Data
 Promise.all([
     db.ref('historico').once('value'),
-    db.ref('vacaciones').once('value')
-]).then(([histSnap, vacSnap]) => {
+    db.ref('vacaciones').once('value'),
+    db.ref('users').once('value')
+]).then(([histSnap, vacSnap, usersSnap]) => {
     if (histSnap.exists()) fullHistoryData = histSnap.val();
     if (vacSnap.exists()) vacacionesData = vacSnap.val();
+    if (usersSnap.exists()) {
+        usersData = usersSnap.val();
+        populateNameDropdown();
+    }
     
     loadingOverlay.style.display = 'none';
     renderDashboard();
@@ -173,6 +179,26 @@ Promise.all([
     alert("Error al cargar datos: " + err.message);
     loadingOverlay.style.display = 'none';
 });
+
+function populateNameDropdown() {
+    const nameSelect = document.getElementById('vacName');
+    if (nameSelect && nameSelect.tagName === 'SELECT') {
+        // Clear existing options except placeholder if we want
+        nameSelect.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        const names = [];
+        Object.values(usersData).forEach(u => {
+            if (u.firstName && u.firstName.trim() !== '') {
+                names.push(u.firstName.trim().toUpperCase());
+            }
+        });
+        names.sort().forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            nameSelect.appendChild(opt);
+        });
+    }
+}
 
 // Sidebar Filters Logic
 window.setTimeFilter = function(time, element) {
