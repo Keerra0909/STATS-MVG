@@ -309,6 +309,41 @@ window.showHorario = function(type, element) {
                             </div>
                         </div>
 
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos de Cierre (*) por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cu&aacute;ntos turnos de cierre se necesitan seg&uacute;n las salidas que tenga el hotel?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVolCierre_1" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVolCierre_2" value="120" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVolCierre_3" value="180" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
+                            </div>
+                        </div>
+
                     <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
                         <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F6A7; Excepciones (Casos Especiales)
@@ -464,6 +499,13 @@ window.loadLimites = function() {
             if (data.vol7am_3 !== undefined && document.getElementById('limitVol7am_3')) document.getElementById('limitVol7am_3').value = data.vol7am_3;
             if (data.vol7am_3_reps !== undefined && document.getElementById('limitVol7am_3_reps')) document.getElementById('limitVol7am_3_reps').value = data.vol7am_3_reps;
             
+            if (data.volCierre_1 !== undefined && document.getElementById('limitVolCierre_1')) document.getElementById('limitVolCierre_1').value = data.volCierre_1;
+            if (data.volCierre_1_reps !== undefined && document.getElementById('limitVolCierre_1_reps')) document.getElementById('limitVolCierre_1_reps').value = data.volCierre_1_reps;
+            if (data.volCierre_2 !== undefined && document.getElementById('limitVolCierre_2')) document.getElementById('limitVolCierre_2').value = data.volCierre_2;
+            if (data.volCierre_2_reps !== undefined && document.getElementById('limitVolCierre_2_reps')) document.getElementById('limitVolCierre_2_reps').value = data.volCierre_2_reps;
+            if (data.volCierre_3 !== undefined && document.getElementById('limitVolCierre_3')) document.getElementById('limitVolCierre_3').value = data.volCierre_3;
+            if (data.volCierre_3_reps !== undefined && document.getElementById('limitVolCierre_3_reps')) document.getElementById('limitVolCierre_3_reps').value = data.volCierre_3_reps;
+            
             if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
             if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
@@ -503,6 +545,13 @@ window.saveLimites = function() {
     const v7_3 = document.getElementById('limitVol7am_3') ? document.getElementById('limitVol7am_3').value : 50;
     const v7_3_r = document.getElementById('limitVol7am_3_reps') ? document.getElementById('limitVol7am_3_reps').value : 3;
 
+    const vC_1 = document.getElementById('limitVolCierre_1') ? document.getElementById('limitVolCierre_1').value : 50;
+    const vC_1_r = document.getElementById('limitVolCierre_1_reps') ? document.getElementById('limitVolCierre_1_reps').value : 1;
+    const vC_2 = document.getElementById('limitVolCierre_2') ? document.getElementById('limitVolCierre_2').value : 120;
+    const vC_2_r = document.getElementById('limitVolCierre_2_reps') ? document.getElementById('limitVolCierre_2_reps').value : 2;
+    const vC_3 = document.getElementById('limitVolCierre_3') ? document.getElementById('limitVolCierre_3').value : 180;
+    const vC_3_r = document.getElementById('limitVolCierre_3_reps') ? document.getElementById('limitVolCierre_3_reps').value : 3;
+
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     db.ref('horario_settings/limites').set({
         max6am: parseInt(l6Max) || 0,
@@ -525,6 +574,12 @@ window.saveLimites = function() {
         vol7am_2_reps: parseInt(v7_2_r) || 2,
         vol7am_3: parseInt(v7_3) || 50,
         vol7am_3_reps: parseInt(v7_3_r) || 3,
+        volCierre_1: parseInt(vC_1) || 50,
+        volCierre_1_reps: parseInt(vC_1_r) || 1,
+        volCierre_2: parseInt(vC_2) || 120,
+        volCierre_2_reps: parseInt(vC_2_r) || 2,
+        volCierre_3: parseInt(vC_3) || 180,
+        volCierre_3_reps: parseInt(vC_3_r) || 3,
         topN: parseInt(tN) || 5,
         topGrand: parseInt(tG) || 0,
         topSunrise: parseInt(tS) || 0,
