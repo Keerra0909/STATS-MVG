@@ -1,4 +1,4 @@
-﻿// Constantes
+// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -1199,7 +1199,7 @@ function calculateAll() {
         } else {
             const shouldShowX = isSalto || (isFreeShot && !hasSale);
             if (shouldShowX) {
-                rowIndexCell.innerHTML = ${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>;
+                rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>`;
             } else {
                 rowIndexCell.textContent = idx + 1;
             }
