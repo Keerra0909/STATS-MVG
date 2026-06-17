@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=195">
+    <link rel="stylesheet" href="style-crm.css?v=196">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -44,19 +44,23 @@
             <div class="crm-nav">
                 <div class="crm-nav-section">
                     <div class="crm-nav-title">Vistas Dashboard</div>
-                    <div class="crm-nav-link active" id="navPodio" onclick="showView('podio')">
-                        <span>&#x1F3C6;</span> El Podio
+                    <div class="crm-nav-link active" id="navPodio" onclick="togglePodioMenu()">
+                        <span>&#x1F3C6;</span> El Podio <span id="podioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
                     </div>
-                    <div class="crm-nav-link" id="navResultados" onclick="showView('resultados')">
-                        <span>&#x1F4CA;</span> Resultados Generales
+                    <div id="podioSubMenu" style="display: flex; flex-direction: column; padding-left: 2rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink active" onclick="setCombinedFilter('podio', 'daily', this)">Diario</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'weekly', this)">Semanal</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'monthly', this)">Mensual</div>
                     </div>
-                </div>
 
-                <div class="crm-nav-section" id="navFiltrosTiempo">
-                    <div class="crm-nav-title">Periodo a Evaluar</div>
-                    <div class="crm-nav-sublink active" data-time="daily" onclick="setTimeFilter('daily', this)">Diario</div>
-                    <div class="crm-nav-sublink" data-time="weekly" onclick="setTimeFilter('weekly', this)">Semanal</div>
-                    <div class="crm-nav-sublink" data-time="monthly" onclick="setTimeFilter('monthly', this)">Mensual</div>
+                    <div class="crm-nav-link" id="navResultados" onclick="toggleResultadosMenu()">
+                        <span>&#x1F4CA;</span> Resultados Generales <span id="resultadosArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="resultadosSubMenu" style="display: none; flex-direction: column; padding-left: 2rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'daily', this)">Diario</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'weekly', this)">Semanal</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'monthly', this)">Mensual</div>
+                    </div>
                 </div>
 
                 <div class="crm-nav-section">
@@ -344,6 +348,6 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=195"></script>
+<script src="historico.js?v=196"></script>
 </body>
 </html>
