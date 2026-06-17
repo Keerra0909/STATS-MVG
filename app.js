@@ -606,7 +606,7 @@ function buildAgencyOptions(selectedValue) {
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
         'OPERADORAS': ['AZABACHE', 'CORONADO']
     };
-    const specialAgencies = ['FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
+    const specialAgencies = ['EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
 
     // Collect all standard agencies to check for custom ones
     const allStandard = [...specialAgencies];
