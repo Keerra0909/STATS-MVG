@@ -1,4 +1,4 @@
-// Constantes
+﻿// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -1197,7 +1197,7 @@ function calculateAll() {
             agencyMap[agency].shots += multiplier;
             totalContactadas += multiplier;
         } else {
-            rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>`;
+            rowIndexCell.textContent = idx + 1;
         }
 
         if (hasRoom && row.ventas > 0) {
