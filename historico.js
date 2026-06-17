@@ -1213,15 +1213,22 @@ function renderEstancias() {
             `;
         } else if (!isVendedoresPage) {
             actionBtns = `
-                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
                     <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
                     <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
                     <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                </div>
+            `;
+        } else if (isVendedoresPage && req.status === 'APROBADA') {
+            actionBtns = `
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Descargar Formato</button>
                 </div>
             `;
         }
@@ -1372,5 +1379,60 @@ window.toggleEstanciaMenu = function() {
             menu.style.display = 'none';
             if(arrow) arrow.style.transform = 'rotate(0deg)';
         }
+    }
+};
+window.downloadEstanciaFormat = async function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+
+    try {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        // Fetch the template
+        const response = await fetch('formato_day_pass.xlsx');
+        if (!response.ok) throw new Error('No se encontro el archivo plantilla');
+        const arrayBuffer = await response.arrayBuffer();
+
+        // Load into ExcelJS
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(arrayBuffer);
+        const ws = workbook.worksheets[0];
+
+        // Fill data
+        ws.getCell('B9').value = req.name;
+        if (req.type === 'Day Pass') {
+            ws.getCell('C9').value = req.dateStart || req.date;
+            ws.getCell('D9').value = '';
+        } else {
+            ws.getCell('C9').value = '';
+            ws.getCell('D9').value = (req.dateStart && req.dateEnd) ? `${req.dateStart} al ${req.dateEnd}` : req.dateStart || req.date;
+        }
+        ws.getCell('E9').value = req.pax;
+        ws.getCell('J9').value = req.hotel;
+        ws.getCell('N9').value = req.wonWeek || req.weeks || '';
+        ws.getCell('Q9').value = ''; 
+
+        // Set print options
+        ws.pageSetup.fitToPage = true;
+        ws.pageSetup.fitToWidth = 1;
+        ws.pageSetup.fitToHeight = 1;
+
+        // Generate download
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Formato_Estancia_${req.name}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        if(loadingOverlay) loadingOverlay.style.display = 'none';
+    } catch (err) {
+        console.error(err);
+        alert('Error al generar el archivo: ' + err.message);
+        if(loadingOverlay) loadingOverlay.style.display = 'none';
     }
 };
