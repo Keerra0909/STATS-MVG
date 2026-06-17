@@ -1,4 +1,4 @@
-// Identificar si estamos en Vendedores o Supervisores
+﻿// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 
 // Theme Logic
@@ -43,6 +43,7 @@ function showView(viewId) {
     if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
+    if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
     if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
     
     // Deactivate all main nav links
@@ -62,8 +63,12 @@ function showView(viewId) {
         if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.add('active');
     } else if (viewId === 'vacaciones') {
         if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.remove('hidden');
-        if (document.getElementById('navVacacionesMain')) document.getElementById('navVacacionesMain').classList.add('active');
+        if (document.getElementById('navVacacionesGroup')) document.getElementById('navVacacionesGroup').classList.add('active');
         // Clear sublinks for dashboard
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'estancias') {
+        if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.remove('hidden');
+        if (document.getElementById('navEstanciaGroup')) document.getElementById('navEstanciaGroup').classList.add('active');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     }
 }
@@ -194,9 +199,12 @@ window.showVacaciones = function(type, element) {
     renderVacaciones();
 };
 
-// State - Vacaciones
+// State - Vacaciones & Estancias
 let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
+let estanciasData = {};
 let usersData = {}; // To store all registered users for dropdowns
+let currentEstanciaTab = 'Noches';
+let editingEstanciaId = null;
 
 // DOM Elements
 const datePicker = document.getElementById('datePicker');
@@ -218,10 +226,12 @@ showView('resultados'); // Default view
 Promise.all([
     db.ref('historico').once('value'),
     db.ref('vacaciones').once('value'),
+    db.ref('estancias').once('value'),
     db.ref('users').once('value')
-]).then(([histSnap, vacSnap, usersSnap]) => {
+]).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
     if (histSnap.exists()) fullHistoryData = histSnap.val();
     if (vacSnap.exists()) vacacionesData = vacSnap.val();
+    if (estSnap.exists()) estanciasData = estSnap.val();
     if (usersSnap.exists()) {
         usersData = usersSnap.val();
         populateNameDropdown();
@@ -230,6 +240,7 @@ Promise.all([
     loadingOverlay.style.display = 'none';
     renderDashboard();
     renderVacaciones();
+    renderEstancias();
 }).catch(err => {
     console.error(err);
     alert("Error al cargar datos: " + err.message);
@@ -1080,4 +1091,261 @@ if (btnExportExcel) {
             window.URL.revokeObjectURL(url);
         }, 500);
     });
+}window.showEstancia = function(type, element) {
+    currentEstanciaTab = type;
+    showView('estancias');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#estanciaSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+    
+    const viewTitle = document.querySelector('#viewEstancias h2');
+    if (viewTitle) {
+        viewTitle.innerHTML = type === 'Noches' ? '&#x1F319; Noches' : '&#x1F3DE;&#xFE0F; Day Pass';
+    }
+    
+    renderEstancias();
+};
+
+window.editEstancia = function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+    editingEstanciaId = id;
+    
+    document.getElementById('estType').value = req.type;
+    document.getElementById('estName').value = req.name;
+    document.getElementById('estHotel').value = req.hotel;
+    document.getElementById('estDate').value = req.date;
+    document.getElementById('estWeeks').value = req.weeks;
+    document.getElementById('estPax').value = req.pax;
+    document.getElementById('estOccupancy').value = req.occupancy;
+    
+    document.getElementById('estanciaModal').style.display = 'flex';
+};
+
+window.deleteEstancia = function(id) {
+    if(confirm('�Seguro que deseas eliminar esta solicitud de estancia?')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).remove().then(() => {
+            delete estanciasData[id];
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al eliminar: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+window.updateEstanciaStatus = function(id, newStatus) {
+    if(confirm('�Cambiar estado a ' + newStatus + '?')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ status: newStatus }).then(() => {
+            estanciasData[id].status = newStatus;
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al actualizar el estado: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+function renderEstancias() {
+    const grid = document.getElementById('estanciasGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    let totalReqs = 0;
+    let pendingReqs = 0;
+
+    const estanciasArray = Object.keys(estanciasData).map(key => {
+        let req = { ...estanciasData[key], id: key };
+        return req;
+    });
+
+    // Filter by type (Noches or Day Pass)
+    const filteredEstancias = estanciasArray.filter(req => req.type === currentEstanciaTab);
+
+    filteredEstancias.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+    filteredEstancias.forEach(req => {
+        // Si estamos en Vendedores, ocultar las peticiones de los dem�s
+        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
+            return;
+        }
+
+        totalReqs++;
+        if (req.status === 'PENDIENTE') pendingReqs++;
+
+        const dateStr = req.date.split('-').reverse().join('/');
+        const statusClass = req.status.toLowerCase();
+
+        let actionBtns = '';
+        if (!isVendedoresPage && req.status === 'PENDIENTE') {
+            actionBtns = \
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="updateEstanciaStatus('\', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
+                    <button onclick="updateEstanciaStatus('\', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
+                    <button onclick="editEstancia('\')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                </div>
+            \;
+        } else if (!isVendedoresPage) {
+            actionBtns = \
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="editEstancia('\')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                </div>
+            \;
+        } else if (isVendedoresPage && req.status === 'PENDIENTE') {
+            actionBtns = \
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="deleteEstancia('\')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                </div>
+            \;
+        }
+
+        const card = document.createElement('div');
+        card.style.background = '#1e293b';
+        card.style.padding = '1rem';
+        card.style.borderRadius = '8px';
+        card.style.border = '1px solid #334155';
+        card.innerHTML = \
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">\</div>
+                <div class="status-badge \">\</div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <div><strong>Hotel:</strong> \</div>
+                <div><strong>Fecha:</strong> \</div>
+                <div><strong>Semanas:</strong> \</div>
+                <div><strong>Pax:</strong> \</div>
+                <div><strong>Ocupaci�n:</strong> \%</div>
+            </div>
+            \
+        \;
+        grid.appendChild(card);
+    });
+
+    if (grid.innerHTML === '') {
+        grid.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; color: #4b5563; font-size: 0.9rem;">Sin registros</div>';
+    }
+
+    const stTotal = document.getElementById('statTotalEstancias');
+    const stPend = document.getElementById('statPendingEstancias');
+    if(stTotal) stTotal.textContent = totalReqs;
+    if(stPend) stPend.textContent = pendingReqs;
 }
+
+const btnSolicitarEstancia = document.getElementById('btnSolicitarEstancia');
+const btnSaveEstancia = document.getElementById('btnSaveEstancia');
+
+if (btnSolicitarEstancia) {
+    btnSolicitarEstancia.addEventListener('click', () => {
+        editingEstanciaId = null;
+        
+        let localName = 'Vendedor';
+        if (typeof currentUser !== 'undefined' && currentUser) {
+            localName = currentUser; // Used in vendedores
+        } else {
+            try {
+                let uData = JSON.parse(localStorage.getItem('powerline_current_user'));
+                if(uData && uData.firstName) localName = uData.firstName;
+            } catch(e) {}
+        }
+        
+        document.getElementById('estType').value = currentEstanciaTab;
+        document.getElementById('estName').value = localName;
+        document.getElementById('estHotel').value = '';
+        document.getElementById('estDate').value = '';
+        document.getElementById('estWeeks').value = '0';
+        document.getElementById('estPax').value = '0';
+        document.getElementById('estOccupancy').value = '100';
+        
+        document.getElementById('estanciaModal').style.display = 'flex';
+    });
+}
+
+if (btnSaveEstancia) {
+    btnSaveEstancia.addEventListener('click', () => {
+        const type = document.getElementById('estType').value;
+        const name = document.getElementById('estName').value.trim();
+        const hotel = document.getElementById('estHotel').value.trim();
+        const date = document.getElementById('estDate').value;
+        const weeks = document.getElementById('estWeeks').value;
+        const pax = document.getElementById('estPax').value;
+        const occupancy = document.getElementById('estOccupancy').value;
+
+        if (!name || !hotel || !date) {
+            alert('Por favor completa Nombre, Hotel y Fecha de uso.');
+            return;
+        }
+
+        const payload = {
+            type, name, hotel, date, weeks, pax, occupancy,
+            status: 'PENDIENTE',
+            timestamp: Date.now(),
+            employeeId: (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR')
+        };
+
+        if (loadingOverlay) loadingOverlay.style.display = 'flex';
+
+        if (editingEstanciaId) {
+            // Edit
+            const ref = db.ref('estancias/' + editingEstanciaId);
+            ref.once('value').then(snap => {
+                const oldData = snap.val();
+                payload.status = oldData.status || 'PENDIENTE';
+                payload.timestamp = oldData.timestamp || Date.now();
+                return ref.set(payload);
+            }).then(() => {
+                alert('Solicitud actualizada correctamente.');
+                document.getElementById('estanciaModal').style.display = 'none';
+                db.ref('estancias').once('value').then(snap => {
+                    if(snap.exists()) estanciasData = snap.val();
+                    else estanciasData = {};
+                    renderEstancias();
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                });
+            }).catch(err => {
+                console.error(err);
+                alert('Error: ' + err.message);
+                if(loadingOverlay) loadingOverlay.style.display = 'none';
+            });
+        } else {
+            // Create
+            db.ref('estancias').push(payload).then(() => {
+                alert('�Listo! Solicitud enviada correctamente.');
+                document.getElementById('estanciaModal').style.display = 'none';
+                db.ref('estancias').once('value').then(snap => {
+                    if(snap.exists()) estanciasData = snap.val();
+                    else estanciasData = {};
+                    renderEstancias();
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                });
+            }).catch(err => {
+                console.error(err);
+                alert('Error al enviar: ' + err.message);
+                if(loadingOverlay) loadingOverlay.style.display = 'none';
+            });
+        }
+    });
+}
+window.toggleEstanciaMenu = function() {
+    const menu = document.getElementById('estanciaSubMenu');
+    const arrow = document.getElementById('estanciaArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
