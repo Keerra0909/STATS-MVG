@@ -1,4 +1,4 @@
-// Constantes
+﻿// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -1320,7 +1320,7 @@ function renderTopRightTable(rows) {
             
             let displayName = row.name;
             if (row.isArpon && row.arponeado) {
-                displayName = `${row.name} <span style="font-size:0.6rem; color:#9ca3af; margin-left:4px;">(${row.arponeado})</span>`;
+                displayName = `${row.name} <span style="font-size:0.45rem; font-weight:400; color:#9ca3af; margin-left:4px;">(${row.arponeado})</span>`;
             }
 
             tr.innerHTML = `
