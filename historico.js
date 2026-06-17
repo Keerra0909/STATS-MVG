@@ -504,15 +504,20 @@ window.loadUsersManagement = function() {
         currentUsersManagementData = snap.val();
         let html = '';
         const sortedKeys = Object.keys(currentUsersManagementData).sort((a, b) => {
-            const nameA = (currentUsersManagementData[a].firstName || currentUsersManagementData[a].fullName || '').toUpperCase();
-            const nameB = (currentUsersManagementData[b].firstName || currentUsersManagementData[b].fullName || '').toUpperCase();
+            const nameA = (currentUsersManagementData[a].fullName || currentUsersManagementData[a].firstName || '').toUpperCase();
+            const nameB = (currentUsersManagementData[b].fullName || currentUsersManagementData[b].firstName || '').toUpperCase();
             return nameA.localeCompare(nameB);
         });
 
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
-            const fullName = u.fullName || u.firstName || 'Sin nombre';
-            const username = u.name || 'Sin usuario';
+            
+            // Si no tiene fullName, mostramos una etiqueta de "Pendiente" o su viejo firstName
+            let fullName = u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`;
+            
+            // El 'Usuario' (corto) lo hab\u00edamos guardado en firstName o name hist\u00f3ricamente
+            let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
+            
             const role = u.role === 'supervisor' ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
             
             html += `
@@ -551,8 +556,8 @@ window.editUser = function(uid) {
     if (!u) return;
     
     document.getElementById('userModalTitle').innerText = 'Editar Usuario';
-    document.getElementById('userModalFullName').value = u.fullName || u.firstName || '';
-    document.getElementById('userModalName').value = u.name || '';
+    document.getElementById('userModalFullName').value = u.fullName || '';
+    document.getElementById('userModalName').value = u.firstName || u.name || '';
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
     document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : 'user';
@@ -575,7 +580,7 @@ window.saveUserModal = function() {
     // Tanto en crear como en actualizar, simplemente hacemos .set() en el ID
     db.ref('users/' + emp).update({
         fullName: fullName,
-        firstName: fullName, // Mantenemos retrocompatibilidad
+        firstName: name, // Aqu\u00ed mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
         role: role
     }).then(() => {
