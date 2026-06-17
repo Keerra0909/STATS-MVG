@@ -1,4 +1,4 @@
-// Constantes
+﻿// Constantes
 let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
@@ -258,7 +258,7 @@ function _attachFirebaseListeners() {
                     el.style.color      = '#9ca3af';
                 }
             });
-            tr.style.opacity = '0.6';
+            tr.style.opacity = '0.8';
             const bl = tr.querySelector('.btn-lock');
             if (bl) bl.textContent = '✏️';
         } else {
@@ -431,7 +431,7 @@ function checkAutoLock(idx) {
             if (tr) {
                 tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                     el.disabled = true;
-                    el.style.opacity = '0.6';
+                    el.style.opacity = '0.8';
                 });
             }
         }
@@ -1077,7 +1077,7 @@ function initTables() {
             const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
             rowInputs.forEach(input => {
                 input.disabled = isLocked;
-                input.style.opacity = isLocked ? '0.6' : '1';
+                input.style.opacity = isLocked ? '0.8' : '1';
             });
             
             e.target.textContent = isLocked ? '✏️' : '💾';
@@ -2074,7 +2074,7 @@ if (btnGuardarProgreso) {
                 if (tr) {
                     tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                         el.disabled = true;
-                        el.style.opacity = '0.6';
+                        el.style.opacity = '0.8';
                     });
                     const btnLock = tr.querySelector('.btn-lock');
                     if (btnLock) {
