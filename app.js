@@ -294,7 +294,9 @@ function _attachFirebaseListeners() {
                 parejasAfectasManual = s.parejasAfectasManual;
                 if (inputAfectas) inputAfectas.value = parejasAfectasManual || '';
             }
+            windowIsApplyingRemote = true;
             calculateAll();
+            windowIsApplyingRemote = false;
         });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/links').on('value', (snap) => {
@@ -302,7 +304,9 @@ function _attachFirebaseListeners() {
             let arr = snap.val() || [];
             if (!Array.isArray(arr)) arr = Object.values(arr);
             linksData = arr.filter(l => l !== null && l !== undefined);
+            windowIsApplyingRemote = true;
             calculateAll();
+            windowIsApplyingRemote = false;
             if (typeof renderLinkList === 'function') renderLinkList();
         });
         
@@ -312,7 +316,9 @@ function _attachFirebaseListeners() {
             if (!Array.isArray(arr)) arr = Object.values(arr);
             reportsData = arr.filter(r => r !== null && r !== undefined);
             renderReports();
+            windowIsApplyingRemote = true;
             calculateAll();
+            windowIsApplyingRemote = false;
         });
 
         db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').on('value', (snap) => {
