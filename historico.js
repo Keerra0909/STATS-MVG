@@ -29,13 +29,6 @@ if (btnToggleTheme) {
     });
 }
 
-// Adjust Sidebar Profile based on page
-if (isVendedoresPage) {
-    document.getElementById('sidebarAvatar').textContent = 'V';
-    document.getElementById('sidebarUserName').textContent = 'Panel Público';
-    document.getElementById('sidebarUserRole').textContent = 'VENDEDORES';
-}
-
 // Sidebar Navigation Logic
 let currentDashboardView = 'resultados';
 
@@ -151,6 +144,25 @@ try {
     }
 } catch(e) {}
 let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+
+// Adjust Sidebar Profile based on page and logged-in user
+if (isVendedoresPage) {
+    let displayName = 'Panel P\u00fablico';
+    let initial = 'V';
+    if (currentUserData) {
+        // Prefer fullName if available, otherwise fallback to firstName
+        displayName = currentUserData.fullName || currentUserData.firstName || displayName;
+        initial = displayName.charAt(0).toUpperCase();
+    }
+    
+    const avatarEl = document.getElementById('sidebarAvatar');
+    const nameEl = document.getElementById('sidebarUserName');
+    const roleEl = document.getElementById('sidebarUserRole');
+    
+    if (avatarEl) avatarEl.textContent = initial;
+    if (nameEl) nameEl.textContent = displayName;
+    if (roleEl) roleEl.textContent = 'VENDEDORES';
+}
 let currentVacationTab = 'Días de descanso';
 
 window.toggleVacacionesMenu = function() {
