@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=194">
+    <link rel="stylesheet" href="style-crm.css?v=195">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -257,11 +257,11 @@
                     <input type="text" id="vacName" class="modal-input" placeholder="Ej. Nancy">
                 </div>
                 <div style="display: flex; gap: 1rem;">
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
                         <input type="date" id="vacStart" class="modal-input">
                     </div>
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
                         <input type="date" id="vacEnd" class="modal-input">
                     </div>
@@ -306,27 +306,27 @@
                     </select>
                 </div>
                 <div style="display: flex; gap: 1rem;">
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label id="estDateStartLabel" style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Llegada:</label>
                         <input type="date" id="estDateStart" class="modal-input">
                     </div>
-                    <div style="flex: 1;" id="estDateEndContainer">
+                    <div style="flex: 1; min-width: 0;" id="estDateEndContainer">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Salida:</label>
                         <input type="date" id="estDateEnd" class="modal-input">
                     </div>
                 </div>
                 <div style="display: flex; gap: 1rem;">
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
                         <input type="date" id="estWonWeek" class="modal-input">
                     </div>
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                 <div style="display: flex; gap: 1rem;">
-                    <div style="flex: 1;">
+                    <div style="flex: 1; min-width: 0;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupación %:</label>
                         <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                     </div>
@@ -344,6 +344,6 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=194"></script>
+<script src="historico.js?v=195"></script>
 </body>
 </html>
