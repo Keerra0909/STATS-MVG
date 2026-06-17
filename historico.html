@@ -85,8 +85,12 @@
                         <div class="crm-nav-sublink" onclick="showEstancia('Day Pass', this)">&#x1F3DE;&#xFE0F; Day Pass</div>
                         <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
                     </div>
-                    <div class="crm-nav-link" id="navHorario" onclick="alert('M\u00F3dulo de Horarios en construcci\u00F3n...')">
-                        <span>&#x23F0;</span> Horario
+                    <div class="crm-nav-link" id="navHorarioGroup" onclick="toggleHorarioMenu()">
+                        <span>&#x23F0;</span> Horario <span id="horarioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="horarioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink" id="navHorarioGen" onclick="showHorario('Generador', this)">&#x1F4C5; Generador Semanal</div>
+                        <div class="crm-nav-sublink" id="navHorarioVar" onclick="showHorario('Variables', this)">&#x2699;&#xFE0F; Reglas y Variables</div>
                     </div>
                 </div>
             </div>
@@ -247,6 +251,26 @@
                     </div>
                 </div>
 
+                <!-- VIEW 5: HORARIOS (Generador Semanal) -->
+                <!-- ========================================== -->
+                <div id="viewHorario" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x1F4C5; Generador Semanal</h2>
+                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;" id="horarioSubtitle">Creaci\u00f3n y publicaci\u00f3n de horarios.</p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button id="btnGenerarHorario" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.2rem; display: none;">&#x26A1; GENERAR HORARIO</button>
+                            <button id="btnPublicarHorario" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.2rem; background: #10b981; display: none;">&#x2714;&#xFE0F; PUBLICAR</button>
+                            <button id="btnDescargarHorario" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.2rem; background: #6b7280; display: none;">&#x1F4E4; DESCARGAR</button>
+                        </div>
+                    </div>
+                    
+                    <div id="horarioContentArea" style="background: #1e293b; border-radius: 12px; padding: 2rem; border: 1px solid #374151; min-height: 400px;">
+                        <h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Selecciona una vista en el men\u00fa lateral para comenzar.</h3>
+                    </div>
+                </div>
+
             </div>
         </main>
     </div>
@@ -375,6 +399,6 @@
         </div>
     </div>
 
-    <script src="historico.js?v=222"></script>
+    <script src="historico.js?v=223"></script>
 </body>
 </html>

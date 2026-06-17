@@ -37,6 +37,7 @@ function showView(viewId) {
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
     if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
+    if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.add('hidden');
     if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
     
     // Deactivate all main nav links
@@ -63,6 +64,10 @@ function showView(viewId) {
         if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.remove('hidden');
         if (document.getElementById('navEstanciaGroup')) document.getElementById('navEstanciaGroup').classList.add('active');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'horario') {
+        if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.remove('hidden');
+        if (document.getElementById('navHorarioGroup')) document.getElementById('navHorarioGroup').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     }
 }
 
@@ -77,6 +82,60 @@ window.togglePodioMenu = function() {
             menu.style.display = 'none';
             if(arrow) arrow.style.transform = 'rotate(0deg)';
         }
+    }
+};
+
+window.toggleHorarioMenu = function() {
+    const menu = document.getElementById('horarioSubMenu');
+    const arrow = document.getElementById('horarioArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.showHorario = function(type, element) {
+    showView('horario');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#horarioSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+
+    const titleEl = document.getElementById('horarioTitle');
+    const subEl = document.getElementById('horarioSubtitle');
+    const contentEl = document.getElementById('horarioContentArea');
+    const btnGen = document.getElementById('btnGenerarHorario');
+    const btnPub = document.getElementById('btnPublicarHorario');
+    const btnDesc = document.getElementById('btnDescargarHorario');
+
+    if (type === 'Generador') {
+        if(titleEl) titleEl.innerHTML = '&#x1F4C5; Generador Semanal';
+        if(subEl) subEl.innerHTML = 'Crea y publica el horario de la pr\u00f3xima semana.';
+        if(btnGen) btnGen.style.display = 'block';
+        if(btnPub) btnPub.style.display = 'block';
+        if(btnDesc) btnDesc.style.display = 'block';
+        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Pr\u00f3ximamente)</h3>';
+    } else if (type === 'Variables') {
+        if(titleEl) titleEl.innerHTML = '&#x2699;&#xFE0F; Reglas y Variables';
+        if(subEl) subEl.innerHTML = 'Ajusta proyecciones y l\u00f3gica del algoritmo.';
+        if(btnGen) btnGen.style.display = 'none';
+        if(btnPub) btnPub.style.display = 'none';
+        if(btnDesc) btnDesc.style.display = 'none';
+        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Panel de Configuraci\u00f3n (Pr\u00f3ximamente)</h3>';
+    } else if (type === 'Semanal') {
+        if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
+        if(subEl) subEl.innerHTML = 'Consulta el horario grupal publicado.';
+        if(btnGen) btnGen.style.display = 'none';
+        if(btnPub) btnPub.style.display = 'none';
+        if(btnDesc) btnDesc.style.display = 'block';
+        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>';
     }
 };
 
