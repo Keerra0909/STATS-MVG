@@ -1775,16 +1775,19 @@ function initUser() {
     const userDisplay = document.getElementById('currentUserDisplay');
     const userNameSpan = document.getElementById('currentUserName');
     if(userDisplay && userNameSpan) {
-        let savedUser = localStorage.getItem('powerline_ipad_user') || 'Vendedor';
-        userNameSpan.textContent = savedUser;
-        
-        userDisplay.addEventListener('click', () => {
-            let newUser = prompt("Ingresa tu nombre para saber qui\u00E9n est\u00E1 operando este iPad:", userNameSpan.textContent === 'Vendedor' ? '' : userNameSpan.textContent);
-            if(newUser && newUser.trim() !== '') {
-                userNameSpan.textContent = newUser.trim();
-                localStorage.setItem('powerline_ipad_user', newUser.trim());
+        try {
+            let userData = JSON.parse(localStorage.getItem('powerline_current_user'));
+            if(userData && userData.firstName) {
+                userNameSpan.textContent = userData.firstName.split(' ')[0]; // first name
+            } else {
+                userNameSpan.textContent = 'Vendedor';
             }
-        });
+        } catch(e) {
+            userNameSpan.textContent = 'Vendedor';
+        }
+        
+        userDisplay.style.cursor = 'default';
+        userDisplay.title = 'Usuario actual';
     }
 }
 
