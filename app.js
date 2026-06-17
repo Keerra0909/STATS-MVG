@@ -377,12 +377,12 @@ function _attachFirebaseListeners() {
                 data[i].agency      = data[i].agency      || '';
                 data[i].arpon       = data[i].arpon       || '';
                 data[i].arponEnteredBy = data[i].arponEnteredBy || '';
-                data[i].arponVentas = data[i].arponVentas ?? 0;
+                data[i].arponVentas = data[i].arponVentas || 0;
                 data[i].ventas      = data[i].ventas      !== undefined ? data[i].ventas : '';
-                data[i].exp         = data[i].exp    ?? false;
-                data[i].locked      = data[i].locked ?? false;
-                data[i].autoLocked  = data[i].autoLocked ?? false;
-                data[i].bb          = data[i].bb     ?? false;
+                data[i].exp         = data[i].exp    || false;
+                data[i].locked      = data[i].locked || false;
+                data[i].autoLocked  = data[i].autoLocked || false;
+                data[i].bb          = data[i].bb     || false;
 
                 // Always merge into mainData
                 // Update the DOM and merge non-focused fields into mainData safely
