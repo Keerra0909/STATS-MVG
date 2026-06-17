@@ -1621,6 +1621,10 @@ function renderReports() {
                                 style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
                                 title="Hora de salida del cliente">
                                 <option value="" ${timeVal === '' ? 'selected' : ''}>-</option>
+                                <option value="1:00 PM" ${timeVal === '1:00 PM' ? 'selected' : ''}>1:00 PM</option>
+                                <option value="1:30 PM" ${timeVal === '1:30 PM' ? 'selected' : ''}>1:30 PM</option>
+                                <option value="2:00 PM" ${timeVal === '2:00 PM' ? 'selected' : ''}>2:00 PM</option>
+                                <option value="2:30 PM" ${timeVal === '2:30 PM' ? 'selected' : ''}>2:30 PM</option>
                                 <option value="3:00 PM" ${timeVal === '3:00 PM' ? 'selected' : ''}>3:00 PM</option>
                                 <option value="3:30 PM" ${timeVal === '3:30 PM' ? 'selected' : ''}>3:30 PM</option>
                                 <option value="4:00 PM" ${timeVal === '4:00 PM' ? 'selected' : ''}>4:00 PM</option>
@@ -1852,7 +1856,7 @@ if (btnNewDay) {
 
                 setTimeout(() => {
                     // Populate the export container
-                    document.getElementById('export-lobby').textContent = GLOBAL_LOBBY;
+                    document.getElementById('export-lobby-title').textContent = GLOBAL_LOBBY;
                     document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
                                         
                     
@@ -1870,7 +1874,17 @@ if (btnNewDay) {
                     
                     document.getElementById('export-reportadas').innerHTML = '';
                     const rTable = document.querySelector('.reports-section table');
-                    if (rTable) document.getElementById('export-reportadas').appendChild(rTable.cloneNode(true));
+                    if (rTable) {
+                        const clonedRTable = rTable.cloneNode(true);
+                        const ths = clonedRTable.querySelectorAll('th');
+                        if (ths.length > 0) ths[ths.length - 1].remove();
+                        const trs = clonedRTable.querySelectorAll('tbody tr');
+                        trs.forEach(tr => {
+                            const tds = tr.querySelectorAll('td');
+                            if (tds.length > 0) tds[tds.length - 1].remove();
+                        });
+                        document.getElementById('export-reportadas').appendChild(clonedRTable);
+                    }
                     
                     const exportContainer = document.getElementById('export-container');
                     exportContainer.parentElement.style.opacity = '1';

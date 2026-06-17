@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     /* MODO CLARO PREMIUM */
     --bg-main: #F3F4F6;      /* Gris perlado muy suave, sin fatiga visual */
     --bg-card: #FFFFFF;      /* Blanco puro para contraste de lectura */
@@ -1231,3 +1231,5 @@ input[type=number] {
 .dash-table td {
     padding: 0.8rem 1rem;
 }
+
+.data-table tbody tr { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
