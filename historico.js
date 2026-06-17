@@ -229,22 +229,25 @@ Promise.all([
     db.ref('estancias').once('value'),
     db.ref('users').once('value')
 ]).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
-    if (histSnap.exists()) fullHistoryData = histSnap.val();
-    if (vacSnap.exists()) vacacionesData = vacSnap.val();
-    if (estSnap.exists()) estanciasData = estSnap.val();
-    if (usersSnap.exists()) {
-        usersData = usersSnap.val();
-        populateNameDropdown();
+    try {
+        if (histSnap.exists()) fullHistoryData = histSnap.val();
+        if (vacSnap.exists()) vacacionesData = vacSnap.val();
+        if (estSnap.exists()) estanciasData = estSnap.val();
+        if (usersSnap.exists()) {
+            usersData = usersSnap.val();
+            populateNameDropdown();
+        }
+        
+        loadingOverlay.style.display = 'none';
+        renderDashboard();
+        renderVacaciones();
+        renderEstancias();
+    } catch (e) {
+        document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
     }
-    
-    loadingOverlay.style.display = 'none';
-    renderDashboard();
-    renderVacaciones();
-    renderEstancias();
 }).catch(err => {
     console.error(err);
-    alert("Error al cargar datos: " + err.message);
-    loadingOverlay.style.display = 'none';
+    document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
 });
 
 function populateNameDropdown() {
