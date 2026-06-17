@@ -610,7 +610,7 @@ function buildAgencyOptions(selectedValue) {
             'SUNWING', 'WESJET'
         ],
         'CERTS': ['MVG SALA'],
-        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB'],
+        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
         'OPERADORAS': ['AZABACHE', 'CORONADO']
     };
@@ -1197,7 +1197,12 @@ function calculateAll() {
             agencyMap[agency].shots += multiplier;
             totalContactadas += multiplier;
         } else {
-            rowIndexCell.textContent = idx + 1;
+            const shouldShowX = isSalto || (isFreeShot && !hasSale);
+            if (shouldShowX) {
+                rowIndexCell.innerHTML = ${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>;
+            } else {
+                rowIndexCell.textContent = idx + 1;
+            }
         }
 
         if (hasRoom && row.ventas > 0) {
