@@ -114,6 +114,19 @@ window.toggleVacacionesMenu = function() {
             if(arrow) arrow.style.transform = 'rotate(180deg)';
         } else {
             menu.style.display = 'none';
+        }
+    }
+};
+
+window.toggleEstanciaMenu = function() {
+    const menu = document.getElementById('estanciaSubMenu');
+    const arrow = document.getElementById('estanciaArrow');
+    if (menu) {
+        if (menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
             if(arrow) arrow.style.transform = 'rotate(0deg)';
         }
     }
