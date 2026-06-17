@@ -205,15 +205,10 @@ window.showHorario = function(type, element) {
                         </h4>
                         
                         <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-                            <input type="text" id="excVendor" placeholder="Nombre del vendedor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;" list="vendorsList">
-                            <datalist id="vendorsList"></datalist>
-                            <select id="excType" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
-                                <option value="solo_6am_fines">Solo puede entrar a las 6am en S\u00e1bado y Domingo</option>
-                                <option value="nunca_cierre">Nunca puede mandar el cierre (*)</option>
-                                <option value="fijo_nizuc">Solo puede estar fijo en Nizuc</option>
-                                <option value="fijo_grand">Solo puede estar fijo en The Grand</option>
-                                <option value="fijo_sunrise">Solo puede estar fijo en Sunrise</option>
+                            <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;">
+                                <option value="">Selecciona un vendedor...</option>
                             </select>
+                            <input type="text" id="excType" placeholder="Ej. Solo puedo entrar fines de semana a las 6am..." style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
                             <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
                         </div>
                         
@@ -364,15 +359,16 @@ window.saveLimites = function() {
 
 // Excepciones
 window.loadExcepciones = function() {
-    // Fill datalist with users
-    const datalist = document.getElementById('vendorsList');
-    if (datalist && window.usersData) {
-        datalist.innerHTML = '';
+    // Fill select with users
+    const select = document.getElementById('excVendor');
+    if (select && window.usersData) {
+        select.innerHTML = '<option value="">Selecciona un vendedor...</option>';
         Object.values(window.usersData).forEach(u => {
             if (u.name) {
                 const opt = document.createElement('option');
                 opt.value = u.name;
-                datalist.appendChild(opt);
+                opt.textContent = u.name;
+                select.appendChild(opt);
             }
         });
     }
@@ -389,14 +385,7 @@ window.loadExcepciones = function() {
         let html = '';
         Object.keys(data).forEach(key => {
             const exc = data[key];
-            const typeLabels = {
-                'solo_6am_fines': 'Solo puede entrar a las 6am en S\u00e1bado y Domingo',
-                'nunca_cierre': 'Nunca puede mandar el cierre (*)',
-                'fijo_nizuc': 'Solo puede estar fijo en Nizuc',
-                'fijo_grand': 'Solo puede estar fijo en The Grand',
-                'fijo_sunrise': 'Solo puede estar fijo en Sunrise'
-            };
-            const lbl = typeLabels[exc.type] || exc.type;
+            const lbl = exc.type || 'Sin descripci\u00f3n';
             
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 0.8rem; border-radius: 6px; border-left: 3px solid #f43f5e;">
@@ -414,10 +403,14 @@ window.loadExcepciones = function() {
 
 window.addExcepcion = function() {
     const vendor = document.getElementById('excVendor').value.trim();
-    const type = document.getElementById('excType').value;
+    const type = document.getElementById('excType').value.trim();
     
     if (!vendor) {
-        alert('Por favor ingresa o selecciona el nombre del vendedor.');
+        alert('Por favor selecciona el nombre del vendedor.');
+        return;
+    }
+    if (!type) {
+        alert('Por favor escribe la regla o excepci\u00f3n.');
         return;
     }
 
@@ -430,6 +423,7 @@ window.addExcepcion = function() {
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         document.getElementById('excVendor').value = '';
+        document.getElementById('excType').value = '';
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
