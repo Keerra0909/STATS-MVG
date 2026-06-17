@@ -386,9 +386,7 @@ function renderDashboard() {
     if (searchQuery) resultsArray = resultsArray.filter(r => r.name.toLowerCase().includes(searchQuery));
 
     resultsArray.sort((a, b) => {
-        const totalA = a.ventas + a.arpon;
-        const totalB = b.ventas + b.arpon;
-        if (totalB !== totalA) return totalB - totalA;
+        if (b.ventas !== a.ventas) return b.ventas - a.ventas;
         return b.cierre - a.cierre;
     });
 
@@ -419,9 +417,7 @@ function renderDashboard() {
 
     if (podiumVentasList) {
         let sortedArray = [...resultsArray].sort((a, b) => {
-            let salesA = a.ventas + a.arpon;
-            let salesB = b.ventas + b.arpon;
-            if (salesB !== salesA) return salesB - salesA;
+            if (b.ventas !== a.ventas) return b.ventas - a.ventas;
             return b.cierre - a.cierre; // Empate: mejor % de cierre
         });
         let topVentas = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);

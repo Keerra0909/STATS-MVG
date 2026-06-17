@@ -1337,7 +1337,13 @@ function renderTopRightTable(rows) {
 
 function renderLobbyTable(lobbyMap) {
     lobbyTableBody.innerHTML = '';
-    const sellers = Object.keys(lobbyMap);
+    const getCierre = (d) => d.shots > 0 ? ((d.ventas + d.arpon) / d.shots) * 100 : ((d.ventas + d.arpon > 0) ? 100 : 0);
+    const sellers = Object.keys(lobbyMap).sort((a, b) => {
+        const dataA = lobbyMap[a];
+        const dataB = lobbyMap[b];
+        if (dataB.ventas !== dataA.ventas) return dataB.ventas - dataA.ventas;
+        return getCierre(dataB) - getCierre(dataA);
+    });
     const maxRows = Math.max(1, sellers.length);
     
     for (let i = 0; i < maxRows; i++) {
@@ -2046,7 +2052,20 @@ if (btnGuardarProgreso) {
 }
 
 
-// ---- App startup — called by auth.js once login + lobby are both done ----
+// Hide inputConfirmDone if clicking outside of it and btnNewDay
+document.addEventListener('click', (e) => {
+    const inputConfirm = document.getElementById('inputConfirmDone');
+    const btnNewDay = document.getElementById('btnNewDay');
+    if (inputConfirm && btnNewDay && inputConfirm.style.display !== 'none') {
+        if (!inputConfirm.contains(e.target) && !btnNewDay.contains(e.target)) {
+            inputConfirm.style.display = 'none';
+            inputConfirm.value = '';
+            btnNewDay.textContent = 'Finalizar DÍA';
+        }
+    }
+});
+
+// INITIALIZE APP LOGIC
 window._onAppReady = function() {
     GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
