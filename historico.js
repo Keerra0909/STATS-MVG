@@ -217,6 +217,10 @@ window.showHorario = function(type, element) {
                                 <option value="">Selecciona un vendedor...</option>
                             </select>
                             <input type="text" id="excType" placeholder="Ej. Solo puedo entrar fines de semana a las 6am..." style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
+                            <select id="excDuration" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; min-width: 120px;">
+                                <option value="permanente">Permanente</option>
+                                <option value="temporal">Temporal</option>
+                            </select>
                             <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
                         </div>
                         
@@ -481,11 +485,14 @@ window.loadExcepciones = function() {
         Object.keys(data).forEach(key => {
             const exc = data[key];
             const lbl = exc.type || 'Sin descripci\u00f3n';
+            const durationBadge = exc.duration === 'temporal' 
+                ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Temporal</span>' 
+                : '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
             
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 0.8rem; border-radius: 6px; border-left: 3px solid #f43f5e;">
                     <div>
-                        <strong style="color: white; font-size: 1rem;">${exc.vendorName}</strong>
+                        <strong style="color: white; font-size: 1rem;">${exc.vendorName}</strong> ${durationBadge}
                         <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 2px;">${lbl}</div>
                     </div>
                     <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
@@ -499,6 +506,7 @@ window.loadExcepciones = function() {
 window.addExcepcion = function() {
     const vendor = document.getElementById('excVendor').value.trim();
     const type = document.getElementById('excType').value.trim();
+    const duration = document.getElementById('excDuration').value;
     
     if (!vendor) {
         alert('Por favor selecciona el nombre del vendedor.');
@@ -514,11 +522,13 @@ window.addExcepcion = function() {
     ref.set({
         vendorName: vendor,
         type: type,
+        duration: duration,
         timestamp: Date.now()
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         document.getElementById('excVendor').value = '';
         document.getElementById('excType').value = '';
+        document.getElementById('excDuration').value = 'permanente';
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
