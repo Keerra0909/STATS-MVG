@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=217">
+    <link rel="stylesheet" href="style-crm.css?v=219">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -80,8 +80,8 @@
                         <span>&#x1F3E8;</span> Estancia <span id="estanciaArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
                     </div>
                     <div id="estanciaSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
                         <div class="crm-nav-sublink" onclick="showEstancia('Day Pass', this)">&#x1F3DE;&#xFE0F; Day Pass</div>
+                        <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
                     </div>
                 </div>
             </div>
@@ -346,6 +346,6 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=218"></script>
+<script src="historico.js?v=219"></script>
 </body>
 </html>
