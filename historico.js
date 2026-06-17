@@ -146,8 +146,54 @@ window.showHorario = function(type, element) {
                         </button>
                     </div>
                 </div>
+
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151; margin-top: 2rem;">
+                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        &#x2699;&#xFE0F; Reglas del Algoritmo
+                    </h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci\u00f3n.</p>
+                            <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0;">
+                                <li>The Grand</li>
+                                <li>Sunrise</li>
+                                <li>Nizuc</li>
+                            </ol>
+                        </div>
+                        
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">M\u00e9tricas de Decisi\u00f3n</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" id="metricVentas" checked disabled> Ventas (Volumen)
+                                </label>
+                                <label style="color: white; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" id="metricCierre" checked disabled> % de Cierre
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. turnos 6:00 a.m.</label>
+                                <input type="number" id="limit6am" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: white; font-size: 0.9rem;">M\u00e1x. roles de Cierre (*)</label>
+                                <input type="number" id="limitCierre" value="2" min="1" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <button onclick="saveLimites()" class="btn btn-primary" style="background: #3b82f6; padding: 0.4rem 1rem; font-size: 0.9rem; border-radius: 6px; width: 100%; margin-top: 1rem;">
+                                Guardar L\u00edmites
+                            </button>
+                        </div>
+                    </div>
+                </div>
             `;
             renderAfectosForm();
+            loadLimites();
         }
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
@@ -244,6 +290,33 @@ window.saveAfectos = function() {
     db.ref('horario_settings/afectos_semana').set(payload).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('Proyecciones guardadas exitosamente. El generador usar\u00e1 estos datos para armar el horario.');
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error al guardar: ' + err.message);
+    });
+};
+
+window.loadLimites = function() {
+    db.ref('horario_settings/limites').once('value').then(snap => {
+        if (snap.exists()) {
+            const data = snap.val();
+            if (data.max6am && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
+            if (data.maxCierre && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
+        }
+    });
+};
+
+window.saveLimites = function() {
+    const l6 = document.getElementById('limit6am').value;
+    const lC = document.getElementById('limitCierre').value;
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/limites').set({
+        max6am: parseInt(l6) || 2,
+        maxCierre: parseInt(lC) || 2
+    }).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        alert('L\u00edmites guardados exitosamente.');
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
