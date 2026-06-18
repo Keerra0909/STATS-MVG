@@ -2041,8 +2041,26 @@ function renderEstancias() {
     let totalReqs = 0;
     let pendingReqs = 0;
 
+    const now = new Date();
+    now.setHours(0,0,0,0);
+
     const estanciasArray = Object.keys(estanciasData).map(key => {
         let req = { ...estanciasData[key], id: key };
+        
+        // Auto-archive logic
+        if (req.status === 'APROBADA' && !req.archived) {
+            let targetDateStr = req.dateEnd || req.dateStart || req.date;
+            if (targetDateStr) {
+                // targetDateStr is usually YYYY-MM-DD
+                const targetDate = new Date(targetDateStr + 'T00:00:00');
+                if (now > targetDate) {
+                    req.archived = true;
+                    estanciasData[key].archived = true; // Update local cache immediately to prevent loop
+                    db.ref('estancias/' + key).update({ archived: true });
+                }
+            }
+        }
+        
         return req;
     });
 
@@ -2497,12 +2515,18 @@ window.openEditWalletModal = function(uid) {
     }
     
     let html = '';
-    const sortedPids = Object.keys(passes).sort((a,b) => passes[b].created_at - passes[a].created_at);
+    const sortedPids = Object.keys(passes).sort((a,b) => {
+        const tA = passes[a].created_at || (passes[a].expires_at - 15778463000); // approx 6 months
+        const tB = passes[b].created_at || (passes[b].expires_at - 15778463000);
+        return tB - tA;
+    });
     
     sortedPids.forEach(pid => {
         const p = passes[pid];
-        const dateStr = new Date(p.created_at).toLocaleDateString();
-        const expStr = new Date(p.expires_at).toLocaleDateString();
+        let d = new Date(p.expires_at);
+        d.setMonth(d.getMonth() - 6);
+        const dateStr = new Date(p.created_at || d.getTime()).toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: 'numeric'});
+        const expStr = new Date(p.expires_at).toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: 'numeric'});
         
         let statusColor = '#9ca3af';
         if (p.status === 'disponible') statusColor = '#10b981';
@@ -2515,7 +2539,7 @@ window.openEditWalletModal = function(uid) {
             <tr style="border-bottom: 1px solid #374151;">
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: white;">
                     <div style="font-weight: 500;">${dateStr}</div>
-                    <div style="color: #9ca3af; font-size: 0.75rem;">${p.reason}</div>
+                    <div style="color: #9ca3af; font-size: 0.75rem;">${p.earned_dates || p.reason || 'Premio'}</div>
                 </td>
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: #cbd5e1;">${expStr}</td>
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
@@ -2568,6 +2592,7 @@ window.saveManualPass = function() {
     
     const dp = {
         id: 'manual_' + now.getTime(),
+        created_at: now.getTime(),
         earned_dates: reason,
         expires_at: expires.getTime(),
         status: 'disponible'
@@ -2677,11 +2702,13 @@ window.syncDayPasses = function() {
                 });
                 
                 if (!hasThisWeek) {
+                    const now = new Date();
                     const expires = new Date();
                     expires.setMonth(expires.getMonth() + 6);
                     db.ref('users/' + uid + '/wallet/day_passes').push({
                         id: weekId,
-                        earned_dates: `Top 3 - ${dateRangeStr}`,
+                        created_at: now.getTime(),
+                        earned_dates: `Top 3 - Sem ${week}`,
                         expires_at: expires.getTime(),
                         status: 'disponible'
                     });
