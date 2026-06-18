@@ -1,0 +1,3157 @@
+// Identificar si estamos en Vendedores o Supervisores
+const isVendedoresPage = window.location.pathname.includes('vendedores.html');
+
+// Theme Logic
+const btnToggleTheme = document.getElementById('btnToggleTheme');
+const themeText = document.getElementById('themeText');
+let currentTheme = localStorage.getItem('powerline_theme') || 'dark';
+
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.body.classList.add('dark-mode');
+        if(themeText) themeText.textContent = 'Modo Claro';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '☀️';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.body.classList.remove('dark-mode');
+        if(themeText) themeText.textContent = 'Modo Oscuro';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '🌙';
+    }
+}
+applyTheme(currentTheme);
+
+if (btnToggleTheme) {
+    btnToggleTheme.addEventListener('click', () => {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('powerline_theme', currentTheme);
+        applyTheme(currentTheme);
+    });
+}
+
+// Sidebar Navigation Logic
+let currentDashboardView = 'resultados';
+
+function showView(viewId) {
+    if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
+    if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
+    if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
+    if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
+    if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.add('hidden');
+    if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.add('hidden');
+    if (document.getElementById('viewPremios')) document.getElementById('viewPremios').classList.add('hidden');
+    if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
+    // Deactivate all main nav links
+    if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.remove('active');
+    if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.remove('active');
+    if (document.getElementById('navVacacionesMain')) document.getElementById('navVacacionesMain').classList.remove('active');
+    
+    if (viewId === 'podio') {
+        currentDashboardView = 'podio';
+        if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.remove('hidden');
+        if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
+        if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.add('active');
+    } else if (viewId === 'resultados') {
+        currentDashboardView = 'resultados';
+        if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.remove('hidden');
+        if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.remove('hidden');
+        if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.add('active');
+    } else if (viewId === 'vacaciones') {
+        if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.remove('hidden');
+        if (document.getElementById('navVacacionesGroup')) document.getElementById('navVacacionesGroup').classList.add('active');
+        // Clear sublinks for dashboard
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'estancias') {
+        if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.remove('hidden');
+        if (document.getElementById('navEstanciaGroup')) document.getElementById('navEstanciaGroup').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'horario') {
+        if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.remove('hidden');
+        if (document.getElementById('navHorarioGroup')) document.getElementById('navHorarioGroup').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'usuarios') {
+        if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.remove('hidden');
+        if (document.getElementById('navUsuariosMain')) document.getElementById('navUsuariosMain').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'premios') {
+        if (document.getElementById('viewPremios')) document.getElementById('viewPremios').classList.remove('hidden');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    }
+}
+
+window.togglePodioMenu = function() {
+    const menu = document.getElementById('podioSubMenu');
+    const arrow = document.getElementById('podioArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.toggleHorarioMenu = function() {
+    const menu = document.getElementById('horarioSubMenu');
+    const arrow = document.getElementById('horarioArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.showHorario = function(type, element) {
+    showView('horario');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#horarioSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+
+    const titleEl = document.getElementById('horarioTitle');
+    const subEl = document.getElementById('horarioSubtitle');
+    const contentEl = document.getElementById('horarioContent');
+    const btnGen = document.getElementById('btnGenerarHorario');
+    const btnPub = document.getElementById('btnPublicarHorario');
+    const btnDesc = document.getElementById('btnDescargarHorario');
+
+    if (type === 'Generador') {
+        if(titleEl) titleEl.innerHTML = '&#x1F4C5; Generador Semanal';
+        if(subEl) subEl.innerHTML = 'Crea y publica el horario de la pr\u00f3xima semana.';
+        if(btnGen) btnGen.style.display = 'block';
+        if(btnPub) btnPub.style.display = 'block';
+        if(btnDesc) btnDesc.style.display = 'block';
+        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Pr\u00f3ximamente)</h3>';
+    } else if (type === 'Variables') {
+        if(titleEl) titleEl.innerHTML = '&#x2699;&#xFE0F; Reglas y Variables';
+        if(subEl) subEl.innerHTML = 'Ingresa las proyecciones de Afectos (Salidas) para la pr\u00f3xima semana.';
+        if(btnGen) btnGen.style.display = 'none';
+        if(btnPub) btnPub.style.display = 'none';
+        if(btnDesc) btnDesc.style.display = 'none';
+        if(contentEl) {
+            contentEl.innerHTML = `
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
+                    </h3>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por d\u00eda para cada lobby. Esto dictar\u00e1 cu\u00e1ntos vendedores se asignar\u00e1n a cada hotel.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;" id="afectosFormsContainer">
+                        <!-- Generado por JS -->
+                    </div>
+
+                    <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                        <button onclick="saveAfectos()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                            &#x1F4BE; Guardar Proyecciones
+                        </button>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151; margin-top: 2rem;">
+                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        &#x2699;&#xFE0F; Reglas del Algoritmo
+                    </h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci\u00f3n.</p>
+                            <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
+                                <li>The Grand</li>
+                                <li>Sunrise</li>
+                                <li>Nizuc</li>
+                            </ol>
+                            <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Umbral para Invertir Prioridad</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitUmbralSalidas" value="40" min="0" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">diferencia de salidas</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #374151; padding-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
+                                <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en The Grand</label>
+                                <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Sunrise</label>
+                                <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Nizuc</label>
+                                <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Pol&iacute;tica de D&iacute;as de Descanso (Day Offs)</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados por el algoritmo seg&uacute;n rendimiento semanal.</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.85rem;">Top Performers (Los mejores)</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffTop" value="1" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.85rem;">Regulares (El resto del equipo)</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffRegular" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+
+                            <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
+                                    <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: white; font-size: 0.85rem;">D&iacute;as de descanso para el Bottom</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffBottom" value="3" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limit6amMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limit6am" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitCierreMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitCierre" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Encargado (E)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitEMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitE" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Earlys (EA)</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Min</span>
+                                    <input type="number" id="limitEAMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitEA" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cu&aacute;ntos turnos de 6:00 a.m. se necesitan seg&uacute;n las salidas que tenga el hotel?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol6am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol6am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 7:00 a.m. por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cu&aacute;ntos turnos de 7:00 a.m. se necesitan seg&uacute;n las salidas que tenga el hotel?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol7am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol7am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol7am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol7am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVol7am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVol7am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos de Cierre (*) por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cu&aacute;ntos turnos de cierre se necesitan seg&uacute;n las salidas que tenga el hotel?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVolCierre_1" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitVolCierre_2" value="120" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cuál es la proporción deseada de vendedores regulares por cantidad de salidas?</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitRatioSalidas" value="10" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr; asignar</span>
+                                    <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">vendedor(es)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+                        <button onclick="saveLimites()" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            &#x1F4BE; Aplicar Cambios al Algoritmo
+                        </button>
+                    </div>
+
+                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 2rem;">
+                        <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            &#x1F6A7; Excepciones (Casos Especiales)
+                        </h4>
+                        
+                        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;">
+                                <option value="">Selecciona un vendedor...</option>
+                            </select>
+                            <input type="text" id="excType" placeholder="Ej. Solo puedo entrar fines de semana a las 6am..." style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
+                            <select id="excDuration" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; min-width: 120px;">
+                                <option value="permanente">Permanente</option>
+                                <option value="temporal">Temporal</option>
+                            </select>
+                            <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
+                        </div>
+                        
+                        <div id="excepcionesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="color: #64748b; font-size: 0.9rem;">Cargando excepciones...</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderAfectosForm();
+            loadLimites();
+            loadExcepciones();
+        }
+    } else if (type === 'Semanal') {
+        if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
+        if(subEl) subEl.innerHTML = 'Consulta el horario grupal publicado.';
+        if(btnGen) btnGen.style.display = 'none';
+        if(btnPub) btnPub.style.display = 'none';
+        if(btnDesc) btnDesc.style.display = 'block';
+        if (typeof window.loadPublishedHorario === 'function') {
+            window.loadPublishedHorario();
+        } else {
+            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>';
+        }
+    }
+};
+
+window.toggleResultadosMenu = function() {
+    const menu = document.getElementById('resultadosSubMenu');
+    const arrow = document.getElementById('resultadosArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+// Variables para Horario
+const diasSemana = ['Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado', 'Domingo'];
+const lobbiesConfig = [
+    { id: 'grand', name: 'The Grand', color: '#10b981' },
+    { id: 'sunrise', name: 'Sunrise', color: '#8b5cf6' },
+    { id: 'nizuc', name: 'Nizuc', color: '#f59e0b' }
+];
+
+window.renderAfectosForm = function() {
+    const container = document.getElementById('afectosFormsContainer');
+    if (!container) return;
+    
+    let html = '';
+    lobbiesConfig.forEach(lobby => {
+        html += `
+            <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobby.color};">
+                <h4 style="color: ${lobby.color}; margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">${lobby.name}</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        `;
+        
+        diasSemana.forEach(dia => {
+            const inputId = `afecto_${lobby.id}_${dia}`;
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="color: #cbd5e1; font-size: 0.9rem;">${dia}</label>
+                    <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px 8px; border-radius: 4px; text-align: center;">
+                </div>
+            `;
+        });
+        
+        html += `</div></div>`;
+    });
+    
+    container.innerHTML = html;
+
+    // Load existing data if any
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/afectos_semana').once('value').then(snap => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        if (snap.exists()) {
+            const data = snap.val();
+            lobbiesConfig.forEach(lobby => {
+                diasSemana.forEach(dia => {
+                    const val = data[lobby.id] && data[lobby.id][dia];
+                    if (val !== undefined) {
+                        const input = document.getElementById(`afecto_${lobby.id}_${dia}`);
+                        if (input) input.value = val;
+                    }
+                });
+            });
+        }
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+    });
+};
+
+window.saveAfectos = function() {
+    const payload = {};
+    lobbiesConfig.forEach(lobby => {
+        payload[lobby.id] = {};
+        diasSemana.forEach(dia => {
+            const input = document.getElementById(`afecto_${lobby.id}_${dia}`);
+            payload[lobby.id][dia] = input && input.value ? parseInt(input.value) : 0;
+        });
+    });
+
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/afectos_semana').set(payload).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        alert('Proyecciones guardadas exitosamente. El generador usar\u00e1 estos datos para armar el horario.');
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error al guardar: ' + err.message);
+    });
+};
+
+window.loadLimites = function() {
+    db.ref('horario_settings/limites').once('value').then(snap => {
+        if (snap.exists()) {
+            const data = snap.val();
+            if (data.max6am !== undefined && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
+            if (data.min6am !== undefined && document.getElementById('limit6amMin')) document.getElementById('limit6amMin').value = data.min6am;
+            if (data.maxCierre !== undefined && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
+            if (data.minCierre !== undefined && document.getElementById('limitCierreMin')) document.getElementById('limitCierreMin').value = data.minCierre;
+            if (data.maxE !== undefined && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
+            if (data.minE !== undefined && document.getElementById('limitEMin')) document.getElementById('limitEMin').value = data.minE;
+            if (data.maxEA !== undefined && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
+            if (data.minEA !== undefined && document.getElementById('limitEAMin')) document.getElementById('limitEAMin').value = data.minEA;
+            if (data.vol6am_1 !== undefined && document.getElementById('limitVol6am_1')) document.getElementById('limitVol6am_1').value = data.vol6am_1;
+            if (data.vol6am_1_reps !== undefined && document.getElementById('limitVol6am_1_reps')) document.getElementById('limitVol6am_1_reps').value = data.vol6am_1_reps;
+            if (data.vol6am_2 !== undefined && document.getElementById('limitVol6am_2')) document.getElementById('limitVol6am_2').value = data.vol6am_2;
+            if (data.vol6am_2_reps !== undefined && document.getElementById('limitVol6am_2_reps')) document.getElementById('limitVol6am_2_reps').value = data.vol6am_2_reps;
+            if (data.vol6am_3 !== undefined && document.getElementById('limitVol6am_3')) document.getElementById('limitVol6am_3').value = data.vol6am_3;
+            if (data.vol6am_3_reps !== undefined && document.getElementById('limitVol6am_3_reps')) document.getElementById('limitVol6am_3_reps').value = data.vol6am_3_reps;
+            
+            if (data.vol7am_1 !== undefined && document.getElementById('limitVol7am_1')) document.getElementById('limitVol7am_1').value = data.vol7am_1;
+            if (data.vol7am_1_reps !== undefined && document.getElementById('limitVol7am_1_reps')) document.getElementById('limitVol7am_1_reps').value = data.vol7am_1_reps;
+            if (data.vol7am_2 !== undefined && document.getElementById('limitVol7am_2')) document.getElementById('limitVol7am_2').value = data.vol7am_2;
+            if (data.vol7am_2_reps !== undefined && document.getElementById('limitVol7am_2_reps')) document.getElementById('limitVol7am_2_reps').value = data.vol7am_2_reps;
+            if (data.vol7am_3 !== undefined && document.getElementById('limitVol7am_3')) document.getElementById('limitVol7am_3').value = data.vol7am_3;
+            if (data.vol7am_3_reps !== undefined && document.getElementById('limitVol7am_3_reps')) document.getElementById('limitVol7am_3_reps').value = data.vol7am_3_reps;
+            
+            if (data.volCierre_1 !== undefined && document.getElementById('limitVolCierre_1')) document.getElementById('limitVolCierre_1').value = data.volCierre_1;
+            if (data.volCierre_1_reps !== undefined && document.getElementById('limitVolCierre_1_reps')) document.getElementById('limitVolCierre_1_reps').value = data.volCierre_1_reps;
+            if (data.volCierre_2 !== undefined && document.getElementById('limitVolCierre_2')) document.getElementById('limitVolCierre_2').value = data.volCierre_2;
+            if (data.volCierre_2_reps !== undefined && document.getElementById('limitVolCierre_2_reps')) document.getElementById('limitVolCierre_2_reps').value = data.volCierre_2_reps;
+            
+            if (data.ratioSalidas !== undefined && document.getElementById('limitRatioSalidas')) document.getElementById('limitRatioSalidas').value = data.ratioSalidas;
+            if (data.ratioVendedores !== undefined && document.getElementById('limitRatioVendedores')) document.getElementById('limitRatioVendedores').value = data.ratioVendedores;
+
+            if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
+            if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
+            if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
+            if (data.topNizuc !== undefined && document.getElementById('limitTopNizuc')) document.getElementById('limitTopNizuc').value = data.topNizuc;
+            if (data.umbralSalidas !== undefined && document.getElementById('limitUmbralSalidas')) document.getElementById('limitUmbralSalidas').value = data.umbralSalidas;
+
+            if (data.offTop !== undefined && document.getElementById('limitOffTop')) document.getElementById('limitOffTop').value = data.offTop;
+            if (data.offRegular !== undefined && document.getElementById('limitOffRegular')) document.getElementById('limitOffRegular').value = data.offRegular;
+            if (data.bottomN !== undefined && document.getElementById('limitBottomN')) document.getElementById('limitBottomN').value = data.bottomN;
+            if (data.offBottom !== undefined && document.getElementById('limitOffBottom')) document.getElementById('limitOffBottom').value = data.offBottom;
+        }
+    });
+};
+
+window.saveLimites = function() {
+    const l6Max = document.getElementById('limit6am').value;
+    const l6Min = document.getElementById('limit6amMin').value;
+    const lCMax = document.getElementById('limitCierre').value;
+    const lCMin = document.getElementById('limitCierreMin').value;
+    const lEMax = document.getElementById('limitE').value;
+    const lEMin = document.getElementById('limitEMin').value;
+    const lEAMax = document.getElementById('limitEA').value;
+    const lEAMin = document.getElementById('limitEAMin').value;
+    
+    const tN = document.getElementById('limitTopN').value;
+    const tG = document.getElementById('limitTopGrand').value;
+    const tS = document.getElementById('limitTopSunrise').value;
+    const tNz = document.getElementById('limitTopNizuc').value;
+    const umbral = document.getElementById('limitUmbralSalidas') ? document.getElementById('limitUmbralSalidas').value : 40;
+
+    const offTop = document.getElementById('limitOffTop') ? document.getElementById('limitOffTop').value : 1;
+    const offReg = document.getElementById('limitOffRegular') ? document.getElementById('limitOffRegular').value : 2;
+    const btmN = document.getElementById('limitBottomN') ? document.getElementById('limitBottomN').value : 5;
+    const offBtm = document.getElementById('limitOffBottom') ? document.getElementById('limitOffBottom').value : 3;
+
+    const v6_1 = document.getElementById('limitVol6am_1') ? document.getElementById('limitVol6am_1').value : 15;
+    const v6_1_r = document.getElementById('limitVol6am_1_reps') ? document.getElementById('limitVol6am_1_reps').value : 1;
+    const v6_2 = document.getElementById('limitVol6am_2') ? document.getElementById('limitVol6am_2').value : 30;
+    const v6_2_r = document.getElementById('limitVol6am_2_reps') ? document.getElementById('limitVol6am_2_reps').value : 2;
+    const v6_3 = document.getElementById('limitVol6am_3') ? document.getElementById('limitVol6am_3').value : 50;
+    const v6_3_r = document.getElementById('limitVol6am_3_reps') ? document.getElementById('limitVol6am_3_reps').value : 3;
+
+    const v7_1 = document.getElementById('limitVol7am_1') ? document.getElementById('limitVol7am_1').value : 15;
+    const v7_1_r = document.getElementById('limitVol7am_1_reps') ? document.getElementById('limitVol7am_1_reps').value : 1;
+    const v7_2 = document.getElementById('limitVol7am_2') ? document.getElementById('limitVol7am_2').value : 30;
+    const v7_2_r = document.getElementById('limitVol7am_2_reps') ? document.getElementById('limitVol7am_2_reps').value : 2;
+    const v7_3 = document.getElementById('limitVol7am_3') ? document.getElementById('limitVol7am_3').value : 50;
+    const v7_3_r = document.getElementById('limitVol7am_3_reps') ? document.getElementById('limitVol7am_3_reps').value : 3;
+
+    const vC_1 = document.getElementById('limitVolCierre_1') ? document.getElementById('limitVolCierre_1').value : 50;
+    const vC_1_r = document.getElementById('limitVolCierre_1_reps') ? document.getElementById('limitVolCierre_1_reps').value : 1;
+    const vC_2 = document.getElementById('limitVolCierre_2') ? document.getElementById('limitVolCierre_2').value : 120;
+    const vC_2_r = document.getElementById('limitVolCierre_2_reps') ? document.getElementById('limitVolCierre_2_reps').value : 2;
+
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horario_settings/limites').set({
+        max6am: parseInt(l6Max) || 0,
+        min6am: parseInt(l6Min) || 0,
+        maxCierre: parseInt(lCMax) || 0,
+        minCierre: parseInt(lCMin) || 0,
+        maxE: parseInt(lEMax) || 0,
+        minE: parseInt(lEMin) || 0,
+        maxEA: parseInt(lEAMax) || 0,
+        minEA: parseInt(lEAMin) || 0,
+        vol6am_1: parseInt(v6_1) || 15,
+        vol6am_1_reps: parseInt(v6_1_r) || 1,
+        vol6am_2: parseInt(v6_2) || 30,
+        vol6am_2_reps: parseInt(v6_2_r) || 2,
+        vol6am_3: parseInt(v6_3) || 50,
+        vol6am_3_reps: parseInt(v6_3_r) || 3,
+        vol7am_1: parseInt(v7_1) || 15,
+        vol7am_1_reps: parseInt(v7_1_r) || 1,
+        vol7am_2: parseInt(v7_2) || 30,
+        vol7am_2_reps: parseInt(v7_2_r) || 2,
+        vol7am_3: parseInt(v7_3) || 50,
+        vol7am_3_reps: parseInt(v7_3_r) || 3,
+        volCierre_1: parseInt(vC_1) || 50,
+        volCierre_1_reps: parseInt(vC_1_r) || 1,
+        volCierre_2: parseInt(vC_2) || 120,
+        volCierre_2_reps: parseInt(vC_2_r) || 2,
+        ratioSalidas: parseInt(document.getElementById('limitRatioSalidas') ? document.getElementById('limitRatioSalidas').value : 10) || 10,
+        ratioVendedores: parseInt(document.getElementById('limitRatioVendedores') ? document.getElementById('limitRatioVendedores').value : 1) || 1,
+        topN: parseInt(tN) || 5,
+        topGrand: parseInt(tG) || 0,
+        topSunrise: parseInt(tS) || 0,
+        topNizuc: parseInt(tNz) || 0,
+        umbralSalidas: parseInt(umbral) || 0,
+        offTop: parseInt(offTop) || 0,
+        offRegular: parseInt(offReg) || 0,
+        bottomN: parseInt(btmN) || 0,
+        offBottom: parseInt(offBtm) || 0
+    }).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        alert('L\u00edmites y asignaciones guardadas exitosamente.');
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error al guardar: ' + err.message);
+    });
+};
+
+// Excepciones
+window.loadExcepciones = function() {
+    // Fill select with users
+    const select = document.getElementById('excVendor');
+    if (select) {
+        select.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        db.ref('users').once('value').then(snap => {
+            if (snap.exists()) {
+                const users = snap.val();
+                const names = [];
+                Object.values(users).forEach(u => {
+                    if (u.firstName && u.firstName.trim() !== '') {
+                        names.push(u.firstName.trim().toUpperCase());
+                    }
+                });
+                names.sort().forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    select.appendChild(opt);
+                });
+            }
+        });
+    }
+
+    db.ref('horario_settings/excepciones').on('value', snap => {
+        const container = document.getElementById('excepcionesList');
+        if (!container) return;
+        if (!snap.exists()) {
+            container.innerHTML = '<div style="color: #64748b; font-size: 0.9rem;">No hay excepciones registradas.</div>';
+            return;
+        }
+
+        const data = snap.val();
+        let html = '';
+        Object.keys(data).forEach(key => {
+            const exc = data[key];
+            const lbl = exc.type || 'Sin descripci\u00f3n';
+            const durationBadge = exc.duration === 'temporal' 
+                ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Temporal</span>' 
+                : '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
+            
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 0.8rem; border-radius: 6px; border-left: 3px solid #f43f5e;">
+                    <div>
+                        <strong style="color: white; font-size: 1rem;">${exc.vendorName}</strong> ${durationBadge}
+                        <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 2px;">${lbl}</div>
+                    </div>
+                    <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    });
+};
+
+window.addExcepcion = function() {
+    const vendor = document.getElementById('excVendor').value.trim();
+    const type = document.getElementById('excType').value.trim();
+    const duration = document.getElementById('excDuration').value;
+    
+    if (!vendor) {
+        alert('Por favor selecciona el nombre del vendedor.');
+        return;
+    }
+    if (!type) {
+        alert('Por favor escribe la regla o excepci\u00f3n.');
+        return;
+    }
+
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    const ref = db.ref('horario_settings/excepciones').push();
+    ref.set({
+        vendorName: vendor,
+        type: type,
+        duration: duration,
+        timestamp: Date.now()
+    }).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        document.getElementById('excVendor').value = '';
+        document.getElementById('excType').value = '';
+        document.getElementById('excDuration').value = 'permanente';
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        alert('Error: ' + err.message);
+    });
+};
+
+window.deleteExcepcion = function(key) {
+    if (confirm('¿Est\u00e1s seguro de eliminar esta excepci\u00f3n?')) {
+        db.ref('horario_settings/excepciones/' + key).remove();
+    }
+};
+
+// Gesti\u00f3n de Usuarios
+let currentUsersManagementData = {};
+
+window.showPremios = function(element) {
+    showView('premios');
+    document.querySelectorAll('.crm-nav-link, .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if(element) element.classList.add('active');
+    
+    if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+        loadMyPremios();
+    } else {
+        loadPremiosManagement();
+    }
+};
+
+window.showUsuarios = function(element) {
+    showView('usuarios');
+    document.querySelectorAll('.crm-nav-link, .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if(element) element.classList.add('active');
+    loadUsersManagement();
+};
+
+window.loadUsersManagement = function() {
+    db.ref('users').on('value', snap => {
+        const tbody = document.getElementById('usersTableBody');
+        if (!tbody) return;
+        
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #64748b;">No hay usuarios.</td></tr>';
+            return;
+        }
+
+        currentUsersManagementData = snap.val();
+        let html = '';
+        const sortedKeys = Object.keys(currentUsersManagementData).sort((a, b) => {
+            const nameA = (currentUsersManagementData[a].fullName || currentUsersManagementData[a].firstName || '').toUpperCase();
+            const nameB = (currentUsersManagementData[b].fullName || currentUsersManagementData[b].firstName || '').toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        sortedKeys.forEach(uid => {
+            const u = currentUsersManagementData[uid];
+            
+            // Si no tiene fullName, mostramos una etiqueta de "Pendiente" o su viejo firstName
+            let fullName = u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`;
+            
+            // El 'Usuario' (corto) lo hab\u00edamos guardado en firstName o name hist\u00f3ricamente
+            let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
+            
+            const role = u.role === 'supervisor' ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            
+            html += `
+                <tr style="border-bottom: 1px solid #1e293b; background: #0f172a;">
+                    <td style="padding: 0.8rem;">${fullName}</td>
+                    <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
+                    <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
+                    <td style="padding: 0.8rem;">${role}</td>
+                    <td style="padding: 0.8rem; text-align: right;">
+                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
+                        <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    });
+};
+
+window.openUserModal = function() {
+    document.getElementById('userModalTitle').innerText = 'Agregar Usuario';
+    document.getElementById('userModalFullName').value = '';
+    document.getElementById('userModalName').value = '';
+    document.getElementById('userModalEmp').value = '';
+    document.getElementById('userModalEmp').disabled = false;
+    document.getElementById('userModalRole').value = 'user';
+    document.getElementById('userModal').style.display = 'flex';
+};
+
+window.closeUserModal = function() {
+    document.getElementById('userModal').style.display = 'none';
+};
+
+window.editUser = function(uid) {
+    const u = currentUsersManagementData[uid];
+    if (!u) return;
+    
+    document.getElementById('userModalTitle').innerText = 'Editar Usuario';
+    document.getElementById('userModalFullName').value = u.fullName || '';
+    document.getElementById('userModalName').value = u.firstName || u.name || '';
+    document.getElementById('userModalEmp').value = uid;
+    document.getElementById('userModalEmp').disabled = true; // Key no se edita
+    document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : 'user';
+    document.getElementById('userModal').style.display = 'flex';
+};
+
+window.saveUserModal = function() {
+    const emp = document.getElementById('userModalEmp').value.trim();
+    const fullName = document.getElementById('userModalFullName').value.trim().toUpperCase();
+    const name = document.getElementById('userModalName').value.trim().toUpperCase();
+    const role = document.getElementById('userModalRole').value;
+    
+    if (!emp || !fullName || !name) { 
+        alert('Todos los campos son obligatorios.'); 
+        return; 
+    }
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    
+    // Tanto en crear como en actualizar, simplemente hacemos .set() en el ID
+    db.ref('users/' + emp).update({
+        fullName: fullName,
+        firstName: name, // Aqu\u00ed mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
+        name: name,
+        role: role
+    }).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        closeUserModal();
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        alert('Error: ' + err.message);
+    });
+};
+
+window.deleteUser = function(uid) {
+    if (confirm('¿Est\u00e1s seguro de eliminar este usuario de la base de datos?')) {
+        db.ref('users/' + uid).remove();
+    }
+};
+
+window.setCombinedFilter = function(view, time, element) {
+    showView(view);
+    
+    document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) element.classList.add('active');
+    
+    timeFilter = time;
+    if (timeFilter === 'monthly') {
+        datePicker.type = 'month';
+        datePicker.value = currentDate.substring(0, 7);
+    } else {
+        datePicker.type = 'date';
+        datePicker.value = currentDate;
+    }
+    
+    renderDashboard();
+};
+
+// Firebase Config
+const firebaseConfig = {
+    apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
+    authDomain: "powerline-mvg.firebaseapp.com",
+    projectId: "powerline-mvg",
+    storageBucket: "powerline-mvg.firebasestorage.app",
+    messagingSenderId: "198261500020",
+    appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
+    databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+
+// State - Dashboard
+let fullHistoryData = {}; 
+let timeFilter = 'daily'; 
+let lobbyFilter = 'ALL';  
+let viewFilter = 'vendedores'; 
+const _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
+let searchQuery = '';
+
+let currentUserData = null;
+try {
+    const savedUser = localStorage.getItem('powerline_current_user');
+    if (savedUser) {
+        currentUserData = JSON.parse(savedUser);
+    }
+} catch(e) {}
+let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+let currentUserUid = currentUserData && currentUserData.employeeId ? currentUserData.employeeId : null;
+
+// Adjust Sidebar Profile based on page and logged-in user
+if (isVendedoresPage) {
+    let displayName = 'Panel P\u00fablico';
+    let initial = 'V';
+    if (currentUserData) {
+        // Prefer fullName if available, otherwise fallback to firstName
+        displayName = currentUserData.fullName || currentUserData.firstName || displayName;
+        initial = displayName.charAt(0).toUpperCase();
+    }
+    
+    const avatarEl = document.getElementById('sidebarAvatar');
+    const nameEl = document.getElementById('sidebarUserName');
+    const roleEl = document.getElementById('sidebarUserRole');
+    
+    if (avatarEl) avatarEl.textContent = initial;
+    if (nameEl) nameEl.textContent = displayName;
+    if (roleEl) roleEl.textContent = 'VENDEDORES';
+}
+let currentVacationTab = 'Días de descanso';
+
+window.toggleVacacionesMenu = function() {
+    const menu = document.getElementById('vacacionesSubMenu');
+    const arrow = document.getElementById('vacArrow');
+    if (menu) {
+        if (menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+        }
+    }
+};
+
+window.toggleEstanciaMenu = function() {
+    const menu = document.getElementById('estanciaSubMenu');
+    const arrow = document.getElementById('estanciaArrow');
+    if (menu) {
+        if (menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+window.showVacaciones = function(type, element) {
+    currentVacationTab = type;
+    showView('vacaciones');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#vacacionesSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+    
+    // Update titles to reflect current tab
+    const viewTitle = document.querySelector('#viewVacaciones h2');
+    if (viewTitle) {
+        viewTitle.innerHTML = type === 'Días de descanso' ? '&#x1F3D6;&#xFE0F; Días de Descanso' : '&#x2708;&#xFE0F; Días de Vacaciones';
+    }
+    
+    renderVacaciones();
+};
+
+// State - Vacaciones & Estancias
+let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
+let estanciasData = {};
+let usersData = {}; // To store all registered users for dropdowns
+let currentEstanciaTab = 'Noches';
+let showArchivedEstancias = false;
+let editingEstanciaId = null;
+
+// DOM Elements
+const datePicker = document.getElementById('datePicker');
+const searchInput = document.getElementById('searchInput');
+const resultsTitle = document.getElementById('resultsTitle');
+const dashTbody = document.getElementById('dashTbody');
+const colNameHeader = document.getElementById('colNameHeader');
+const loadingOverlay = document.getElementById('loadingOverlay');
+
+const podiumVentasList = document.getElementById('podiumVentasList');
+const podiumCierreList = document.getElementById('podiumCierreList');
+const btnEditDailySheet = document.getElementById('btnEditDailySheet');
+
+// Initialization
+datePicker.value = currentDate;
+showView('resultados'); // Default view
+
+// Load Data
+Promise.all([
+    db.ref('historico').once('value'),
+    db.ref('vacaciones').once('value'),
+    db.ref('estancias').once('value'),
+    db.ref('users').once('value')
+]).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
+    try {
+        if (histSnap.exists()) fullHistoryData = histSnap.val();
+        if (vacSnap.exists()) vacacionesData = vacSnap.val();
+        if (estSnap.exists()) estanciasData = estSnap.val();
+        if (usersSnap.exists()) {
+            usersData = usersSnap.val();
+            populateNameDropdown();
+        }
+        
+        loadingOverlay.style.display = 'none';
+        renderDashboard();
+        renderVacaciones();
+        renderEstancias();
+    } catch (e) {
+        document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
+    }
+}).catch(err => {
+    console.error(err);
+    document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
+});
+
+function populateNameDropdown() {
+    const nameSelect = document.getElementById('vacName');
+    if (nameSelect && nameSelect.tagName === 'SELECT') {
+        // Clear existing options except placeholder if we want
+        nameSelect.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        const names = [];
+        Object.values(usersData).forEach(u => {
+            if (u.firstName && u.firstName.trim() !== '') {
+                names.push(u.firstName.trim().toUpperCase());
+            }
+        });
+        names.sort().forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            nameSelect.appendChild(opt);
+        });
+    }
+}
+
+// Sidebar Filters Logic
+window.setTimeFilter = function(time, element) {
+    if (document.getElementById('viewVacaciones') && !document.getElementById('viewVacaciones').classList.contains('hidden')) {
+        showView(currentDashboardView);
+    }
+    
+    document.querySelectorAll('.crm-nav-sublink[data-time]').forEach(b => b.classList.remove('active'));
+    element.classList.add('active');
+    timeFilter = time;
+    
+    if (timeFilter === 'monthly') {
+        datePicker.type = 'month';
+        datePicker.value = currentDate.substring(0, 7);
+    } else {
+        datePicker.type = 'date';
+        datePicker.value = currentDate;
+    }
+    
+    renderDashboard();
+};
+
+// Event Listeners Dashboard
+document.querySelectorAll('#lobbyFilters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        document.querySelectorAll('#lobbyFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        lobbyFilter = e.target.getAttribute('data-lobby');
+        renderDashboard();
+    });
+});
+
+document.querySelectorAll('#viewFilters .filter-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        document.querySelectorAll('#viewFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        viewFilter = e.target.getAttribute('data-view');
+        if (viewFilter === 'vendedores') colNameHeader.textContent = '🧑‍💼 VENDEDOR';
+        else if (viewFilter === 'agencias') colNameHeader.textContent = '🏢 AGENCIA';
+        else if (viewFilter === 'lobbies') colNameHeader.textContent = '📍 LOBBY';
+        renderDashboard();
+    });
+});
+
+datePicker.addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    if (timeFilter === 'monthly') {
+        currentDate = e.target.value + '-01';
+    } else {
+        currentDate = e.target.value;
+    }
+    renderDashboard();
+});
+
+searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value.toLowerCase().trim();
+    renderDashboard(); 
+});
+
+if (btnEditDailySheet) {
+    btnEditDailySheet.addEventListener('click', () => {
+        if (lobbyFilter === 'ALL' || timeFilter !== 'daily') return;
+        localStorage.setItem('powerline_current_lobby', lobbyFilter);
+        const readOnlyParam = isVendedoresPage ? '&readonly=true' : '';
+        const cb = '&cb=' + Date.now();
+        window.location.href = `index.html?date=${currentDate}${readOnlyParam}${cb}`;
+    });
+}
+
+// Utilities Dashboard
+function getDatesInRange() {
+    if (timeFilter === 'daily') {
+        return [currentDate];
+    } 
+    else if (timeFilter === 'monthly') {
+        const prefix = currentDate.substring(0, 7); 
+        const dates = [];
+        Object.keys(fullHistoryData).forEach(lobby => {
+            Object.keys(fullHistoryData[lobby]).forEach(dateStr => {
+                if (dateStr.startsWith(prefix) && !dates.includes(dateStr)) {
+                    dates.push(dateStr);
+                }
+            });
+        });
+        return dates;
+    } 
+    else if (timeFilter === 'weekly') {
+        const d = new Date(currentDate + "T00:00:00"); 
+        const day = d.getDay() || 7; 
+        d.setDate(d.getDate() - day + 1); 
+        
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+            const tempD = new Date(d);
+            tempD.setDate(d.getDate() + i);
+            const yyyy = tempD.getFullYear();
+            const mm = String(tempD.getMonth() + 1).padStart(2, '0');
+            const dd = String(tempD.getDate()).padStart(2, '0');
+            dates.push(`${yyyy}-${mm}-${dd}`);
+        }
+        return dates;
+    }
+    return [];
+}
+
+window.currentExportData = [];
+
+function renderDashboard() {
+    const validDates = getDatesInRange();
+    const lobbiesToSearch = lobbyFilter === 'ALL' ? Object.keys(fullHistoryData) : [lobbyFilter];
+    
+    const aggregatedData = {}; 
+
+    lobbiesToSearch.forEach(lobby => {
+        if (!fullHistoryData[lobby]) return;
+        
+        validDates.forEach(date => {
+            if (!fullHistoryData[lobby][date]) return;
+            const rows = fullHistoryData[lobby][date];
+            if (!Array.isArray(rows)) return;
+
+            rows.forEach(row => {
+                if (!row) return;
+
+                if (row.name && row.name.trim() !== '') {
+                    let key;
+                    if (viewFilter === 'vendedores') key = row.name.trim().toUpperCase();
+                    else if (viewFilter === 'agencias') key = (row.agency || 'S/A').trim().toUpperCase();
+                    else if (viewFilter === 'lobbies') key = lobby.toUpperCase();
+                    if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
+                    
+                    // Express Checkout is added during ventas calculation
+                    const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
+                    const isSalto = (row.agency === 'SALTO');
+                    const hasSale = (row.ventas > 0 || row.arponVentas > 0);
+                    const countsAsShot = (!isFreeShot && !isSalto) || (isFreeShot && hasSale);
+
+                    if (countsAsShot) {
+                        let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
+                        if (row.rooms && row.rooms.length === 1 && row.rooms[0].trim() === '') multiplier = 1;
+                        aggregatedData[key].shots += multiplier;
+                    }
+
+                    if (row.ventas > 0) {
+                        aggregatedData[key].ventas += row.ventas;
+                        if (row.exp === true) aggregatedData[key].exp += row.ventas;
+                        if (row.ventas > 1) aggregatedData[key].ads += (row.ventas - 1);
+                    }
+                }
+
+                if (row.arpon && row.arpon.trim() !== '') {
+                    let arponKey;
+                    if (viewFilter === 'vendedores') arponKey = row.arpon.trim().toUpperCase();
+                    else if (viewFilter === 'agencias') arponKey = (row.agency || 'S/A').trim().toUpperCase();
+                    else if (viewFilter === 'lobbies') arponKey = lobby.toUpperCase();
+                    if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
+                    
+                    if (row.arponVentas > 0) {
+                        aggregatedData[arponKey].arpon += row.arponVentas;
+                        if (row.exp === true) aggregatedData[arponKey].exp += row.arponVentas;
+                        if (row.arponVentas > 1) aggregatedData[arponKey].ads += (row.arponVentas - 1);
+                    }
+                }
+            });
+        });
+    });
+
+    let displayTitle = '';
+    if (timeFilter === 'daily') displayTitle = `Resultados del ${currentDate}`;
+    else if (timeFilter === 'monthly') displayTitle = `Resultados de ${currentDate.substring(0,7)}`;
+    else if (timeFilter === 'weekly') displayTitle = `Semana del ${validDates[0]} al ${validDates[6]}`;
+    
+    displayTitle += ` (${lobbyFilter})`;
+    resultsTitle.textContent = displayTitle;
+    
+    const podioTitleDisplay = document.getElementById('podioTitleDisplay');
+    if (podioTitleDisplay) podioTitleDisplay.textContent = `🏆 EL PODIO - ${lobbyFilter} (${timeFilter})`;
+
+    let resultsArray = Object.keys(aggregatedData).map(k => {
+        const d = aggregatedData[k];
+        let cierre = 0;
+        if (d.shots > 0) cierre = ((d.ventas + d.arpon) / d.shots) * 100;
+        else if ((d.ventas + d.arpon) > 0) cierre = 100;
+        return { name: k, ...d, cierre: cierre };
+    });
+
+    if (searchQuery) resultsArray = resultsArray.filter(r => r.name.toLowerCase().includes(searchQuery));
+
+    resultsArray.sort((a, b) => {
+        if (b.ventas !== a.ventas) return b.ventas - a.ventas;
+        return b.cierre - a.cierre;
+    });
+
+    // btnEditDailySheet visibility
+    if (btnEditDailySheet) {
+        if (timeFilter === 'daily' && lobbyFilter !== 'ALL') {
+            btnEditDailySheet.style.display = 'block';
+            if (isVendedoresPage) {
+                btnEditDailySheet.innerHTML = '&#x1F441;&#xFE0F; Ver Hoja Diaria';
+            }
+        } else {
+            btnEditDailySheet.style.display = 'none';
+        }
+    }
+
+    // Export buttons visibility (Supervisors only, Weekly/Monthly only, Resultados Generales only)
+    const btnPdf = document.getElementById('btnExportPDF');
+    const btnExcel = document.getElementById('btnExportExcel');
+    if (btnPdf && btnExcel) {
+        if (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly')) {
+            btnPdf.style.display = 'block';
+            btnExcel.style.display = 'block';
+        } else {
+            btnPdf.style.display = 'none';
+            btnExcel.style.display = 'none';
+        }
+    }
+
+    window.currentExportData = resultsArray;
+
+
+    if (podiumVentasList) {
+        let sortedArray = [...resultsArray].sort((a, b) => {
+            if (b.ventas !== a.ventas) return b.ventas - a.ventas;
+            return b.cierre - a.cierre; // Empate: mejor % de cierre
+        });
+        let topVentas = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
+        renderPodium(podiumVentasList, topVentas, false);
+    }
+
+    dashTbody.innerHTML = '';
+    
+    if (resultsArray.length === 0) {
+        dashTbody.innerHTML = `<tr><td colspan="6" style="padding: 3rem; color: #9ca3af; text-align: center;">No se encontraron resultados para los filtros seleccionados.</td></tr>`;
+        return;
+    }
+
+    let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+    resultsArray.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
+    let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
+
+    const totalsTr = document.createElement('tr');
+    totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
+    totalsTr.style.borderBottom = '2px solid var(--primary)';
+    totalsTr.innerHTML = `
+        <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tVentas}</td>
+        <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
+        <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
+        <td style="color: #a78bfa; font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
+        <td style="color: #fb7185; font-weight: 800;">${tArpon}</td>
+    `;
+
+    resultsArray.forEach((r, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
+              <td>${r.shots}</td>
+              <td>${r.ventas}</td>
+              <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
+              <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
+              <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
+              <td style="color: #fb7185;">${r.arpon > 0 ? r.arpon : '-'}</td>
+        `;
+        dashTbody.appendChild(tr);
+    });
+
+    totalsTr.style.borderTop = '2px solid var(--primary)';
+    totalsTr.style.borderBottom = 'none';
+    dashTbody.appendChild(totalsTr);
+}
+
+// ==========================================
+// VACATION MODULE LOGIC
+// ==========================================
+
+let editingVacationId = null;
+const btnSolicitarVacaciones = document.getElementById('btnSolicitarVacaciones');
+const vacationModal = document.getElementById('vacationModal');
+const btnSaveVacation = document.getElementById('btnSaveVacation');
+
+window.editVacation = function(id) {
+    const req = vacacionesData[id];
+    if (!req) return;
+    editingVacationId = id;
+    document.getElementById('vacName').value = req.name;
+    document.getElementById('vacStart').value = req.start;
+    document.getElementById('vacEnd').value = req.end;
+    document.getElementById('vacReason').value = req.reason || '';
+    if (document.getElementById('vacType')) {
+        document.getElementById('vacType').value = req.type || 'Días de descanso';
+    }
+    vacationModal.style.display = 'flex';
+};
+
+if (btnSolicitarVacaciones) {
+    btnSolicitarVacaciones.addEventListener('click', () => {
+        editingVacationId = null;
+        document.getElementById('vacName').value = '';
+        document.getElementById('vacStart').value = '';
+        document.getElementById('vacEnd').value = '';
+        document.getElementById('vacReason').value = '';
+        
+        // Auto-select based on current tab and disable changing it if we are using tabs
+        const vacTypeEl = document.getElementById('vacType');
+        if (vacTypeEl) {
+            vacTypeEl.value = currentVacationTab;
+        }
+        
+        if (isVendedoresPage && currentUser) {
+            const vacNameInput = document.getElementById('vacName');
+            if(vacNameInput) {
+                vacNameInput.value = currentUser;
+                vacNameInput.readOnly = true;
+            }
+        }
+        vacationModal.style.display = 'flex';
+    });
+}
+
+if (btnSaveVacation) {
+    btnSaveVacation.addEventListener('click', () => {
+        const name = document.getElementById('vacName').value.trim();
+        const start = document.getElementById('vacStart').value;
+        const end = document.getElementById('vacEnd').value;
+        const reason = document.getElementById('vacReason').value.trim();
+        const reqType = document.getElementById('vacType') ? document.getElementById('vacType').value : 'Dias de descanso';
+
+        if (!name || !start || !end) {
+            alert('Por favor completa tu Nombre, Fecha de Inicio y Fecha de Fin.');
+            return;
+        }
+
+        if (new Date(start) > new Date(end)) {
+            alert('La Fecha de Fin no puede ser anterior a la Fecha de Inicio.');
+            return;
+        }
+
+        const payload = {
+            name: name,
+            start: start,
+            end: end,
+            reason: reason,
+            type: reqType,
+            status: 'PENDIENTE',
+            timestamp: Date.now()
+        };
+
+        db.ref('vacaciones').push(payload).then(() => {
+            alert('✅ Solicitud enviada correctamente.');
+            vacationModal.style.display = 'none';
+            // Reset form
+            document.getElementById('vacName').value = '';
+            document.getElementById('vacStart').value = '';
+            document.getElementById('vacEnd').value = '';
+            document.getElementById('vacReason').value = '';
+            // Refresh
+            db.ref('vacaciones').once('value').then(snap => {
+                if(snap.exists()) vacacionesData = snap.val();
+                renderVacaciones();
+            });
+        });
+    });
+}
+
+function renderVacaciones() {
+    const yearGrid = document.getElementById('yearGrid');
+    if (!yearGrid) return;
+    yearGrid.innerHTML = '';
+
+    const currentYear = new Date().getFullYear();
+    document.getElementById('vacationYearDisplay').textContent = currentYear;
+
+    const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    
+    // Aggregate data by month based on start date
+    const monthlyReqs = Array(12).fill().map(() => []);
+
+    let totalReqs = 0;
+    let pendingReqs = 0;
+
+    Object.keys(vacacionesData).forEach(key => {
+        const req = vacacionesData[key];
+        req.id = key; // Attach ID for actions
+        
+        // Si estamos en Vendedores, ocultar las peticiones de los demás
+        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
+            return;
+        }
+
+        // Filtro por tab (Días de descanso vs Vacaciones)
+        const dbType = req.type || 'Días de descanso';
+        if (dbType !== currentVacationTab) {
+            return;
+        }
+
+        const startDate = new Date(req.start + "T00:00:00");
+        if (startDate.getFullYear() === currentYear) {
+            const monthIndex = startDate.getMonth();
+            monthlyReqs[monthIndex].push(req);
+            totalReqs++;
+            if (req.status === 'PENDIENTE') pendingReqs++;
+        }
+    });
+
+    // Find busy month
+    let maxLen = 0;
+    let busyMonthIdx = -1;
+    monthlyReqs.forEach((arr, idx) => {
+        if(arr.length > maxLen) { maxLen = arr.length; busyMonthIdx = idx; }
+    });
+
+    document.getElementById('statTotalReq').textContent = totalReqs;
+    document.getElementById('statConflicts').textContent = pendingReqs;
+    document.getElementById('statBusyMonth').textContent = busyMonthIdx > -1 ? months[busyMonthIdx] : '---';
+
+    // Render Grid
+    months.forEach((monthName, idx) => {
+        const reqs = monthlyReqs[idx];
+        
+        let bodyHtml = '';
+        if (reqs.length === 0) {
+            bodyHtml = `<div style="flex:1; display:flex; align-items:center; justify-content:center; color: #4b5563; font-size: 0.9rem;">Sin registros</div>`;
+        } else {
+            // Sort requests by start date
+            reqs.sort((a,b) => new Date(a.start) - new Date(b.start));
+            
+            reqs.forEach(r => {
+                const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+                const formatWithDay = (dStr) => {
+                    if(!dStr) return '';
+                    const parts = dStr.split('-');
+                    if(parts.length === 3) {
+                        const d = new Date(parts[0], parts[1]-1, parts[2]);
+                        return `${dias[d.getDay()]} ${parts[2]}/${parts[1]}`;
+                    }
+                    return dStr;
+                };
+                const startStr = formatWithDay(r.start);
+                const endStr = formatWithDay(r.end) || startStr;
+                const statusClass = r.status.toLowerCase(); // 'pendiente', 'aprobada', 'rechazada'
+                
+                let actionBtns = '';
+                if (!isVendedoresPage && r.status === 'PENDIENTE') {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                        </div>
+                    `;
+                } else if (!isVendedoresPage) {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                        </div>
+                    `;
+                } else {
+                    actionBtns = `
+                        <div style="margin-top: 10px; display: flex; gap: 5px;">
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                        </div>
+                    `;
+                }
+                
+                bodyHtml += `
+                    <div class="vacation-request ${statusClass}">
+                        <div class="vr-header">
+                            <div>
+                                <span class="vr-name">${r.name}</span>
+                                <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 2px;">${r.type || 'Dias de descanso'}</div>
+                                ${r.fromEstanciaId ? `<div style="font-size: 0.7rem; color: #f59e0b; margin-top: 3px; display: flex; align-items: center; gap: 3px;">&#x2705; Generado por estancia autorizada</div>` : ''}
+                            </div>
+                            <span class="vr-status ${statusClass}">${r.status}</span>
+                        </div>
+                        <div class="vr-dates">
+                            &#x1F4C5; ${startStr} - ${endStr}
+                        </div>
+                        ${actionBtns}
+                    </div>
+                `;
+            });
+        }
+
+        const card = document.createElement('div');
+        card.className = 'month-card';
+        card.innerHTML = `
+            <div class="month-card-header" style="cursor: pointer;" onclick="const b = this.nextElementSibling; b.style.display = b.style.display === 'none' ? 'flex' : 'none';">
+                <h3 class="month-card-title" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 0.8rem; color: #9ca3af;">&#x25BC;</span> ${monthName}
+                </h3>
+                <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
+            </div>
+            <div class="month-card-body" style="display: ${reqs.length > 0 ? 'flex' : 'none'};">
+                ${bodyHtml}
+            </div>
+        `;
+        yearGrid.appendChild(card);
+    });
+}
+
+window.deleteVacation = function(id) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta solicitud permanentemente?')) {
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        db.ref('vacaciones/' + id).remove().then(() => {
+            delete vacacionesData[id];
+            renderVacaciones();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al eliminar: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+// Function to update vacation status
+window.updateVacationStatus = function(id, newStatus) {
+    if (confirm(`¿Estás seguro de marcar esta solicitud como ${newStatus}?`)) {
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        db.ref('vacaciones/' + id).update({ status: newStatus }).then(() => {
+            vacacionesData[id].status = newStatus;
+            renderVacaciones();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al actualizar el estado: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+// Helper para dibujar el podio dinamico
+function renderPodium(container, topArray, isCierre) {
+    if (!container) return;
+    if (!topArray || topArray.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: #9ca3af; padding: 2rem 0; font-style: italic;">Sin datos para mostrar</div>`;
+        return;
+    }    
+    const p1 = topArray[0] || null;
+    const p2 = topArray[1] || null;
+    const p3 = topArray[2] || null;
+
+    const renderBar = (place, data, height, bg, color, textcolor, emoji) => {
+        if (!data) return `<div style="width: 30%;"></div>`;
+        const scoreVentas = (data.ventas + data.arpon) + ' Vts';
+        const scoreCierre = data.cierre.toFixed(1) + '%';
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; width: 32%; animation: slideUp 0.6s ease-out; position: relative;">
+                ${emoji ? `<div style="font-size: 1.5rem; margin-bottom: -5px; animation: bounce 2s infinite;">${emoji}</div>` : ''}
+                <span style="font-size: ${place===1?'1.1rem':'0.9rem'}; font-weight: 800; margin-bottom: 5px; text-align: center; color: ${textcolor}; text-shadow: 0 2px 4px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${data.name}</span>
+                <div style="background: ${bg}; width: 100%; height: ${height}px; border-radius: 8px 8px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 10px; font-size: ${place===1?'2rem':'1.5rem'}; font-weight: 900; color: ${color}; box-shadow: 0 -4px 15px rgba(0,0,0,0.3); position: relative; overflow: hidden;">
+                    ${place}
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 100%);"></div>
+                </div>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;">
+                    <span style="font-weight: 900; color: ${textcolor}; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 12px; font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.1);">${scoreVentas}</span>
+                    <span style="font-weight: bold; color: #cbd5e1; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 8px;">Cierre: ${scoreCierre}</span>
+                </div>
+            </div>
+        `;
+    };
+
+    const c1 = 'linear-gradient(to top, #b45309, #fbbf24)';
+    const c2 = 'linear-gradient(to top, #334155, #94a3b8)';
+    const c3 = 'linear-gradient(to top, #78350f, #b45309)';
+    
+    const tc1 = '#fcd34d';
+    const tc2 = '#cbd5e1';
+    const tc3 = '#d97706';
+
+    container.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: flex-end; min-height: 260px; gap: 0.5rem; margin-top: 2.5rem; padding-bottom: 0.5rem;">
+            ${renderBar(2, p2, 80, c2, '#1e293b', tc2, '')}
+            ${renderBar(1, p1, 130, c1, '#fff', tc1, '&#x1F451;')}
+            ${renderBar(3, p3, 50, c3, '#fff', tc3, '')}
+        </div>
+    `;
+}
+
+// ============================================================
+// EXPORT LOGIC — PDF (jsPDF + AutoTable) & EXCEL (SheetJS)
+// ============================================================
+
+function getColorByCierre(pct) {
+    if (pct >= 25) return { bg: '#166534', fg: '#bbf7d0' }; // green
+    if (pct >= 15) return { bg: '#713f12', fg: '#fef08a' }; // yellow
+    return { bg: '#7f1d1d', fg: '#fecaca' };                 // red
+}
+
+function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return [r, g, b];
+}
+
+const btnExportPDF = document.getElementById('btnExportPDF');
+if (btnExportPDF) {
+    btnExportPDF.addEventListener('click', () => {
+        if (typeof window.jspdf === 'undefined') {
+            alert('jsPDF no cargó todavía, intenta en unos segundos.');
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+
+        const rows = window.currentExportData || [];
+        if (rows.length === 0) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+        
+        const requiredHeight = Math.max(210, 60 + (rows.length * 10));
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [297, requiredHeight] });
+
+        let displayTitle = document.getElementById('resultsTitle').textContent;
+        const today = new Date();
+        const exportDateStr = today.toISOString().slice(0,10);
+
+        // Header
+        doc.setFillColor(15, 23, 42); // dark bg
+        doc.rect(0, 0, 297, requiredHeight, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.setTextColor(255, 255, 255);
+        doc.text('POWERLINE MVG - RESULTADOS GENERALES', 148.5, 16, { align: 'center' });
+
+        doc.setFontSize(10);
+        doc.setTextColor(156, 163, 175);
+        doc.text(displayTitle, 148.5, 23, { align: 'center' });
+
+        // Stats summary bar
+        let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+        rows.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
+        let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
+
+        const summaryY = 28;
+        doc.setFillColor(30, 41, 59);
+        doc.roundedRect(14, summaryY, 269, 12, 3, 3, 'F');
+        doc.setFontSize(9);
+        doc.setTextColor(148, 163, 184);
+        doc.text(`SHOTS: ${tShots}    VENTAS: ${tVentas}    % CIERRE: ${tCierre}%    PERSONAS: ${rows.length}`, 148.5, summaryY + 8, { align: 'center' });
+
+        // Table
+        const tableRows = rows.map((r, i) => [
+            i + 1,
+            r.name.toUpperCase(),
+            r.shots,
+            r.ventas,
+            r.cierre.toFixed(1) + '%',
+            r.ads || '-',
+            r.exp || '-',
+            r.arpon || '-'
+        ]);
+
+        // Totals row
+        tableRows.push([
+            '—',
+            'TOTALES',
+            tShots,
+            tVentas,
+            tCierre + '%',
+            tAds || '-',
+            tExp || '-',
+            tArpon || '-'
+        ]);
+
+        doc.autoTable({
+            startY: summaryY + 16,
+            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']],
+            body: tableRows,
+            theme: 'grid',
+            styles: {
+                fillColor: [15, 23, 42],
+                textColor: [226, 232, 240],
+                fontSize: 9,
+                cellPadding: 3,
+                font: 'helvetica',
+                lineColor: [51, 65, 85],
+                lineWidth: 0.3
+            },
+            headStyles: {
+                fillColor: [30, 58, 138],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold',
+                fontSize: 9,
+                halign: 'center'
+            },
+            columnStyles: {
+                0: { halign: 'center', cellWidth: 10 },
+                1: { halign: 'left', cellWidth: 55 },
+                2: { halign: 'center' },
+                3: { halign: 'center' },
+                4: { halign: 'center' },
+                5: { halign: 'center' },
+                6: { halign: 'center' },
+                7: { halign: 'center' }
+            },
+            didParseCell: (data) => {
+                // Color the % CIERRE column
+                if (data.column.index === 4 && data.section === 'body') {
+                    const raw = rows[data.row.index];
+                    if (raw) {
+                        const col = getColorByCierre(raw.cierre);
+                        data.cell.styles.fillColor = hexToRgb(col.bg);
+                        data.cell.styles.textColor = hexToRgb(col.fg);
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+                // Last row (totals) gets a special style
+                if (data.row.index === tableRows.length - 1 && data.section === 'body') {
+                    data.cell.styles.fillColor = [30, 41, 59];
+                    data.cell.styles.textColor = [255, 255, 255];
+                    data.cell.styles.fontStyle = 'bold';
+                }
+            },
+            alternateRowStyles: { fillColor: [22, 33, 54] }
+        });
+
+        // iOS Forced Download Workaround
+        const blob = doc.output('blob');
+        const forcedBlob = new Blob([blob], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(forcedBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `Resultados_${exportDateStr}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 500);
+    });
+}
+
+const btnExportExcel = document.getElementById('btnExportExcel');
+if (btnExportExcel) {
+    btnExportExcel.addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+            alert('SheetJS no cargó todavía, intenta en unos segundos.');
+            return;
+        }
+
+        const rows = window.currentExportData || [];
+        if (rows.length === 0) {
+            alert('No hay datos para exportar.');
+            return;
+        }
+
+        let displayTitle = document.getElementById('resultsTitle').textContent;
+        const today = new Date();
+        const exportDateStr = today.toISOString().slice(0,10);
+
+        // Build worksheet data
+        const wsData = [
+            ['POWERLINE MVG — RESULTADOS GENERALES'],
+            [displayTitle],
+            [],
+            ['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']
+        ];
+
+        let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
+
+        rows.forEach((r, i) => {
+            tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0);
+            wsData.push([
+                i + 1,
+                r.name.toUpperCase(),
+                r.shots,
+                r.ventas,
+                r.cierre / 100,  // as decimal for Excel %
+                r.ads || 0,
+                r.exp || 0,
+                r.arpon || 0
+            ]);
+        });
+
+        // Totals row
+        wsData.push([
+            '',
+            'TOTALES',
+            tShots,
+            tVentas,
+            tShots > 0 ? (tVentas+tArpon) / tShots : 0,
+            tAds,
+            tExp,
+            tArpon
+        ]);
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+        // Column widths
+        ws['!cols'] = [
+            { wch: 4 }, { wch: 28 }, { wch: 8 }, { wch: 8 },
+            { wch: 12 }, { wch: 8 }, { wch: 8 }, { wch: 8 }
+        ];
+
+        // Format % column (E5 onwards)
+        for (let rowIdx = 4; rowIdx < wsData.length; rowIdx++) {
+            const cellAddr = XLSX.utils.encode_cell({ r: rowIdx, c: 4 });
+            if (ws[cellAddr]) {
+                ws[cellAddr].z = '0.0%';
+                ws[cellAddr].t = 'n';
+            }
+        }
+
+        // Merge title row
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+
+        // iOS Forced Download Workaround
+        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const forcedBlob = new Blob([wbout], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(forcedBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `Resultados_${exportDateStr}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 500);
+    });
+}window.showEstancia = function(type, element) {
+    currentEstanciaTab = type;
+    showView('estancias');
+    
+    // Highlight active sublink
+    document.querySelectorAll('#estanciaSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if (element) {
+        element.classList.add('active');
+    }
+    
+    const viewTitle = document.querySelector('#viewEstancias h2');
+    if (viewTitle) {
+        viewTitle.innerHTML = type === 'Noches' ? '&#x1F319; Noches' : '&#x1F3DE;&#xFE0F; Day Pass';
+    }
+    
+    renderEstancias();
+};
+
+window.editEstancia = function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+    editingEstanciaId = id;
+    window.editingEstanciaWonWeek = req.wonWeek || undefined;
+    
+    document.getElementById('estType').value = req.type;
+    const isDayPass = req.type === 'Day Pass';
+    const startLabel = document.getElementById('estDateStartLabel');
+    if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
+    const endCont = document.getElementById('estDateEndContainer');
+    if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
+
+    const nameEl = document.getElementById('estName');
+    if (nameEl.tagName === 'SELECT') {
+        nameEl.innerHTML = '<option value="">Cargando vendedores...</option>';
+        db.ref('users').once('value').then(snap => {
+            let optHtml = '<option value="">Selecciona un colaborador...</option>';
+            if(snap.exists()){
+                Object.entries(snap.val()).forEach(([uid, u]) => {
+                    if (u.firstName && u.firstName.trim() !== '') {
+                        optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
+                    }
+                });
+            }
+            nameEl.innerHTML = optHtml;
+            if (req.employeeId && req.employeeId !== 'SUPERVISOR') {
+                nameEl.value = req.employeeId;
+                // Dispatch change event to load wallet
+                nameEl.dispatchEvent(new Event('change'));
+            } else {
+                // Try to find by name
+                for (let i = 0; i < nameEl.options.length; i++) {
+                    if (nameEl.options[i].text.toUpperCase() === req.name.toUpperCase()) {
+                        nameEl.selectedIndex = i;
+                        nameEl.dispatchEvent(new Event('change'));
+                        break;
+                    }
+                }
+            }
+        });
+    } else {
+        nameEl.value = req.name;
+    }
+
+    document.getElementById('estHotel').value = req.hotel;
+    document.getElementById('estDateStart').value = req.dateStart || req.date || '';
+    document.getElementById('estDateEnd').value = req.dateEnd || '';
+    
+    // We set a timeout for wonWeek so the wallet load has time to populate the select
+    setTimeout(() => {
+        const wonWeekEl = document.getElementById('estWonWeek');
+        if (wonWeekEl) wonWeekEl.value = req.wonWeek || req.weeks || '';
+    }, 1000);
+
+    document.getElementById('estPax').value = req.pax || '0';
+    document.getElementById('estOccupancy').value = req.occupancy || '';
+    
+    document.getElementById('estanciaModal').style.display = 'flex';
+};
+
+window.deleteEstancia = function(id) {
+    if(confirm('�Seguro que deseas eliminar esta solicitud de estancia?')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).remove().then(() => {
+            var est = estanciasData[id];
+            if (est && est.type === 'Day Pass' && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.wonWeek) {
+                 if (est.status === 'PENDIENTE') {
+                      db.ref('users/' + est.employeeId + '/wallet/day_passes/' + est.wonWeek).update({ status: 'disponible' });
+                 }
+            }
+            delete estanciasData[id];
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al eliminar: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+window.updateEstanciaStatus = function(id, newStatus) {
+    if(confirm('\u00bfCambiar estado a ' + newStatus + '?')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ status: newStatus }).then(function() {
+            var est = estanciasData[id];
+            estanciasData[id].status = newStatus;
+
+            // If rejected, refund the pass
+            if (newStatus === 'RECHAZADA' || newStatus === 'CANCELADA') {
+                const uidToRefund = est.employeeId;
+                const passIdToRefund = est.wonWeek;
+                if (uidToRefund && uidToRefund !== 'SUPERVISOR' && est.type === 'Day Pass' && passIdToRefund) {
+                    db.ref('users/' + uidToRefund + '/wallet/day_passes/' + passIdToRefund).update({ status: 'disponible' });
+                }
+            }
+
+            if (newStatus === 'APROBADA' && est.type === 'Day Pass') {
+                const uidToBurn = est.employeeId;
+                const passIdToBurn = est.wonWeek;
+                if (uidToBurn && uidToBurn !== 'SUPERVISOR') {
+                    if (!passIdToBurn) {
+                        alert('Error: La solicitud no tiene un ID de Day Pass asociado.');
+                    } else if (!passIdToBurn.startsWith('sem_') && !passIdToBurn.startsWith('manual_')) {
+                        alert('Error: El pase "' + passIdToBurn + '" no es válido. Por favor EDITA la solicitud y selecciona un pase real de la billetera del vendedor antes de aprobar.');
+                        // Revert status
+                        db.ref('estancias/' + id).update({ status: 'PENDIENTE' });
+                        estanciasData[id].status = 'PENDIENTE';
+                        if(loadingOverlay) loadingOverlay.style.display = 'none';
+                        return renderEstancias();
+                    } else {
+                        db.ref('users/' + uidToBurn + '/wallet/day_passes/' + passIdToBurn).update({ status: 'usado' });
+                    }
+                }
+            }
+
+            if (newStatus === 'APROBADA' && !estanciasData[id].autoRequestGenerated) {
+                var est = estanciasData[id];
+                var isDayPass = est.type === 'Day Pass';
+                var nights = 1;
+                if (!isDayPass && est.dateStart && est.dateEnd) {
+                    var msPerDay = 1000 * 60 * 60 * 24;
+                    var dStart = new Date(est.dateStart + 'T00:00:00');
+                    var dEnd   = new Date(est.dateEnd   + 'T00:00:00');
+                    nights = Math.max(1, Math.round((dEnd - dStart) / msPerDay));
+                }
+                var reqType = nights < 3 ? 'D\u00edas de descanso' : 'Vacaciones';
+                var autoPayload = {
+                    name: est.name,
+                    start: est.dateStart || est.date || '',
+                    end: est.dateEnd || est.dateStart || est.date || '',
+                    reason: 'Auto-generado: aprobaci\u00f3n de ' + est.type + ' en ' + (est.hotel || ''),
+                    type: reqType,
+                    status: 'PENDIENTE',
+                    timestamp: Date.now(),
+                    fromEstanciaId: id
+                };
+                db.ref('vacaciones').push(autoPayload).then(function() {
+                    db.ref('estancias/' + id).update({ autoRequestGenerated: true });
+                    estanciasData[id].autoRequestGenerated = true;
+                });
+            }
+
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(function(err) {
+            console.error(err);
+            alert('Error al actualizar el estado: ' + err.message);
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+window.archiveEstancia = function(id) {
+    if(confirm('\u00bfArchivar esta estancia? Ya no aparecer\u00e1 en la lista activa.')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ archived: true }).then(function() {
+            if(estanciasData[id]) estanciasData[id].archived = true;
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(function(err) {
+            console.error(err);
+            alert('Error al archivar.');
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+window.unarchiveEstancia = function(id) {
+    if(confirm('¿Desarchivar esta estancia? Volverá a aparecer en la lista activa.')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ archived: false }).then(function() {
+            if(estanciasData[id]) estanciasData[id].archived = false;
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(function(err) {
+            console.error(err);
+            alert('Error al desarchivar.');
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+function renderEstancias() {
+    const grid = document.getElementById('estanciasGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    let totalReqs = 0;
+    let pendingReqs = 0;
+
+    const now = new Date();
+    now.setHours(0,0,0,0);
+
+    const estanciasArray = Object.keys(estanciasData).map(key => {
+        let req = { ...estanciasData[key], id: key };
+        
+        // Auto-archive logic
+        if (req.status === 'APROBADA' && !req.archived) {
+            let targetDateStr = req.dateEnd || req.dateStart || req.date;
+            if (targetDateStr) {
+                // targetDateStr is usually YYYY-MM-DD
+                const targetDate = new Date(targetDateStr + 'T00:00:00');
+                if (now > targetDate) {
+                    req.archived = true;
+                    estanciasData[key].archived = true; // Update local cache immediately to prevent loop
+                    db.ref('estancias/' + key).update({ archived: true });
+                }
+            }
+        }
+        
+        return req;
+    });
+
+    // Filter by type (Noches or Day Pass) and archive state
+    const filteredEstancias = estanciasArray.filter(req => {
+        if (req.type !== currentEstanciaTab) return false;
+        if (showArchivedEstancias) return req.archived === true;
+        return req.archived !== true;
+    });
+
+    // Archive toggle button
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: ${showArchivedEstancias ? '#3b82f6' : '#374151'}; color: white; border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    grid.appendChild(toggleBtn);
+
+    filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
+
+    filteredEstancias.forEach(req => {
+        // Si estamos en Vendedores, ocultar las peticiones de los dem�s
+        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
+            return;
+        }
+
+        totalReqs++;
+        if (req.status === 'PENDIENTE') pendingReqs++;
+
+        const dateStrStart = req.dateStart ? req.dateStart.split('-').reverse().join('/') : '';
+        const dateStrEnd = req.dateEnd ? req.dateEnd.split('-').reverse().join('/') : '';
+        let dateStr = dateStrStart || (req.date ? req.date.split('-').reverse().join('/') : '');
+        if (req.type === 'Noches' && dateStrStart && dateStrEnd) {
+            dateStr = `${dateStrStart} al ${dateStrEnd}`;
+        }
+        let wonWeekStr = req.wonWeekLabel || '';
+        if (!wonWeekStr) {
+            if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
+                wonWeekStr = req.wonWeek.split('-').reverse().join('/');
+            } else {
+                wonWeekStr = req.wonWeek || req.weeks || '';
+            }
+        }
+        if (wonWeekStr.includes('-W')) {
+            const match = wonWeekStr.match(/(\d{4})-W(\d{2})/);
+            if (match) {
+                const y = parseInt(match[1], 10);
+                const w = parseInt(match[2], 10);
+                const simple = new Date(y, 0, 1 + (w - 1) * 7);
+                const dow = simple.getDay();
+                const iso = simple;
+                if (dow <= 4) iso.setDate(simple.getDate() - simple.getDay() + 1);
+                else iso.setDate(simple.getDate() + 8 - simple.getDay());
+                const dd = String(iso.getDate()).padStart(2, '0');
+                const mm = String(iso.getMonth() + 1).padStart(2, '0');
+                wonWeekStr = wonWeekStr.replace(match[0], `${dd}/${mm}/${y}`);
+            }
+        } else if (wonWeekStr.startsWith('sem_')) {
+            const match = wonWeekStr.match(/sem_(\d+)_(\d{4})/);
+            if (match) {
+                const w = parseInt(match[1], 10);
+                const y = parseInt(match[2], 10);
+                const simple = new Date(y, 0, 1 + (w - 1) * 7);
+                const dow = simple.getDay();
+                const iso = simple;
+                if (dow <= 4) iso.setDate(simple.getDate() - simple.getDay() + 1);
+                else iso.setDate(simple.getDate() + 8 - simple.getDay());
+                const dd = String(iso.getDate()).padStart(2, '0');
+                const mm = String(iso.getMonth() + 1).padStart(2, '0');
+                wonWeekStr = `${dd}/${mm}/${y}`;
+            }
+        }
+        
+        const statusClass = req.status ? req.status.toLowerCase() : '';
+        let actionBtns = '';
+        if (!isVendedoresPage && req.status === 'PENDIENTE') {
+            actionBtns = `
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="updateEstanciaStatus('${req.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
+                    <button onclick="updateEstanciaStatus('${req.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                </div>
+            `;
+        } else if (!isVendedoresPage) {
+            actionBtns = `
+                <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                    <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
+                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
+                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: #8b5cf6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Desarchivar</button>` : ''}
+                </div>
+            `;
+        } else if (isVendedoresPage && req.status === 'PENDIENTE') {
+            actionBtns = `
+                <div style="margin-top: 10px; display: flex; gap: 5px;">
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                </div>
+            `;
+        } else if (isVendedoresPage && req.status === 'APROBADA') {
+            actionBtns = ``;
+        }
+
+        const card = document.createElement('div');
+        card.style.background = '#1e293b';
+        card.style.padding = '1rem';
+        card.style.borderRadius = '8px';
+        card.style.border = '1px solid #334155';
+        card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">${req.name}</div>
+                <div class="status-badge ${statusClass}">${req.status}</div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <div><strong>Hotel:</strong> ${req.hotel}</div>
+                <div><strong>Fecha:</strong> ${dateStr}</div>
+                <div><strong>Semana ganada:</strong> ${wonWeekStr}</div>
+                <div><strong>Pax:</strong> ${req.pax}</div>
+                <div><strong>Ocupación:</strong> ${req.occupancy ? req.occupancy + '%' : '-'}</div>
+            </div>
+            ${actionBtns}
+        `;
+        grid.appendChild(card);
+    });
+
+    if (grid.innerHTML === '') {
+        grid.innerHTML = '<div style="flex:1; display:flex; align-items:center; justify-content:center; color: #4b5563; font-size: 0.9rem;">Sin registros</div>';
+    }
+
+    const stTotal = document.getElementById('statTotalEstancias');
+    const stPend = document.getElementById('statPendingEstancias');
+    if(stTotal) stTotal.textContent = totalReqs;
+    if(stPend) stPend.textContent = pendingReqs;
+}
+
+const btnSolicitarEstancia = document.getElementById('btnSolicitarEstancia');
+const btnSaveEstancia = document.getElementById('btnSaveEstancia');
+
+if (btnSolicitarEstancia) {
+    btnSolicitarEstancia.addEventListener('click', () => {
+        const doOpen = () => {
+            editingEstanciaId = null;
+            
+            let localName = 'Vendedor';
+            if (typeof currentUser !== 'undefined' && currentUser) {
+                localName = currentUser;
+            } else {
+                try {
+                    let uData = JSON.parse(localStorage.getItem('powerline_current_user'));
+                    if(uData && uData.firstName) localName = uData.firstName;
+                } catch(e) {}
+            }
+            
+            document.getElementById('estType').value = currentEstanciaTab;
+            const isDayPass = currentEstanciaTab === 'Day Pass';
+            const startLabel = document.getElementById('estDateStartLabel');
+            if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
+            const endCont = document.getElementById('estDateEndContainer');
+            if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
+
+            const nameEl = document.getElementById('estName');
+            if (nameEl.tagName === 'SELECT') {
+                nameEl.innerHTML = '<option value="">Cargando vendedores...</option>';
+                db.ref('users').once('value').then(snap => {
+                    let optHtml = '<option value="">Selecciona un colaborador...</option>';
+                    if(snap.exists()){
+                        Object.entries(snap.val()).forEach(([uid, u]) => {
+                            if (u.firstName && u.firstName.trim() !== '') {
+                                optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
+                            }
+                        });
+                    }
+                    nameEl.innerHTML = optHtml;
+                });
+            } else {
+                nameEl.value = localName;
+            }
+
+            document.getElementById('estHotel').value = 'NIZUC';
+            document.getElementById('estDateStart').value = '';
+            document.getElementById('estDateEnd').value = '';
+            
+            const wonWeekContainer = document.getElementById('estWonWeekContainer');
+            if (wonWeekContainer) {
+                wonWeekContainer.innerHTML = '<input type="date" id="estWonWeek" class="modal-input">';
+            } else if (document.getElementById('estWonWeek').tagName === 'INPUT') {
+                document.getElementById('estWonWeek').value = '';
+            }
+            
+            document.getElementById('estPax').value = '0';
+            document.getElementById('estOccupancy').value = '';
+            
+            document.getElementById('estanciaModal').style.display = 'flex';
+        };
+
+        if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && typeof currentUserUid !== 'undefined') {
+            db.ref('users/' + currentUserUid + '/wallet/day_passes').once('value').then(snap => {
+                let disp = 0;
+                let optionsHtml = '<option value="">Selecciona un premio disponible...</option>';
+                if(snap.exists()){
+                    const passes = snap.val();
+                    const now = Date.now();
+                    Object.values(passes).forEach(p => {
+                        if(p.status === 'disponible' && now < p.expires_at) {
+                            disp++;
+                            let earnedDateStr = p.earned_dates || 'Sin fecha';
+                            if (earnedDateStr.includes('-W')) {
+                                const match = earnedDateStr.match(/(\d{4})-W(\d{2})/);
+                                if (match) {
+                                    const y = parseInt(match[1], 10);
+                                    const w = parseInt(match[2], 10);
+                                    const simple = new Date(y, 0, 1 + (w - 1) * 7);
+                                    const dow = simple.getDay();
+                                    const iso = simple;
+                                    if (dow <= 4) iso.setDate(simple.getDate() - simple.getDay() + 1);
+                                    else iso.setDate(simple.getDate() + 8 - simple.getDay());
+                                    const dd = String(iso.getDate()).padStart(2, '0');
+                                    const mm = String(iso.getMonth() + 1).padStart(2, '0');
+                                    earnedDateStr = earnedDateStr.replace(match[0], `${dd}/${mm}/${y}`);
+                                }
+                            }
+                            optionsHtml += `<option value="${p.id}">Premio ganado: ${earnedDateStr}</option>`;
+                        }
+                    });
+                }
+                
+                const selectEl = document.getElementById('estWonWeek');
+                if (selectEl && selectEl.tagName === 'SELECT') {
+                    selectEl.innerHTML = optionsHtml;
+                }
+
+                if (disp < 1) {
+                    alert('No tienes Day Passes vigentes para solicitar una Estancia. \\n\\n¡Sigue dando lo mejor para ganar en el Top 3 semanal!');
+                    return;
+                }
+                doOpen();
+            });
+        } else {
+            doOpen();
+        }
+    });
+}
+
+if (btnSaveEstancia) {
+    btnSaveEstancia.addEventListener('click', () => {
+        const type = document.getElementById('estType').value;
+        const isDayPass = type === 'Day Pass';
+        
+        const nameEl = document.getElementById('estName');
+        let name = '';
+        let empId = (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR');
+        
+        if (nameEl.tagName === 'SELECT') {
+            if (nameEl.selectedIndex >= 0 && nameEl.value) {
+                name = nameEl.options[nameEl.selectedIndex].text;
+                empId = nameEl.value;
+            } else {
+                alert('Por favor selecciona un colaborador.');
+                return;
+            }
+        } else {
+            name = nameEl.value.trim();
+        }
+
+        const hotel = document.getElementById('estHotel').value.trim();
+        const dateStart = document.getElementById('estDateStart').value;
+        const dateEnd = document.getElementById('estDateEnd').value;
+        const wonWeekEl = document.getElementById('estWonWeek');
+        const wonWeek = wonWeekEl.value;
+        let wonWeekLabel = wonWeek;
+        if (wonWeekEl && wonWeekEl.tagName === 'SELECT' && wonWeekEl.selectedIndex >= 0 && wonWeek) {
+            wonWeekLabel = wonWeekEl.options[wonWeekEl.selectedIndex].text.replace('Premio ganado: ', '');
+        }
+
+        const pax = document.getElementById('estPax').value;
+        const occupancy = document.getElementById('estOccupancy').value;
+
+        if (!name || !hotel || !dateStart || (!isDayPass && !dateEnd)) {
+            alert('Por favor completa Nombre, Hotel y Fechas.');
+            return;
+        }
+
+        const lobby = localStorage.getItem('powerline_current_lobby') || '';
+
+        const payload = {
+            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, pax, occupancy, lobby,
+            status: 'PENDIENTE',
+            timestamp: Date.now(),
+            employeeId: empId
+        };
+
+        if (loadingOverlay) loadingOverlay.style.display = 'flex';
+
+        if (editingEstanciaId) {
+            // Edit
+            const ref = db.ref('estancias/' + editingEstanciaId);
+            ref.once('value').then(snap => {
+                const oldData = snap.val();
+                payload.status = oldData.status || 'PENDIENTE';
+                payload.timestamp = oldData.timestamp || Date.now();
+                return ref.set(payload);
+            }).then(() => {
+                alert('Solicitud actualizada correctamente.');
+                document.getElementById('estanciaModal').style.display = 'none';
+                db.ref('estancias').once('value').then(snap => {
+                    if(snap.exists()) estanciasData = snap.val();
+                    else estanciasData = {};
+                    renderEstancias();
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                });
+            }).catch(err => {
+                console.error(err);
+                alert('Error: ' + err.message);
+                if(loadingOverlay) loadingOverlay.style.display = 'none';
+            });
+        } else {
+            // Create
+            db.ref('estancias').push(payload).then(() => {
+                if (payload.type === 'Day Pass' && payload.wonWeek && (payload.wonWeek.startsWith('sem_') || payload.wonWeek.startsWith('manual_')) && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
+                    db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + payload.wonWeek).update({ status: 'usado' });
+                }
+                alert('¡Listo! Solicitud enviada correctamente.');
+                document.getElementById('estanciaModal').style.display = 'none';
+                db.ref('estancias').once('value').then(snap => {
+                    if(snap.exists()) estanciasData = snap.val();
+                    else estanciasData = {};
+                    renderEstancias();
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                });
+            }).catch(err => {
+                console.error(err);
+                alert('Error al enviar: ' + err.message);
+                if(loadingOverlay) loadingOverlay.style.display = 'none';
+            });
+        }
+    });
+}
+window.toggleEstanciaMenu = function() {
+    const menu = document.getElementById('estanciaSubMenu');
+    const arrow = document.getElementById('estanciaArrow');
+    if(menu) {
+        if(menu.style.display === 'none') {
+            menu.style.display = 'flex';
+            if(arrow) arrow.style.transform = 'rotate(180deg)';
+        } else {
+            menu.style.display = 'none';
+            if(arrow) arrow.style.transform = 'rotate(0deg)';
+        }
+    }
+};
+
+let currentDescuentosId = null;
+
+window.openDescuentosModal = function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+    currentDescuentosId = id;
+    
+    document.getElementById('descAdulto').value = req.descAdulto || '';
+    document.getElementById('descMenor').value = req.descMenor || '';
+    document.getElementById('comentariosEstancia').value = req.comentariosEstancia || '';
+    
+    document.getElementById('descuentosModal').style.display = 'flex';
+};
+
+const btnSaveDesc = document.getElementById('btnSaveDescuentos');
+if (btnSaveDesc) {
+    btnSaveDesc.addEventListener('click', () => {
+        if (!currentDescuentosId) return;
+    
+    const descAdulto = document.getElementById('descAdulto').value.trim();
+    const descMenor = document.getElementById('descMenor').value.trim();
+    const comentarios = document.getElementById('comentariosEstancia').value.trim();
+    
+    const req = estanciasData[currentDescuentosId];
+    if (!req) return;
+    
+    req.descAdulto = descAdulto;
+    req.descMenor = descMenor;
+    req.comentariosEstancia = comentarios;
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('estancias/' + currentDescuentosId).set(req)
+        .then(() => {
+            document.getElementById('descuentosModal').style.display = 'none';
+        })
+        .finally(() => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    });
+}
+
+window.downloadEstanciaFormat = async function(id) {
+    const req = estanciasData[id];
+    if (!req) return;
+
+    try {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        
+        // Fetch the template with cache busting
+        const response = await fetch('formato_day_pass.xlsx?v=' + new Date().getTime());
+        if (!response.ok) throw new Error('No se encontro el archivo plantilla');
+        const arrayBuffer = await response.arrayBuffer();
+
+        // Load into ExcelJS
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(arrayBuffer);
+        const ws = workbook.worksheets[0];
+
+        // Find full name if possible
+        let fullNameToUse = req.name;
+        if (usersData) {
+            let foundUser = Object.values(usersData).find(u => u.firstName && u.firstName.trim().toUpperCase() === (req.name || '').trim().toUpperCase());
+            if (foundUser && foundUser.fullName) {
+                fullNameToUse = foundUser.fullName;
+            }
+        }
+
+        // Fill data
+        ws.getCell('B10').value = fullNameToUse;
+        if (req.type === 'Day Pass') {
+            ws.getCell('C10').value = req.dateStart || req.date;
+            ws.getCell('D10').value = '';
+        } else {
+            ws.getCell('C10').value = '';
+            ws.getCell('D10').value = (req.dateStart && req.dateEnd) ? `${req.dateStart} al ${req.dateEnd}` : req.dateStart || req.date;
+        }
+        ws.getCell('E10').value = req.pax;
+        ws.getCell('G10').value = req.lobby || '';
+        ws.getCell('J10').value = req.hotel;
+        
+        let wonWeekStr = req.wonWeekLabel || '';
+        if (!wonWeekStr) {
+            if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
+                wonWeekStr = req.wonWeek.split('-').reverse().join('/');
+            } else {
+                wonWeekStr = req.wonWeek || req.weeks || '';
+            }
+        }
+        if (wonWeekStr.includes(' - ')) {
+            const parts = wonWeekStr.split(' - ');
+            if (parts.length > 1) {
+                parts.pop(); // remove the reason (the last part)
+                wonWeekStr = parts.join(' - ');
+            } else {
+                wonWeekStr = parts[0];
+            }
+        }
+        
+        // Convert whatever we have into a week range
+        wonWeekStr = wonWeekStr.trim();
+        const formatWeekRange = (str) => {
+            if (str.match(/^\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}\/\d{2}\/\d{4}$/)) return str;
+            
+            const formatDt = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth()+1).padStart(2, '0') + '/' + d.getFullYear();
+            
+            const semMatch = str.match(/Semana\s+(\d+)\s*\((\d{4})\)/i);
+            if (semMatch) {
+                const w = parseInt(semMatch[1]);
+                const y = parseInt(semMatch[2]);
+                const simple = new Date(y, 0, 1 + (w - 1) * 7);
+                const dow = simple.getDay();
+                const ISOweekStart = new Date(simple);
+                if (dow <= 4) ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+                else ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+                
+                const end = new Date(ISOweekStart);
+                end.setDate(end.getDate() + 6);
+                return `${formatDt(ISOweekStart)} - ${formatDt(end)}`;
+            }
+            
+            const dateMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (dateMatch) {
+                const d = new Date(dateMatch[3], dateMatch[2]-1, dateMatch[1]);
+                const day = d.getDay() || 7;
+                const start = new Date(d);
+                start.setDate(d.getDate() - day + 1);
+                const end = new Date(start);
+                end.setDate(start.getDate() + 6);
+                return `${formatDt(start)} - ${formatDt(end)}`;
+            }
+            return str;
+        };
+        
+        ws.getCell('N10').value = formatWeekRange(wonWeekStr);
+        
+        ws.getCell('O10').value = req.descAdulto || '';
+        ws.getCell('P10').value = req.descMenor || '';
+        ws.getCell('Q10').value = req.comentariosEstancia || ''; 
+
+        // Set print options
+        ws.pageSetup.fitToPage = true;
+        ws.pageSetup.fitToWidth = 1;
+        ws.pageSetup.fitToHeight = 1;
+
+        // Generate download
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Formato_Estancia_${req.name}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        if(loadingOverlay) loadingOverlay.style.display = 'none';
+    } catch (err) {
+        console.error(err);
+        alert('Error al generar el archivo: ' + err.message);
+        if(loadingOverlay) loadingOverlay.style.display = 'none';
+    }
+};
+
+// ==========================================
+// PREMIOS (DAY PASSES WALLET) LOGIC
+// ==========================================
+let currentPremiosUsers = {};
+
+window.loadPremiosManagement = function() {
+    db.ref('users').on('value', snap => {
+        const tbody = document.getElementById('walletTableBody');
+        if (!tbody) return;
+        
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No hay billeteras.</td></tr>';
+            return;
+        }
+
+        currentPremiosUsers = snap.val();
+        let html = '';
+        const sortedKeys = Object.keys(currentPremiosUsers).sort((a, b) => {
+            const nameA = (currentPremiosUsers[a].fullName || currentPremiosUsers[a].firstName || '').toUpperCase();
+            const nameB = (currentPremiosUsers[b].fullName || currentPremiosUsers[b].firstName || '').toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        sortedKeys.forEach(uid => {
+            const user = currentPremiosUsers[uid];
+            if(user.role === 'supervisor') return;
+            
+            const wallet = user.wallet || {};
+            const passes = wallet.day_passes || {};
+            
+            let disponibles = 0;
+            let usados = 0;
+            let expirados = 0;
+            const now = new Date().getTime();
+
+            let needsUpdate = false;
+            Object.keys(passes).forEach(pid => {
+                const p = passes[pid];
+                if (p.status === 'disponible' && now > p.expires_at) {
+                    p.status = 'expirado';
+                    needsUpdate = true;
+                }
+                
+                if (p.status === 'disponible') disponibles++;
+                else if (p.status === 'usado') usados++;
+                else if (p.status === 'expirado') expirados++;
+            });
+
+            if (needsUpdate) {
+                db.ref('users/' + uid + '/wallet/day_passes').set(passes);
+            }
+
+            const name = user.fullName || user.firstName || 'Sin Nombre';
+            html += `
+                <tr style="border-bottom: 1px solid #374151;">
+                    <td style="padding: 1rem; color: white;">${name}</td>
+                    <td style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center;">${disponibles}</td>
+                    <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
+                    <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
+                    <td style="padding: 1rem; text-align: right;">
+                        <button onclick="openEditWalletModal('${uid}')" style="background: #3b82f6; border: none; color: white; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Ver Pases</button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+    });
+};
+
+window.openManualPassModal = function() {
+    const sel = document.getElementById('manualPassVendor');
+    sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+    
+    Object.keys(currentPremiosUsers).forEach(uid => {
+        const u = currentPremiosUsers[uid];
+        if (u.role === 'supervisor') return;
+        const name = u.fullName || u.firstName || 'Sin Nombre';
+        sel.innerHTML += `<option value="${uid}">${name}</option>`;
+    });
+    
+    document.getElementById('manualPassReason').value = '';
+    document.getElementById('manualPassModal').style.display = 'flex';
+};
+
+window.closeManualPassModal = function() {
+    document.getElementById('manualPassModal').style.display = 'none';
+};
+
+window.openEditWalletModal = function(uid) {
+    const user = currentPremiosUsers[uid];
+    if (!user) return;
+    
+    document.getElementById('editWalletUserName').textContent = user.fullName || user.firstName || 'Sin Nombre';
+    
+    const tbody = document.getElementById('editWalletTableBody');
+    const passes = (user.wallet && user.wallet.day_passes) ? user.wallet.day_passes : {};
+    
+    if (Object.keys(passes).length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 1rem; color: #64748b;">No hay pases en esta billetera.</td></tr>';
+        document.getElementById('editWalletModal').style.display = 'flex';
+        return;
+    }
+    
+    let html = '';
+    const sortedPids = Object.keys(passes).sort((a,b) => {
+        const tA = passes[a].created_at || (passes[a].expires_at - 15778463000); // approx 6 months
+        const tB = passes[b].created_at || (passes[b].expires_at - 15778463000);
+        return tB - tA;
+    });
+    
+    sortedPids.forEach(pid => {
+        const p = passes[pid];
+        let d = new Date(p.expires_at);
+        d.setMonth(d.getMonth() - 6);
+        const dateStr = new Date(p.created_at || d.getTime()).toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: 'numeric'});
+        const expStr = new Date(p.expires_at).toLocaleDateString('es-ES', {day: '2-digit', month: 'short', year: 'numeric'});
+        
+        let statusColor = '#9ca3af';
+        if (p.status === 'disponible') statusColor = '#10b981';
+        if (p.status === 'expirado') statusColor = '#ef4444';
+        
+        const isDisponible = p.status === 'disponible';
+        const isUsado = p.status === 'usado';
+        
+        html += `
+            <tr style="border-bottom: 1px solid #374151;">
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: white;">
+                    <div style="font-weight: 500;">${dateStr}</div>
+                    <div style="color: #9ca3af; font-size: 0.75rem;">${p.earned_dates || p.reason || 'Premio'}</div>
+                </td>
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: #cbd5e1;">${expStr}</td>
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
+                <td style="padding: 0.8rem; text-align: right;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: ${isDisponible ? '#f59e0b' : '#10b981'}; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
+                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: #ef4444; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Eliminar Pase">&#x1F5D1;</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+    document.getElementById('editWalletModal').style.display = 'flex';
+};
+
+window.closeEditWalletModal = function() {
+    document.getElementById('editWalletModal').style.display = 'none';
+};
+
+window.deleteDayPass = function(uid, pid) {
+    if (confirm('¿Estás seguro de eliminar este Day Pass permanentemente?')) {
+        db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
+            // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
+            openEditWalletModal(uid);
+        });
+    }
+};
+
+window.toggleDayPassStatus = function(uid, pid, currentStatus) {
+    const newStatus = currentStatus === 'disponible' ? 'usado' : 'disponible';
+    if (confirm(`¿Cambiar estado a ${newStatus.toUpperCase()}?`)) {
+        db.ref('users/' + uid + '/wallet/day_passes/' + pid).update({ status: newStatus }).then(() => {
+            openEditWalletModal(uid);
+        });
+    }
+};
+
+window.saveManualPass = function() {
+    const uid = document.getElementById('manualPassVendor').value;
+    const reason = document.getElementById('manualPassReason').value.trim();
+    const manualDateStr = document.getElementById('manualPassStartDate').value;
+    const manualEndDateStr = document.getElementById('manualPassEndDate').value;
+    
+    if (!uid) return alert('Selecciona un vendedor.');
+    if (!reason) return alert('Ingresa un motivo.');
+    
+    let baseDate = new Date();
+    if (manualDateStr) {
+        // Parse date as local timezone to avoid off-by-one errors from UTC
+        const parts = manualDateStr.split('-');
+        if (parts.length === 3) {
+            baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+    }
+    
+    const now = new Date(); // still need now for created_at
+    const expires = new Date(baseDate);
+    expires.setMonth(expires.getMonth() + 6);
+    
+    // Format the date to show in UI (dd/mm/yyyy)
+    const dd = String(baseDate.getDate()).padStart(2, '0');
+    const mm = String(baseDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = baseDate.getFullYear();
+    let formattedDate = `${dd}/${mm}/${yyyy}`;
+    
+    if (manualEndDateStr) {
+        const partsEnd = manualEndDateStr.split('-');
+        if (partsEnd.length === 3) {
+            const endDate = new Date(partsEnd[0], partsEnd[1] - 1, partsEnd[2]);
+            const edd = String(endDate.getDate()).padStart(2, '0');
+            const emm = String(endDate.getMonth() + 1).padStart(2, '0');
+            const eyyyy = endDate.getFullYear();
+            formattedDate += ` - ${edd}/${emm}/${eyyyy}`;
+        }
+    }
+    
+    const dp = {
+        id: 'manual_' + now.getTime(),
+        created_at: now.getTime(),
+        earned_dates: `${formattedDate} - ${reason}`,
+        expires_at: expires.getTime(),
+        status: 'disponible'
+    };
+    
+    db.ref('users/' + uid + '/wallet/day_passes').push(dp).then(() => {
+        alert('Premio otorgado manualmente.');
+        closeManualPassModal();
+        if (typeof renderSuperEstancias === 'function') renderSuperEstancias();
+    }).catch(err => {
+        console.error(err);
+        alert('Error: ' + err.message);
+    });
+};
+
+window.syncDayPasses = function() {
+    const weekInput = document.getElementById('premiosWeekInput').value;
+    if (!weekInput) return alert('Selecciona una semana.');
+    
+    const year = parseInt(weekInput.substring(0, 4));
+    const weekStr = weekInput.substring(6);
+    const week = parseInt(weekStr);
+    
+    function getDateOfISOWeek(w, y) {
+        var simple = new Date(y, 0, 1 + (w - 1) * 7);
+        var dow = simple.getDay();
+        var ISOweekStart = simple;
+        if (dow <= 4)
+            ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+        else
+            ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+        return ISOweekStart;
+    }
+    
+    const monday = getDateOfISOWeek(week, year);
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    
+    const dateRangeStr = `${monday.toLocaleDateString('es-ES', {day: '2-digit', month:'short'})} al ${sunday.toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'})}`;
+    const weekId = `sem_${week}_${year}`;
+    
+    const lobbies = ['NIZUC', 'SUNRISE', 'THE GRAND'];
+    let allDates = [];
+    for(let i=0; i<7; i++){
+        let d = new Date(monday);
+        d.setDate(d.getDate() + i);
+        allDates.push(d.toISOString().split('T')[0]);
+    }
+    
+    let userTotals = {};
+    
+    db.ref('historico').once('value').then(snap => {
+        if (!snap.exists()) {
+            alert('No hay datos historicos para calcular.'); return;
+        }
+        const hData = snap.val();
+        
+        lobbies.forEach(lobby => {
+            if(!hData[lobby]) return;
+            allDates.forEach(date => {
+                if(!hData[lobby][date]) return;
+                const rows = hData[lobby][date];
+                if(Array.isArray(rows)){
+                    rows.forEach(r => {
+                        if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                        if(!userTotals[r.name]) userTotals[r.name] = { name: r.name, ventas: 0, arpon: 0, cierre: 0, uid: null };
+                        userTotals[r.name].ventas += (parseFloat(r.ventas) || 0);
+                        userTotals[r.name].arpon += (parseFloat(r.arpon) || 0);
+                        userTotals[r.name].cierre += (parseFloat(r.cierre) || 0);
+                    });
+                } else {
+                    Object.keys(rows).forEach(idx => {
+                        const r = rows[idx];
+                        if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                        if(!userTotals[r.name]) userTotals[r.name] = { name: r.name, ventas: 0, arpon: 0, cierre: 0, uid: null };
+                        userTotals[r.name].ventas += (parseFloat(r.ventas) || 0);
+                        userTotals[r.name].arpon += (parseFloat(r.arpon) || 0);
+                        userTotals[r.name].cierre += (parseFloat(r.cierre) || 0);
+                    });
+                }
+            });
+        });
+        
+        let resultsArray = Object.values(userTotals);
+        let sortedArray = [...resultsArray].sort((a, b) => {
+            if (b.ventas !== a.ventas) return b.ventas - a.ventas;
+            return b.cierre - a.cierre; 
+        });
+        
+        let topVentasNames = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3).map(u => u.name.toUpperCase());
+        
+        if (topVentasNames.length === 0) {
+            return alert('No hubo ventas registradas en esa semana. No hay Top 3.');
+        }
+
+        Object.keys(currentPremiosUsers).forEach(uid => {
+            const u = currentPremiosUsers[uid];
+            const shortName = (u.firstName || u.name || u.fullName || '').toUpperCase().trim();
+            const fullName = (u.fullName || '').toUpperCase().trim();
+            
+            const isTop3 = topVentasNames.some(topName => {
+                const cleanTop = topName.trim();
+                return cleanTop === shortName || cleanTop === fullName || shortName.startsWith(cleanTop) || fullName.startsWith(cleanTop);
+            });
+
+            if (isTop3) {
+                let passes = (u.wallet && u.wallet.day_passes) ? u.wallet.day_passes : {};
+                let hasThisWeek = false;
+                Object.keys(passes).forEach(pid => {
+                    if (passes[pid].id === weekId) hasThisWeek = true;
+                });
+                
+                if (!hasThisWeek) {
+                    const now = new Date();
+                    const expires = new Date();
+                    expires.setMonth(expires.getMonth() + 6);
+                    db.ref('users/' + uid + '/wallet/day_passes').push({
+                        id: weekId,
+                        created_at: now.getTime(),
+                        earned_dates: `Top 3 - Sem ${week}`,
+                        expires_at: expires.getTime(),
+                        status: 'disponible'
+                    });
+                }
+            } else {
+                if (u.wallet && u.wallet.day_passes) {
+                    Object.keys(u.wallet.day_passes).forEach(pid => {
+                        const p = u.wallet.day_passes[pid];
+                        if (p.id === weekId) {
+                            if (p.status === 'disponible') {
+                                db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove();
+                            } else {
+                                console.warn(`Usuario ${shortName} ya uso el Day Pass revocado de ${weekId}`);
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        
+        alert(`Sincronizacion completada.\\n\\nTop 3 detectado:\\n1. ${topVentasNames[0] || '-'}\\n2. ${topVentasNames[1] || '-'}\\n3. ${topVentasNames[2] || '-'}`);
+    });
+};
+
+window.loadMyPremios = function() {
+    if (!currentUserUid) return;
+    db.ref('users/' + currentUserUid).on('value', snap => {
+        const tbody = document.getElementById('myWalletTableBody');
+        if (!tbody) return;
+        
+        const statDisp = document.getElementById('walletStatDisponibles');
+        const statUsa = document.getElementById('walletStatUsados');
+        const statExp = document.getElementById('walletStatExpirados');
+
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 2rem; color: #64748b;">No hay premios registrados.</td></tr>';
+            return;
+        }
+
+        const user = snap.val();
+        const wallet = user.wallet || {};
+        const passes = wallet.day_passes || {};
+        
+        let disponibles = 0;
+        let usados = 0;
+        let expirados = 0;
+        const now = new Date().getTime();
+
+        let needsUpdate = false;
+        let html = '';
+        
+        const passesArray = Object.keys(passes).map(k => { return { pid: k, ...passes[k] }});
+        passesArray.sort((a,b) => b.expires_at - a.expires_at);
+
+        if (passesArray.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 2rem; color: #64748b;">No tienes premios ganados a\u00fan.</td></tr>';
+            if(statDisp) statDisp.innerText = '0';
+            if(statUsa) statUsa.innerText = '0';
+            if(statExp) statExp.innerText = '0';
+            return;
+        }
+
+        passesArray.forEach(p => {
+            if (p.status === 'disponible' && now > p.expires_at) {
+                p.status = 'expirado';
+                needsUpdate = true;
+            }
+            
+            if (p.status === 'disponible') disponibles++;
+            else if (p.status === 'usado') usados++;
+            else if (p.status === 'expirado') expirados++;
+            
+            const expiresDate = new Date(p.expires_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+            let statusBadge = '';
+            if (p.status === 'disponible') statusBadge = '<span style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">DISPONIBLE</span>';
+            else if (p.status === 'usado') statusBadge = '<span style="background: rgba(100, 116, 139, 0.2); color: #64748b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">USADO</span>';
+            else statusBadge = '<span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">EXPIRADO</span>';
+            
+                let earnedDateStr = p.earned_dates || 'Sin fecha';
+                if (earnedDateStr.includes('-W')) {
+                    const match = earnedDateStr.match(/(\d{4})-W(\d{2})/);
+                    if (match) {
+                        const y = parseInt(match[1], 10);
+                        const w = parseInt(match[2], 10);
+                        const simple = new Date(y, 0, 1 + (w - 1) * 7);
+                        const dow = simple.getDay();
+                        const iso = simple;
+                        if (dow <= 4) iso.setDate(simple.getDate() - simple.getDay() + 1);
+                        else iso.setDate(simple.getDate() + 8 - simple.getDay());
+                        const dd = String(iso.getDate()).padStart(2, '0');
+                        const mm = String(iso.getMonth() + 1).padStart(2, '0');
+                        earnedDateStr = earnedDateStr.replace(match[0], `${dd}/${mm}/${y}`);
+                    }
+                }
+                html += `
+                <tr style="border-bottom: 1px solid #374151;">
+                    <td style="padding: 1rem; color: white;">${earnedDateStr}</td>
+                    <td style="padding: 1rem; color: #9ca3af;">${expiresDate}</td>
+                    <td style="padding: 1rem; text-align: center;">${statusBadge}</td>
+                </tr>
+            `;
+        });
+
+        if (needsUpdate) {
+            let updateObj = {};
+            passesArray.forEach(p => { updateObj[p.pid] = { id: p.id, earned_dates: p.earned_dates, expires_at: p.expires_at, status: p.status }; });
+            db.ref('users/' + currentUserUid + '/wallet/day_passes').set(updateObj);
+        }
+
+        tbody.innerHTML = html;
+        if(statDisp) statDisp.innerText = disponibles;
+        if(statUsa) statUsa.innerText = usados;
+        if(statExp) statExp.innerText = expirados;
+    });
+};
+
+
+document.addEventListener('change', function(e) { 
+    if(e.target && e.target.id === 'estName' && e.target.tagName === 'SELECT') { 
+        const uid = e.target.value; 
+        const wonWeekContainer = document.getElementById('estWonWeekContainer'); 
+        if(!uid) { 
+            if(wonWeekContainer) wonWeekContainer.innerHTML = '<input type="date" id="estWonWeek" class="modal-input">'; 
+            return; 
+        } 
+        db.ref('users/' + uid + '/wallet/day_passes').once('value').then(snap => { 
+            let disp = 0; 
+            let optionsHtml = '<option value="">Selecciona un premio disponible...</option>'; 
+            if(snap.exists()) { 
+                const passes = snap.val(); 
+                const now = Date.now(); 
+                Object.values(passes).forEach(p => { 
+                    const isSelected = (typeof window.editingEstanciaWonWeek !== 'undefined' && window.editingEstanciaWonWeek === p.id);
+                    if((p.status === 'disponible' && now < p.expires_at) || isSelected) { 
+                        if (p.status === 'disponible') disp++; 
+                        let earnedDateStr = p.earned_dates || 'Sin fecha'; 
+                        if (earnedDateStr.includes('-W')) { 
+                            const match = earnedDateStr.match(/(\d{4})-W(\d{2})/); 
+                            if (match) { 
+                                const y = parseInt(match[1], 10); 
+                                const w = parseInt(match[2], 10); 
+                                const simple = new Date(y, 0, 1 + (w - 1) * 7); 
+                                const dow = simple.getDay(); 
+                                const iso = new Date(simple); 
+                                if (dow <= 4) iso.setDate(simple.getDate() - simple.getDay() + 1); 
+                                else iso.setDate(simple.getDate() + 8 - simple.getDay()); 
+                                const dd = String(iso.getDate()).padStart(2, '0'); 
+                                const mm = String(iso.getMonth() + 1).padStart(2, '0'); 
+                                earnedDateStr = earnedDateStr.replace(match[0], dd + '/' + mm + '/' + y); 
+                            } 
+                        } 
+                        const extraLabel = isSelected && p.status !== 'disponible' ? ` (${p.status})` : '';
+                        optionsHtml += '<option value="' + p.id + '">Premio ganado: ' + earnedDateStr + extraLabel + '</option>'; 
+                    } 
+                }); 
+            } 
+            if(wonWeekContainer) { 
+                wonWeekContainer.innerHTML = '<select id="estWonWeek" style="width: 100%; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;" required>' + optionsHtml + '</select>'; 
+            } 
+            if (disp < 1) { 
+                alert('Este vendedor no tiene Day Passes vigentes.'); 
+            } 
+        }); 
+    } 
+});
