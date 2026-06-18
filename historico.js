@@ -2012,7 +2012,22 @@ window.archiveEstancia = function(id) {
             if(loadingOverlay) loadingOverlay.style.display = 'none';
         }).catch(function(err) {
             console.error(err);
-            alert('Error al archivar: ' + err.message);
+            alert('Error al archivar.');
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        });
+    }
+};
+
+window.unarchiveEstancia = function(id) {
+    if(confirm('¿Desarchivar esta estancia? Volverá a aparecer en la lista activa.')) {
+        if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('estancias/' + id).update({ archived: false }).then(function() {
+            if(estanciasData[id]) estanciasData[id].archived = false;
+            renderEstancias();
+            if(loadingOverlay) loadingOverlay.style.display = 'none';
+        }).catch(function(err) {
+            console.error(err);
+            alert('Error al desarchivar.');
             if(loadingOverlay) loadingOverlay.style.display = 'none';
         });
     }
@@ -2082,6 +2097,7 @@ function renderEstancias() {
                     <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
                     ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
                     ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
+                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: #8b5cf6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Desarchivar</button>` : ''}
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
@@ -2435,6 +2451,9 @@ window.loadPremiosManagement = function() {
                     <td style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center;">${disponibles}</td>
                     <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
                     <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
+                    <td style="padding: 1rem; text-align: right;">
+                        <button onclick="openEditWalletModal('${uid}')" style="background: #3b82f6; border: none; color: white; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Ver Pases</button>
+                    </td>
                 </tr>
             `;
         });
@@ -2460,6 +2479,80 @@ window.openManualPassModal = function() {
 
 window.closeManualPassModal = function() {
     document.getElementById('manualPassModal').style.display = 'none';
+};
+
+window.openEditWalletModal = function(uid) {
+    const user = currentPremiosUsers[uid];
+    if (!user) return;
+    
+    document.getElementById('editWalletUserName').textContent = user.fullName || user.firstName || 'Sin Nombre';
+    
+    const tbody = document.getElementById('editWalletTableBody');
+    const passes = (user.wallet && user.wallet.day_passes) ? user.wallet.day_passes : {};
+    
+    if (Object.keys(passes).length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 1rem; color: #64748b;">No hay pases en esta billetera.</td></tr>';
+        document.getElementById('editWalletModal').style.display = 'flex';
+        return;
+    }
+    
+    let html = '';
+    const sortedPids = Object.keys(passes).sort((a,b) => passes[b].created_at - passes[a].created_at);
+    
+    sortedPids.forEach(pid => {
+        const p = passes[pid];
+        const dateStr = new Date(p.created_at).toLocaleDateString();
+        const expStr = new Date(p.expires_at).toLocaleDateString();
+        
+        let statusColor = '#9ca3af';
+        if (p.status === 'disponible') statusColor = '#10b981';
+        if (p.status === 'expirado') statusColor = '#ef4444';
+        
+        const isDisponible = p.status === 'disponible';
+        const isUsado = p.status === 'usado';
+        
+        html += `
+            <tr style="border-bottom: 1px solid #374151;">
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: white;">
+                    <div style="font-weight: 500;">${dateStr}</div>
+                    <div style="color: #9ca3af; font-size: 0.75rem;">${p.reason}</div>
+                </td>
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: #cbd5e1;">${expStr}</td>
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
+                <td style="padding: 0.8rem; text-align: right;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: ${isDisponible ? '#f59e0b' : '#10b981'}; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
+                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: #ef4444; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Eliminar Pase">&#x1F5D1;</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+    document.getElementById('editWalletModal').style.display = 'flex';
+};
+
+window.closeEditWalletModal = function() {
+    document.getElementById('editWalletModal').style.display = 'none';
+};
+
+window.deleteDayPass = function(uid, pid) {
+    if (confirm('¿Estás seguro de eliminar este Day Pass permanentemente?')) {
+        db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
+            // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
+            openEditWalletModal(uid);
+        });
+    }
+};
+
+window.toggleDayPassStatus = function(uid, pid, currentStatus) {
+    const newStatus = currentStatus === 'disponible' ? 'usado' : 'disponible';
+    if (confirm(`¿Cambiar estado a ${newStatus.toUpperCase()}?`)) {
+        db.ref('users/' + uid + '/wallet/day_passes/' + pid).update({ status: newStatus }).then(() => {
+            openEditWalletModal(uid);
+        });
+    }
 };
 
 window.saveManualPass = function() {
@@ -2568,8 +2661,15 @@ window.syncDayPasses = function() {
 
         Object.keys(currentPremiosUsers).forEach(uid => {
             const u = currentPremiosUsers[uid];
-            const name = (u.fullName || u.firstName || '').toUpperCase();
-            if (topVentasNames.includes(name)) {
+            const shortName = (u.firstName || u.name || u.fullName || '').toUpperCase().trim();
+            const fullName = (u.fullName || '').toUpperCase().trim();
+            
+            const isTop3 = topVentasNames.some(topName => {
+                const cleanTop = topName.trim();
+                return cleanTop === shortName || cleanTop === fullName || shortName.startsWith(cleanTop) || fullName.startsWith(cleanTop);
+            });
+
+            if (isTop3) {
                 let passes = (u.wallet && u.wallet.day_passes) ? u.wallet.day_passes : {};
                 let hasThisWeek = false;
                 Object.keys(passes).forEach(pid => {
@@ -2594,7 +2694,7 @@ window.syncDayPasses = function() {
                             if (p.status === 'disponible') {
                                 db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove();
                             } else {
-                                console.warn(`Usuario ${name} ya uso el Day Pass revocado de ${weekId}`);
+                                console.warn(`Usuario ${shortName} ya uso el Day Pass revocado de ${weekId}`);
                             }
                         }
                     });
