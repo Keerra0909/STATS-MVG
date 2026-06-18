@@ -2194,7 +2194,9 @@ if (btnSolicitarEstancia) {
             document.getElementById('estHotel').value = 'NIZUC';
             document.getElementById('estDateStart').value = '';
             document.getElementById('estDateEnd').value = '';
-            document.getElementById('estWonWeek').innerHTML = '<option value="">Cargando premios...</option>';
+            if (document.getElementById('estWonWeek').tagName === 'INPUT') {
+                document.getElementById('estWonWeek').value = '';
+            }
             document.getElementById('estPax').value = '0';
             document.getElementById('estOccupancy').value = '';
             
