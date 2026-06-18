@@ -196,6 +196,43 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Pol&iacute;tica de D&iacute;as de Descanso (Day Offs)</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados por el algoritmo seg&uacute;n rendimiento semanal.</p>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.85rem;">Top Performers (Los mejores)</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffTop" value="1" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: white; font-size: 0.85rem;">Regulares (El resto del equipo)</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffRegular" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+
+                            <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
+                                    <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label style="color: white; font-size: 0.85rem;">D&iacute;as de descanso para el Bottom</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="number" id="limitOffBottom" value="3" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
@@ -499,6 +536,11 @@ window.loadLimites = function() {
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
             if (data.topNizuc !== undefined && document.getElementById('limitTopNizuc')) document.getElementById('limitTopNizuc').value = data.topNizuc;
             if (data.umbralSalidas !== undefined && document.getElementById('limitUmbralSalidas')) document.getElementById('limitUmbralSalidas').value = data.umbralSalidas;
+
+            if (data.offTop !== undefined && document.getElementById('limitOffTop')) document.getElementById('limitOffTop').value = data.offTop;
+            if (data.offRegular !== undefined && document.getElementById('limitOffRegular')) document.getElementById('limitOffRegular').value = data.offRegular;
+            if (data.bottomN !== undefined && document.getElementById('limitBottomN')) document.getElementById('limitBottomN').value = data.bottomN;
+            if (data.offBottom !== undefined && document.getElementById('limitOffBottom')) document.getElementById('limitOffBottom').value = data.offBottom;
         }
     });
 };
@@ -518,6 +560,11 @@ window.saveLimites = function() {
     const tS = document.getElementById('limitTopSunrise').value;
     const tNz = document.getElementById('limitTopNizuc').value;
     const umbral = document.getElementById('limitUmbralSalidas') ? document.getElementById('limitUmbralSalidas').value : 40;
+
+    const offTop = document.getElementById('limitOffTop') ? document.getElementById('limitOffTop').value : 1;
+    const offReg = document.getElementById('limitOffRegular') ? document.getElementById('limitOffRegular').value : 2;
+    const btmN = document.getElementById('limitBottomN') ? document.getElementById('limitBottomN').value : 5;
+    const offBtm = document.getElementById('limitOffBottom') ? document.getElementById('limitOffBottom').value : 3;
 
     const v6_1 = document.getElementById('limitVol6am_1') ? document.getElementById('limitVol6am_1').value : 15;
     const v6_1_r = document.getElementById('limitVol6am_1_reps') ? document.getElementById('limitVol6am_1_reps').value : 1;
@@ -568,7 +615,11 @@ window.saveLimites = function() {
         topGrand: parseInt(tG) || 0,
         topSunrise: parseInt(tS) || 0,
         topNizuc: parseInt(tNz) || 0,
-        umbralSalidas: parseInt(umbral) || 0
+        umbralSalidas: parseInt(umbral) || 0,
+        offTop: parseInt(offTop) || 0,
+        offRegular: parseInt(offReg) || 0,
+        bottomN: parseInt(btmN) || 0,
+        offBottom: parseInt(offBtm) || 0
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('L\u00edmites y asignaciones guardadas exitosamente.');
