@@ -270,11 +270,7 @@ window.showHorario = function(type, element) {
                                     <input type="number" id="limitEA" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
-                            <button onclick="saveLimites()" class="btn btn-primary" style="background: #3b82f6; padding: 0.4rem 1rem; font-size: 0.9rem; border-radius: 6px; width: 100%; margin-top: 1rem;">
-                                Guardar L\u00edmites
-                            </button>
                         </div>
-                    </div>
 
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
@@ -370,8 +366,15 @@ window.showHorario = function(type, element) {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+                        <button onclick="saveLimites()" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            &#x1F4BE; Aplicar Cambios al Algoritmo
+                        </button>
+                    </div>
 
-                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
+                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 2rem;">
                         <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F6A7; Excepciones (Casos Especiales)
                         </h4>
