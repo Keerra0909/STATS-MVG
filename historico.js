@@ -2281,8 +2281,10 @@ window.openDescuentosModal = function(id) {
     document.getElementById('descuentosModal').style.display = 'flex';
 };
 
-document.getElementById('btnSaveDescuentos')?.addEventListener('click', () => {
-    if (!currentDescuentosId) return;
+const btnSaveDesc = document.getElementById('btnSaveDescuentos');
+if (btnSaveDesc) {
+    btnSaveDesc.addEventListener('click', () => {
+        if (!currentDescuentosId) return;
     
     const descAdulto = document.getElementById('descAdulto').value.trim();
     const descMenor = document.getElementById('descMenor').value.trim();
@@ -2303,7 +2305,8 @@ document.getElementById('btnSaveDescuentos')?.addEventListener('click', () => {
         .finally(() => {
             if (loadingOverlay) loadingOverlay.style.display = 'none';
         });
-});
+    });
+}
 
 window.downloadEstanciaFormat = async function(id) {
     const req = estanciasData[id];
