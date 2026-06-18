@@ -410,7 +410,11 @@ window.showHorario = function(type, element) {
         if(btnGen) btnGen.style.display = 'none';
         if(btnPub) btnPub.style.display = 'none';
         if(btnDesc) btnDesc.style.display = 'block';
-        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>';
+        if (typeof window.loadPublishedHorario === 'function') {
+            window.loadPublishedHorario();
+        } else {
+            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>';
+        }
     }
 };
 

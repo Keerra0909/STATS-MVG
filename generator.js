@@ -1,0 +1,473 @@
+// ==========================================
+// GENERATOR.JS - Algoritmo Generador de Horarios
+// ==========================================
+
+let generatedSchedule = null; // Stores the draft schedule
+let currentGeneratorWeekStr = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btnGen = document.getElementById('btnGenerarHorario');
+    if (btnGen) {
+        btnGen.addEventListener('click', () => {
+            if (typeof window.generateHorarioSemanal === 'function') {
+                window.generateHorarioSemanal();
+            }
+        });
+    }
+});
+
+// Main function to load published horario for Vendedores
+window.loadPublishedHorario = function() {
+    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
+    if (!container) return;
+    
+    if (!weekInput) {
+        container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Selecciona una semana en la parte superior.</h3>';
+        return;
+    }
+
+    const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    db.ref('horarios_publicados/' + weekId).once('value').then(snap => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        if (snap.exists() && snap.val().published) {
+            const data = snap.val();
+            generatedSchedule = data.grid;
+            
+            // Extract dates from the grid to render
+            let sellersList = Object.keys(generatedSchedule);
+            if(sellersList.length === 0) return;
+            let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
+            
+            // Re-create sellers array with pseudo-tiers if needed, or just alphabetical
+            let sellers = sellersList.map(name => ({name: name, tier: ''}));
+            
+            renderHorarioGrid(weekDates, sellers, true); // true = readonly
+        } else {
+            container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
+        }
+    }).catch(err => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(err);
+        container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
+    });
+};
+
+// The main function to calculate everything
+window.generateHorarioSemanal = async function() {
+    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    if (!weekInput) return alert('Selecciona una semana en el panel superior.');
+    
+    currentGeneratorWeekStr = weekInput; // ej: "2026-W24"
+    const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
+    
+    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    
+    try {
+        // 1. Fetch Data
+        const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist] = await Promise.all([
+            db.ref('users').once('value'),
+            db.ref('horario_settings/limites').once('value'),
+            db.ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
+            db.ref('horario_settings/excepciones').once('value'),
+            db.ref('historico').once('value') // We need previous week's history. We'll simplify and get all, then filter
+        ]);
+
+        const usersData = snapUsers.val() || {};
+        const limites = snapLimites.val() || {};
+        const afectos = snapAfectos.val() || {};
+        const excepciones = snapExcep.val() || {};
+        const historico = snapHist.val() || {};
+
+        // Calculate Days of the Week
+        const year = parseInt(weekInput.substring(0, 4));
+        const week = parseInt(weekInput.substring(6));
+        const monday = getDateOfISOWeek(week, year);
+        
+        let weekDates = [];
+        for(let i=0; i<7; i++){
+            let d = new Date(monday);
+            d.setDate(d.getDate() + i);
+            weekDates.push(d.toISOString().split('T')[0]);
+        }
+
+        // Get active sellers
+        let sellers = [];
+        Object.keys(usersData).forEach(uid => {
+            const u = usersData[uid];
+            if (u.role === 'supervisor') return;
+            const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
+            if (name) sellers.push({ uid, name, totalVentas: 0, totalCierre: 0 });
+        });
+
+        // Determine Previous Week to calculate performance
+        const prevWeek = week === 1 ? 52 : week - 1;
+        const prevYear = week === 1 ? year - 1 : year;
+        const prevMonday = getDateOfISOWeek(prevWeek, prevYear);
+        let prevWeekDates = [];
+        for(let i=0; i<7; i++){
+            let d = new Date(prevMonday);
+            d.setDate(d.getDate() + i);
+            prevWeekDates.push(d.toISOString().split('T')[0]);
+        }
+
+        // Aggregate previous week's performance
+        const lobbies = ['NIZUC', 'SUNRISE', 'THE GRAND'];
+        lobbies.forEach(lobby => {
+            if(!historico[lobby]) return;
+            prevWeekDates.forEach(date => {
+                if(!historico[lobby][date]) return;
+                const rows = historico[lobby][date];
+                Object.values(rows).forEach(r => {
+                    if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                    let seller = sellers.find(s => s.name === r.name.toUpperCase());
+                    if (seller) {
+                        seller.totalVentas += (parseFloat(r.ventas) || 0) + (parseFloat(r.arpon) || 0);
+                        seller.totalCierre += (parseFloat(r.cierre) || 0);
+                    }
+                });
+            });
+        });
+
+        // Sort to determine Top and Bottom
+        sellers.sort((a,b) => {
+            if (b.totalVentas !== a.totalVentas) return b.totalVentas - a.totalVentas;
+            return b.totalCierre - a.totalCierre;
+        });
+
+        const limitTopN = parseInt(limites.topN) || 5;
+        const limitBottomN = parseInt(limites.btmN) || 5;
+        
+        sellers.forEach((s, index) => {
+            if (index < limitTopN) s.tier = 'TOP';
+            else if (index >= sellers.length - limitBottomN) s.tier = 'BOTTOM';
+            else s.tier = 'REGULAR';
+        });
+
+        // Initialize Schedule Grid
+        generatedSchedule = {};
+        let stats = {};
+        sellers.forEach(s => {
+            generatedSchedule[s.name] = {};
+            weekDates.forEach(d => {
+                generatedSchedule[s.name][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
+            });
+            stats[s.name] = {
+                daysOffNeeded: (s.tier === 'TOP' ? parseInt(limites.offTop||1) : (s.tier === 'REGULAR' ? parseInt(limites.offReg||2) : parseInt(limites.offBtm||3))),
+                daysOffAssigned: 0,
+                daysWorked: 0,
+                roles: { '6am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
+                lobbies: { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 }
+            };
+        });
+
+        // FASE 1: Anclar Excepciones
+        Object.values(excepciones).forEach(exc => {
+            // Check if exception date is in this week
+            if (weekDates.includes(exc.date)) {
+                let sName = exc.vendor.toUpperCase();
+                if (generatedSchedule[sName]) {
+                    if (exc.type === 'Descanso') {
+                        generatedSchedule[sName][exc.date] = { lobby: null, role: 'Descanso', isOff: true, isException: true };
+                        stats[sName].daysOffAssigned++;
+                    } else if (exc.type === 'Hotel') {
+                        generatedSchedule[sName][exc.date] = { lobby: exc.value, role: 'Normal', isOff: false, isException: true };
+                        stats[sName].lobbies[exc.value]++;
+                    } else if (exc.type === 'Turno') {
+                        generatedSchedule[sName][exc.date] = { lobby: null, role: exc.value, isOff: false, isException: true }; // Lobby will be filled later
+                        if(stats[sName].roles[exc.value] !== undefined) stats[sName].roles[exc.value]++;
+                    }
+                }
+            }
+        });
+
+        // FASE 2: Balanceo de Descansos (Day Offs)
+        let dailyVolume = {};
+        weekDates.forEach(d => {
+            dailyVolume[d] = 0;
+            if(afectos[d]) {
+                dailyVolume[d] += (parseInt(afectos[d].nizuc) || 0) + (parseInt(afectos[d].sunrise) || 0) + (parseInt(afectos[d].grand) || 0);
+            }
+        });
+        
+        let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
+
+        sellers.forEach(s => {
+            let st = stats[s.name];
+            let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
+            if (remainingOffs > 0) {
+                // Determine days. We want consecutive if remainingOffs > 1.
+                // Find a window of `remainingOffs` consecutive days with the lowest combined volume.
+                let bestWindow = [];
+                let bestVol = Infinity;
+                if (remainingOffs === 1) {
+                    for(let j = 0; j < daysSortedByVolume.length; j++) {
+                        let c = daysSortedByVolume[j];
+                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                            bestWindow = [c];
+                            break;
+                        }
+                    }
+                } else {
+                    // Window search
+                    for (let i = 0; i <= weekDates.length - remainingOffs; i++) {
+                        let windowDays = weekDates.slice(i, i + remainingOffs);
+                        let canUse = windowDays.every(d => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
+                        if (canUse) {
+                            let volSum = windowDays.reduce((sum, d) => sum + dailyVolume[d], 0);
+                            if (volSum < bestVol) {
+                                bestVol = volSum;
+                                bestWindow = windowDays;
+                            }
+                        }
+                    }
+                    // Fallback to greedy if no consecutive window is possible
+                    if (bestWindow.length === 0) {
+                        for(let j = 0; j < daysSortedByVolume.length && bestWindow.length < remainingOffs; j++) {
+                            let c = daysSortedByVolume[j];
+                            if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                                bestWindow.push(c);
+                            }
+                        }
+                    }
+                }
+
+                bestWindow.forEach(d => {
+                    generatedSchedule[s.name][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                    st.daysOffAssigned++;
+                });
+            }
+        });
+
+        // Count working days
+        sellers.forEach(s => {
+            weekDates.forEach(d => {
+                if(!generatedSchedule[s.name][d].isOff) stats[s.name].daysWorked++;
+            });
+        });
+
+        // FASE 3: Asignar Lobbies a Top Performers
+        const topSellers = sellers.filter(s => s.tier === 'TOP');
+        topSellers.forEach(s => {
+            let targetGrand = parseInt(limites.topGrand) || 3;
+            let targetSunrise = parseInt(limites.topSunrise) || 2;
+            let targetNizuc = parseInt(limites.topNizuc) || 1;
+            
+            targetGrand -= stats[s.name].lobbies['THE GRAND'];
+            targetSunrise -= stats[s.name].lobbies['SUNRISE'];
+            targetNizuc -= stats[s.name].lobbies['NIZUC'];
+
+            weekDates.forEach(d => {
+                if (!generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby) {
+                    if (targetGrand > 0) { generatedSchedule[s.name][d].lobby = 'THE GRAND'; targetGrand--; stats[s.name].lobbies['THE GRAND']++; }
+                    else if (targetSunrise > 0) { generatedSchedule[s.name][d].lobby = 'SUNRISE'; targetSunrise--; stats[s.name].lobbies['SUNRISE']++; }
+                    else if (targetNizuc > 0) { generatedSchedule[s.name][d].lobby = 'NIZUC'; targetNizuc--; stats[s.name].lobbies['NIZUC']++; }
+                    else { generatedSchedule[s.name][d].lobby = 'NIZUC'; } 
+                }
+            });
+        });
+
+        // FASE 4: Distribuir Resto de Vendedores por Volumen y Jerarquía
+        const umbral = parseInt(limites.umbral) || 40;
+        const restSellers = sellers.filter(s => s.tier !== 'TOP');
+
+        weekDates.forEach(d => {
+            let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            let vols = {
+                'NIZUC': parseInt(dVol.nizuc) || 0,
+                'SUNRISE': parseInt(dVol.sunrise) || 0,
+                'THE GRAND': parseInt(dVol.grand) || 0
+            };
+            let totalDVol = vols['NIZUC'] + vols['SUNRISE'] + vols['THE GRAND'];
+            if(totalDVol === 0) totalDVol = 1; 
+
+            let availableWorkers = restSellers.filter(s => !generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby);
+            let targetStaff = {
+                'NIZUC': Math.round(availableWorkers.length * (vols['NIZUC'] / totalDVol)),
+                'SUNRISE': Math.round(availableWorkers.length * (vols['SUNRISE'] / totalDVol)),
+                'THE GRAND': Math.round(availableWorkers.length * (vols['THE GRAND'] / totalDVol))
+            };
+
+            let lobbyPriority = ['THE GRAND', 'SUNRISE', 'NIZUC'];
+            if ((vols['SUNRISE'] - vols['THE GRAND']) >= umbral) {
+                lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
+            }
+
+            availableWorkers.forEach(s => {
+                let assignedLobby = lobbyPriority[2]; 
+                for(let i=0; i<lobbyPriority.length; i++){
+                    let l = lobbyPriority[i];
+                    if (targetStaff[l] > 0) {
+                        assignedLobby = l;
+                        targetStaff[l]--;
+                        break;
+                    }
+                }
+                generatedSchedule[s.name][d].lobby = assignedLobby;
+                stats[s.name].lobbies[assignedLobby]++;
+            });
+        });
+
+        // FASE 5: Turnos Especiales
+        let r6 = [{v: parseInt(limites.vol6am_3)||50, r: parseInt(limites.vol6am_3_reps)||3}, {v: parseInt(limites.vol6am_2)||30, r: parseInt(limites.vol6am_2_reps)||2}, {v: parseInt(limites.vol6am_1)||15, r: parseInt(limites.vol6am_1_reps)||1}];
+        let r7 = [{v: parseInt(limites.vol7am_3)||50, r: parseInt(limites.vol7am_3_reps)||3}, {v: parseInt(limites.vol7am_2)||30, r: parseInt(limites.vol7am_2_reps)||2}, {v: parseInt(limites.vol7am_1)||15, r: parseInt(limites.vol7am_1_reps)||1}];
+        let rC = [{v: parseInt(limites.volCierre_2)||120, r: parseInt(limites.volCierre_2_reps)||2}, {v: parseInt(limites.volCierre_1)||50, r: parseInt(limites.volCierre_1_reps)||1}];
+
+        weekDates.forEach(d => {
+            let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            
+            lobbies.forEach(lobby => {
+                let volLobby = parseInt(dVol[lobby.toLowerCase().replace(' ', '')]) || 0; 
+                if (lobby === 'THE GRAND') volLobby = parseInt(dVol.grand) || 0;
+                
+                let needed6am = 0; for(let r of r6) { if(volLobby >= r.v) { needed6am = r.r; break; } }
+                let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
+                let neededCierre = 0; for(let r of rC) { if(volLobby >= r.v) { neededCierre = r.r; break; } }
+                let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
+
+                let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff && generatedSchedule[s.name][d].role === 'Normal');
+
+                function assignRole(roleName, neededCount, maxLimitParam) {
+                    let maxL = parseInt(limites[maxLimitParam]) || 2;
+                    peopleToday.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
+                    for(let i=0; i<neededCount; i++){
+                        if(peopleToday.length > 0) {
+                            let candidate = peopleToday.shift();
+                            if(stats[candidate.name].roles[roleName] < maxL) {
+                                generatedSchedule[candidate.name][d].role = roleName;
+                                stats[candidate.name].roles[roleName]++;
+                            }
+                        }
+                    }
+                }
+
+                assignRole('E', neededEncargado, 'maxE');
+                assignRole('Cierre', neededCierre, 'maxCierre');
+                assignRole('6am', needed6am, 'max6am');
+                assignRole('7am', needed7am, 'max7am'); 
+            });
+        });
+
+        // Resolve missing lobbies for Exception Turns (e.g. someone got an exception for "Cierre" but didn't have a hotel yet)
+        sellers.forEach(s => {
+            weekDates.forEach(d => {
+                if (generatedSchedule[s.name][d].lobby === null && !generatedSchedule[s.name][d].isOff) {
+                    generatedSchedule[s.name][d].lobby = 'THE GRAND'; // Default fallback
+                }
+            });
+        });
+
+        // FASE 6: Renderizar UI
+        renderHorarioGrid(weekDates, sellers, false);
+
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+
+    } catch (e) {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        console.error(e);
+        alert('Error al generar el horario: ' + e.message);
+    }
+};
+
+function renderHorarioGrid(weekDates, sellers, isReadonly) {
+    const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
+    if(!container) return;
+
+    let html = `<div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid #374151;">
+        <table style="width: 100%; border-collapse: collapse; color: white; font-size: 0.85rem; text-align: center; min-width: 900px; background: #0f172a;">
+        <thead>
+            <tr>
+                <th style="padding: 1rem; background: #1e293b; border: 1px solid #374151; position: sticky; left: 0; z-index: 10;">Vendedor</th>`;
+    
+    const daysName = ['Dom', 'Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b'];
+    weekDates.forEach(d => {
+        let dt = new Date(d + 'T12:00:00'); // Use 12:00 PM to avoid timezone shifts
+        html += `<th style="padding: 1rem; background: #1e293b; border: 1px solid #374151;">${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    sellers.forEach(s => {
+        html += `<tr>
+            <td style="padding: 0.8rem; border: 1px solid #374151; background: #1e293b; text-align: left; position: sticky; left: 0; z-index: 1;">
+                <div style="font-weight: bold; color: #f8fafc;">${s.name}</div>
+                ${s.tier ? `<div style="color: #64748b; font-size: 0.7rem; margin-top: 4px;">Tier: ${s.tier}</div>` : ''}
+            </td>`;
+        
+        weekDates.forEach(d => {
+            let cell = generatedSchedule[s.name][d];
+            let bgColor = '#0f172a';
+            let txt = '';
+            if (cell.isOff) {
+                bgColor = 'rgba(239, 68, 68, 0.05)';
+                txt = '<span style="color: #ef4444; font-weight:bold;">Descanso</span>';
+            } else {
+                if(cell.lobby === 'NIZUC') bgColor = 'rgba(139, 92, 246, 0.15)'; 
+                if(cell.lobby === 'SUNRISE') bgColor = 'rgba(16, 185, 129, 0.15)'; 
+                if(cell.lobby === 'THE GRAND') bgColor = 'rgba(236, 72, 153, 0.15)'; 
+                
+                let lobbyShort = cell.lobby === 'THE GRAND' ? 'GRND' : (cell.lobby === 'SUNRISE' ? 'SUNR' : 'NZUC');
+                let roleColor = cell.role !== 'Normal' ? '#f59e0b' : '#9ca3af';
+                txt = `<div style="font-weight: bold; color: #f1f5f9;">${lobbyShort}</div><div style="color: ${roleColor}; font-size: 0.75rem; margin-top: 2px;">${cell.role}</div>`;
+            }
+            
+            let borderStyle = cell.isException ? 'border: 2px solid #3b82f6;' : 'border: 1px solid #374151;';
+            let clickAction = isReadonly ? '' : `onclick="editCell('${s.name}', '${d}')"`;
+            let hoverAction = isReadonly ? '' : `onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1" cursor: pointer;`;
+            
+            html += `<td style="padding: 0.5rem; ${borderStyle} background: ${bgColor}; transition: 0.2s; ${hoverAction}" ${clickAction}>
+                ${txt}
+            </td>`;
+        });
+        
+        html += `</tr>`;
+    });
+    
+    html += `</tbody></table></div>`;
+    
+    // Add Save Button only if not readonly
+    if (!isReadonly) {
+        html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                &#x1F4BE; Guardar y Publicar Horario
+            </button>
+        </div>`;
+    }
+
+    container.innerHTML = html;
+}
+
+window.editCell = function(sellerName, date) {
+    alert(`Editar celda de ${sellerName} el día ${date}. Próximamente se abrirá un modal aquí para cambiar el rol/lobby.`);
+};
+
+window.saveAndPublishHorario = function() {
+    if (!generatedSchedule || !currentGeneratorWeekStr) return;
+    if (confirm('¿Deseas guardar y publicar este horario? Será visible para los vendedores.')) {
+        const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
+        if (loadingOverlay) loadingOverlay.style.display = 'flex';
+        db.ref('horarios_publicados/' + weekId).set({
+            published: true,
+            updatedAt: new Date().getTime(),
+            grid: generatedSchedule
+        }).then(() => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            alert('¡Horario guardado y publicado exitosamente!');
+        }).catch(err => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            console.error(err);
+            alert('Error al publicar: ' + err.message);
+        });
+    }
+};
+
+// Helper from historico.js
+function getDateOfISOWeek(w, y) {
+    var simple = new Date(y, 0, 1 + (w - 1) * 7);
+    var dow = simple.getDay();
+    var ISOweekStart = simple;
+    if (dow <= 4) ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+    else ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+    return ISOweekStart;
+}
