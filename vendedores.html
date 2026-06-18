@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -85,6 +85,10 @@
                     </div>
                     <div id="horarioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
                         <div class="crm-nav-sublink" id="navHorarioVista" onclick="showHorario('Semanal', this)">&#x1F4C5; Horario Semanal</div>
+                    </div>
+                    
+                    <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
+                        <span>&#x1F3C6;</span> Mis Premios
                     </div>
                 </div>
             </div>
@@ -260,6 +264,53 @@
                         <h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>
                     </div>
                 </div>
+                <!-- ========================================== -->
+                <!-- VIEW 6: MIS PREMIOS (Day Passes)           -->
+                <!-- ========================================== -->
+                <div id="viewPremios" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Mis Premios</h2>
+                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el p&oacute;dio.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="vacation-stats" style="margin-bottom: 2rem;">
+                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)); border-color: rgba(16, 185, 129, 0.2);">
+                            <h4 style="color: #10b981;">Disponibles</h4>
+                            <p class="stat-value" id="walletStatDisponibles" style="color: #10b981;">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Usados</h4>
+                            <p class="stat-value" id="walletStatUsados" style="color: #64748b;">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Expirados</h4>
+                            <p class="stat-value" id="walletStatExpirados" style="color: #ef4444;">0</p>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                        <h3 style="color: white; margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            &#x1F4CB; Historial de Premios
+                        </h3>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; color: white;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #374151;">
+                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Semana Ganada</th>
+                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Vencimiento</th>
+                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: center;">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="myWalletTableBody">
+                                    <tr><td colspan="3" style="text-align: center; padding: 2rem; color: #64748b;">Cargando tus premios...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
 
             </div>
         </main>
@@ -367,6 +418,6 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=243"></script>
+<script src="historico.js?v=244"></script>
 </body>
 </html>

@@ -39,8 +39,8 @@ function showView(viewId) {
     if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
     if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.add('hidden');
     if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.add('hidden');
+    if (document.getElementById('viewPremios')) document.getElementById('viewPremios').classList.add('hidden');
     if (document.getElementById('commonFilters')) document.getElementById('commonFilters').classList.add('hidden');
-    
     // Deactivate all main nav links
     if (document.getElementById('navPodio')) document.getElementById('navPodio').classList.remove('active');
     if (document.getElementById('navResultados')) document.getElementById('navResultados').classList.remove('active');
@@ -72,6 +72,9 @@ function showView(viewId) {
     } else if (viewId === 'usuarios') {
         if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.remove('hidden');
         if (document.getElementById('navUsuariosMain')) document.getElementById('navUsuariosMain').classList.add('active');
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'premios') {
+        if (document.getElementById('viewPremios')) document.getElementById('viewPremios').classList.remove('hidden');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     }
 }
@@ -730,6 +733,18 @@ window.deleteExcepcion = function(key) {
 
 // Gesti\u00f3n de Usuarios
 let currentUsersManagementData = {};
+
+window.showPremios = function(element) {
+    showView('premios');
+    document.querySelectorAll('.crm-nav-link, .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    if(element) element.classList.add('active');
+    
+    if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+        loadMyPremios();
+    } else {
+        loadPremiosManagement();
+    }
+};
 
 window.showUsuarios = function(element) {
     showView('usuarios');
@@ -1926,6 +1941,31 @@ window.updateEstanciaStatus = function(id, newStatus) {
         db.ref('estancias/' + id).update({ status: newStatus }).then(function() {
             estanciasData[id].status = newStatus;
 
+            if (newStatus === 'APROBADA') {
+                var est = estanciasData[id];
+                var uidToBurn = est.employeeId;
+                if (uidToBurn && uidToBurn !== 'SUPERVISOR') {
+                    db.ref('users/' + uidToBurn + '/wallet/day_passes').once('value').then(snap => {
+                        if (snap.exists()) {
+                            let passes = snap.val();
+                            let oldestId = null;
+                            let oldestDate = Infinity;
+                            Object.keys(passes).forEach(pid => {
+                                if (passes[pid].status === 'disponible') {
+                                    if (passes[pid].expires_at < oldestDate) {
+                                        oldestDate = passes[pid].expires_at;
+                                        oldestId = pid;
+                                    }
+                                }
+                            });
+                            if (oldestId) {
+                                db.ref('users/' + uidToBurn + '/wallet/day_passes/' + oldestId).update({ status: 'usado' });
+                            }
+                        }
+                    });
+                }
+            }
+
             if (newStatus === 'APROBADA' && !estanciasData[id].autoRequestGenerated) {
                 var est = estanciasData[id];
                 var isDayPass = est.type === 'Day Pass';
@@ -2091,34 +2131,56 @@ const btnSaveEstancia = document.getElementById('btnSaveEstancia');
 
 if (btnSolicitarEstancia) {
     btnSolicitarEstancia.addEventListener('click', () => {
-        editingEstanciaId = null;
-        
-        let localName = 'Vendedor';
-        if (typeof currentUser !== 'undefined' && currentUser) {
-            localName = currentUser; // Used in vendedores
-        } else {
-            try {
-                let uData = JSON.parse(localStorage.getItem('powerline_current_user'));
-                if(uData && uData.firstName) localName = uData.firstName;
-            } catch(e) {}
-        }
-        
-        document.getElementById('estType').value = currentEstanciaTab;
-        const isDayPass = currentEstanciaTab === 'Day Pass';
-        const startLabel = document.getElementById('estDateStartLabel');
-        if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
-        const endCont = document.getElementById('estDateEndContainer');
-        if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
+        const doOpen = () => {
+            editingEstanciaId = null;
+            
+            let localName = 'Vendedor';
+            if (typeof currentUser !== 'undefined' && currentUser) {
+                localName = currentUser;
+            } else {
+                try {
+                    let uData = JSON.parse(localStorage.getItem('powerline_current_user'));
+                    if(uData && uData.firstName) localName = uData.firstName;
+                } catch(e) {}
+            }
+            
+            document.getElementById('estType').value = currentEstanciaTab;
+            const isDayPass = currentEstanciaTab === 'Day Pass';
+            const startLabel = document.getElementById('estDateStartLabel');
+            if(startLabel) startLabel.textContent = isDayPass ? 'Fecha:' : 'Llegada:';
+            const endCont = document.getElementById('estDateEndContainer');
+            if(endCont) endCont.style.display = isDayPass ? 'none' : 'block';
 
-        document.getElementById('estName').value = localName;
-        document.getElementById('estHotel').value = 'NIZUC';
-        document.getElementById('estDateStart').value = '';
-        document.getElementById('estDateEnd').value = '';
-        document.getElementById('estWonWeek').value = '';
-        document.getElementById('estPax').value = '0';
-        document.getElementById('estOccupancy').value = '';
-        
-        document.getElementById('estanciaModal').style.display = 'flex';
+            document.getElementById('estName').value = localName;
+            document.getElementById('estHotel').value = 'NIZUC';
+            document.getElementById('estDateStart').value = '';
+            document.getElementById('estDateEnd').value = '';
+            document.getElementById('estWonWeek').value = '';
+            document.getElementById('estPax').value = '0';
+            document.getElementById('estOccupancy').value = '';
+            
+            document.getElementById('estanciaModal').style.display = 'flex';
+        };
+
+        if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && typeof currentUserUid !== 'undefined') {
+            db.ref('users/' + currentUserUid + '/wallet/day_passes').once('value').then(snap => {
+                let disp = 0;
+                if(snap.exists()){
+                    const passes = snap.val();
+                    const now = Date.now();
+                    Object.values(passes).forEach(p => {
+                        if(p.status === 'disponible' && now < p.expires_at) disp++;
+                    });
+                }
+                if (disp < 1) {
+                    alert('No tienes Day Passes vigentes para solicitar una Estancia. \\n\\n¡Sigue dando lo mejor para ganar en el Top 3 semanal!');
+                    return;
+                }
+                doOpen();
+            });
+        } else {
+            doOpen();
+        }
     });
 }
 
@@ -2309,4 +2371,310 @@ window.downloadEstanciaFormat = async function(id) {
         alert('Error al generar el archivo: ' + err.message);
         if(loadingOverlay) loadingOverlay.style.display = 'none';
     }
+};
+
+// ==========================================
+// PREMIOS (DAY PASSES WALLET) LOGIC
+// ==========================================
+let currentPremiosUsers = {};
+
+window.loadPremiosManagement = function() {
+    db.ref('users').on('value', snap => {
+        const tbody = document.getElementById('walletTableBody');
+        if (!tbody) return;
+        
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No hay billeteras.</td></tr>';
+            return;
+        }
+
+        currentPremiosUsers = snap.val();
+        let html = '';
+        const sortedKeys = Object.keys(currentPremiosUsers).sort((a, b) => {
+            const nameA = (currentPremiosUsers[a].fullName || currentPremiosUsers[a].firstName || '').toUpperCase();
+            const nameB = (currentPremiosUsers[b].fullName || currentPremiosUsers[b].firstName || '').toUpperCase();
+            return nameA.localeCompare(nameB);
+        });
+
+        sortedKeys.forEach(uid => {
+            const user = currentPremiosUsers[uid];
+            if(user.role === 'supervisor') return;
+            
+            const wallet = user.wallet || {};
+            const passes = wallet.day_passes || {};
+            
+            let disponibles = 0;
+            let usados = 0;
+            let expirados = 0;
+            const now = new Date().getTime();
+
+            let needsUpdate = false;
+            Object.keys(passes).forEach(pid => {
+                const p = passes[pid];
+                if (p.status === 'disponible' && now > p.expires_at) {
+                    p.status = 'expirado';
+                    needsUpdate = true;
+                }
+                
+                if (p.status === 'disponible') disponibles++;
+                else if (p.status === 'usado') usados++;
+                else if (p.status === 'expirado') expirados++;
+            });
+
+            if (needsUpdate) {
+                db.ref('users/' + uid + '/wallet/day_passes').set(passes);
+            }
+
+            const name = user.fullName || user.firstName || 'Sin Nombre';
+            html += `
+                <tr style="border-bottom: 1px solid #374151;">
+                    <td style="padding: 1rem; color: white;">${name}</td>
+                    <td style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center;">${disponibles}</td>
+                    <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
+                    <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+    });
+};
+
+window.openManualPassModal = function() {
+    const sel = document.getElementById('manualPassVendor');
+    sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+    
+    Object.keys(currentPremiosUsers).forEach(uid => {
+        const u = currentPremiosUsers[uid];
+        if (u.role === 'supervisor') return;
+        const name = u.fullName || u.firstName || 'Sin Nombre';
+        sel.innerHTML += `<option value="${uid}">${name}</option>`;
+    });
+    
+    document.getElementById('manualPassReason').value = '';
+    document.getElementById('manualPassModal').style.display = 'flex';
+};
+
+window.closeManualPassModal = function() {
+    document.getElementById('manualPassModal').style.display = 'none';
+};
+
+window.saveManualPass = function() {
+    const uid = document.getElementById('manualPassVendor').value;
+    const reason = document.getElementById('manualPassReason').value.trim();
+    
+    if (!uid) return alert('Selecciona un vendedor.');
+    if (!reason) return alert('Ingresa un motivo.');
+    
+    const now = new Date();
+    const expires = new Date();
+    expires.setMonth(expires.getMonth() + 6);
+    
+    const dp = {
+        id: 'manual_' + now.getTime(),
+        earned_dates: reason,
+        expires_at: expires.getTime(),
+        status: 'disponible'
+    };
+    
+    db.ref('users/' + uid + '/wallet/day_passes').push(dp).then(() => {
+        alert('Premio otorgado manualmente.');
+        closeManualPassModal();
+    });
+};
+
+window.syncDayPasses = function() {
+    const weekInput = document.getElementById('premiosWeekInput').value;
+    if (!weekInput) return alert('Selecciona una semana.');
+    
+    const year = parseInt(weekInput.substring(0, 4));
+    const weekStr = weekInput.substring(6);
+    const week = parseInt(weekStr);
+    
+    function getDateOfISOWeek(w, y) {
+        var simple = new Date(y, 0, 1 + (w - 1) * 7);
+        var dow = simple.getDay();
+        var ISOweekStart = simple;
+        if (dow <= 4)
+            ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+        else
+            ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+        return ISOweekStart;
+    }
+    
+    const monday = getDateOfISOWeek(week, year);
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    
+    const dateRangeStr = `${monday.toLocaleDateString('es-ES', {day: '2-digit', month:'short'})} al ${sunday.toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'})}`;
+    const weekId = `sem_${week}_${year}`;
+    
+    const lobbies = ['NIZUC', 'SUNRISE', 'THE GRAND'];
+    let allDates = [];
+    for(let i=0; i<7; i++){
+        let d = new Date(monday);
+        d.setDate(d.getDate() + i);
+        allDates.push(d.toISOString().split('T')[0]);
+    }
+    
+    let userTotals = {};
+    
+    db.ref('historico').once('value').then(snap => {
+        if (!snap.exists()) {
+            alert('No hay datos historicos para calcular.'); return;
+        }
+        const hData = snap.val();
+        
+        lobbies.forEach(lobby => {
+            if(!hData[lobby]) return;
+            allDates.forEach(date => {
+                if(!hData[lobby][date]) return;
+                const rows = hData[lobby][date];
+                if(Array.isArray(rows)){
+                    rows.forEach(r => {
+                        if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                        if(!userTotals[r.name]) userTotals[r.name] = { name: r.name, ventas: 0, arpon: 0, cierre: 0, uid: null };
+                        userTotals[r.name].ventas += (parseFloat(r.ventas) || 0);
+                        userTotals[r.name].arpon += (parseFloat(r.arpon) || 0);
+                        userTotals[r.name].cierre += (parseFloat(r.cierre) || 0);
+                    });
+                } else {
+                    Object.keys(rows).forEach(idx => {
+                        const r = rows[idx];
+                        if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                        if(!userTotals[r.name]) userTotals[r.name] = { name: r.name, ventas: 0, arpon: 0, cierre: 0, uid: null };
+                        userTotals[r.name].ventas += (parseFloat(r.ventas) || 0);
+                        userTotals[r.name].arpon += (parseFloat(r.arpon) || 0);
+                        userTotals[r.name].cierre += (parseFloat(r.cierre) || 0);
+                    });
+                }
+            });
+        });
+        
+        let resultsArray = Object.values(userTotals);
+        let sortedArray = [...resultsArray].sort((a, b) => {
+            if (b.ventas !== a.ventas) return b.ventas - a.ventas;
+            return b.cierre - a.cierre; 
+        });
+        
+        let topVentasNames = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3).map(u => u.name.toUpperCase());
+        
+        if (topVentasNames.length === 0) {
+            return alert('No hubo ventas registradas en esa semana. No hay Top 3.');
+        }
+
+        Object.keys(currentPremiosUsers).forEach(uid => {
+            const u = currentPremiosUsers[uid];
+            const name = (u.fullName || u.firstName || '').toUpperCase();
+            if (topVentasNames.includes(name)) {
+                let passes = (u.wallet && u.wallet.day_passes) ? u.wallet.day_passes : {};
+                let hasThisWeek = false;
+                Object.keys(passes).forEach(pid => {
+                    if (passes[pid].id === weekId) hasThisWeek = true;
+                });
+                
+                if (!hasThisWeek) {
+                    const expires = new Date();
+                    expires.setMonth(expires.getMonth() + 6);
+                    db.ref('users/' + uid + '/wallet/day_passes').push({
+                        id: weekId,
+                        earned_dates: `Top 3 - ${dateRangeStr}`,
+                        expires_at: expires.getTime(),
+                        status: 'disponible'
+                    });
+                }
+            } else {
+                if (u.wallet && u.wallet.day_passes) {
+                    Object.keys(u.wallet.day_passes).forEach(pid => {
+                        const p = u.wallet.day_passes[pid];
+                        if (p.id === weekId) {
+                            if (p.status === 'disponible') {
+                                db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove();
+                            } else {
+                                console.warn(`Usuario ${name} ya uso el Day Pass revocado de ${weekId}`);
+                            }
+                        }
+                    });
+                }
+            }
+        });
+        
+        alert(`Sincronizacion completada.\\n\\nTop 3 detectado:\\n1. ${topVentasNames[0] || '-'}\\n2. ${topVentasNames[1] || '-'}\\n3. ${topVentasNames[2] || '-'}`);
+    });
+};
+
+window.loadMyPremios = function() {
+    if (!currentUserUid) return;
+    db.ref('users/' + currentUserUid).on('value', snap => {
+        const tbody = document.getElementById('myWalletTableBody');
+        if (!tbody) return;
+        
+        const statDisp = document.getElementById('walletStatDisponibles');
+        const statUsa = document.getElementById('walletStatUsados');
+        const statExp = document.getElementById('walletStatExpirados');
+
+        if (!snap.exists()) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 2rem; color: #64748b;">No hay premios registrados.</td></tr>';
+            return;
+        }
+
+        const user = snap.val();
+        const wallet = user.wallet || {};
+        const passes = wallet.day_passes || {};
+        
+        let disponibles = 0;
+        let usados = 0;
+        let expirados = 0;
+        const now = new Date().getTime();
+
+        let needsUpdate = false;
+        let html = '';
+        
+        const passesArray = Object.keys(passes).map(k => { return { pid: k, ...passes[k] }});
+        passesArray.sort((a,b) => b.expires_at - a.expires_at);
+
+        if (passesArray.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 2rem; color: #64748b;">No tienes premios ganados a\u00fan.</td></tr>';
+            if(statDisp) statDisp.innerText = '0';
+            if(statUsa) statUsa.innerText = '0';
+            if(statExp) statExp.innerText = '0';
+            return;
+        }
+
+        passesArray.forEach(p => {
+            if (p.status === 'disponible' && now > p.expires_at) {
+                p.status = 'expirado';
+                needsUpdate = true;
+            }
+            
+            if (p.status === 'disponible') disponibles++;
+            else if (p.status === 'usado') usados++;
+            else if (p.status === 'expirado') expirados++;
+            
+            const expiresDate = new Date(p.expires_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+            let statusBadge = '';
+            if (p.status === 'disponible') statusBadge = '<span style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">DISPONIBLE</span>';
+            else if (p.status === 'usado') statusBadge = '<span style="background: rgba(100, 116, 139, 0.2); color: #64748b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">USADO</span>';
+            else statusBadge = '<span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">EXPIRADO</span>';
+            
+            html += `
+                <tr style="border-bottom: 1px solid #374151;">
+                    <td style="padding: 1rem; color: white;">${p.earned_dates}</td>
+                    <td style="padding: 1rem; color: #9ca3af;">${expiresDate}</td>
+                    <td style="padding: 1rem; text-align: center;">${statusBadge}</td>
+                </tr>
+            `;
+        });
+
+        if (needsUpdate) {
+            let updateObj = {};
+            passesArray.forEach(p => { updateObj[p.pid] = { id: p.id, earned_dates: p.earned_dates, expires_at: p.expires_at, status: p.status }; });
+            db.ref('users/' + currentUserUid + '/wallet/day_passes').set(updateObj);
+        }
+
+        tbody.innerHTML = html;
+        if(statDisp) statDisp.innerText = disponibles;
+        if(statUsa) statUsa.innerText = usados;
+        if(statExp) statExp.innerText = expirados;
+    });
 };
