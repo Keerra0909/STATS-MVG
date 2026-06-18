@@ -2194,7 +2194,7 @@ if (btnSolicitarEstancia) {
             document.getElementById('estHotel').value = 'NIZUC';
             document.getElementById('estDateStart').value = '';
             document.getElementById('estDateEnd').value = '';
-            document.getElementById('estWonWeek').value = '';
+            document.getElementById('estWonWeek').innerHTML = '<option value="">Cargando premios...</option>';
             document.getElementById('estPax').value = '0';
             document.getElementById('estOccupancy').value = '';
             
@@ -2204,13 +2204,25 @@ if (btnSolicitarEstancia) {
         if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && typeof currentUserUid !== 'undefined') {
             db.ref('users/' + currentUserUid + '/wallet/day_passes').once('value').then(snap => {
                 let disp = 0;
+                let optionsHtml = '<option value="">Selecciona un premio disponible...</option>';
                 if(snap.exists()){
                     const passes = snap.val();
                     const now = Date.now();
                     Object.values(passes).forEach(p => {
-                        if(p.status === 'disponible' && now < p.expires_at) disp++;
+                        if(p.status === 'disponible' && now < p.expires_at) {
+                            disp++;
+                            let earnedDateStr = p.earned_dates || 'Sin fecha';
+                            // Format the text to show the dates
+                            optionsHtml += `<option value="${p.id}">Premio ganado: ${earnedDateStr}</option>`;
+                        }
                     });
                 }
+                
+                const selectEl = document.getElementById('estWonWeek');
+                if (selectEl) {
+                    selectEl.innerHTML = optionsHtml;
+                }
+
                 if (disp < 1) {
                     alert('No tienes Day Passes vigentes para solicitar una Estancia. \\n\\n¡Sigue dando lo mejor para ganar en el Top 3 semanal!');
                     return;
