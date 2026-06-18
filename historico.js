@@ -1929,6 +1929,12 @@ window.deleteEstancia = function(id) {
     if(confirm('�Seguro que deseas eliminar esta solicitud de estancia?')) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).remove().then(() => {
+            var est = estanciasData[id];
+            if (est && est.type === 'Day Pass' && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.wonWeek && est.wonWeek.startsWith('-')) {
+                 if (est.status === 'PENDIENTE') {
+                      db.ref('users/' + est.employeeId + '/wallet/day_passes/' + est.wonWeek).update({ status: 'disponible' });
+                 }
+            }
             delete estanciasData[id];
             renderEstancias();
             if(loadingOverlay) loadingOverlay.style.display = 'none';
@@ -1944,30 +1950,45 @@ window.updateEstanciaStatus = function(id, newStatus) {
     if(confirm('\u00bfCambiar estado a ' + newStatus + '?')) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).update({ status: newStatus }).then(function() {
+            var est = estanciasData[id];
             estanciasData[id].status = newStatus;
 
-            if (newStatus === 'APROBADA') {
-                var est = estanciasData[id];
+            // If rejected, refund the pass
+            if (newStatus === 'RECHAZADA' || newStatus === 'CANCELADA') {
+                var uidToRefund = est.employeeId;
+                var passIdToRefund = est.wonWeek;
+                if (uidToRefund && uidToRefund !== 'SUPERVISOR' && est.type === 'Day Pass' && passIdToRefund && passIdToRefund.startsWith('-')) {
+                    db.ref('users/' + uidToRefund + '/wallet/day_passes/' + passIdToRefund).update({ status: 'disponible' });
+                }
+            }
+
+            if (newStatus === 'APROBADA' && est.type === 'Day Pass') {
                 var uidToBurn = est.employeeId;
+                var passIdToBurn = est.wonWeek;
                 if (uidToBurn && uidToBurn !== 'SUPERVISOR') {
-                    db.ref('users/' + uidToBurn + '/wallet/day_passes').once('value').then(snap => {
-                        if (snap.exists()) {
-                            let passes = snap.val();
-                            let oldestId = null;
-                            let oldestDate = Infinity;
-                            Object.keys(passes).forEach(pid => {
-                                if (passes[pid].status === 'disponible') {
-                                    if (passes[pid].expires_at < oldestDate) {
-                                        oldestDate = passes[pid].expires_at;
-                                        oldestId = pid;
+                    if (!passIdToBurn || !passIdToBurn.startsWith('-')) {
+                        db.ref('users/' + uidToBurn + '/wallet/day_passes').once('value').then(snap => {
+                            if (snap.exists()) {
+                                let passes = snap.val();
+                                let oldestId = null;
+                                let oldestDate = Infinity;
+                                Object.keys(passes).forEach(pid => {
+                                    if (passes[pid].status === 'disponible') {
+                                        if (passes[pid].expires_at < oldestDate) {
+                                            oldestDate = passes[pid].expires_at;
+                                            oldestId = pid;
+                                        }
                                     }
+                                });
+                                if (oldestId) {
+                                    db.ref('users/' + uidToBurn + '/wallet/day_passes/' + oldestId).update({ status: 'usado' });
                                 }
-                            });
-                            if (oldestId) {
-                                db.ref('users/' + uidToBurn + '/wallet/day_passes/' + oldestId).update({ status: 'usado' });
                             }
-                        }
-                    });
+                        });
+                    } else {
+                        // Already marked as "usado" during request, but just in case it was a supervisor creation, enforce it.
+                        db.ref('users/' + uidToBurn + '/wallet/day_passes/' + passIdToBurn).update({ status: 'usado' });
+                    }
                 }
             }
 
@@ -2099,7 +2120,14 @@ function renderEstancias() {
         if (req.type === 'Noches' && dateStrStart && dateStrEnd) {
             dateStr = `${dateStrStart} al ${dateStrEnd}`;
         }
-        const wonWeekStr = req.wonWeek ? req.wonWeek.split('-').reverse().join('/') : req.weeks || '';
+        let wonWeekStr = req.wonWeekLabel || '';
+        if (!wonWeekStr) {
+            if (req.wonWeek && !req.wonWeek.startsWith('-')) {
+                wonWeekStr = req.wonWeek.split('-').reverse().join('/');
+            } else {
+                wonWeekStr = req.weeks || '';
+            }
+        }
         
         const statusClass = req.status ? req.status.toLowerCase() : '';
         let actionBtns = '';
@@ -2245,7 +2273,13 @@ if (btnSaveEstancia) {
         const hotel = document.getElementById('estHotel').value.trim();
         const dateStart = document.getElementById('estDateStart').value;
         const dateEnd = document.getElementById('estDateEnd').value;
-        const wonWeek = document.getElementById('estWonWeek').value;
+        const wonWeekEl = document.getElementById('estWonWeek');
+        const wonWeek = wonWeekEl.value;
+        let wonWeekLabel = wonWeek;
+        if (wonWeekEl.tagName === 'SELECT' && wonWeekEl.selectedIndex >= 0 && wonWeek) {
+            wonWeekLabel = wonWeekEl.options[wonWeekEl.selectedIndex].text.replace('Premio ganado: ', '');
+        }
+
         const pax = document.getElementById('estPax').value;
         const occupancy = document.getElementById('estOccupancy').value;
 
@@ -2257,7 +2291,7 @@ if (btnSaveEstancia) {
         const lobby = localStorage.getItem('powerline_current_lobby') || '';
 
         const payload = {
-            type, name, hotel, dateStart, dateEnd, wonWeek, pax, occupancy, lobby,
+            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, pax, occupancy, lobby,
             status: 'PENDIENTE',
             timestamp: Date.now(),
             employeeId: (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR')
@@ -2290,7 +2324,10 @@ if (btnSaveEstancia) {
         } else {
             // Create
             db.ref('estancias').push(payload).then(() => {
-                alert('�Listo! Solicitud enviada correctamente.');
+                if (payload.type === 'Day Pass' && payload.wonWeek && payload.wonWeek.startsWith('-') && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
+                    db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + payload.wonWeek).update({ status: 'usado' });
+                }
+                alert('¡Listo! Solicitud enviada correctamente.');
                 document.getElementById('estanciaModal').style.display = 'none';
                 db.ref('estancias').once('value').then(snap => {
                     if(snap.exists()) estanciasData = snap.val();
