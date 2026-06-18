@@ -910,6 +910,7 @@ try {
     }
 } catch(e) {}
 let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+let currentUserUid = currentUserData && currentUserData.employeeId ? currentUserData.employeeId : null;
 
 // Adjust Sidebar Profile based on page and logged-in user
 if (isVendedoresPage) {
