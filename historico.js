@@ -2229,10 +2229,14 @@ window.editEstancia = function(id) {
         db.ref('users').once('value').then(snap => {
             let optHtml = '<option value="">Selecciona un colaborador...</option>';
             if(snap.exists()){
-                Object.entries(snap.val()).forEach(([uid, u]) => {
-                    if (u.firstName && u.firstName.trim() !== '') {
-                        optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
-                    }
+                let usersArr = Object.entries(snap.val()).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+                usersArr.sort((a, b) => {
+                    const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                    const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                    return nameA.localeCompare(nameB);
+                });
+                usersArr.forEach(([uid, u]) => {
+                    optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
                 });
             }
             nameEl.innerHTML = optHtml;
@@ -2272,7 +2276,7 @@ window.editEstancia = function(id) {
 };
 
 window.deleteEstancia = function(id) {
-    if(confirm('�Seguro que deseas eliminar esta solicitud de estancia?')) {
+    if(confirm('Seguro que deseas eliminar esta solicitud de estancia?')) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).remove().then(() => {
             var est = estanciasData[id];
@@ -2441,7 +2445,7 @@ function renderEstancias() {
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
 
     filteredEstancias.forEach(req => {
-        // Si estamos en Vendedores, ocultar las peticiones de los dem�s
+        // Si estamos en Vendedores, ocultar las peticiones de los dems
         if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
             return;
         }
@@ -2588,10 +2592,14 @@ if (btnSolicitarEstancia) {
                 db.ref('users').once('value').then(snap => {
                     let optHtml = '<option value="">Selecciona un colaborador...</option>';
                     if(snap.exists()){
-                        Object.entries(snap.val()).forEach(([uid, u]) => {
-                            if (u.firstName && u.firstName.trim() !== '') {
-                                optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
-                            }
+                        let usersArr = Object.entries(snap.val()).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+                        usersArr.sort((a, b) => {
+                            const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                            const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                            return nameA.localeCompare(nameB);
+                        });
+                        usersArr.forEach(([uid, u]) => {
+                            optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
                         });
                     }
                     nameEl.innerHTML = optHtml;

@@ -1951,10 +1951,14 @@ window.editEstancia = function(id) {
         db.ref('users').once('value').then(snap => {
             let optHtml = '<option value="">Selecciona un colaborador...</option>';
             if(snap.exists()){
-                Object.entries(snap.val()).forEach(([uid, u]) => {
-                    if (u.firstName && u.firstName.trim() !== '') {
-                        optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
-                    }
+                let usersArr = Object.entries(snap.val()).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+                usersArr.sort((a, b) => {
+                    const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                    const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                    return nameA.localeCompare(nameB);
+                });
+                usersArr.forEach(([uid, u]) => {
+                    optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
                 });
             }
             nameEl.innerHTML = optHtml;
@@ -2310,10 +2314,14 @@ if (btnSolicitarEstancia) {
                 db.ref('users').once('value').then(snap => {
                     let optHtml = '<option value="">Selecciona un colaborador...</option>';
                     if(snap.exists()){
-                        Object.entries(snap.val()).forEach(([uid, u]) => {
-                            if (u.firstName && u.firstName.trim() !== '') {
-                                optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
-                            }
+                        let usersArr = Object.entries(snap.val()).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+                        usersArr.sort((a, b) => {
+                            const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                            const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                            return nameA.localeCompare(nameB);
+                        });
+                        usersArr.forEach(([uid, u]) => {
+                            optHtml += `<option value="${uid}">${u.firstName} ${u.lastName || ''}</option>`;
                         });
                     }
                     nameEl.innerHTML = optHtml;
