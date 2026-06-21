@@ -29,7 +29,7 @@
                 <form id="formLogin" style="display: flex; flex-direction: column; gap: 1rem;">
                     <div>
                         <label style="color: #cbd5e1; font-size: 0.9rem;">Número de Empleado</label>
-                        <input type="number" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
                     </div>
                     <div>
                         <label style="color: #cbd5e1; font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
@@ -51,7 +51,7 @@
                     </div>
                     <div>
                         <label style="color: #9ca3af; font-size: 0.9rem;"># Empleado (Tu Identificador)</label>
-                        <input type="number" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: white; margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
                     <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
