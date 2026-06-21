@@ -813,7 +813,19 @@ window.loadUsersManagement = function() {
                 roleBadge = '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
             }
             
-            const antiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
+            let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
+            let currentAntiguedad = baseAntiguedad;
+            
+            if (u.antiguedadDate) {
+                const savedDate = new Date(u.antiguedadDate);
+                const now = new Date();
+                const monthsDiff = (now.getFullYear() - savedDate.getFullYear()) * 12 + (now.getMonth() - savedDate.getMonth());
+                if (monthsDiff > 0) {
+                    currentAntiguedad += monthsDiff;
+                }
+            }
+            
+            u.realAntiguedad = currentAntiguedad;
             
             html += `
                 <tr style="border-bottom: 1px solid #1e293b; background: #0f172a;">
@@ -821,7 +833,7 @@ window.loadUsersManagement = function() {
                     <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
                     <td style="padding: 0.8rem;">${roleBadge}</td>
-                    <td style="padding: 0.8rem; color: #cbd5e1;">${antiguedad} meses</td>
+                    <td style="padding: 0.8rem; color: #cbd5e1;">${currentAntiguedad} meses</td>
                     <td style="padding: 0.8rem; text-align: right;">
                         <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
                         <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
@@ -858,7 +870,7 @@ window.editUser = function(uid) {
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
     document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : (u.role === 'mod' ? 'mod' : 'user');
-    document.getElementById('userModalAntiguedad').value = u.antiguedad !== undefined ? u.antiguedad : 0;
+    document.getElementById('userModalAntiguedad').value = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -868,6 +880,7 @@ window.saveUserModal = function() {
     const name = document.getElementById('userModalName').value.trim().toUpperCase();
     const role = document.getElementById('userModalRole').value;
     const antiguedad = parseInt(document.getElementById('userModalAntiguedad').value, 10) || 0;
+    const nowISO = new Date().toISOString();
     
     if (!emp || !fullName || !name) { 
         alert('Todos los campos son obligatorios.'); 
@@ -882,7 +895,8 @@ window.saveUserModal = function() {
         firstName: name, // Aqu\u00ed mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
         role: role,
-        antiguedad: antiguedad
+        antiguedad: antiguedad,
+        antiguedadDate: nowISO
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         closeUserModal();
