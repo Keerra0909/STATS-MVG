@@ -409,7 +409,22 @@ window.generateHorarioSemanal = async function() {
                 lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
             }
 
-            // Distribuir uno a uno (round-robin por prioridad de necesidad) para asegurar equilibrio de experiencia
+            // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (si hay suficientes)
+            const minRequired = 2;
+            let preAssigned = { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 };
+            
+            for (let i = 0; i < lobbyPriority.length; i++) {
+                let l = lobbyPriority[i];
+                while (preAssigned[l] < minRequired && availableWorkers.length > 0) {
+                    let s = availableWorkers.shift();
+                    generatedSchedule[s.name][d].lobby = l;
+                    stats[s.name].lobbies[l]++;
+                    preAssigned[l]++;
+                    targetStaff[l]--; // Restamos de su necesidad para mantener la proporción matemática justa
+                }
+            }
+
+            // Distribuir el resto (round-robin por prioridad de necesidad) para asegurar equilibrio
             while(availableWorkers.length > 0) {
                 let chosenLobby = lobbyPriority[2];
                 let highestNeed = -Infinity;
