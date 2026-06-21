@@ -396,6 +396,8 @@ window.generateHorarioSemanal = async function() {
             let lobbyPriority = ['THE GRAND', 'SUNRISE', 'NIZUC'];
             if ((vols['SUNRISE'] - vols['THE GRAND']) >= umbral) {
                 lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
+            }
+            
             // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
             let preAssigned = { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 };
             
