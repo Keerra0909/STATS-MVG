@@ -154,8 +154,8 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAfectos()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
-                            &#x1F4BE; Guardar Proyecciones
+                        <button onclick="saveAfectos(); saveLimites(); saveSupDescanso();" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                            &#x1F4BE; Guardar Proyecciones y Reglas
                         </button>
                     </div>
                 </div>
@@ -483,60 +483,95 @@ window.renderSupDescanso = function() {
     const container = document.getElementById('supDescansoContainer');
     if (!container) return;
 
-    // Get current week to populate days with actual dates
     const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
-    let weekDayLabels = diasSemana; // fallback to day names
+    const weekId = weekInput ? `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}` : 'global';
 
-    let html = '';
-    lobbiesConfig.forEach(lobby => {
-        const selectId = `supDescanso_${lobby.id}`;
-        let options = `<option value="">Trabaja todos los d\u00edas</option>`;
-        diasSemana.forEach(dia => {
-            options += `<option value="${dia}">${dia}</option>`;
+    // Cargar supervisores desde Firebase y datos guardados en paralelo
+    Promise.all([
+        db.ref('users').once('value'),
+        db.ref(`horario_settings/sup_descanso/${weekId}`).once('value')
+    ]).then(([snapUsers, snapSaved]) => {
+        const usersData = snapUsers.val() || {};
+        const savedData = snapSaved.val() || {};
+
+        // Filtrar solo supervisores
+        const sups = [];
+        Object.keys(usersData).forEach(uid => {
+            const u = usersData[uid];
+            if (u.role === 'supervisor') {
+                const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
+                if (name) sups.push({ uid, name });
+            }
+        });
+        sups.sort((a,b) => a.name.localeCompare(b.name));
+
+        let html = '';
+        lobbiesConfig.forEach(lobby => {
+            const savedLobby = savedData[lobby.id] || {};
+            const savedSupUid = savedLobby.sup || '';
+            const savedDays = savedLobby.days || [];
+
+            // Dropdown de supervisores
+            let supOptions = `<option value="">Sin supervisor</option>`;
+            sups.forEach(s => {
+                supOptions += `<option value="${s.uid}" ${savedSupUid === s.uid ? 'selected' : ''}>${s.name}</option>`;
+            });
+
+            // Checkboxes de días
+            let dayCheckboxes = '';
+            diasSemana.forEach(dia => {
+                const checked = savedDays.includes(dia) ? 'checked' : '';
+                dayCheckboxes += `
+                    <label style="display: flex; align-items: center; gap: 0.3rem; color: #cbd5e1; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">
+                        <input type="checkbox" class="supDayChk_${lobby.id}" value="${dia}" ${checked} style="accent-color: ${lobby.color};">
+                        ${dia.substring(0,3)}
+                    </label>`;
+            });
+
+            html += `
+                <div style="background: #1e293b; border-radius: 8px; border-left: 3px solid ${lobby.color}; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.6rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <span style="color: ${lobby.color}; font-weight: bold; font-size: 0.9rem;">${lobby.name}</span>
+                        <select id="supDescansoSup_${lobby.id}" style="background: #0f172a; border: 1px solid #374151; color: white; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.85rem; flex: 1; min-width: 150px; max-width: 220px;">
+                            ${supOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <span style="color: #64748b; font-size: 0.75rem; display: block; margin-bottom: 0.4rem;">Días de descanso esta semana:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem;">
+                            ${dayCheckboxes}
+                        </div>
+                    </div>
+                </div>
+            `;
         });
 
-        html += `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.8rem; background: #1e293b; border-radius: 6px; border-left: 3px solid ${lobby.color};">
-                <div>
-                    <span style="color: ${lobby.color}; font-weight: bold; font-size: 0.9rem;">${lobby.name}</span>
-                    <span style="color: #64748b; font-size: 0.8rem; margin-left: 0.5rem;">(${lobby.sup})</span>
-                </div>
-                <select id="${selectId}" style="background: #0f172a; border: 1px solid #374151; color: white; padding: 0.4rem 0.6rem; border-radius: 6px; font-size: 0.85rem; min-width: 180px;">
-                    ${options}
-                </select>
-            </div>
-        `;
+        container.innerHTML = html || '<div style="color: #64748b; font-size: 0.85rem;">No hay supervisores en la base de datos aún.</div>';
+    }).catch(err => {
+        console.error(err);
+        container.innerHTML = '<div style="color: #ef4444; font-size: 0.85rem;">Error al cargar supervisores.</div>';
     });
-
-    container.innerHTML = html;
-
-    // Load saved data
-    const weekId = weekInput ? `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}` : 'global';
-    db.ref(`horario_settings/sup_descanso/${weekId}`).once('value').then(snap => {
-        if (snap.exists()) {
-            const data = snap.val();
-            lobbiesConfig.forEach(lobby => {
-                const sel = document.getElementById(`supDescanso_${lobby.id}`);
-                if (sel && data[lobby.id]) sel.value = data[lobby.id];
-            });
-        }
-    }).catch(err => console.error(err));
 };
 
 window.saveSupDescanso = function() {
     const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
-    if (!weekInput) return;
+    if (!weekInput) return; // silently skip if no week selected
     const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
 
     const payload = {};
     lobbiesConfig.forEach(lobby => {
-        const sel = document.getElementById(`supDescanso_${lobby.id}`);
-        payload[lobby.id] = sel ? (sel.value || null) : null;
+        const supSel = document.getElementById(`supDescansoSup_${lobby.id}`);
+        const dayChks = document.querySelectorAll(`.supDayChk_${lobby.id}:checked`);
+        const days = Array.from(dayChks).map(c => c.value);
+        payload[lobby.id] = {
+            sup: supSel ? (supSel.value || null) : null,
+            days: days
+        };
     });
 
-    db.ref(`horario_settings/sup_descanso/${weekId}`).set(payload).then(() => {
-        console.log('D\u00edas de descanso de supervisores guardados.');
-    }).catch(err => console.error(err));
+    return db.ref(`horario_settings/sup_descanso/${weekId}`).set(payload)
+        .then(() => console.log('Días de descanso de supervisores guardados.'))
+        .catch(err => console.error(err));
 };
 
 window.renderAfectosForm = function() {

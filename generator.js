@@ -84,14 +84,17 @@ window.generateHorarioSemanal = async function() {
         const supDescanso = snapSupDescanso.val() || {};
 
         // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
-        const diasMap = {'Lunes':0,'Martes':1,'Miércoles':2,'Jueves':3,'Viernes':4,'Sábado':5,'Domingo':6};
+        const diasMap = {'Lunes':0,'Martes':1,'Mi\u00e9rcoles':2,'Jueves':3,'Viernes':4,'S\u00e1bado':5,'Domingo':6};
         // Función para saber si el sup de un lobby descansa un día dado (fecha ISO)
+        // Ahora soporta múltiples días: supDescanso[lobbyKey].days = ['Lunes', 'Martes', ...]
         function supDescansaHoy(lobbyKey, dateStr) {
-            const diaSup = supDescanso[lobbyKey]; // ej 'Lunes'
-            if (!diaSup) return false;
+            const lobbyData = supDescanso[lobbyKey];
+            if (!lobbyData) return false;
+            const days = Array.isArray(lobbyData.days) ? lobbyData.days : (lobbyData.days ? [lobbyData.days] : []);
+            if (days.length === 0) return false;
             const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay(); // 0=Dom,1=Lun...
             const isoDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // convert to Mon=0
-            return isoDay === (diasMap[diaSup] ?? -1);
+            return days.some(d => (diasMap[d] ?? -1) === isoDay);
         }
 
         // Calculate Days of the Week
