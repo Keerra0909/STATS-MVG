@@ -1045,16 +1045,29 @@ window.loadUsersManagement = function() {
                 return activeB - activeA; // Activos primero (1 > 0)
             }
             
+            const isSupA = userA.role === 'supervisor' ? 1 : 0;
+            const isSupB = userB.role === 'supervisor' ? 1 : 0;
+            if (isSupA !== isSupB) {
+                return isSupB - isSupA;
+            }
+            
             const nameA = (userA.fullName || userA.firstName || '').toUpperCase();
             const nameB = (userB.fullName || userB.firstName || '').toUpperCase();
             return nameA.localeCompare(nameB);
         });
 
+        let vendorCount = 1;
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
             
+            let numPrefix = '';
+            if (u.role !== 'supervisor') {
+                numPrefix = `<span style="color: #9ca3af; margin-right: 8px;">#${vendorCount}</span>`;
+                vendorCount++;
+            }
+            
             // Si no tiene fullName, mostramos una etiqueta de "Pendiente" o su viejo firstName
-            let fullName = u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`;
+            let fullName = numPrefix + (u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`);
             
             if (u.isActive === false) {
                 fullName += ` <span style="color: #ef4444; font-size: 0.7rem; font-weight: bold; background: #fee2e2; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">[INACTIVO]</span>`;
