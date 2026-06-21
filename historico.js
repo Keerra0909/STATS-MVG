@@ -441,9 +441,23 @@ window.showHorario = function(type, element) {
                         <div id="excepcionesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
                             <div style="color: #64748b; font-size: 0.9rem;">Cargando excepciones...</div>
                         </div>
+                        </div>
                     </div>
                 </div>
             `;
+            
+            // Auto-select week: If Sunday, jump to next week
+            const weekInput = document.getElementById('horarioVariablesWeek');
+            if (weekInput) {
+                let d = new Date();
+                if (d.getDay() === 0) d.setDate(d.getDate() + 1); // jump to Monday
+                d.setHours(0, 0, 0, 0);
+                d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+                const week1 = new Date(d.getFullYear(), 0, 4);
+                const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+                weekInput.value = `${d.getFullYear()}-W${weekNum.toString().padStart(2, '0')}`;
+            }
+
             renderAfectosForm();
             loadLimites();
             loadExcepciones();
