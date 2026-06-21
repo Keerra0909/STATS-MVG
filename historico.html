@@ -572,6 +572,13 @@
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
+                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
+                        <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
+                            <option value="Premio">Usar Premio Ganado</option>
+                            <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
+                        </select>
+                    </div>
                     <div id="estWonWeekContainer" style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
                         <input type="date" id="estWonWeek" class="modal-input">

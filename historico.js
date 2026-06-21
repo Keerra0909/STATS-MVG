@@ -2654,8 +2654,7 @@ if (btnSolicitarEstancia) {
                 }
 
                 if (disp < 1) {
-                    alert('No tienes Day Passes vigentes para solicitar una Estancia. \\n\\n¡Sigue dando lo mejor para ganar en el Top 3 semanal!');
-                    return;
+                    // Silenciado para permitir uso de Tarifa de Colaborador sin molestar
                 }
                 doOpen();
             });
@@ -2669,6 +2668,9 @@ if (btnSaveEstancia) {
     btnSaveEstancia.addEventListener('click', () => {
         const type = document.getElementById('estType').value;
         const isDayPass = type === 'Day Pass';
+        
+        const methodEl = document.getElementById('estPaymentMethod');
+        const paymentMethod = methodEl ? methodEl.value : 'Premio';
         
         const nameEl = document.getElementById('estName');
         let name = '';
@@ -2704,10 +2706,15 @@ if (btnSaveEstancia) {
             return;
         }
 
+        if (paymentMethod === 'Premio' && !wonWeek) {
+            alert('Por favor selecciona un premio disponible, o cambia el Método de Pago a Tarifa de Colaborador.');
+            return;
+        }
+
         const lobby = localStorage.getItem('powerline_current_lobby') || '';
 
         const payload = {
-            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, pax, occupancy, lobby,
+            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, pax, occupancy, lobby, paymentMethod,
             status: 'PENDIENTE',
             timestamp: Date.now(),
             employeeId: empId
@@ -2759,6 +2766,20 @@ if (btnSaveEstancia) {
         }
     });
 }
+
+window.togglePaymentMethod = function() {
+    const method = document.getElementById('estPaymentMethod').value;
+    const wonWeekContainer = document.getElementById('estWonWeekContainer');
+    if (wonWeekContainer) {
+        if (method === 'Tarifa') {
+            wonWeekContainer.style.display = 'none';
+            // Clear required behavior if needed
+        } else {
+            wonWeekContainer.style.display = 'block';
+        }
+    }
+};
+
 window.toggleEstanciaMenu = function() {
     const menu = document.getElementById('estanciaSubMenu');
     const arrow = document.getElementById('estanciaArrow');
@@ -3428,9 +3449,8 @@ document.addEventListener('change', function(e) {
                 wonWeekContainer.innerHTML = '<select id="estWonWeek" style="width: 100%; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;" required>' + optionsHtml + '</select>'; 
             } 
             if (disp < 1) { 
-                alert('Este vendedor no tiene Day Passes vigentes.'); 
+                // Silenciado para permitir Tarifa de Colaborador
             } 
         }); 
     } 
 });
-
