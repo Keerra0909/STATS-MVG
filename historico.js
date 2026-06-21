@@ -3061,11 +3061,14 @@ window.openManualPassModal = function() {
     const sel = document.getElementById('manualPassVendor');
     sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
     
-    Object.keys(currentPremiosUsers).forEach(uid => {
+    let usersArr = Object.keys(currentPremiosUsers).filter(uid => currentPremiosUsers[uid].role !== 'supervisor').map(uid => {
         const u = currentPremiosUsers[uid];
-        if (u.role === 'supervisor') return;
         const name = u.fullName || u.firstName || 'Sin Nombre';
-        sel.innerHTML += `<option value="${uid}">${name}</option>`;
+        return { uid, name: name.toUpperCase() };
+    });
+    usersArr.sort((a, b) => a.name.localeCompare(b.name));
+    usersArr.forEach(item => {
+        sel.innerHTML += `<option value="${item.uid}">${item.name}</option>`;
     });
     
     document.getElementById('manualPassReason').value = '';
