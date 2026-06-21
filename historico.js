@@ -566,9 +566,13 @@ window.renderAfectosForm = function() {
     
     container.innerHTML = html;
 
-    // Load existing data if any
+    // Load existing data if any - using weekId so it matches what the generator reads
+    const weekInputLoad = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekIdLoad = weekInputLoad ? `sem_${weekInputLoad.substring(6)}_${weekInputLoad.substring(0,4)}` : null;
+    const refPath = weekIdLoad ? `horario_settings/afectos_semana/${weekIdLoad}` : 'horario_settings/afectos_semana';
+
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
-    db.ref('horario_settings/afectos_semana').once('value').then(snap => {
+    db.ref(refPath).once('value').then(snap => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         if (snap.exists()) {
             const data = snap.val();
@@ -589,6 +593,13 @@ window.renderAfectosForm = function() {
 };
 
 window.saveAfectos = function() {
+    const weekInputSave = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    if (!weekInputSave) {
+        alert('Selecciona una semana en el panel superior antes de guardar.');
+        return;
+    }
+    const weekIdSave = `sem_${weekInputSave.substring(6)}_${weekInputSave.substring(0,4)}`;
+
     const payload = {};
     lobbiesConfig.forEach(lobby => {
         payload[lobby.id] = {};
@@ -598,10 +609,14 @@ window.saveAfectos = function() {
         });
     });
 
+    // Also save the buffer value alongside the projections
+    const bufferEl = document.getElementById('bufferShots');
+    if (bufferEl) payload._bufferShots = parseInt(bufferEl.value) || 0;
+
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
-    db.ref('horario_settings/afectos_semana').set(payload).then(() => {
+    db.ref(`horario_settings/afectos_semana/${weekIdSave}`).set(payload).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
-        alert('Proyecciones guardadas exitosamente. El generador usar\u00e1 estos datos para armar el horario.');
+        alert('Proyecciones guardadas exitosamente para la semana seleccionada.');
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
