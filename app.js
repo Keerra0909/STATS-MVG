@@ -1174,12 +1174,13 @@ function calculateAll() {
 
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
         const isSalto = (row.agency === 'SALTO');
+        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA');
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
         const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
 
-        const countsAsShot = ((!isFreeShot && !isSalto) || (isFreeShot && hasSale)) && hasRoom;
+        const countsAsShot = ((!isFreeShot && !isSalto && !isSalidaDeManana) || (isFreeShot && hasSale)) && hasRoom;
 
         if (isSalto) {
             tr.classList.add('salto-row');
@@ -1194,7 +1195,7 @@ function calculateAll() {
             agencyMap[agency].shots += multiplier;
             totalContactadas += multiplier;
         } else {
-            const shouldShowX = isSalto || (isFreeShot && !hasSale);
+            const shouldShowX = isSalto || isSalidaDeManana || (isFreeShot && !hasSale);
             if (shouldShowX) {
                 rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>`;
             } else {
