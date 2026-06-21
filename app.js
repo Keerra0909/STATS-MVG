@@ -617,7 +617,8 @@ function buildAgencyOptions(selectedValue) {
         'CERTS': ['MVG SALA'],
         'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
-        'OPERADORAS': ['AZABACHE', 'CORONADO']
+        'OPERADORAS': ['AZABACHE', 'CORONADO'],
+        'NO CONTABLES': ['USO CASA']
     };
     const specialAgencies = ['SALIDA DE MA\u00D1ANA', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
 
