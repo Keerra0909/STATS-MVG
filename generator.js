@@ -102,16 +102,22 @@ window.generateHorarioSemanal = async function() {
             if (name) sellers.push({ uid, name, totalVentas: 0, totalCierre: 0 });
         });
 
-        // Determine Previous Week to calculate performance
+        // Helper to get dates
+        function getDatesForWeek(w, y) {
+            const m = getDateOfISOWeek(w, y);
+            let dates = [];
+            for(let i=0; i<7; i++){
+                let d = new Date(m);
+                d.setDate(d.getDate() + i);
+                dates.push(d.toISOString().split('T')[0]);
+            }
+            return dates;
+        }
+
+        // Determine Previous Week to calculate immediate performance (for TOP assignment)
         const prevWeek = week === 1 ? 52 : week - 1;
         const prevYear = week === 1 ? year - 1 : year;
-        const prevMonday = getDateOfISOWeek(prevWeek, prevYear);
-        let prevWeekDates = [];
-        for(let i=0; i<7; i++){
-            let d = new Date(prevMonday);
-            d.setDate(d.getDate() + i);
-            prevWeekDates.push(d.toISOString().split('T')[0]);
-        }
+        const prevWeekDates = getDatesForWeek(prevWeek, prevYear);
 
         // Aggregate previous week's performance
         const lobbies = ['NIZUC', 'SUNRISE', 'THE GRAND'];
@@ -131,19 +137,63 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
-        // Sort to determine Top and Bottom
+        // Sort to determine Top and Bottom for the IMMEDIATE previous week
         sellers.sort((a,b) => {
             if (b.totalVentas !== a.totalVentas) return b.totalVentas - a.totalVentas;
             return b.totalCierre - a.totalCierre;
         });
 
         const limitTopN = parseInt(limites.topN) || 5;
-        const limitBottomN = parseInt(limites.btmN) || 5;
+        const limitBottomN = parseInt(limites.bottomN) || 5;
         
         sellers.forEach((s, index) => {
+            s.ranking = index + 1;
             if (index < limitTopN) s.tier = 'TOP';
             else if (index >= sellers.length - limitBottomN) s.tier = 'BOTTOM';
             else s.tier = 'REGULAR';
+        });
+
+        // REGLA: Semanas consecutivas para Bottom
+        const limitBottomWeeks = parseInt(limites.bottomWeeks) || 4;
+        let pastWeeksData = [];
+        let tempYear = year;
+        let tempWeek = week;
+        for(let w=1; w<=limitBottomWeeks; w++) {
+            tempWeek--;
+            if(tempWeek <= 0) { tempWeek = 52; tempYear--; }
+            pastWeeksData.push({week: tempWeek, year: tempYear});
+        }
+
+        let consecutiveBottomCount = {};
+        sellers.forEach(s => consecutiveBottomCount[s.name] = 0);
+
+        pastWeeksData.forEach(pw => {
+            let pwDates = getDatesForWeek(pw.week, pw.year);
+            let pwSellers = sellers.map(s => ({name: s.name, ventas: 0, cierre: 0}));
+            lobbies.forEach(lobby => {
+                if(!historico[lobby]) return;
+                pwDates.forEach(date => {
+                    if(!historico[lobby][date]) return;
+                    const rows = historico[lobby][date];
+                    Object.values(rows).forEach(r => {
+                        if(!r.name || r.name === 'VACIO' || r.name === 'DESCANSO') return;
+                        let seller = pwSellers.find(s => s.name === r.name.toUpperCase());
+                        if (seller) {
+                            seller.ventas += (parseFloat(r.ventas) || 0) + (parseFloat(r.arpon) || 0);
+                            seller.cierre += (parseFloat(r.cierre) || 0);
+                        }
+                    });
+                });
+            });
+            pwSellers.sort((a,b) => {
+                if (b.ventas !== a.ventas) return b.ventas - a.ventas;
+                return b.cierre - a.cierre;
+            });
+            for(let i = pwSellers.length - limitBottomN; i < pwSellers.length; i++) {
+                if(i >= 0 && i < pwSellers.length) {
+                    consecutiveBottomCount[pwSellers[i].name]++;
+                }
+            }
         });
 
         // Initialize Schedule Grid
@@ -154,8 +204,12 @@ window.generateHorarioSemanal = async function() {
             weekDates.forEach(d => {
                 generatedSchedule[s.name][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
             });
+            let finalTierForOffs = s.tier;
+            if (finalTierForOffs === 'BOTTOM' && consecutiveBottomCount[s.name] < limitBottomWeeks) {
+                finalTierForOffs = 'REGULAR'; // Salvado por la regla de semanas consecutivas
+            }
             stats[s.name] = {
-                daysOffNeeded: (s.tier === 'TOP' ? parseInt(limites.offTop||1) : (s.tier === 'REGULAR' ? parseInt(limites.offReg||2) : parseInt(limites.offBtm||3))),
+                daysOffNeeded: (finalTierForOffs === 'TOP' ? parseInt(limites.offTop||1) : (finalTierForOffs === 'REGULAR' ? parseInt(limites.offReg||2) : parseInt(limites.offBottom||3))),
                 daysOffAssigned: 0,
                 daysWorked: 0,
                 roles: { '6am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
@@ -250,6 +304,7 @@ window.generateHorarioSemanal = async function() {
 
         // FASE 3: Asignar Lobbies a Top Performers
         const topSellers = sellers.filter(s => s.tier === 'TOP');
+        topSellers.sort((a,b) => b.seniority - a.seniority); // Ordenar por antigüedad para equilibrar
         topSellers.forEach(s => {
             let targetGrand = parseInt(limites.topGrand) || 3;
             let targetSunrise = parseInt(limites.topSunrise) || 2;
@@ -269,21 +324,26 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
-        // FASE 4: Distribuir Resto de Vendedores por Volumen y Jerarquía
+        // FASE 4: Distribuir Resto de Vendedores por Volumen y Jerarquía (Equilibrio de Antigüedad)
         const umbral = parseInt(limites.umbral) || 40;
         const restSellers = sellers.filter(s => s.tier !== 'TOP');
 
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            let buffer = parseInt(limites.bufferShots) || 0;
             let vols = {
-                'NIZUC': parseInt(dVol.nizuc) || 0,
-                'SUNRISE': parseInt(dVol.sunrise) || 0,
-                'THE GRAND': parseInt(dVol.grand) || 0
+                'NIZUC': Math.max(0, (parseInt(dVol.nizuc) || 0) - buffer),
+                'SUNRISE': Math.max(0, (parseInt(dVol.sunrise) || 0) - buffer),
+                'THE GRAND': Math.max(0, (parseInt(dVol.grand) || 0) - buffer)
             };
             let totalDVol = vols['NIZUC'] + vols['SUNRISE'] + vols['THE GRAND'];
             if(totalDVol === 0) totalDVol = 1; 
 
             let availableWorkers = restSellers.filter(s => !generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby);
+            
+            // Ordenar por antigüedad para equilibrar (del más veterano al más nuevo)
+            availableWorkers.sort((a,b) => b.seniority - a.seniority);
+
             let targetStaff = {
                 'NIZUC': Math.round(availableWorkers.length * (vols['NIZUC'] / totalDVol)),
                 'SUNRISE': Math.round(availableWorkers.length * (vols['SUNRISE'] / totalDVol)),
@@ -295,19 +355,23 @@ window.generateHorarioSemanal = async function() {
                 lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
             }
 
-            availableWorkers.forEach(s => {
-                let assignedLobby = lobbyPriority[2]; 
-                for(let i=0; i<lobbyPriority.length; i++){
+            // Distribuir uno a uno (round-robin por prioridad de necesidad) para asegurar equilibrio de experiencia
+            while(availableWorkers.length > 0) {
+                let chosenLobby = lobbyPriority[2];
+                let highestNeed = -Infinity;
+                for(let i=0; i<lobbyPriority.length; i++) {
                     let l = lobbyPriority[i];
-                    if (targetStaff[l] > 0) {
-                        assignedLobby = l;
-                        targetStaff[l]--;
-                        break;
+                    if (targetStaff[l] > highestNeed) {
+                        highestNeed = targetStaff[l];
+                        chosenLobby = l;
                     }
                 }
-                generatedSchedule[s.name][d].lobby = assignedLobby;
-                stats[s.name].lobbies[assignedLobby]++;
-            });
+                
+                let s = availableWorkers.shift();
+                targetStaff[chosenLobby]--;
+                generatedSchedule[s.name][d].lobby = chosenLobby;
+                stats[s.name].lobbies[chosenLobby]++;
+            }
         });
 
         // FASE 5: Turnos Especiales
@@ -331,14 +395,25 @@ window.generateHorarioSemanal = async function() {
 
                 function assignRole(roleName, neededCount, maxLimitParam) {
                     let maxL = parseInt(limites[maxLimitParam]) || 2;
+                    let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+
                     peopleToday.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
-                    for(let i=0; i<neededCount; i++){
-                        if(peopleToday.length > 0) {
-                            let candidate = peopleToday.shift();
-                            if(stats[candidate.name].roles[roleName] < maxL) {
-                                generatedSchedule[candidate.name][d].role = roleName;
-                                stats[candidate.name].roles[roleName]++;
-                            }
+                    
+                    let count = 0;
+                    for(let i=0; i<peopleToday.length && count<neededCount; i++){
+                        let candidate = peopleToday[i];
+                        
+                        // Exclusión para Top Sellers en turnos de apertura
+                        if ((roleName === '6am' || roleName === 'E' || roleName === 'EA') && candidate.ranking <= excluirTopN) {
+                            continue;
+                        }
+
+                        if(stats[candidate.name].roles[roleName] < maxL) {
+                            generatedSchedule[candidate.name][d].role = roleName;
+                            stats[candidate.name].roles[roleName]++;
+                            peopleToday.splice(i, 1);
+                            i--;
+                            count++;
                         }
                     }
                 }

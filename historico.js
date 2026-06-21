@@ -142,7 +142,12 @@ window.showHorario = function(type, element) {
                     <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                         &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
                     </h3>
-                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por d\u00eda para cada lobby. Esto dictar\u00e1 cu\u00e1ntos vendedores se asignar\u00e1n a cada hotel.</p>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictará cuántos vendedores se asignarán a cada hotel.</p>
+                    
+                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 0.5rem;">
+                        <label style="color: #cbd5e1; font-size: 0.85rem;">Restar Shots por Lobby (Buffer):</label>
+                        <input type="number" id="bufferShots" value="15" min="0" max="50" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                    </div>
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;" id="afectosFormsContainer">
                         <!-- Generado por JS -->
@@ -162,11 +167,10 @@ window.showHorario = function(type, element) {
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci\u00f3n.</p>
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarquía de Lobbies</h4>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignación.</p>
                             <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
-                                <li>The Grand</li>
-                                <li>Sunrise</li>
+                                <li>The Grand / Sunrise (Equivalentes)</li>
                                 <li>Nizuc</li>
                             </ol>
                             <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem;">
@@ -224,6 +228,10 @@ window.showHorario = function(type, element) {
                                     <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
                                     <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Semanas consecutivas:</span>
+                                    <input type="number" id="limitBottomWeeks" value="4" min="1" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -245,6 +253,10 @@ window.showHorario = function(type, element) {
                                     <span style="color: #64748b; font-size: 0.8rem;">Max</span>
                                     <input type="number" id="limit6am" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span style="color: #64748b; font-size: 0.8rem; padding-left: 1rem;">↳ Excluir al Top N:</span>
+                                <input type="number" id="limit6amExcluirTop" value="3" min="0" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
@@ -569,6 +581,10 @@ window.loadLimites = function() {
             if (data.offRegular !== undefined && document.getElementById('limitOffRegular')) document.getElementById('limitOffRegular').value = data.offRegular;
             if (data.bottomN !== undefined && document.getElementById('limitBottomN')) document.getElementById('limitBottomN').value = data.bottomN;
             if (data.offBottom !== undefined && document.getElementById('limitOffBottom')) document.getElementById('limitOffBottom').value = data.offBottom;
+            
+            if (data.bufferShots !== undefined && document.getElementById('bufferShots')) document.getElementById('bufferShots').value = data.bufferShots;
+            if (data.bottomWeeks !== undefined && document.getElementById('limitBottomWeeks')) document.getElementById('limitBottomWeeks').value = data.bottomWeeks;
+            if (data.excluirTop6am !== undefined && document.getElementById('limit6amExcluirTop')) document.getElementById('limit6amExcluirTop').value = data.excluirTop6am;
         }
     });
 };
@@ -593,6 +609,10 @@ window.saveLimites = function() {
     const offReg = document.getElementById('limitOffRegular') ? document.getElementById('limitOffRegular').value : 2;
     const btmN = document.getElementById('limitBottomN') ? document.getElementById('limitBottomN').value : 5;
     const offBtm = document.getElementById('limitOffBottom') ? document.getElementById('limitOffBottom').value : 3;
+
+    const bufferShots = document.getElementById('bufferShots') ? document.getElementById('bufferShots').value : 15;
+    const bottomWeeks = document.getElementById('limitBottomWeeks') ? document.getElementById('limitBottomWeeks').value : 4;
+    const excluirTop6am = document.getElementById('limit6amExcluirTop') ? document.getElementById('limit6amExcluirTop').value : 3;
 
     const v6_1 = document.getElementById('limitVol6am_1') ? document.getElementById('limitVol6am_1').value : 15;
     const v6_1_r = document.getElementById('limitVol6am_1_reps') ? document.getElementById('limitVol6am_1_reps').value : 1;
@@ -649,7 +669,10 @@ window.saveLimites = function() {
         offTop: parseInt(offTop) || 0,
         offRegular: parseInt(offReg) || 0,
         bottomN: parseInt(btmN) || 0,
-        offBottom: parseInt(offBtm) || 0
+        offBottom: parseInt(offBtm) || 0,
+        bufferShots: parseInt(bufferShots) || 0,
+        bottomWeeks: parseInt(bottomWeeks) || 4,
+        excluirTop6am: parseInt(excluirTop6am) || 0
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('L\u00edmites y asignaciones guardadas exitosamente.');
