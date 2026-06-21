@@ -853,6 +853,7 @@ window.openUserModal = function() {
     document.getElementById('userModalEmp').disabled = false;
     document.getElementById('userModalRole').value = 'user';
     document.getElementById('userModalAntiguedad').value = '';
+    document.getElementById('userModalPassword').value = '';
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -871,6 +872,7 @@ window.editUser = function(uid) {
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
     document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : (u.role === 'mod' ? 'mod' : 'user');
     document.getElementById('userModalAntiguedad').value = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
+    document.getElementById('userModalPassword').value = ''; // Se limpia para no mostrar la actual
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -880,6 +882,7 @@ window.saveUserModal = function() {
     const name = document.getElementById('userModalName').value.trim().toUpperCase();
     const role = document.getElementById('userModalRole').value;
     const antiguedad = parseInt(document.getElementById('userModalAntiguedad').value, 10) || 0;
+    const pwd = document.getElementById('userModalPassword').value.trim();
     const nowISO = new Date().toISOString();
     
     if (!emp || !fullName || !name) { 
@@ -889,15 +892,21 @@ window.saveUserModal = function() {
     
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     
-    // Tanto en crear como en actualizar, simplemente hacemos .set() en el ID
-    db.ref('users/' + emp).update({
+    // Tanto en crear como en actualizar, simplemente hacemos .update() en el ID
+    let updateData = {
         fullName: fullName,
-        firstName: name, // Aqu\u00ed mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
+        firstName: name, // Aquí mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
         role: role,
         antiguedad: antiguedad,
         antiguedadDate: nowISO
-    }).then(() => {
+    };
+    
+    if (pwd !== '') {
+        updateData.password = pwd;
+    }
+    
+    db.ref('users/' + emp).update(updateData).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         closeUserModal();
     }).catch(err => {

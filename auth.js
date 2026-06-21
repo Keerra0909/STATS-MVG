@@ -45,6 +45,17 @@ window.addEventListener('DOMContentLoaded', () => {
     } else {
         // Logged in → hide login, check lobby
         if (authModal)   authModal.style.display   = 'none';
+        
+        // Show admin buttons if applicable
+        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
+            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+            const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
+            const btnAdminPanel = document.getElementById('btnAdminPanel');
+            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+            if (btnAdminPanelWelcome) btnAdminPanelWelcome.style.display = 'block';
+            if (btnAdminPanel) btnAdminPanel.style.display = 'inline-block';
+        }
+        
         const savedLobby = localStorage.getItem('powerline_current_lobby');
         if (!savedLobby) {
             // No lobby chosen yet → show lobby picker
@@ -87,6 +98,7 @@ if (formLogin) {
     formLogin.addEventListener('submit', (e) => {
         e.preventDefault();
         const emp = document.getElementById('loginEmp').value.trim();
+        const pwd = document.getElementById('loginPassword') ? document.getElementById('loginPassword').value.trim() : '';
         if (!emp) return;
 
         const btn = formLogin.querySelector('button[type="submit"]');
@@ -97,13 +109,40 @@ if (formLogin) {
         firebase.database().ref('users/' + emp).once('value')
             .then(snap => {
                 if (snap.exists()) {
-                    currentUserData = snap.val();
+                    let u = snap.val();
+                    
+                    if (u.role === 'supervisor' || u.role === 'mod') {
+                        if (u.password && u.password !== pwd) {
+                            if (loginError) {
+                                loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
+                                loginError.style.display = 'block';
+                            }
+                            btn.textContent = origText;
+                            btn.disabled = false;
+                            return;
+                        }
+                    }
+                    
+                    currentUserData = u;
                     localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
                     if (authModal) authModal.style.display = 'none';
                     // Now show lobby picker
                     if (authWelcome) authWelcome.style.display = 'flex';
+                    
+                    // Show admin buttons if applicable
+                    if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
+                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                        const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
+                        const btnAdminPanel = document.getElementById('btnAdminPanel');
+                        if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+                        if (btnAdminPanelWelcome) btnAdminPanelWelcome.style.display = 'block';
+                        if (btnAdminPanel) btnAdminPanel.style.display = 'inline-block';
+                    }
                 } else {
-                    if (loginError) loginError.style.display = 'block';
+                    if (loginError) {
+                        loginError.textContent = 'Número de empleado no registrado.';
+                        loginError.style.display = 'block';
+                    }
                 }
                 btn.textContent = origText;
                 btn.disabled = false;
