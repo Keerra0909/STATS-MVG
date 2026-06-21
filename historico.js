@@ -1,5 +1,5 @@
 // Identificar si estamos en Vendedores o Supervisores
-const isVendedoresPage = window.location.pathname.includes('vendedores.html');
+const isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
 
 // Theme Logic
 const btnToggleTheme = document.getElementById('btnToggleTheme');
@@ -3191,41 +3191,44 @@ window.toggleDayPassStatus = function(uid, pid, currentStatus) {
 window.saveManualPass = function() {
     const uid = document.getElementById('manualPassVendor').value;
     const reason = document.getElementById('manualPassReason').value.trim();
-    const manualDateStr = document.getElementById('manualPassStartDate').value;
-    const manualEndDateStr = document.getElementById('manualPassEndDate').value;
+    const weekInput = document.getElementById('manualPassWeek').value;
     
     if (!uid) return alert('Selecciona un vendedor.');
     if (!reason) return alert('Ingresa un motivo.');
+    if (!weekInput) return alert('Selecciona una semana.');
     
-    let baseDate = new Date();
-    if (manualDateStr) {
-        // Parse date as local timezone to avoid off-by-one errors from UTC
-        const parts = manualDateStr.split('-');
-        if (parts.length === 3) {
-            baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
-        }
+    const year = parseInt(weekInput.substring(0, 4));
+    const weekStr = weekInput.substring(6);
+    const week = parseInt(weekStr);
+    
+    function getDateOfISOWeek(w, y) {
+        var simple = new Date(y, 0, 1 + (w - 1) * 7);
+        var dow = simple.getDay();
+        var ISOweekStart = simple;
+        if (dow <= 4)
+            ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+        else
+            ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+        return ISOweekStart;
     }
     
-    const now = new Date(); // still need now for created_at
-    const expires = new Date(baseDate);
+    const monday = getDateOfISOWeek(week, year);
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    
+    const now = new Date();
+    const expires = new Date(monday);
     expires.setMonth(expires.getMonth() + 6);
     
-    // Format the date to show in UI (dd/mm/yyyy)
-    const dd = String(baseDate.getDate()).padStart(2, '0');
-    const mm = String(baseDate.getMonth() + 1).padStart(2, '0');
-    const yyyy = baseDate.getFullYear();
-    let formattedDate = `${dd}/${mm}/${yyyy}`;
+    const ddM = String(monday.getDate()).padStart(2, '0');
+    const mmM = String(monday.getMonth() + 1).padStart(2, '0');
+    const yyyyM = monday.getFullYear();
     
-    if (manualEndDateStr) {
-        const partsEnd = manualEndDateStr.split('-');
-        if (partsEnd.length === 3) {
-            const endDate = new Date(partsEnd[0], partsEnd[1] - 1, partsEnd[2]);
-            const edd = String(endDate.getDate()).padStart(2, '0');
-            const emm = String(endDate.getMonth() + 1).padStart(2, '0');
-            const eyyyy = endDate.getFullYear();
-            formattedDate += ` - ${edd}/${emm}/${eyyyy}`;
-        }
-    }
+    const ddS = String(sunday.getDate()).padStart(2, '0');
+    const mmS = String(sunday.getMonth() + 1).padStart(2, '0');
+    const yyyyS = sunday.getFullYear();
+    
+    let formattedDate = `${ddM}/${mmM}/${yyyyM} - ${ddS}/${mmS}/${yyyyS}`;
     
     const dp = {
         id: 'manual_' + now.getTime(),

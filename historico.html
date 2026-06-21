@@ -436,15 +436,9 @@
                                     <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeño / Compensación" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
-                                <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
-                                    <div style="flex: 1;">
-                                        <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Inicio de la Semana</label>
-                                        <input type="date" id="manualPassStartDate" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                    </div>
-                                    <div style="flex: 1;">
-                                        <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Fin de la Semana</label>
-                                        <input type="date" id="manualPassEndDate" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                    </div>
+                                <div style="margin-bottom: 1.5rem;">
+                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
+                                    <input type="week" id="manualPassWeek" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: white; padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medirá desde la Fecha de Inicio.</small>
                                 
@@ -625,7 +619,7 @@
         </div>
     </div>
 
-    <script src="historico.js?v=261"></script>
-    <script src="generator.js?v=245"></script>
+    <script src="historico.js?v=249"></script>
+    <script src="generator.js?v=249"></script>
 </body>
 </html>
