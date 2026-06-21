@@ -2738,7 +2738,7 @@ if (btnSaveEstancia) {
         
         const nameEl = document.getElementById('estName');
         let name = '';
-        let empId = (typeof currentEmployeeId !== 'undefined' ? currentEmployeeId : 'SUPERVISOR');
+        let empId = (typeof currentUserUid !== 'undefined' && currentUserUid) ? currentUserUid : 'SUPERVISOR';
         
         if (nameEl.tagName === 'SELECT') {
             if (nameEl.selectedIndex >= 0 && nameEl.value) {
