@@ -49,11 +49,10 @@ window.addEventListener('DOMContentLoaded', () => {
         // Show admin buttons if applicable
         if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
             const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
-            const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
-            const btnAdminPanel = document.getElementById('btnAdminPanel');
             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
-            if (btnAdminPanelWelcome) btnAdminPanelWelcome.style.display = 'block';
-            if (btnAdminPanel) btnAdminPanel.style.display = 'inline-block';
+        } else {
+            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
         }
         
         const savedLobby = localStorage.getItem('powerline_current_lobby');
@@ -132,11 +131,10 @@ if (formLogin) {
                     // Show admin buttons if applicable
                     if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
                         const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
-                        const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
-                        const btnAdminPanel = document.getElementById('btnAdminPanel');
                         if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
-                        if (btnAdminPanelWelcome) btnAdminPanelWelcome.style.display = 'block';
-                        if (btnAdminPanel) btnAdminPanel.style.display = 'inline-block';
+                    } else {
+                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                        if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
                     }
                 } else {
                     if (loginError) {
