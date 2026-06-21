@@ -1035,8 +1035,18 @@ window.loadUsersManagement = function() {
         currentUsersManagementData = snap.val();
         let html = '';
         const sortedKeys = Object.keys(currentUsersManagementData).sort((a, b) => {
-            const nameA = (currentUsersManagementData[a].fullName || currentUsersManagementData[a].firstName || '').toUpperCase();
-            const nameB = (currentUsersManagementData[b].fullName || currentUsersManagementData[b].firstName || '').toUpperCase();
+            const userA = currentUsersManagementData[a];
+            const userB = currentUsersManagementData[b];
+            
+            const activeA = userA.isActive === false ? 0 : 1;
+            const activeB = userB.isActive === false ? 0 : 1;
+            
+            if (activeA !== activeB) {
+                return activeB - activeA; // Activos primero (1 > 0)
+            }
+            
+            const nameA = (userA.fullName || userA.firstName || '').toUpperCase();
+            const nameB = (userB.fullName || userB.firstName || '').toUpperCase();
             return nameA.localeCompare(nameB);
         });
 
@@ -1046,7 +1056,11 @@ window.loadUsersManagement = function() {
             // Si no tiene fullName, mostramos una etiqueta de "Pendiente" o su viejo firstName
             let fullName = u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`;
             
-            // El 'Usuario' (corto) lo hab\u00edamos guardado en firstName o name hist\u00f3ricamente
+            if (u.isActive === false) {
+                fullName += ` <span style="color: #ef4444; font-size: 0.7rem; font-weight: bold; background: #fee2e2; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">[INACTIVO]</span>`;
+            }
+
+            // El 'Usuario' (corto) lo habíamos guardado en firstName o name históricamente
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
             let roleBadge = '';
@@ -1072,8 +1086,10 @@ window.loadUsersManagement = function() {
             
             u.realAntiguedad = currentAntiguedad;
             
+            const rowOpacity = u.isActive === false ? 'opacity: 0.5;' : '';
+            
             html += `
-                <tr style="border-bottom: 1px solid #1e293b; background: #0f172a;">
+                <tr style="border-bottom: 1px solid #1e293b; background: #0f172a; ${rowOpacity}">
                     <td style="padding: 0.8rem;">${fullName}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
@@ -1097,6 +1113,7 @@ window.openUserModal = function() {
     document.getElementById('userModalEmp').value = '';
     document.getElementById('userModalEmp').disabled = false;
     document.getElementById('userModalRole').value = 'user';
+    document.getElementById('userModalStatus').value = 'true';
     document.getElementById('userModalAntiguedad').value = '';
     document.getElementById('userModalPassword').value = '';
     document.getElementById('userModal').style.display = 'flex';
@@ -1116,6 +1133,7 @@ window.editUser = function(uid) {
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
     document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : (u.role === 'mod' ? 'mod' : 'user');
+    document.getElementById('userModalStatus').value = (u.isActive === false) ? 'false' : 'true';
     document.getElementById('userModalAntiguedad').value = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
     document.getElementById('userModalPassword').value = ''; // Se limpia para no mostrar la actual
     document.getElementById('userModal').style.display = 'flex';
@@ -1126,6 +1144,7 @@ window.saveUserModal = function() {
     const fullName = document.getElementById('userModalFullName').value.trim().toUpperCase();
     const name = document.getElementById('userModalName').value.trim().toUpperCase();
     const role = document.getElementById('userModalRole').value;
+    const isActive = document.getElementById('userModalStatus').value === 'true';
     const antiguedad = parseInt(document.getElementById('userModalAntiguedad').value, 10) || 0;
     const pwd = document.getElementById('userModalPassword').value.trim();
     const nowISO = new Date().toISOString();
@@ -3111,7 +3130,7 @@ window.openManualPassModal = function() {
     const sel = document.getElementById('manualPassVendor');
     sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
     
-    let usersArr = Object.keys(currentPremiosUsers).filter(uid => currentPremiosUsers[uid].role !== 'supervisor').map(uid => {
+    let usersArr = Object.keys(currentPremiosUsers).filter(uid => currentPremiosUsers[uid].role !== 'supervisor' && currentPremiosUsers[uid].isActive !== false).map(uid => {
         const u = currentPremiosUsers[uid];
         const name = u.fullName || u.firstName || 'Sin Nombre';
         return { uid, name: name.toUpperCase() };

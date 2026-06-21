@@ -115,6 +115,7 @@ window.generateHorarioSemanal = async function() {
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
             if (u.role === 'supervisor') return;
+            if (u.isActive === false) return;
             const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
             if (!name) return;
 

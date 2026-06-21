@@ -110,6 +110,16 @@ if (formLogin) {
                 if (snap.exists()) {
                     let u = snap.val();
                     
+                    if (u.isActive === false) {
+                        if (loginError) {
+                            loginError.textContent = 'Esta cuenta se encuentra inactiva. Por favor contacta a un administrador.';
+                            loginError.style.display = 'block';
+                        }
+                        btn.textContent = origText;
+                        btn.disabled = false;
+                        return;
+                    }
+                    
                     if (u.role === 'supervisor' || u.role === 'mod') {
                         if (u.password && u.password !== pwd) {
                             if (loginError) {
