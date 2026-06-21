@@ -912,21 +912,41 @@ window.loadExcepciones = function() {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: white;">${exc.targetVendor}</strong>`;
             }
 
+            const isActive = exc.isActive !== false;
+            
+            const activeBadge = isActive 
+                ? '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
+                : '<span style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
+
             const durationBadge = exc.duration === 'temporal' 
                 ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Temporal</span>' 
-                : '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
+                : '<span style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
+            
+            const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
+            const toggleBtnStyle = isActive ? 'background: #374151; color: white;' : 'background: #10b981; color: white;';
+            const rowOpacity = isActive ? '' : 'opacity: 0.5;';
+            const borderLeft = isActive ? 'border-left: 3px solid #f59e0b;' : 'border-left: 3px solid #64748b;';
             
             html += `
-                <div style="background: #1e293b; border-left: 3px solid #ef4444; padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: #1e293b; ${borderLeft} padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; ${rowOpacity}">
                     <div>
-                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${durationBadge}</div>
+                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${durationBadge} ${activeBadge}</div>
                         <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.2rem;">${lbl}</div>
                     </div>
-                    <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="toggleExcepcion('${key}', ${isActive})" class="btn" style="${toggleBtnStyle} padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; border: none; cursor: pointer;">${toggleBtnText}</button>
+                        <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
+                    </div>
                 </div>
             `;
         });
         container.innerHTML = html;
+    });
+};
+
+window.toggleExcepcion = function(key, currentStatus) {
+    db.ref('horario_settings/excepciones/' + key).update({
+        isActive: !currentStatus
     });
 };
 

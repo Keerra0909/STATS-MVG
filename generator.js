@@ -249,7 +249,7 @@ window.generateHorarioSemanal = async function() {
         // FASE 1: Procesar Excepciones (Reglas Globales)
         let vendorRules = {};
         Object.values(excepciones).forEach(exc => {
-            if (!exc.vendorName || !exc.rule) return;
+            if (!exc.vendorName || !exc.rule || exc.isActive === false) return;
             let sName = exc.vendorName.toUpperCase();
             if (!vendorRules[sName]) vendorRules[sName] = [];
             vendorRules[sName].push(exc);
