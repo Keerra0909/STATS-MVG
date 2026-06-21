@@ -1057,11 +1057,23 @@ window.loadUsersManagement = function() {
         });
 
         let vendorCount = 1;
+        let renderedInactivosHeader = false;
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
             
+            if (u.isActive === false && !renderedInactivosHeader) {
+                html += `
+                <tr style="background: #1e293b;">
+                    <td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+                        Inactivos
+                    </td>
+                </tr>
+                `;
+                renderedInactivosHeader = true;
+            }
+            
             let numPrefix = '';
-            if (u.role !== 'supervisor') {
+            if (u.role !== 'supervisor' && u.isActive !== false) {
                 numPrefix = `#${vendorCount}`;
                 vendorCount++;
             }
