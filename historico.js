@@ -804,14 +804,24 @@ window.loadUsersManagement = function() {
             // El 'Usuario' (corto) lo hab\u00edamos guardado en firstName o name hist\u00f3ricamente
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
-            const role = u.role === 'supervisor' ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            let roleBadge = '';
+            if (u.role === 'supervisor') {
+                roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
+            } else if (u.role === 'mod') {
+                roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Moderador</span>';
+            } else {
+                roleBadge = '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            }
+            
+            const antiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
             
             html += `
                 <tr style="border-bottom: 1px solid #1e293b; background: #0f172a;">
                     <td style="padding: 0.8rem;">${fullName}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
-                    <td style="padding: 0.8rem;">${role}</td>
+                    <td style="padding: 0.8rem;">${roleBadge}</td>
+                    <td style="padding: 0.8rem; color: #cbd5e1;">${antiguedad} meses</td>
                     <td style="padding: 0.8rem; text-align: right;">
                         <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
                         <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
@@ -830,6 +840,7 @@ window.openUserModal = function() {
     document.getElementById('userModalEmp').value = '';
     document.getElementById('userModalEmp').disabled = false;
     document.getElementById('userModalRole').value = 'user';
+    document.getElementById('userModalAntiguedad').value = '';
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -846,7 +857,8 @@ window.editUser = function(uid) {
     document.getElementById('userModalName').value = u.firstName || u.name || '';
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
-    document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : 'user';
+    document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : (u.role === 'mod' ? 'mod' : 'user');
+    document.getElementById('userModalAntiguedad').value = u.antiguedad !== undefined ? u.antiguedad : 0;
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -855,6 +867,7 @@ window.saveUserModal = function() {
     const fullName = document.getElementById('userModalFullName').value.trim().toUpperCase();
     const name = document.getElementById('userModalName').value.trim().toUpperCase();
     const role = document.getElementById('userModalRole').value;
+    const antiguedad = parseInt(document.getElementById('userModalAntiguedad').value, 10) || 0;
     
     if (!emp || !fullName || !name) { 
         alert('Todos los campos son obligatorios.'); 
@@ -868,7 +881,8 @@ window.saveUserModal = function() {
         fullName: fullName,
         firstName: name, // Aqu\u00ed mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
-        role: role
+        role: role,
+        antiguedad: antiguedad
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         closeUserModal();
