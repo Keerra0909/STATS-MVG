@@ -67,12 +67,13 @@ window.generateHorarioSemanal = async function() {
     
     try {
         // 1. Fetch Data
-        const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist] = await Promise.all([
+        const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso] = await Promise.all([
             db.ref('users').once('value'),
             db.ref('horario_settings/limites').once('value'),
             db.ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
             db.ref('horario_settings/excepciones').once('value'),
-            db.ref('historico').once('value') // We need previous week's history. We'll simplify and get all, then filter
+            db.ref('historico').once('value'),
+            db.ref(`horario_settings/sup_descanso/${weekId}`).once('value')
         ]);
 
         const usersData = snapUsers.val() || {};
@@ -80,6 +81,18 @@ window.generateHorarioSemanal = async function() {
         const afectos = snapAfectos.val() || {};
         const excepciones = snapExcep.val() || {};
         const historico = snapHist.val() || {};
+        const supDescanso = snapSupDescanso.val() || {};
+
+        // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
+        const diasMap = {'Lunes':0,'Martes':1,'Miércoles':2,'Jueves':3,'Viernes':4,'Sábado':5,'Domingo':6};
+        // Función para saber si el sup de un lobby descansa un día dado (fecha ISO)
+        function supDescansaHoy(lobbyKey, dateStr) {
+            const diaSup = supDescanso[lobbyKey]; // ej 'Lunes'
+            if (!diaSup) return false;
+            const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay(); // 0=Dom,1=Lun...
+            const isoDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // convert to Mon=0
+            return isoDay === (diasMap[diaSup] ?? -1);
+        }
 
         // Calculate Days of the Week
         const year = parseInt(weekInput.substring(0, 4));
@@ -344,11 +357,37 @@ window.generateHorarioSemanal = async function() {
             // Ordenar por antigüedad para equilibrar (del más veterano al más nuevo)
             availableWorkers.sort((a,b) => b.seniority - a.seniority);
 
-            let targetStaff = {
-                'NIZUC': Math.round(availableWorkers.length * (vols['NIZUC'] / totalDVol)),
-                'SUNRISE': Math.round(availableWorkers.length * (vols['SUNRISE'] / totalDVol)),
-                'THE GRAND': Math.round(availableWorkers.length * (vols['THE GRAND'] / totalDVol))
-            };
+            let targetStaff = {};
+            
+            // Calcular necesidad por lobby, descontando al sup si trabaja ese día
+            ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
+                const lobbyKey = l === 'THE GRAND' ? 'grand' : l.toLowerCase();
+                const baseVol = vols[l];
+                const ratio = parseInt(limites.ratioSalidas) || 10;
+                let needed = Math.ceil(baseVol / ratio * (parseInt(limites.ratioVendedores) || 1));
+                
+                // Si el sup NO descansa hoy en este lobby, él cubre un cupo → se necesita 1 menos
+                if (!supDescansaHoy(lobbyKey, d)) {
+                    needed = Math.max(0, needed - 1);
+                }
+                targetStaff[l] = needed;
+            });
+            
+            // Ajustar proporciones para que sumen al total disponible
+            let totalNeeded = Object.values(targetStaff).reduce((a,b) => a+b, 0);
+            if (totalNeeded === 0) {
+                targetStaff = {
+                    'NIZUC': Math.round(availableWorkers.length * (vols['NIZUC'] / totalDVol)),
+                    'SUNRISE': Math.round(availableWorkers.length * (vols['SUNRISE'] / totalDVol)),
+                    'THE GRAND': Math.round(availableWorkers.length * (vols['THE GRAND'] / totalDVol))
+                };
+            } else {
+                // Escalar al número real de disponibles
+                const scale = availableWorkers.length / totalNeeded;
+                ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
+                    targetStaff[l] = Math.round(targetStaff[l] * scale);
+                });
+            }
 
             let lobbyPriority = ['THE GRAND', 'SUNRISE', 'NIZUC'];
             if ((vols['SUNRISE'] - vols['THE GRAND']) >= umbral) {

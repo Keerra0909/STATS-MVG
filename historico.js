@@ -204,7 +204,7 @@ window.showHorario = function(type, element) {
 
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Pol&iacute;tica de D&iacute;as de Descanso (Day Offs)</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados por el algoritmo seg&uacute;n rendimiento semanal.</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados seg&uacute;n rendimiento <strong style="color: #f59e0b;">constante</strong>. El castigo de Bottom solo aplica si el vendedor lleva X semanas consecutivas con mal rendimiento.</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.85rem;">Top Performers (Los mejores)</label>
@@ -398,8 +398,19 @@ window.showHorario = function(type, element) {
                         </div>
                     </div>
                     
+                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #3b82f6; margin-top: 1.5rem;">
+                        <h4 style="color: #60a5fa; margin-top: 0; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
+                            &#x1F46E; D\u00edas de Descanso de Supervisores
+                        </h4>
+                        <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">El d\u00eda que descanse el supervisor, el algoritmo asignar\u00e1 +1 vendedor a ese lobby. El supervisor <strong style="color: #cbd5e1;">nunca aparece</strong> en el horario pero s\u00ed cuenta como cuerpo en piso los d\u00edas que trabaja.</p>
+                        
+                        <div id="supDescansoContainer" style="display: flex; flex-direction: column; gap: 0.7rem;">
+                            <div style="color: #64748b; font-size: 0.85rem; text-align: center;">Cargando...</div>
+                        </div>
+                    </div>
+                    
                     <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveLimites()" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <button onclick="saveLimites(); saveSupDescanso();" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             &#x1F4BE; Aplicar Cambios al Algoritmo
                         </button>
                     </div>
@@ -430,6 +441,7 @@ window.showHorario = function(type, element) {
             renderAfectosForm();
             loadLimites();
             loadExcepciones();
+            renderSupDescanso();
         }
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
@@ -462,10 +474,70 @@ window.toggleResultadosMenu = function() {
 // Variables para Horario
 const diasSemana = ['Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado', 'Domingo'];
 const lobbiesConfig = [
-    { id: 'grand', name: 'The Grand', color: '#10b981' },
-    { id: 'sunrise', name: 'Sunrise', color: '#8b5cf6' },
-    { id: 'nizuc', name: 'Nizuc', color: '#f59e0b' }
+    { id: 'grand', name: 'The Grand', color: '#10b981', sup: 'Pancho' },
+    { id: 'sunrise', name: 'Sunrise', color: '#8b5cf6', sup: 'Jos' },
+    { id: 'nizuc', name: 'Nizuc', color: '#f59e0b', sup: 'Montse' }
 ];
+
+window.renderSupDescanso = function() {
+    const container = document.getElementById('supDescansoContainer');
+    if (!container) return;
+
+    // Get current week to populate days with actual dates
+    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    let weekDayLabels = diasSemana; // fallback to day names
+
+    let html = '';
+    lobbiesConfig.forEach(lobby => {
+        const selectId = `supDescanso_${lobby.id}`;
+        let options = `<option value="">Trabaja todos los d\u00edas</option>`;
+        diasSemana.forEach(dia => {
+            options += `<option value="${dia}">${dia}</option>`;
+        });
+
+        html += `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.8rem; background: #1e293b; border-radius: 6px; border-left: 3px solid ${lobby.color};">
+                <div>
+                    <span style="color: ${lobby.color}; font-weight: bold; font-size: 0.9rem;">${lobby.name}</span>
+                    <span style="color: #64748b; font-size: 0.8rem; margin-left: 0.5rem;">(${lobby.sup})</span>
+                </div>
+                <select id="${selectId}" style="background: #0f172a; border: 1px solid #374151; color: white; padding: 0.4rem 0.6rem; border-radius: 6px; font-size: 0.85rem; min-width: 180px;">
+                    ${options}
+                </select>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+
+    // Load saved data
+    const weekId = weekInput ? `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}` : 'global';
+    db.ref(`horario_settings/sup_descanso/${weekId}`).once('value').then(snap => {
+        if (snap.exists()) {
+            const data = snap.val();
+            lobbiesConfig.forEach(lobby => {
+                const sel = document.getElementById(`supDescanso_${lobby.id}`);
+                if (sel && data[lobby.id]) sel.value = data[lobby.id];
+            });
+        }
+    }).catch(err => console.error(err));
+};
+
+window.saveSupDescanso = function() {
+    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    if (!weekInput) return;
+    const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
+
+    const payload = {};
+    lobbiesConfig.forEach(lobby => {
+        const sel = document.getElementById(`supDescanso_${lobby.id}`);
+        payload[lobby.id] = sel ? (sel.value || null) : null;
+    });
+
+    db.ref(`horario_settings/sup_descanso/${weekId}`).set(payload).then(() => {
+        console.log('D\u00edas de descanso de supervisores guardados.');
+    }).catch(err => console.error(err));
+};
 
 window.renderAfectosForm = function() {
     const container = document.getElementById('afectosFormsContainer');
