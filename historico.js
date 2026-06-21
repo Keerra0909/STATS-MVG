@@ -3538,7 +3538,7 @@ document.addEventListener('change', function(e) {
             } 
         }); 
     } 
-}
+});
 
 (function restoreState() {
     if (typeof isVendedoresPage !== 'undefined') {
