@@ -2316,20 +2316,26 @@ window.deleteEstancia = function(id) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).remove().then(() => {
             var est = estanciasData[id];
-            if (est && est.type === 'Day Pass' && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.wonWeek) {
-                // Return pass regardless of whether it was PENDIENTE or APROBADA
-                const passId = est.wonWeek;
-                if (passId.startsWith('-')) {
-                    db.ref('users/' + est.employeeId + '/wallet/day_passes/' + passId).update({ status: 'disponible' });
-                } else if (passId.startsWith('sem_') || passId.startsWith('manual_')) {
-                    db.ref('users/' + est.employeeId + '/wallet/day_passes').once('value').then(snap => {
-                        if (snap.exists()) {
-                            let foundPid = null;
-                            snap.forEach(child => { if (child.val().id === passId) foundPid = child.key; });
-                            if (foundPid) db.ref('users/' + est.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'disponible' });
-                        }
-                    });
+            if (est && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.paymentMethod !== 'Tarifa') {
+                let passesToProcess = [];
+                if (est.wonWeeks && Array.isArray(est.wonWeeks)) {
+                    passesToProcess = est.wonWeeks;
+                } else if (est.wonWeek) {
+                    passesToProcess = [est.wonWeek];
                 }
+                passesToProcess.forEach(passId => {
+                    if (passId.startsWith('-')) {
+                        db.ref('users/' + est.employeeId + '/wallet/day_passes/' + passId).update({ status: 'disponible' });
+                    } else if (passId.startsWith('sem_') || passId.startsWith('manual_')) {
+                        db.ref('users/' + est.employeeId + '/wallet/day_passes').once('value').then(snap => {
+                            if (snap.exists()) {
+                                let foundPid = null;
+                                snap.forEach(child => { if (child.val().id === passId) foundPid = child.key; });
+                                if (foundPid) db.ref('users/' + est.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'disponible' });
+                            }
+                        });
+                    }
+                });
             }
             // Delete associated auto-generated vacation request if it exists
             db.ref('vacaciones').orderByChild('fromEstanciaId').equalTo(id).once('value').then(snap => {
@@ -2526,7 +2532,13 @@ function renderEstancias() {
         }
         let wonWeekStr = '';
         if (req.wonWeekLabels && Array.isArray(req.wonWeekLabels)) {
-            wonWeekStr = req.wonWeekLabels.join(', ');
+            wonWeekStr = req.wonWeekLabels.map(label => {
+                let parts = label.split(' - ');
+                if (parts.length > 2) {
+                    return parts[0] + ' - ' + parts[1];
+                }
+                return label;
+            }).join(', ');
         } else {
             wonWeekStr = req.wonWeekLabel || '';
             if (!wonWeekStr) {
@@ -2535,6 +2547,10 @@ function renderEstancias() {
                 } else {
                     wonWeekStr = req.wonWeek || req.weeks || '';
                 }
+            }
+            let parts = wonWeekStr.split(' - ');
+            if (parts.length > 2) {
+                wonWeekStr = parts[0] + ' - ' + parts[1];
             }
         }
         if (wonWeekStr.includes('-W')) {
@@ -3078,7 +3094,13 @@ window.downloadEstanciaFormat = async function(id) {
         
         let wonWeekStr = '';
         if (req.wonWeekLabels && Array.isArray(req.wonWeekLabels)) {
-            wonWeekStr = req.wonWeekLabels.join(', ');
+            wonWeekStr = req.wonWeekLabels.map(label => {
+                let parts = label.split(' - ');
+                if (parts.length > 2) {
+                    return parts[0] + ' - ' + parts[1];
+                }
+                return label;
+            }).join(', ');
         } else {
             wonWeekStr = req.wonWeekLabel || '';
             if (!wonWeekStr) {
@@ -3088,16 +3110,12 @@ window.downloadEstanciaFormat = async function(id) {
                     wonWeekStr = req.wonWeek || req.weeks || '';
                 }
             }
-        }
-        if (wonWeekStr.includes(' - ')) {
-            const parts = wonWeekStr.split(' - ');
-            if (parts.length > 1) {
-                parts.pop(); // remove the reason (the last part)
-                wonWeekStr = parts.join(' - ');
-            } else {
-                wonWeekStr = parts[0];
+            let parts = wonWeekStr.split(' - ');
+            if (parts.length > 2) {
+                wonWeekStr = parts[0] + ' - ' + parts[1];
             }
         }
+        
         
         // Convert whatever we have into a week range
         wonWeekStr = wonWeekStr.trim();
@@ -3134,7 +3152,7 @@ window.downloadEstanciaFormat = async function(id) {
             return str;
         };
         
-        ws.getCell('N10').value = formatWeekRange(wonWeekStr);
+        ws.getCell('N10').value = wonWeekStr.split(', ').map(part => formatWeekRange(part.trim())).join(', ');
         
         ws.getCell('O10').value = req.descAdulto || '';
         ws.getCell('P10').value = req.descMenor || '';
