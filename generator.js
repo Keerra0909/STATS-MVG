@@ -494,16 +494,29 @@ window.generateHorarioSemanal = async function() {
                             continue;
                         }
 
-                        // NUEVA REGLA: Bloquear 6am de Lunes a Viernes
-                        if (roleName === '6am' || roleName === 'E' || roleName === 'EA') {
-                            const dayOfWeek = new Date(d + 'T12:00:00').getDay();
-                            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-                            if (!isWeekend) {
-                                let cRules = vendorRules[candidate.name] || [];
-                                if (cRules.some(r => r.rule === 'NO_6AM_LV')) {
-                                    continue; // Omitir este candidato para apertura entre semana
+                        // NUEVA REGLA: Bloquear Turno Específico (BLOQUEAR_TURNO)
+                        let cRules = vendorRules[candidate.name] || [];
+                        let isBlocked = false;
+                        for (let r of cRules) {
+                            if (r.rule === 'BLOQUEAR_TURNO') {
+                                const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                                const todayStr = dayNamesMap[new Date(d + 'T12:00:00').getDay()];
+
+                                // Considerar E y EA como apertura (equivalente a 6am)
+                                let blockedShiftMatches = (roleName === r.shift);
+                                if (r.shift === '6am' && (roleName === 'E' || roleName === 'EA')) {
+                                    blockedShiftMatches = true; 
+                                }
+
+                                if (blockedShiftMatches && r.days && r.days.includes(todayStr)) {
+                                    isBlocked = true;
+                                    break;
                                 }
                             }
+                        }
+
+                        if (isBlocked) {
+                            continue; // Omitir este candidato para este turno hoy
                         }
 
                         if(stats[candidate.name].roles[roleName] < maxL) {

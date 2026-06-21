@@ -432,12 +432,28 @@ window.showHorario = function(type, element) {
                                 <option value="">Selecciona un vendedor...</option>
                             </select>
                             <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
-                                <option value="NO_6AM_LV">Bloquear 6am (Lunes-Viernes)</option>
+                                <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
                                 <option value="SEPARAR">No juntar con...</option>
                             </select>
                             <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="">Seleccionar persona...</option>
                             </select>
+                            
+                            <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #1e293b; border: 1px solid #374151; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
+                                <select id="excShift" style="background: #0f172a; border: 1px solid #3b82f6; color: white; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                                    <option value="6am">6am</option>
+                                    <option value="7am">7am</option>
+                                </select>
+                                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: #cbd5e1;">
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Lunes" checked> Lu</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Martes" checked> Ma</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Miércoles" checked> Mi</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Jueves" checked> Ju</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Viernes" checked> Vi</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Sábado"> Sa</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Domingo"> Do</label>
+                                </div>
+                            </div>
                             <select id="excDuration" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; min-width: 120px;">
                                 <option value="permanente">Permanente</option>
                                 <option value="temporal">Temporal</option>
@@ -885,6 +901,9 @@ window.loadExcepciones = function() {
             let lbl = exc.type || 'Sin descripci\u00f3n'; // legacy free-text fallback
             if (exc.rule === 'NO_6AM_LV') {
                 lbl = `Bloquear apertura 6am (Lunes - Viernes)`;
+            } else if (exc.rule === 'BLOQUEAR_TURNO') {
+                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                lbl = `No puede entrar a las <strong style="color: white;">${exc.shift}</strong> los días: <span style="color: #9ca3af;">${dias}</span>`;
             } else if (exc.rule === 'SEPARAR') {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: white;">${exc.targetVendor}</strong>`;
             }
@@ -910,11 +929,16 @@ window.loadExcepciones = function() {
 window.onExcRuleChange = function() {
     const rule = document.getElementById('excRuleType').value;
     const targetEl = document.getElementById('excTargetVendor');
+    const shiftOpts = document.getElementById('excShiftOptions');
     if (rule === 'SEPARAR') {
         targetEl.style.display = 'block';
+        if (shiftOpts) shiftOpts.style.display = 'none';
+    } else if (rule === 'BLOQUEAR_TURNO') {
+        targetEl.style.display = 'none';
+        if (shiftOpts) shiftOpts.style.display = 'flex';
     } else {
         targetEl.style.display = 'none';
-        targetEl.value = '';
+        if (shiftOpts) shiftOpts.style.display = 'none';
     }
 };
 
@@ -924,14 +948,24 @@ window.addExcepcion = function() {
     const targetVendor = document.getElementById('excTargetVendor').value.trim();
     const duration = document.getElementById('excDuration').value;
     
+    // For BLOQUEAR_TURNO
+    const shift = document.getElementById('excShift') ? document.getElementById('excShift').value : '';
+    let selectedDays = [];
+    document.querySelectorAll('.excDayChk:checked').forEach(chk => {
+        selectedDays.push(chk.value);
+    });
+    
     if (!vendor) {
         return alert('Por favor selecciona el nombre del vendedor principal.');
     }
     if (rule === 'SEPARAR' && !targetVendor) {
         return alert('Por favor selecciona a la persona con la que NO se debe juntar.');
     }
-    if (vendor === targetVendor) {
+    if (rule === 'SEPARAR' && vendor === targetVendor) {
         return alert('No puedes separar a la misma persona de sí misma.');
+    }
+    if (rule === 'BLOQUEAR_TURNO' && selectedDays.length === 0) {
+        return alert('Selecciona al menos un día para bloquear el turno.');
     }
 
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
@@ -939,7 +973,9 @@ window.addExcepcion = function() {
     ref.set({
         vendorName: vendor,
         rule: rule,
-        targetVendor: targetVendor, // empty string if not SEPARAR
+        targetVendor: rule === 'SEPARAR' ? targetVendor : '',
+        shift: rule === 'BLOQUEAR_TURNO' ? shift : '',
+        days: rule === 'BLOQUEAR_TURNO' ? selectedDays : [],
         duration: duration,
         timestamp: Date.now()
     }).then(() => {
