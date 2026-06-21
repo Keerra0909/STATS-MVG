@@ -458,10 +458,6 @@ window.showHorario = function(type, element) {
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Domingo"> Do</label>
                                 </div>
                             </div>
-                            <select id="excDuration" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; min-width: 120px;">
-                                <option value="permanente">Permanente</option>
-                                <option value="temporal">Temporal</option>
-                            </select>
                             <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
                         </div>
                         
@@ -918,10 +914,6 @@ window.loadExcepciones = function() {
                 ? '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
                 : '<span style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
 
-            const durationBadge = exc.duration === 'temporal' 
-                ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Temporal</span>' 
-                : '<span style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
-            
             const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
             const toggleBtnStyle = isActive ? 'background: #374151; color: white;' : 'background: #10b981; color: white;';
             const rowOpacity = isActive ? '' : 'opacity: 0.5;';
@@ -930,7 +922,7 @@ window.loadExcepciones = function() {
             html += `
                 <div style="background: #1e293b; ${borderLeft} padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; ${rowOpacity}">
                     <div>
-                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${durationBadge} ${activeBadge}</div>
+                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${activeBadge}</div>
                         <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.2rem;">${lbl}</div>
                     </div>
                     <div style="display: flex; gap: 0.5rem;">
@@ -970,7 +962,6 @@ window.addExcepcion = function() {
     const vendor = document.getElementById('excVendor').value.trim();
     const rule = document.getElementById('excRuleType').value;
     const targetVendor = document.getElementById('excTargetVendor').value.trim();
-    const duration = document.getElementById('excDuration').value;
     
     // For BLOQUEAR_TURNO
     const shift = document.getElementById('excShift') ? document.getElementById('excShift').value : '';
@@ -1000,13 +991,11 @@ window.addExcepcion = function() {
         targetVendor: rule === 'SEPARAR' ? targetVendor : '',
         shift: rule === 'BLOQUEAR_TURNO' ? shift : '',
         days: rule === 'BLOQUEAR_TURNO' ? selectedDays : [],
-        duration: duration,
         timestamp: Date.now()
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         document.getElementById('excVendor').value = '';
         document.getElementById('excTargetVendor').value = '';
-        document.getElementById('excDuration').value = 'permanente';
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error(err);
