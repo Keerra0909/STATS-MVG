@@ -154,7 +154,7 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAfectos(); saveLimites(); saveSupDescanso();" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
                             &#x1F4BE; Guardar Proyecciones y Reglas
                         </button>
                     </div>
@@ -410,7 +410,7 @@ window.showHorario = function(type, element) {
                     </div>
                     
                     <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveLimites(); saveSupDescanso();" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             &#x1F4BE; Aplicar Cambios al Algoritmo
                         </button>
                     </div>
@@ -629,10 +629,7 @@ window.renderAfectosForm = function() {
 
 window.saveAfectos = function() {
     const weekInputSave = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
-    if (!weekInputSave) {
-        alert('Selecciona una semana en el panel superior antes de guardar.');
-        return;
-    }
+    if (!weekInputSave) return Promise.resolve(); // skip silently
     const weekIdSave = `sem_${weekInputSave.substring(6)}_${weekInputSave.substring(0,4)}`;
 
     const payload = {};
@@ -644,19 +641,7 @@ window.saveAfectos = function() {
         });
     });
 
-    // Also save the buffer value alongside the projections
-    const bufferEl = document.getElementById('bufferShots');
-    if (bufferEl) payload._bufferShots = parseInt(bufferEl.value) || 0;
-
-    if (loadingOverlay) loadingOverlay.style.display = 'flex';
-    db.ref(`horario_settings/afectos_semana/${weekIdSave}`).set(payload).then(() => {
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
-        alert('Proyecciones guardadas exitosamente para la semana seleccionada.');
-    }).catch(err => {
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
-        console.error(err);
-        alert('Error al guardar: ' + err.message);
-    });
+    return db.ref(`horario_settings/afectos_semana/${weekIdSave}`).set(payload);
 };
 
 window.loadLimites = function() {
@@ -712,96 +697,82 @@ window.loadLimites = function() {
 };
 
 window.saveLimites = function() {
-    const l6Max = document.getElementById('limit6am').value;
-    const l6Min = document.getElementById('limit6amMin').value;
-    const lCMax = document.getElementById('limitCierre').value;
-    const lCMin = document.getElementById('limitCierreMin').value;
-    const lEMax = document.getElementById('limitE').value;
-    const lEMin = document.getElementById('limitEMin').value;
-    const lEAMax = document.getElementById('limitEA').value;
-    const lEAMin = document.getElementById('limitEAMin').value;
-    
-    const tN = document.getElementById('limitTopN').value;
-    const tG = document.getElementById('limitTopGrand').value;
-    const tS = document.getElementById('limitTopSunrise').value;
-    const tNz = document.getElementById('limitTopNizuc').value;
-    const umbral = document.getElementById('limitUmbralSalidas') ? document.getElementById('limitUmbralSalidas').value : 40;
+    const getVal = (id, def) => {
+        const el = document.getElementById(id);
+        return el ? el.value : def;
+    };
 
-    const offTop = document.getElementById('limitOffTop') ? document.getElementById('limitOffTop').value : 1;
-    const offReg = document.getElementById('limitOffRegular') ? document.getElementById('limitOffRegular').value : 2;
-    const btmN = document.getElementById('limitBottomN') ? document.getElementById('limitBottomN').value : 5;
-    const offBtm = document.getElementById('limitOffBottom') ? document.getElementById('limitOffBottom').value : 3;
+    const payload = {
+        max6am:          parseInt(getVal('limit6am', 0))     || 0,
+        min6am:          parseInt(getVal('limit6amMin', 0))  || 0,
+        maxCierre:       parseInt(getVal('limitCierre', 0))  || 0,
+        minCierre:       parseInt(getVal('limitCierreMin', 0)) || 0,
+        maxE:            parseInt(getVal('limitE', 0))        || 0,
+        minE:            parseInt(getVal('limitEMin', 0))     || 0,
+        maxEA:           parseInt(getVal('limitEA', 0))       || 0,
+        minEA:           parseInt(getVal('limitEAMin', 0))    || 0,
+        vol6am_1:        parseInt(getVal('limitVol6am_1', 15))  || 15,
+        vol6am_1_reps:   parseInt(getVal('limitVol6am_1_reps', 1)) || 1,
+        vol6am_2:        parseInt(getVal('limitVol6am_2', 30))  || 30,
+        vol6am_2_reps:   parseInt(getVal('limitVol6am_2_reps', 2)) || 2,
+        vol6am_3:        parseInt(getVal('limitVol6am_3', 50))  || 50,
+        vol6am_3_reps:   parseInt(getVal('limitVol6am_3_reps', 3)) || 3,
+        vol7am_1:        parseInt(getVal('limitVol7am_1', 15))  || 15,
+        vol7am_1_reps:   parseInt(getVal('limitVol7am_1_reps', 1)) || 1,
+        vol7am_2:        parseInt(getVal('limitVol7am_2', 30))  || 30,
+        vol7am_2_reps:   parseInt(getVal('limitVol7am_2_reps', 2)) || 2,
+        vol7am_3:        parseInt(getVal('limitVol7am_3', 50))  || 50,
+        vol7am_3_reps:   parseInt(getVal('limitVol7am_3_reps', 3)) || 3,
+        volCierre_1:     parseInt(getVal('limitVolCierre_1', 50))  || 50,
+        volCierre_1_reps:parseInt(getVal('limitVolCierre_1_reps', 1)) || 1,
+        volCierre_2:     parseInt(getVal('limitVolCierre_2', 120)) || 120,
+        volCierre_2_reps:parseInt(getVal('limitVolCierre_2_reps', 2)) || 2,
+        ratioSalidas:    parseInt(getVal('limitRatioSalidas', 10))  || 10,
+        ratioVendedores: parseInt(getVal('limitRatioVendedores', 1)) || 1,
+        topN:            parseInt(getVal('limitTopN', 5))      || 5,
+        topGrand:        parseInt(getVal('limitTopGrand', 0))  || 0,
+        topSunrise:      parseInt(getVal('limitTopSunrise', 0))|| 0,
+        topNizuc:        parseInt(getVal('limitTopNizuc', 0))  || 0,
+        umbralSalidas:   parseInt(getVal('limitUmbralSalidas', 40)) || 40,
+        offTop:          parseInt(getVal('limitOffTop', 1))    || 0,
+        offRegular:      parseInt(getVal('limitOffRegular', 2))|| 0,
+        bottomN:         parseInt(getVal('limitBottomN', 5))   || 0,
+        offBottom:       parseInt(getVal('limitOffBottom', 3)) || 0,
+        bufferShots:     parseInt(getVal('bufferShots', 0))    || 0,
+        bottomWeeks:     parseInt(getVal('limitBottomWeeks', 4))|| 4,
+        excluirTop6am:   parseInt(getVal('limit6amExcluirTop', 0))|| 0
+    };
 
-    const bufferShots = document.getElementById('bufferShots') ? document.getElementById('bufferShots').value : 15;
-    const bottomWeeks = document.getElementById('limitBottomWeeks') ? document.getElementById('limitBottomWeeks').value : 4;
-    const excluirTop6am = document.getElementById('limit6amExcluirTop') ? document.getElementById('limit6amExcluirTop').value : 3;
+    return db.ref('horario_settings/limites').set(payload);
+};
 
-    const v6_1 = document.getElementById('limitVol6am_1') ? document.getElementById('limitVol6am_1').value : 15;
-    const v6_1_r = document.getElementById('limitVol6am_1_reps') ? document.getElementById('limitVol6am_1_reps').value : 1;
-    const v6_2 = document.getElementById('limitVol6am_2') ? document.getElementById('limitVol6am_2').value : 30;
-    const v6_2_r = document.getElementById('limitVol6am_2_reps') ? document.getElementById('limitVol6am_2_reps').value : 2;
-    const v6_3 = document.getElementById('limitVol6am_3') ? document.getElementById('limitVol6am_3').value : 50;
-    const v6_3_r = document.getElementById('limitVol6am_3_reps') ? document.getElementById('limitVol6am_3_reps').value : 3;
-
-    const v7_1 = document.getElementById('limitVol7am_1') ? document.getElementById('limitVol7am_1').value : 15;
-    const v7_1_r = document.getElementById('limitVol7am_1_reps') ? document.getElementById('limitVol7am_1_reps').value : 1;
-    const v7_2 = document.getElementById('limitVol7am_2') ? document.getElementById('limitVol7am_2').value : 30;
-    const v7_2_r = document.getElementById('limitVol7am_2_reps') ? document.getElementById('limitVol7am_2_reps').value : 2;
-    const v7_3 = document.getElementById('limitVol7am_3') ? document.getElementById('limitVol7am_3').value : 50;
-    const v7_3_r = document.getElementById('limitVol7am_3_reps') ? document.getElementById('limitVol7am_3_reps').value : 3;
-
-    const vC_1 = document.getElementById('limitVolCierre_1') ? document.getElementById('limitVolCierre_1').value : 50;
-    const vC_1_r = document.getElementById('limitVolCierre_1_reps') ? document.getElementById('limitVolCierre_1_reps').value : 1;
-    const vC_2 = document.getElementById('limitVolCierre_2') ? document.getElementById('limitVolCierre_2').value : 120;
-    const vC_2_r = document.getElementById('limitVolCierre_2_reps') ? document.getElementById('limitVolCierre_2_reps').value : 2;
-
+// Función maestra: guarda TODO de una sola vez con un solo mensaje
+window.saveAll = function() {
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
-    db.ref('horario_settings/limites').set({
-        max6am: parseInt(l6Max) || 0,
-        min6am: parseInt(l6Min) || 0,
-        maxCierre: parseInt(lCMax) || 0,
-        minCierre: parseInt(lCMin) || 0,
-        maxE: parseInt(lEMax) || 0,
-        minE: parseInt(lEMin) || 0,
-        maxEA: parseInt(lEAMax) || 0,
-        minEA: parseInt(lEAMin) || 0,
-        vol6am_1: parseInt(v6_1) || 15,
-        vol6am_1_reps: parseInt(v6_1_r) || 1,
-        vol6am_2: parseInt(v6_2) || 30,
-        vol6am_2_reps: parseInt(v6_2_r) || 2,
-        vol6am_3: parseInt(v6_3) || 50,
-        vol6am_3_reps: parseInt(v6_3_r) || 3,
-        vol7am_1: parseInt(v7_1) || 15,
-        vol7am_1_reps: parseInt(v7_1_r) || 1,
-        vol7am_2: parseInt(v7_2) || 30,
-        vol7am_2_reps: parseInt(v7_2_r) || 2,
-        vol7am_3: parseInt(v7_3) || 50,
-        vol7am_3_reps: parseInt(v7_3_r) || 3,
-        volCierre_1: parseInt(vC_1) || 50,
-        volCierre_1_reps: parseInt(vC_1_r) || 1,
-        volCierre_2: parseInt(vC_2) || 120,
-        volCierre_2_reps: parseInt(vC_2_r) || 2,
-        ratioSalidas: parseInt(document.getElementById('limitRatioSalidas') ? document.getElementById('limitRatioSalidas').value : 10) || 10,
-        ratioVendedores: parseInt(document.getElementById('limitRatioVendedores') ? document.getElementById('limitRatioVendedores').value : 1) || 1,
-        topN: parseInt(tN) || 5,
-        topGrand: parseInt(tG) || 0,
-        topSunrise: parseInt(tS) || 0,
-        topNizuc: parseInt(tNz) || 0,
-        umbralSalidas: parseInt(umbral) || 0,
-        offTop: parseInt(offTop) || 0,
-        offRegular: parseInt(offReg) || 0,
-        bottomN: parseInt(btmN) || 0,
-        offBottom: parseInt(offBtm) || 0,
-        bufferShots: parseInt(bufferShots) || 0,
-        bottomWeeks: parseInt(bottomWeeks) || 4,
-        excluirTop6am: parseInt(excluirTop6am) || 0
-    }).then(() => {
+
+    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    if (!weekInput) {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
-        alert('L\u00edmites y asignaciones guardadas exitosamente.');
+        alert('⚠️ Selecciona una semana en el panel superior antes de guardar.');
+        return;
+    }
+
+    Promise.all([
+        saveAfectos(),
+        saveLimites(),
+        saveSupDescanso()
+    ]).then(() => {
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        // Toast en lugar de alert bloqueante
+        const toast = document.createElement('div');
+        toast.textContent = '✅ Todo guardado correctamente';
+        toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#10b981;color:white;padding:1rem 1.5rem;border-radius:8px;font-weight:bold;font-size:1rem;z-index:9999;box-shadow:0 4px 20px rgba(16,185,129,0.4);transition:opacity 0.5s;';
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
-        console.error(err);
-        alert('Error al guardar: ' + err.message);
+        console.error('Error al guardar:', err);
+        alert('❌ Error al guardar: ' + err.message);
     });
 };
 
