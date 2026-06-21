@@ -2371,8 +2371,13 @@ if (btnSolicitarEstancia) {
             
             const wonWeekContainer = document.getElementById('estWonWeekContainer');
             if (wonWeekContainer) {
-                wonWeekContainer.innerHTML = '<input type="date" id="estWonWeek" class="modal-input">';
-            } else if (document.getElementById('estWonWeek').tagName === 'INPUT') {
+                if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && wonWeekContainer.querySelector('select')) {
+                    // Mantener el select inyectado por la consulta a Firebase
+                    document.getElementById('estWonWeek').value = '';
+                } else {
+                    wonWeekContainer.innerHTML = '<input type="date" id="estWonWeek" class="modal-input">';
+                }
+            } else if (document.getElementById('estWonWeek') && document.getElementById('estWonWeek').tagName === 'INPUT') {
                 document.getElementById('estWonWeek').value = '';
             }
             
