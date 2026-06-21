@@ -108,11 +108,23 @@ window.generateHorarioSemanal = async function() {
 
         // Get active sellers
         let sellers = [];
+        const now = new Date();
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
-            if (u.role === 'supervisor') return;
+            if (u.role === 'supervisor' || u.role === 'mod') return;
             const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
-            if (name) sellers.push({ uid, name, totalVentas: 0, totalCierre: 0 });
+            if (!name) return;
+
+            // Calcular antigüedad real al vuelo igual que en historico.js
+            let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
+            let seniority = baseAntiguedad;
+            if (u.antiguedadDate) {
+                const savedDate = new Date(u.antiguedadDate);
+                const monthsDiff = (now.getFullYear() - savedDate.getFullYear()) * 12 + (now.getMonth() - savedDate.getMonth());
+                if (monthsDiff > 0) seniority += monthsDiff;
+            }
+
+            sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority });
         });
 
         // Helper to get dates
