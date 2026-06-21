@@ -1078,18 +1078,43 @@ window.loadUsersManagement = function() {
 
         let vendorCount = 1;
         let renderedInactivosHeader = false;
+        let renderedSupHeader = false;
+        let renderedVenHeader = false;
+        
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
             
-            if (u.isActive === false && !renderedInactivosHeader) {
-                html += `
-                <tr style="background: #1e293b;">
-                    <td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
-                        Inactivos
-                    </td>
-                </tr>
-                `;
-                renderedInactivosHeader = true;
+            if (u.isActive === false) {
+                if (!renderedInactivosHeader) {
+                    html += `
+                    <tr style="background: #1e293b;">
+                        <td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+                            Inactivos
+                        </td>
+                    </tr>
+                    `;
+                    renderedInactivosHeader = true;
+                }
+            } else {
+                if (u.role === 'supervisor' && !renderedSupHeader) {
+                    html += `
+                    <tr style="background: #1e293b;">
+                        <td colspan="7" style="padding: 1rem; color: #3b82f6; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+                            Supervisores
+                        </td>
+                    </tr>
+                    `;
+                    renderedSupHeader = true;
+                } else if (u.role !== 'supervisor' && !renderedVenHeader) {
+                    html += `
+                    <tr style="background: #1e293b;">
+                        <td colspan="7" style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
+                            Vendedores
+                        </td>
+                    </tr>
+                    `;
+                    renderedVenHeader = true;
+                }
             }
             
             let numPrefix = '';
