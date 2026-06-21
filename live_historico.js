@@ -2003,10 +2003,28 @@ window.deleteEstancia = function(id) {
         db.ref('estancias/' + id).remove().then(() => {
             var est = estanciasData[id];
             if (est && est.type === 'Day Pass' && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.wonWeek) {
-                 if (est.status === 'PENDIENTE') {
-                      db.ref('users/' + est.employeeId + '/wallet/day_passes/' + est.wonWeek).update({ status: 'disponible' });
-                 }
+                // Return pass regardless of whether it was PENDIENTE or APROBADA
+                const passId = est.wonWeek;
+                if (passId.startsWith('-')) {
+                    db.ref('users/' + est.employeeId + '/wallet/day_passes/' + passId).update({ status: 'disponible' });
+                } else if (passId.startsWith('sem_') || passId.startsWith('manual_')) {
+                    db.ref('users/' + est.employeeId + '/wallet/day_passes').once('value').then(snap => {
+                        if (snap.exists()) {
+                            let foundPid = null;
+                            snap.forEach(child => { if (child.val().id === passId) foundPid = child.key; });
+                            if (foundPid) db.ref('users/' + est.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'disponible' });
+                        }
+                    });
+                }
             }
+            // Delete associated auto-generated vacation request if it exists
+            db.ref('vacaciones').orderByChild('fromEstanciaId').equalTo(id).once('value').then(snap => {
+                if (snap.exists()) {
+                    snap.forEach(child => {
+                        db.ref('vacaciones/' + child.key).remove();
+                    });
+                }
+            });
             delete estanciasData[id];
             renderEstancias();
             if(loadingOverlay) loadingOverlay.style.display = 'none';
@@ -2030,7 +2048,17 @@ window.updateEstanciaStatus = function(id, newStatus) {
                 const uidToRefund = est.employeeId;
                 const passIdToRefund = est.wonWeek;
                 if (uidToRefund && uidToRefund !== 'SUPERVISOR' && est.type === 'Day Pass' && passIdToRefund) {
-                    db.ref('users/' + uidToRefund + '/wallet/day_passes/' + passIdToRefund).update({ status: 'disponible' });
+                    if (passIdToRefund.startsWith('-')) {
+                        db.ref('users/' + uidToRefund + '/wallet/day_passes/' + passIdToRefund).update({ status: 'disponible' });
+                    } else if (passIdToRefund.startsWith('sem_') || passIdToRefund.startsWith('manual_')) {
+                        db.ref('users/' + uidToRefund + '/wallet/day_passes').once('value').then(snap => {
+                            if (snap.exists()) {
+                                let foundPid = null;
+                                snap.forEach(child => { if (child.val().id === passIdToRefund) foundPid = child.key; });
+                                if (foundPid) db.ref('users/' + uidToRefund + '/wallet/day_passes/' + foundPid).update({ status: 'disponible' });
+                            }
+                        });
+                    }
                 }
             }
 
