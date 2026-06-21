@@ -2040,15 +2040,22 @@ window.updateEstanciaStatus = function(id, newStatus) {
                 if (uidToBurn && uidToBurn !== 'SUPERVISOR') {
                     if (!passIdToBurn) {
                         alert('Error: La solicitud no tiene un ID de Day Pass asociado.');
-                    } else if (!passIdToBurn.startsWith('sem_') && !passIdToBurn.startsWith('manual_')) {
-                        alert('Error: El pase "' + passIdToBurn + '" no es válido. Por favor EDITA la solicitud y selecciona un pase real de la billetera del vendedor antes de aprobar.');
-                        // Revert status
-                        db.ref('estancias/' + id).update({ status: 'PENDIENTE' });
-                        estanciasData[id].status = 'PENDIENTE';
-                        if(loadingOverlay) loadingOverlay.style.display = 'none';
-                        return renderEstancias();
-                    } else {
+                    } else if (passIdToBurn.startsWith('-')) {
                         db.ref('users/' + uidToBurn + '/wallet/day_passes/' + passIdToBurn).update({ status: 'usado' });
+                    } else if (passIdToBurn.startsWith('sem_') || passIdToBurn.startsWith('manual_')) {
+                        db.ref('users/' + uidToBurn + '/wallet/day_passes').once('value').then(snap => {
+                            if (snap.exists()) {
+                                let foundPid = null;
+                                snap.forEach(child => {
+                                    if (child.val().id === passIdToBurn) foundPid = child.key;
+                                });
+                                if (foundPid) {
+                                    db.ref('users/' + uidToBurn + '/wallet/day_passes/' + foundPid).update({ status: 'usado' });
+                                } else {
+                                    console.warn('No se encontró el pase en la billetera para quemar:', passIdToBurn);
+                                }
+                            }
+                        });
                     }
                 }
             }
@@ -2373,7 +2380,7 @@ if (btnSolicitarEstancia) {
                                     earnedDateStr = earnedDateStr.replace(match[0], `${dd}/${mm}/${y}`);
                                 }
                             }
-                            optionsHtml += `<option value="${p.id}">Premio ganado: ${earnedDateStr}</option>`;
+                            optionsHtml += `<option value="${pid}">Premio ganado: ${earnedDateStr}</option>`;
                         }
                     });
                 }
@@ -2470,8 +2477,22 @@ if (btnSaveEstancia) {
         } else {
             // Create
             db.ref('estancias').push(payload).then(() => {
-                if (payload.type === 'Day Pass' && payload.wonWeek && (payload.wonWeek.startsWith('sem_') || payload.wonWeek.startsWith('manual_')) && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
-                    db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + payload.wonWeek).update({ status: 'usado' });
+                if (payload.type === 'Day Pass' && payload.wonWeek && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
+                    if (payload.wonWeek.startsWith('-')) {
+                        db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + payload.wonWeek).update({ status: 'usado' });
+                    } else if (payload.wonWeek.startsWith('sem_') || payload.wonWeek.startsWith('manual_')) {
+                        db.ref('users/' + payload.employeeId + '/wallet/day_passes').once('value').then(snap => {
+                            if (snap.exists()) {
+                                let foundPid = null;
+                                snap.forEach(child => {
+                                    if (child.val().id === payload.wonWeek) foundPid = child.key;
+                                });
+                                if (foundPid) {
+                                    db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'usado' });
+                                }
+                            }
+                        });
+                    }
                 }
                 alert('¡Listo! Solicitud enviada correctamente.');
                 document.getElementById('estanciaModal').style.display = 'none';
@@ -3150,7 +3171,7 @@ document.addEventListener('change', function(e) {
                             } 
                         } 
                         const extraLabel = isSelected && p.status !== 'disponible' ? ` (${p.status})` : '';
-                        optionsHtml += '<option value="' + p.id + '">Premio ganado: ' + earnedDateStr + extraLabel + '</option>'; 
+                        optionsHtml += '<option value="' + pid + '">Premio ganado: ' + earnedDateStr + extraLabel + '</option>'; 
                     } 
                 }); 
             } 
