@@ -147,7 +147,8 @@ window.showHorario = function(type, element) {
                     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0f172a; border-radius: 8px; border: 1px solid #3b82f6; flex-wrap: wrap;">
                         <label style="color: #60a5fa; font-weight: bold; font-size: 0.9rem; white-space: nowrap;">&#x1F4C5; Semana a configurar:</label>
                         <input type="week" id="horarioVariablesWeek" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.5rem 0.8rem; border-radius: 6px; flex: 1; min-width: 160px;" onchange="onVariablesWeekChange()">
-                        <span style="color: #64748b; font-size: 0.8rem;">Los afectos y los días de descanso se guardan por semana</span>
+                        <span id="horarioVariablesDateRange" style="color: #10b981; font-weight: bold; font-size: 0.95rem;"></span>
+                        <span style="color: #64748b; font-size: 0.8rem; margin-left: auto;">Los afectos y los días de descanso se guardan por semana</span>
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 0.5rem;">
@@ -456,6 +457,9 @@ window.showHorario = function(type, element) {
                 const week1 = new Date(d.getFullYear(), 0, 4);
                 const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
                 weekInput.value = `${d.getFullYear()}-W${weekNum.toString().padStart(2, '0')}`;
+                
+                const rangeSpan = document.getElementById('horarioVariablesDateRange');
+                if (rangeSpan) rangeSpan.innerText = window.getWeekDateRangeStr(weekInput.value);
             }
 
             renderAfectosForm();
@@ -499,8 +503,31 @@ const lobbiesConfig = [
     { id: 'nizuc', name: 'Nizuc', color: '#f59e0b', sup: 'Montse' }
 ];
 
+window.getWeekDateRangeStr = function(weekInput) {
+    if (!weekInput) return '';
+    const year = parseInt(weekInput.substring(0, 4));
+    const week = parseInt(weekInput.substring(6));
+    var simple = new Date(year, 0, 1 + (week - 1) * 7);
+    var dow = simple.getDay();
+    var ISOweekStart = simple;
+    if (dow <= 4)
+        ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+    else
+        ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+    
+    const monday = ISOweekStart;
+    const sunday = new Date(monday);
+    sunday.setDate(sunday.getDate() + 6);
+    
+    return `(Lunes ${monday.toLocaleDateString('es-ES', {day: '2-digit', month:'short'})} - Domingo ${sunday.toLocaleDateString('es-ES', {day:'2-digit', month:'short', year:'numeric'})})`;
+};
+
 // Cuando cambia la semana, recargar afectos y supervisores
 window.onVariablesWeekChange = function() {
+    const wInput = document.getElementById('horarioVariablesWeek');
+    const rangeSpan = document.getElementById('horarioVariablesDateRange');
+    if (wInput && rangeSpan) rangeSpan.innerText = getWeekDateRangeStr(wInput.value);
+    
     renderAfectosForm();
     renderSupDescanso();
     loadLimites();
