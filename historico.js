@@ -1496,7 +1496,7 @@ function renderDashboard() {
                     // Express Checkout is added during ventas calculation
                     const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
                     const isSalto = (row.agency === 'SALTO');
-                    const isSdmPitchada = (row.agency === 'SDM (ya pitchada)');
+                    const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
                     const hasSale = (row.ventas > 0 || row.arponVentas > 0);
                     const countsAsShot = (!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale);
 

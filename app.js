@@ -618,7 +618,7 @@ function buildAgencyOptions(selectedValue) {
         'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
         'OPERADORAS': ['AZABACHE', 'CORONADO'],
-        'NO CONTABLES': ['USO CASA', 'SALIDA DE MAÑANA', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO']
+        'NO CONTABLES': ['USO CASA', 'SDM (PITCHADA)', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO']
     };
 
     // Collect all standard agencies to check for custom ones
@@ -1174,13 +1174,13 @@ function calculateAll() {
 
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
         const isSalto = (row.agency === 'SALTO');
-        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA');
+        const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
         const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
 
-        const countsAsShot = ((!isFreeShot && !isSalto && !isSalidaDeManana) || (isFreeShot && hasSale)) && hasRoom;
+        const countsAsShot = ((!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale)) && hasRoom;
 
         if (isSalto) {
             tr.classList.add('salto-row');
