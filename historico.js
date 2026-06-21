@@ -2357,49 +2357,43 @@ window.updateEstanciaStatus = function(id, newStatus) {
             var est = estanciasData[id];
             estanciasData[id].status = newStatus;
 
-            // If rejected, refund the pass
-            if (newStatus === 'RECHAZADA' || newStatus === 'CANCELADA') {
-                const uidToRefund = est.employeeId;
-                const passIdToRefund = est.wonWeek;
-                if (uidToRefund && uidToRefund !== 'SUPERVISOR' && est.type === 'Day Pass' && passIdToRefund) {
-                    if (passIdToRefund.startsWith('-')) {
-                        db.ref('users/' + uidToRefund + '/wallet/day_passes/' + passIdToRefund).update({ status: 'disponible' });
-                    } else if (passIdToRefund.startsWith('sem_') || passIdToRefund.startsWith('manual_')) {
-                        db.ref('users/' + uidToRefund + '/wallet/day_passes').once('value').then(snap => {
+            // Helper to refund or burn passes
+            function processPasses(statusAction) {
+                const uid = est.employeeId;
+                if (!uid || uid === 'SUPERVISOR' || est.paymentMethod === 'Tarifa') return;
+                
+                let passesToProcess = [];
+                if (est.wonWeeks && Array.isArray(est.wonWeeks)) {
+                    passesToProcess = est.wonWeeks;
+                } else if (est.wonWeek) {
+                    passesToProcess = [est.wonWeek];
+                }
+                
+                if (passesToProcess.length === 0) return;
+                
+                passesToProcess.forEach(passId => {
+                    if (passId.startsWith('-')) {
+                        db.ref('users/' + uid + '/wallet/day_passes/' + passId).update({ status: statusAction });
+                    } else if (passId.startsWith('sem_') || passId.startsWith('manual_')) {
+                        db.ref('users/' + uid + '/wallet/day_passes').once('value').then(snap => {
                             if (snap.exists()) {
                                 let foundPid = null;
-                                snap.forEach(child => { if (child.val().id === passIdToRefund) foundPid = child.key; });
-                                if (foundPid) db.ref('users/' + uidToRefund + '/wallet/day_passes/' + foundPid).update({ status: 'disponible' });
+                                snap.forEach(child => { if (child.val().id === passId) foundPid = child.key; });
+                                if (foundPid) db.ref('users/' + uid + '/wallet/day_passes/' + foundPid).update({ status: statusAction });
                             }
                         });
                     }
-                }
+                });
             }
 
-            if (newStatus === 'APROBADA' && est.type === 'Day Pass') {
-                const uidToBurn = est.employeeId;
-                const passIdToBurn = est.wonWeek;
-                if (uidToBurn && uidToBurn !== 'SUPERVISOR') {
-                    if (!passIdToBurn) {
-                        alert('Error: La solicitud no tiene un ID de Day Pass asociado.');
-                    } else if (passIdToBurn.startsWith('-')) {
-                        db.ref('users/' + uidToBurn + '/wallet/day_passes/' + passIdToBurn).update({ status: 'usado' });
-                    } else if (passIdToBurn.startsWith('sem_') || passIdToBurn.startsWith('manual_')) {
-                        db.ref('users/' + uidToBurn + '/wallet/day_passes').once('value').then(snap => {
-                            if (snap.exists()) {
-                                let foundPid = null;
-                                snap.forEach(child => {
-                                    if (child.val().id === passIdToBurn) foundPid = child.key;
-                                });
-                                if (foundPid) {
-                                    db.ref('users/' + uidToBurn + '/wallet/day_passes/' + foundPid).update({ status: 'usado' });
-                                } else {
-                                    console.warn('No se encontró el pase en la billetera para quemar:', passIdToBurn);
-                                }
-                            }
-                        });
-                    }
-                }
+            // If rejected, refund the passes
+            if (newStatus === 'RECHAZADA' || newStatus === 'CANCELADA') {
+                processPasses('disponible');
+            }
+
+            // If approved, burn the passes
+            if (newStatus === 'APROBADA') {
+                processPasses('usado');
             }
 
             if (newStatus === 'APROBADA' && !estanciasData[id].autoRequestGenerated) {
@@ -2530,12 +2524,17 @@ function renderEstancias() {
         if (req.type === 'Noches' && dateStrStart && dateStrEnd) {
             dateStr = `${dateStrStart} al ${dateStrEnd}`;
         }
-        let wonWeekStr = req.wonWeekLabel || '';
-        if (!wonWeekStr) {
-            if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
-                wonWeekStr = req.wonWeek.split('-').reverse().join('/');
-            } else {
-                wonWeekStr = req.wonWeek || req.weeks || '';
+        let wonWeekStr = '';
+        if (req.wonWeekLabels && Array.isArray(req.wonWeekLabels)) {
+            wonWeekStr = req.wonWeekLabels.join(', ');
+        } else {
+            wonWeekStr = req.wonWeekLabel || '';
+            if (!wonWeekStr) {
+                if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
+                    wonWeekStr = req.wonWeek.split('-').reverse().join('/');
+                } else {
+                    wonWeekStr = req.wonWeek || req.weeks || '';
+                }
             }
         }
         if (wonWeekStr.includes('-W')) {
@@ -2704,7 +2703,7 @@ if (btnSolicitarEstancia) {
         if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && typeof currentUserUid !== 'undefined') {
             db.ref('users/' + currentUserUid + '/wallet/day_passes').once('value').then(snap => {
                 let disp = 0;
-                let optionsHtml = '<option value="">Selecciona un premio disponible...</option>';
+                let optionsHtml = '';
                 if(snap.exists()){
                     const passes = snap.val();
                     const now = Date.now();
@@ -2735,7 +2734,12 @@ if (btnSolicitarEstancia) {
                 
                 const wonWeekContainer = document.getElementById('estWonWeekContainer');
                 if (wonWeekContainer) {
-                    wonWeekContainer.innerHTML = '<select id="estWonWeek" style="width: 100%; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;" required>' + optionsHtml + '</select>';
+                    
+wonWeekContainer.innerHTML = '<div id="estCostLabel" style="font-weight: bold; color: #10b981; margin-bottom: 0.5rem;">Costo Total: Calculando...</div>' + 
+'<div id="estCostStatusLabel" style="font-weight: bold; color: #ef4444; margin-bottom: 0.5rem;">0 / X premios seleccionados</div>' +
+'<div id="estWonWeek" style="max-height: 150px; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem;">' + optionsHtml + '</div>';
+setTimeout(window.updateEstanciaCost, 100);
+
                 }
 
                 if (disp < 1) {
@@ -2776,12 +2780,24 @@ if (btnSaveEstancia) {
         const hotel = document.getElementById('estHotel').value.trim();
         const dateStart = document.getElementById('estDateStart').value;
         const dateEnd = document.getElementById('estDateEnd').value;
-        const wonWeekEl = document.getElementById('estWonWeek');
-        const wonWeek = wonWeekEl.value;
-        let wonWeekLabel = wonWeek;
-        if (wonWeekEl && wonWeekEl.tagName === 'SELECT' && wonWeekEl.selectedIndex >= 0 && wonWeek) {
-            wonWeekLabel = wonWeekEl.options[wonWeekEl.selectedIndex].text.replace('Premio ganado: ', '');
+        let wonWeeks = [];
+        let wonWeekLabels = [];
+        const checkboxes = document.querySelectorAll('input[name="estWonWeekCheckbox"]:checked');
+        if (checkboxes.length > 0) {
+            checkboxes.forEach(cb => {
+                wonWeeks.push(cb.value);
+                wonWeekLabels.push(cb.dataset.label || cb.value);
+            });
+        } else {
+            const wonWeekEl = document.getElementById('estWonWeek');
+            if (wonWeekEl && wonWeekEl.tagName === 'INPUT' && wonWeekEl.value) {
+                wonWeeks.push(wonWeekEl.value);
+                wonWeekLabels.push(wonWeekEl.value);
+            }
         }
+        
+        const wonWeek = wonWeeks.length > 0 ? wonWeeks[0] : '';
+        const wonWeekLabel = wonWeekLabels.length > 0 ? wonWeekLabels[0] : '';
 
         const pax = document.getElementById('estPax').value;
         const occupancy = document.getElementById('estOccupancy').value;
@@ -2791,16 +2807,20 @@ if (btnSaveEstancia) {
             return;
         }
 
-        if (paymentMethod === 'Premio' && !wonWeek) {
-            alert('Por favor selecciona un premio disponible, o cambia el Método de Pago a Tarifa de Colaborador.');
-            return;
+        if (paymentMethod === 'Premio') {
+            const req = window.currentEstanciaRequiredCost || 1;
+            if (wonWeeks.length !== req && (checkboxes.length > 0 || !wonWeek)) {
+                alert('Debes seleccionar exactamente ' + req + ' premios para esta solicitud.');
+                return;
+            }
         }
 
         const lobby = localStorage.getItem('powerline_current_lobby') || '';
 
         const payload = {
-            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, pax, occupancy, lobby, paymentMethod,
+            type, name, hotel, dateStart, dateEnd, wonWeek, wonWeekLabel, wonWeeks, wonWeekLabels, pax, occupancy, lobby, paymentMethod,
             status: 'PENDIENTE',
+
             timestamp: Date.now(),
             employeeId: empId
         };
@@ -2832,22 +2852,30 @@ if (btnSaveEstancia) {
         } else {
             // Create
             db.ref('estancias').push(payload).then(() => {
-                if (payload.type === 'Day Pass' && payload.wonWeek && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
-                    if (payload.wonWeek.startsWith('-')) {
-                        db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + payload.wonWeek).update({ status: 'usado' });
-                    } else if (payload.wonWeek.startsWith('sem_') || payload.wonWeek.startsWith('manual_')) {
-                        db.ref('users/' + payload.employeeId + '/wallet/day_passes').once('value').then(snap => {
-                            if (snap.exists()) {
-                                let foundPid = null;
-                                snap.forEach(child => {
-                                    if (child.val().id === payload.wonWeek) foundPid = child.key;
-                                });
-                                if (foundPid) {
-                                    db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'usado' });
-                                }
-                            }
-                        });
+                if (payload.paymentMethod === 'Premio' && payload.employeeId && payload.employeeId !== 'SUPERVISOR') {
+                    let passesToProcess = [];
+                    if (payload.wonWeeks && Array.isArray(payload.wonWeeks)) {
+                        passesToProcess = payload.wonWeeks;
+                    } else if (payload.wonWeek) {
+                        passesToProcess = [payload.wonWeek];
                     }
+                    passesToProcess.forEach(passId => {
+                        if (passId.startsWith('-')) {
+                            db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + passId).update({ status: 'usado' });
+                        } else if (passId.startsWith('sem_') || passId.startsWith('manual_')) {
+                            db.ref('users/' + payload.employeeId + '/wallet/day_passes').once('value').then(snap => {
+                                if (snap.exists()) {
+                                    let foundPid = null;
+                                    snap.forEach(child => {
+                                        if (child.val().id === passId) foundPid = child.key;
+                                    });
+                                    if (foundPid) {
+                                        db.ref('users/' + payload.employeeId + '/wallet/day_passes/' + foundPid).update({ status: 'usado' });
+                                    }
+                                }
+                            });
+                        }
+                    });
                 }
                 alert('¡Listo! Solicitud enviada correctamente.');
                 document.getElementById('estanciaModal').style.display = 'none';
@@ -2865,6 +2893,81 @@ if (btnSaveEstancia) {
         }
     });
 }
+
+
+window.updateEstanciaCost = function() {
+    const typeEl = document.getElementById('estType');
+    const hotelEl = document.getElementById('estHotel');
+    const dateStartEl = document.getElementById('estDateStart');
+    const dateEndEl = document.getElementById('estDateEnd');
+    const costLabel = document.getElementById('estCostLabel');
+    const paymentMethodEl = document.getElementById('estPaymentMethod');
+    
+    if (!typeEl || !hotelEl || !dateStartEl || !dateEndEl) return;
+    
+    const isDayPass = typeEl.value === 'Day Pass';
+    const hotel = hotelEl.value || '';
+    const dateStart = dateStartEl.value;
+    const dateEnd = dateEndEl.value;
+    const isPremium = hotel === 'THE GRAND' || hotel === 'LEBLANC';
+
+    let baseCost = 1;
+    if (isPremium) {
+        baseCost = isDayPass ? 2 : 8;
+    } else {
+        baseCost = isDayPass ? 1 : 4;
+    }
+
+    let multiplier = 1;
+    if (!isDayPass && dateStart && dateEnd) {
+        const d1 = new Date(dateStart);
+        const d2 = new Date(dateEnd);
+        const diffTime = d2 - d1;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+            multiplier = diffDays;
+        }
+    }
+    
+    const totalCost = baseCost * multiplier;
+    window.currentEstanciaRequiredCost = totalCost; // Global variable to use later
+    
+    // Update labels and checkboxes
+    if (costLabel) {
+        costLabel.innerText = 'Costo Total: ' + totalCost + (totalCost === 1 ? ' premio' : ' premios');
+    }
+    
+    updateCheckboxStatus();
+};
+
+window.updateCheckboxStatus = function() {
+    const checkboxes = document.querySelectorAll('input[name="estWonWeekCheckbox"]');
+    let checkedCount = 0;
+    checkboxes.forEach(cb => {
+        if (cb.checked) checkedCount++;
+    });
+    
+    const req = window.currentEstanciaRequiredCost || 1;
+    
+    const statusLabel = document.getElementById('estCostStatusLabel');
+    if (statusLabel) {
+        statusLabel.innerText = checkedCount + ' / ' + req + ' premios seleccionados';
+        if (checkedCount === req) {
+            statusLabel.style.color = '#10b981'; // Green
+        } else {
+            statusLabel.style.color = '#ef4444'; // Red
+        }
+    }
+    
+    // Disable unchecked boxes if max reached
+    checkboxes.forEach(cb => {
+        if (!cb.checked && checkedCount >= req) {
+            cb.disabled = true;
+        } else {
+            cb.disabled = false;
+        }
+    });
+};
 
 window.togglePaymentMethod = function() {
     const method = document.getElementById('estPaymentMethod').value;
@@ -2973,12 +3076,17 @@ window.downloadEstanciaFormat = async function(id) {
         ws.getCell('G10').value = req.lobby || '';
         ws.getCell('J10').value = req.hotel;
         
-        let wonWeekStr = req.wonWeekLabel || '';
-        if (!wonWeekStr) {
-            if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
-                wonWeekStr = req.wonWeek.split('-').reverse().join('/');
-            } else {
-                wonWeekStr = req.wonWeek || req.weeks || '';
+        let wonWeekStr = '';
+        if (req.wonWeekLabels && Array.isArray(req.wonWeekLabels)) {
+            wonWeekStr = req.wonWeekLabels.join(', ');
+        } else {
+            wonWeekStr = req.wonWeekLabel || '';
+            if (!wonWeekStr) {
+                if (req.wonWeek && !req.wonWeek.startsWith('-') && !req.wonWeek.startsWith('sem_') && !req.wonWeek.startsWith('manual_')) {
+                    wonWeekStr = req.wonWeek.split('-').reverse().join('/');
+                } else {
+                    wonWeekStr = req.wonWeek || req.weeks || '';
+                }
             }
         }
         if (wonWeekStr.includes(' - ')) {
@@ -3521,7 +3629,7 @@ document.addEventListener('change', function(e) {
         } 
         db.ref('users/' + uid + '/wallet/day_passes').once('value').then(snap => { 
             let disp = 0; 
-            let optionsHtml = '<option value="">Selecciona un premio disponible...</option>'; 
+            let optionsHtml = ''; 
             if(snap.exists()) { 
                 const passes = snap.val(); 
                 const now = Date.now(); 
@@ -3547,12 +3655,17 @@ document.addEventListener('change', function(e) {
                             } 
                         } 
                         const extraLabel = isSelected && p.status !== 'disponible' ? ` (${p.status})` : '';
-                        optionsHtml += '<option value="' + pid + '">Premio ganado: ' + earnedDateStr + extraLabel + '</option>'; 
+                        optionsHtml += '<div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;"><input type="checkbox" name="estWonWeekCheckbox" value="' + pid + '" data-label="' + earnedDateStr + extraLabel + '" onchange="window.updateCheckboxStatus()"> <label style="color: var(--text-main); font-size: 0.9rem;">Premio ganado: ' + earnedDateStr + extraLabel + '</label></div>'; 
                     } 
                 }); 
             } 
             if(wonWeekContainer) { 
-                wonWeekContainer.innerHTML = '<select id="estWonWeek" style="width: 100%; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;" required>' + optionsHtml + '</select>'; 
+                
+wonWeekContainer.innerHTML = '<div id="estCostLabel" style="font-weight: bold; color: #10b981; margin-bottom: 0.5rem;">Costo Total: Calculando...</div>' + 
+'<div id="estCostStatusLabel" style="font-weight: bold; color: #ef4444; margin-bottom: 0.5rem;">0 / X premios seleccionados</div>' +
+'<div id="estWonWeek" style="max-height: 150px; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem;">' + optionsHtml + '</div>';
+setTimeout(window.updateEstanciaCost, 100);
+ 
             } 
             if (disp < 1) { 
                 // Silenciado para permitir Tarifa de Colaborador

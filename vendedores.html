@@ -363,7 +363,7 @@
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
-                    <select id="estType" class="modal-input" disabled>
+                    <select id="estType" class="modal-input" onchange="window.updateEstanciaCost()"> disabled>
                         <option value="Noches">Noches</option>
                         <option value="Day Pass">Day Pass</option>
                     </select>
@@ -374,23 +374,25 @@
                 </div>
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Hotel:</label>
-                    <select id="estHotel" class="modal-input">
+                    <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">>
                         <option value="NIZUC">NIZUC</option>
                         <option value="THE GRAND">THE GRAND</option>
                         <option value="SUNRISE">SUNRISE</option>
                         <option value="BEACH PALACE">BEACH PALACE</option>
                         <option value="SUN PALACE">SUN PALACE</option>
                         <option value="LEBLANC">LEBLANC</option>
+                        <option value="COZUMEL">COZUMEL</option>
+                        <option value="PLAYACAR">PLAYACAR</option>
                     </select>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
                         <label id="estDateStartLabel" style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Llegada:</label>
-                        <input type="date" id="estDateStart" class="modal-input">
+                        <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">>
                     </div>
                     <div style="width: 100%;" id="estDateEndContainer">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Salida:</label>
-                        <input type="date" id="estDateEnd" class="modal-input">
+                        <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">>
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
@@ -429,7 +431,7 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=256"></script>
+<script src="historico.js?v=257"></script>
 <script src="generator.js?v=255"></script>
 </body>
 </html>
