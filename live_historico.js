@@ -2414,9 +2414,9 @@ if (btnSolicitarEstancia) {
                     });
                 }
                 
-                const selectEl = document.getElementById('estWonWeek');
-                if (selectEl && selectEl.tagName === 'SELECT') {
-                    selectEl.innerHTML = optionsHtml;
+                const wonWeekContainer = document.getElementById('estWonWeekContainer');
+                if (wonWeekContainer) {
+                    wonWeekContainer.innerHTML = '<select id="estWonWeek" style="width: 100%; padding: 0.5rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;" required>' + optionsHtml + '</select>';
                 }
 
                 if (disp < 1) {
