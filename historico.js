@@ -2684,7 +2684,7 @@ if (btnSolicitarEstancia) {
             
             const wonWeekContainer = document.getElementById('estWonWeekContainer');
             if (wonWeekContainer) {
-                if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && wonWeekContainer.querySelector('select')) {
+                if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage && document.getElementById('estWonWeek')) {
                     // Mantener el select inyectado por la consulta a Firebase
                     document.getElementById('estWonWeek').value = '';
                 } else {
@@ -3718,3 +3718,4 @@ setTimeout(window.updateEstanciaCost, 100);
         if(window.showView) window.showView('resultados');
     }
 })();
+
