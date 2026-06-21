@@ -2548,9 +2548,14 @@ function renderEstancias() {
                     wonWeekStr = req.wonWeek || req.weeks || '';
                 }
             }
-            let parts = wonWeekStr.split(' - ');
-            if (parts.length > 2) {
-                wonWeekStr = parts[0] + ' - ' + parts[1];
+            if (wonWeekStr.includes(', ')) {
+                wonWeekStr = wonWeekStr.split(', ').map(part => {
+                    let p = part.split(' - ');
+                    return (p.length > 2) ? p[0] + ' - ' + p[1] : part;
+                }).join(', ');
+            } else {
+                let parts = wonWeekStr.split(' - ');
+                if (parts.length > 2) wonWeekStr = parts[0] + ' - ' + parts[1];
             }
         }
         if (wonWeekStr.includes('-W')) {
@@ -3110,9 +3115,14 @@ window.downloadEstanciaFormat = async function(id) {
                     wonWeekStr = req.wonWeek || req.weeks || '';
                 }
             }
-            let parts = wonWeekStr.split(' - ');
-            if (parts.length > 2) {
-                wonWeekStr = parts[0] + ' - ' + parts[1];
+            if (wonWeekStr.includes(', ')) {
+                wonWeekStr = wonWeekStr.split(', ').map(part => {
+                    let p = part.split(' - ');
+                    return (p.length > 2) ? p[0] + ' - ' + p[1] : part;
+                }).join(', ');
+            } else {
+                let parts = wonWeekStr.split(' - ');
+                if (parts.length > 2) wonWeekStr = parts[0] + ' - ' + parts[1];
             }
         }
         
