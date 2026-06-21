@@ -618,15 +618,12 @@ function buildAgencyOptions(selectedValue) {
         'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
         'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
         'OPERADORAS': ['AZABACHE', 'CORONADO'],
-        'NO CONTABLES': ['USO CASA']
+        'NO CONTABLES': ['USO CASA', 'SALIDA DE MAÑANA', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO']
     };
-    const specialAgencies = ['SALIDA DE MA\u00D1ANA', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO'];
 
     // Collect all standard agencies to check for custom ones
-    const allStandard = [...specialAgencies];
-    for (let g in groups) {
-        allStandard.push(...groups[g]);
-    }
+    let allStandard = [];
+    Object.values(groups).forEach(g => allStandard.push(...g));
 
     let html = `<option value="" ${selectedValue === '' ? 'selected' : ''}>-</option>`;
     
@@ -640,12 +637,6 @@ function buildAgencyOptions(selectedValue) {
         html += `</optgroup>`;
     }
 
-    html += `<option disabled>──────────</option>`;
-    
-    // Special agencies at the bottom
-    specialAgencies.forEach(ag => {
-        html += `<option value="${ag}" ${selectedValue === ag ? 'selected' : ''}>${ag}</option>`;
-    });
 
     // Custom agency injected if not in defaults
     if (selectedValue && selectedValue !== 'OTHER' && !allStandard.includes(selectedValue)) {
