@@ -144,6 +144,12 @@ window.showHorario = function(type, element) {
                     </h3>
                     <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictará cuántos vendedores se asignarán a cada hotel.</p>
                     
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0f172a; border-radius: 8px; border: 1px solid #3b82f6; flex-wrap: wrap;">
+                        <label style="color: #60a5fa; font-weight: bold; font-size: 0.9rem; white-space: nowrap;">&#x1F4C5; Semana a configurar:</label>
+                        <input type="week" id="horarioVariablesWeek" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.5rem 0.8rem; border-radius: 6px; flex: 1; min-width: 160px;" onchange="onVariablesWeekChange()">
+                        <span style="color: #64748b; font-size: 0.8rem;">Los afectos y los días de descanso se guardan por semana</span>
+                    </div>
+
                     <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 0.5rem;">
                         <label style="color: #cbd5e1; font-size: 0.85rem;">Restar Shots por Lobby (Buffer):</label>
                         <input type="number" id="bufferShots" value="15" min="0" max="50" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
@@ -479,11 +485,18 @@ const lobbiesConfig = [
     { id: 'nizuc', name: 'Nizuc', color: '#f59e0b', sup: 'Montse' }
 ];
 
+// Cuando cambia la semana, recargar afectos y supervisores
+window.onVariablesWeekChange = function() {
+    renderAfectosForm();
+    renderSupDescanso();
+    loadLimites();
+};
+
 window.renderSupDescanso = function() {
     const container = document.getElementById('supDescansoContainer');
     if (!container) return;
 
-    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekInput = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     const weekId = weekInput ? `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}` : 'global';
 
     // Cargar supervisores desde Firebase y datos guardados en paralelo
@@ -554,7 +567,7 @@ window.renderSupDescanso = function() {
 };
 
 window.saveSupDescanso = function() {
-    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekInput = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     if (!weekInput) return; // silently skip if no week selected
     const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
 
@@ -602,7 +615,7 @@ window.renderAfectosForm = function() {
     container.innerHTML = html;
 
     // Load existing data if any - using weekId so it matches what the generator reads
-    const weekInputLoad = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekInputLoad = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     const weekIdLoad = weekInputLoad ? `sem_${weekInputLoad.substring(6)}_${weekInputLoad.substring(0,4)}` : null;
     const refPath = weekIdLoad ? `horario_settings/afectos_semana/${weekIdLoad}` : 'horario_settings/afectos_semana';
 
@@ -628,7 +641,7 @@ window.renderAfectosForm = function() {
 };
 
 window.saveAfectos = function() {
-    const weekInputSave = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekInputSave = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     if (!weekInputSave) return Promise.resolve(); // skip silently
     const weekIdSave = `sem_${weekInputSave.substring(6)}_${weekInputSave.substring(0,4)}`;
 
@@ -750,7 +763,7 @@ window.saveLimites = function() {
 window.saveAll = function() {
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
 
-    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const weekInput = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     if (!weekInput) {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         alert('⚠️ Selecciona una semana en el panel superior antes de guardar.');
@@ -3039,7 +3052,7 @@ window.saveManualPass = function() {
 };
 
 window.syncDayPasses = function() {
-    const weekInput = document.getElementById('premiosWeekInput').value;
+    const weekInput = document.getElementById('horarioVariablesWeek').value;
     if (!weekInput) return alert('Selecciona una semana.');
     
     const year = parseInt(weekInput.substring(0, 4));
@@ -3308,3 +3321,4 @@ document.addEventListener('change', function(e) {
         }); 
     } 
 });
+
