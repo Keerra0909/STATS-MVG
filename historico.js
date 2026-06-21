@@ -2639,7 +2639,8 @@ if (btnSolicitarEstancia) {
                 if(snap.exists()){
                     const passes = snap.val();
                     const now = Date.now();
-                    Object.values(passes).forEach(p => {
+                    Object.keys(passes).forEach(pid => {
+                        const p = passes[pid];
                         if(p.status === 'disponible' && now < p.expires_at) {
                             disp++;
                             let earnedDateStr = p.earned_dates || 'Sin fecha';
@@ -3452,7 +3453,8 @@ document.addEventListener('change', function(e) {
             if(snap.exists()) { 
                 const passes = snap.val(); 
                 const now = Date.now(); 
-                Object.values(passes).forEach(p => { 
+                Object.keys(passes).forEach(pid => { 
+                    const p = passes[pid];
                     const isSelected = (typeof window.editingEstanciaWonWeek !== 'undefined' && window.editingEstanciaWonWeek === p.id);
                     if((p.status === 'disponible' && now < p.expires_at) || isSelected) { 
                         if (p.status === 'disponible') disp++; 
