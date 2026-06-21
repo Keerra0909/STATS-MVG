@@ -1162,6 +1162,7 @@ window.saveUserModal = function() {
         firstName: name, // Aquí mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
         role: role,
+        isActive: isActive,
         antiguedad: antiguedad,
         antiguedadDate: nowISO
     };
