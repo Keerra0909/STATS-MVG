@@ -1172,7 +1172,7 @@ function calculateAll() {
         if (!lobbyMap[name]) lobbyMap[name] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
         if (!agencyMap[agency]) agencyMap[agency] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
 
-        const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
+        const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
         const isSalto = (row.agency === 'SALTO');
         const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA');
         
