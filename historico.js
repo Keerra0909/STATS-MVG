@@ -1062,12 +1062,12 @@ window.loadUsersManagement = function() {
             
             let numPrefix = '';
             if (u.role !== 'supervisor') {
-                numPrefix = `<span style="color: #9ca3af; margin-right: 8px;">#${vendorCount}</span>`;
+                numPrefix = `#${vendorCount}`;
                 vendorCount++;
             }
             
             // Si no tiene fullName, mostramos una etiqueta de "Pendiente" o su viejo firstName
-            let fullName = numPrefix + (u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`);
+            let fullName = u.fullName || `<span style="color: #ef4444; font-size: 0.85rem; font-style: italic;">(Actualizar) ${u.firstName || u.name || ''}</span>`;
             
             if (u.isActive === false) {
                 fullName += ` <span style="color: #ef4444; font-size: 0.7rem; font-weight: bold; background: #fee2e2; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">[INACTIVO]</span>`;
@@ -1103,6 +1103,7 @@ window.loadUsersManagement = function() {
             
             html += `
                 <tr style="border-bottom: 1px solid #1e293b; background: #0f172a; ${rowOpacity}">
+                    <td style="padding: 0.8rem; color: #9ca3af; font-weight: bold; text-align: center;">${numPrefix}</td>
                     <td style="padding: 0.8rem;">${fullName}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
