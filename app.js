@@ -610,9 +610,9 @@ function updateRoomData(idx, container) {
 function buildAgencyOptions(selectedValue) {
     const groups = {
         'AGENCIAS': [
-            'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
-            'DELTA', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'PRICE TRAVEL', 
-            'SUNWING', 'WESJET'
+            'AGODA', 'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
+            'DELTA', 'DESPEGAR', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'INTERVAL', 'MICE', 'PRICE TRAVEL', 
+            'SUNWING', 'VACATION EXPRESS', 'WESJET'
         ],
         'CERTS': ['MVG SALA'],
         'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
