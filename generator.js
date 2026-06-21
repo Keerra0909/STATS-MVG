@@ -245,24 +245,13 @@ window.generateHorarioSemanal = async function() {
             };
         });
 
-        // FASE 1: Anclar Excepciones
+        // FASE 1: Procesar Excepciones (Reglas Globales)
+        let vendorRules = {};
         Object.values(excepciones).forEach(exc => {
-            // Check if exception date is in this week
-            if (weekDates.includes(exc.date)) {
-                let sName = exc.vendor.toUpperCase();
-                if (generatedSchedule[sName]) {
-                    if (exc.type === 'Descanso') {
-                        generatedSchedule[sName][exc.date] = { lobby: null, role: 'Descanso', isOff: true, isException: true };
-                        stats[sName].daysOffAssigned++;
-                    } else if (exc.type === 'Hotel') {
-                        generatedSchedule[sName][exc.date] = { lobby: exc.value, role: 'Normal', isOff: false, isException: true };
-                        stats[sName].lobbies[exc.value]++;
-                    } else if (exc.type === 'Turno') {
-                        generatedSchedule[sName][exc.date] = { lobby: null, role: exc.value, isOff: false, isException: true }; // Lobby will be filled later
-                        if(stats[sName].roles[exc.value] !== undefined) stats[sName].roles[exc.value]++;
-                    }
-                }
-            }
+            if (!exc.vendorName || !exc.rule) return;
+            let sName = exc.vendorName.toUpperCase();
+            if (!vendorRules[sName]) vendorRules[sName] = [];
+            vendorRules[sName].push(exc);
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs)
@@ -407,16 +396,40 @@ window.generateHorarioSemanal = async function() {
             let lobbyPriority = ['THE GRAND', 'SUNRISE', 'NIZUC'];
             if ((vols['SUNRISE'] - vols['THE GRAND']) >= umbral) {
                 lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
-            }
-
-            // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (si hay suficientes)
-            const minRequired = 2;
+            // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
             let preAssigned = { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 };
             
+            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR
+            function canBeInLobby(workerName, lobbyName, dayStr) {
+                let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName);
+                
+                // Revisar si el trabajador tiene conflicto con alguien ya en el lobby
+                let wRules = vendorRules[workerName] || [];
+                for (let r of wRules) {
+                    if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false;
+                }
+                
+                // Revisar si alguien en el lobby tiene conflicto con el trabajador
+                for (let p of peopleInLobby) {
+                    let pRules = vendorRules[p.name] || [];
+                    for (let r of pRules) {
+                        if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === workerName) return false;
+                    }
+                }
+                return true;
+            }
+
             for (let i = 0; i < lobbyPriority.length; i++) {
                 let l = lobbyPriority[i];
+                // Excepción: Si hay 10 o menos salidas, el mínimo es 1. Si hay más, el mínimo es 2.
+                let minRequired = (vols[l] <= 10) ? 1 : 2;
+                
                 while (preAssigned[l] < minRequired && availableWorkers.length > 0) {
-                    let s = availableWorkers.shift();
+                    let sIndex = 0;
+                    for (let j = 0; j < availableWorkers.length; j++) {
+                        if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; break; }
+                    }
+                    let s = availableWorkers.splice(sIndex, 1)[0];
                     generatedSchedule[s.name][d].lobby = l;
                     stats[s.name].lobbies[l]++;
                     preAssigned[l]++;
@@ -436,7 +449,11 @@ window.generateHorarioSemanal = async function() {
                     }
                 }
                 
-                let s = availableWorkers.shift();
+                let sIndex = 0;
+                for (let j = 0; j < availableWorkers.length; j++) {
+                    if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; break; }
+                }
+                let s = availableWorkers.splice(sIndex, 1)[0];
                 targetStaff[chosenLobby]--;
                 generatedSchedule[s.name][d].lobby = chosenLobby;
                 stats[s.name].lobbies[chosenLobby]++;
@@ -475,6 +492,18 @@ window.generateHorarioSemanal = async function() {
                         // Exclusión para Top Sellers en turnos de apertura
                         if ((roleName === '6am' || roleName === 'E' || roleName === 'EA') && candidate.ranking <= excluirTopN) {
                             continue;
+                        }
+
+                        // NUEVA REGLA: Bloquear 6am de Lunes a Viernes
+                        if (roleName === '6am' || roleName === 'E' || roleName === 'EA') {
+                            const dayOfWeek = new Date(d + 'T12:00:00').getDay();
+                            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+                            if (!isWeekend) {
+                                let cRules = vendorRules[candidate.name] || [];
+                                if (cRules.some(r => r.rule === 'NO_6AM_LV')) {
+                                    continue; // Omitir este candidato para apertura entre semana
+                                }
+                            }
                         }
 
                         if(stats[candidate.name].roles[roleName] < maxL) {

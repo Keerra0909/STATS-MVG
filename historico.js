@@ -431,7 +431,13 @@ window.showHorario = function(type, element) {
                             <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;">
                                 <option value="">Selecciona un vendedor...</option>
                             </select>
-                            <input type="text" id="excType" placeholder="Ej. Solo puedo entrar fines de semana a las 6am..." style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 2; min-width: 200px;">
+                            <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                                <option value="NO_6AM_LV">Bloquear 6am (Lunes-Viernes)</option>
+                                <option value="SEPARAR">No juntar con...</option>
+                            </select>
+                            <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                                <option value="">Seleccionar persona...</option>
+                            </select>
                             <select id="excDuration" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; min-width: 120px;">
                                 <option value="permanente">Permanente</option>
                                 <option value="temporal">Temporal</option>
@@ -834,8 +840,10 @@ window.saveAll = function() {
 window.loadExcepciones = function() {
     // Fill select with users
     const select = document.getElementById('excVendor');
-    if (select) {
+    const targetSelect = document.getElementById('excTargetVendor');
+    if (select && targetSelect) {
         select.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        targetSelect.innerHTML = '<option value="">Selecciona persona...</option>';
         db.ref('users').once('value').then(snap => {
             if (snap.exists()) {
                 const users = snap.val();
@@ -846,10 +854,15 @@ window.loadExcepciones = function() {
                     }
                 });
                 names.sort().forEach(name => {
-                    const opt = document.createElement('option');
-                    opt.value = name;
-                    opt.textContent = name;
-                    select.appendChild(opt);
+                    const opt1 = document.createElement('option');
+                    opt1.value = name;
+                    opt1.textContent = name;
+                    select.appendChild(opt1);
+                    
+                    const opt2 = document.createElement('option');
+                    opt2.value = name;
+                    opt2.textContent = name;
+                    targetSelect.appendChild(opt2);
                 });
             }
         });
@@ -867,16 +880,24 @@ window.loadExcepciones = function() {
         let html = '';
         Object.keys(data).forEach(key => {
             const exc = data[key];
-            const lbl = exc.type || 'Sin descripci\u00f3n';
+            
+            // Format legacy and new rules
+            let lbl = exc.type || 'Sin descripci\u00f3n'; // legacy free-text fallback
+            if (exc.rule === 'NO_6AM_LV') {
+                lbl = `Bloquear apertura 6am (Lunes - Viernes)`;
+            } else if (exc.rule === 'SEPARAR') {
+                lbl = `No juntar en el mismo lobby con: <strong style="color: white;">${exc.targetVendor}</strong>`;
+            }
+
             const durationBadge = exc.duration === 'temporal' 
                 ? '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Temporal</span>' 
                 : '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Permanente</span>';
             
             html += `
-                <div style="display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 0.8rem; border-radius: 6px; border-left: 3px solid #f43f5e;">
+                <div style="background: #1e293b; border-left: 3px solid #ef4444; padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <strong style="color: white; font-size: 1rem;">${exc.vendorName}</strong> ${durationBadge}
-                        <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 2px;">${lbl}</div>
+                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${durationBadge}</div>
+                        <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.2rem;">${lbl}</div>
                     </div>
                     <button onclick="deleteExcepcion('${key}')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem;">Eliminar</button>
                 </div>
@@ -886,31 +907,45 @@ window.loadExcepciones = function() {
     });
 };
 
+window.onExcRuleChange = function() {
+    const rule = document.getElementById('excRuleType').value;
+    const targetEl = document.getElementById('excTargetVendor');
+    if (rule === 'SEPARAR') {
+        targetEl.style.display = 'block';
+    } else {
+        targetEl.style.display = 'none';
+        targetEl.value = '';
+    }
+};
+
 window.addExcepcion = function() {
     const vendor = document.getElementById('excVendor').value.trim();
-    const type = document.getElementById('excType').value.trim();
+    const rule = document.getElementById('excRuleType').value;
+    const targetVendor = document.getElementById('excTargetVendor').value.trim();
     const duration = document.getElementById('excDuration').value;
     
     if (!vendor) {
-        alert('Por favor selecciona el nombre del vendedor.');
-        return;
+        return alert('Por favor selecciona el nombre del vendedor principal.');
     }
-    if (!type) {
-        alert('Por favor escribe la regla o excepci\u00f3n.');
-        return;
+    if (rule === 'SEPARAR' && !targetVendor) {
+        return alert('Por favor selecciona a la persona con la que NO se debe juntar.');
+    }
+    if (vendor === targetVendor) {
+        return alert('No puedes separar a la misma persona de sí misma.');
     }
 
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
     const ref = db.ref('horario_settings/excepciones').push();
     ref.set({
         vendorName: vendor,
-        type: type,
+        rule: rule,
+        targetVendor: targetVendor, // empty string if not SEPARAR
         duration: duration,
         timestamp: Date.now()
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         document.getElementById('excVendor').value = '';
-        document.getElementById('excType').value = '';
+        document.getElementById('excTargetVendor').value = '';
         document.getElementById('excDuration').value = 'permanente';
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
