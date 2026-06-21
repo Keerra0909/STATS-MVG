@@ -2314,8 +2314,8 @@ window.editEstancia = function(id) {
 window.deleteEstancia = function(id) {
     if(confirm('Seguro que deseas eliminar esta solicitud de estancia?')) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
+        var est = estanciasData[id];
         db.ref('estancias/' + id).remove().then(() => {
-            var est = estanciasData[id];
             if (est && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.paymentMethod !== 'Tarifa') {
                 let passesToProcess = [];
                 if (est.wonWeeks && Array.isArray(est.wonWeeks)) {
