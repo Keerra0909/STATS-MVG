@@ -258,7 +258,7 @@ window.generateHorarioSemanal = async function() {
                 finalTierForOffs = 'REGULAR'; // Salvado por la regla de semanas consecutivas
             }
             stats[s.name] = {
-                daysOffNeeded: (finalTierForOffs === 'TOP' ? parseInt(limites.offTop||1) : (finalTierForOffs === 'REGULAR' ? parseInt(limites.offReg||2) : parseInt(limites.offBottom||3))),
+                daysOffNeeded: (finalTierForOffs === 'TOP' ? parseInt(limites.offTop||1) : (finalTierForOffs === 'REGULAR' ? parseInt(limites.offRegular||2) : parseInt(limites.offBottom||3))),
                 daysOffAssigned: 0,
                 daysWorked: 0,
                 roles: { '6am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
@@ -396,7 +396,7 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 4: Distribuir Resto de Vendedores por Volumen y Jerarquía (Equilibrio de Antigüedad)
-        const umbral = parseInt(limites.umbral) || 40;
+        const umbral = parseInt(limites.umbralSalidas) || 40;
         const restSellers = sellers.filter(s => s.tier !== 'TOP');
 
         weekDates.forEach(d => {
