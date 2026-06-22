@@ -3766,54 +3766,49 @@ setTimeout(window.updateEstanciaCost, 100);
  
             } 
             if (disp < 1) { 
-                // Silenciado para permitir Tarifa de Colaborador
-            } 
-        }); 
-    } 
-});
-
-(function restoreState() {
-    if (typeof isVendedoresPage !== 'undefined') {
-        const rStr = isVendedoresPage ? 'vend' : 'sup';
-        const savedView = localStorage.getItem('powerline_last_view_' + rStr) || 'resultados';
-        
-        if (savedView === 'vacaciones') {
-            const savedVacTab = localStorage.getItem('powerline_last_vac_tab_' + rStr) || 'Días de descanso';
-            let el = Array.from(document.querySelectorAll('#vacacionesSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedVacTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedVacTab)));
-            if(window.showVacaciones) window.showVacaciones(savedVacTab, el);
-            if (document.getElementById('vacacionesSubMenu')) document.getElementById('vacacionesSubMenu').style.display = 'flex';
-            if (document.getElementById('vacArrow')) document.getElementById('vacArrow').style.transform = 'rotate(180deg)';
-        } else if (savedView === 'estancias') {
-            const savedEstTab = localStorage.getItem('powerline_last_est_tab_' + rStr) || 'Noches';
-            let el = Array.from(document.querySelectorAll('#estanciaSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedEstTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedEstTab)));
-            if(window.showEstancia) window.showEstancia(savedEstTab, el);
-            if (document.getElementById('estanciaSubMenu')) document.getElementById('estanciaSubMenu').style.display = 'flex';
-            if (document.getElementById('estanciaArrow')) document.getElementById('estanciaArrow').style.transform = 'rotate(180deg)';
-        } else if (savedView === 'resultados') {
-            const filter = localStorage.getItem('powerline_last_filter_resultados_' + rStr) || 'weekly';
-            let el = Array.from(document.querySelectorAll('#resultadosSubMenu .crm-nav-sublink')).find(l => l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'resultados', '${filter}'`));
-            if (window.setCombinedFilter && el) {
-                window.setCombinedFilter('resultados', filter, el);
-            } else if(window.showView) {
-                window.showView('resultados');
-            }
-            if (document.getElementById('resultadosSubMenu')) document.getElementById('resultadosSubMenu').style.display = 'flex';
-            if (document.getElementById('resultadosArrow')) document.getElementById('resultadosArrow').style.transform = 'rotate(180deg)';
-        } else if (savedView === 'podio') {
-            const filter = localStorage.getItem('powerline_last_filter_podio_' + rStr) || 'daily';
-            let el = Array.from(document.querySelectorAll('#podioSubMenu .crm-nav-sublink')).find(l => l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'podio', '${filter}'`));
-            if (window.setCombinedFilter && el) {
-                window.setCombinedFilter('podio', filter, el);
-            } else if(window.showView) {
-                window.showView('podio');
-            }
-            if (document.getElementById('podioSubMenu')) document.getElementById('podioSubMenu').style.display = 'flex';
-            if (document.getElementById('podioArrow')) document.getElementById('podioArrow').style.transform = 'rotate(180deg)';
-        } else {
-            if(window.showView) window.showView(savedView);
+             (function restoreState() {
+    const rStr = (typeof isVendedoresPage !== 'undefined') ? 'vend' : 'admin';
+    const savedView = localStorage.getItem('powerline_last_view_' + rStr) || 'resultados';
+    
+    if (savedView === 'vacaciones') {
+        const savedVacTab = localStorage.getItem('powerline_last_vac_tab_' + rStr) || 'D\u00edas de descanso';
+        let el = Array.from(document.querySelectorAll('#vacacionesSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedVacTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedVacTab)));
+        if(window.showVacaciones) window.showVacaciones(savedVacTab, el);
+        if (document.getElementById('vacacionesSubMenu')) document.getElementById('vacacionesSubMenu').style.display = 'flex';
+        if (document.getElementById('vacArrow')) document.getElementById('vacArrow').style.transform = 'rotate(180deg)';
+    } else if (savedView === 'estancias') {
+        const savedEstTab = localStorage.getItem('powerline_last_est_tab_' + rStr) || 'Noches';
+        let el = Array.from(document.querySelectorAll('#estanciaSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedEstTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedEstTab)));
+        if(window.showEstancia) window.showEstancia(savedEstTab, el);
+        if (document.getElementById('estanciaSubMenu')) document.getElementById('estanciaSubMenu').style.display = 'flex';
+        if (document.getElementById('estanciaArrow')) document.getElementById('estanciaArrow').style.transform = 'rotate(180deg)';
+    } else if (savedView === 'horario') {
+        const savedHorTab = localStorage.getItem('powerline_last_hor_tab_' + rStr) || 'Generador';
+        let el = Array.from(document.querySelectorAll('#horarioSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedHorTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedHorTab)));
+        if(window.showHorario) window.showHorario(savedHorTab, el);
+        if (document.getElementById('horarioSubMenu')) document.getElementById('horarioSubMenu').style.display = 'flex';
+        if (document.getElementById('horarioArrow')) document.getElementById('horarioArrow').style.transform = 'rotate(180deg)';
+    } else if (savedView === 'resultados') {
+        const filter = localStorage.getItem('powerline_last_filter_resultados_' + rStr) || 'weekly';
+        let el = Array.from(document.querySelectorAll('#resultadosSubMenu .crm-nav-sublink')).find(l => l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'resultados', '${filter}'`));
+        if (window.setCombinedFilter && el) {
+            window.setCombinedFilter('resultados', filter, el);
+        } else if(window.showView) {
+            window.showView('resultados');
         }
+        if (document.getElementById('resultadosSubMenu')) document.getElementById('resultadosSubMenu').style.display = 'flex';
+        if (document.getElementById('resultadosArrow')) document.getElementById('resultadosArrow').style.transform = 'rotate(180deg)';
+    } else if (savedView === 'podio') {
+        const filter = localStorage.getItem('powerline_last_filter_podio_' + rStr) || 'daily';
+        let el = Array.from(document.querySelectorAll('#podioSubMenu .crm-nav-sublink')).find(l => l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'podio', '${filter}'`));
+        if (window.setCombinedFilter && el) {
+            window.setCombinedFilter('podio', filter, el);
+        } else if(window.showView) {
+            window.showView('podio');
+        }
+        if (document.getElementById('podioSubMenu')) document.getElementById('podioSubMenu').style.display = 'flex';
+        if (document.getElementById('podioArrow')) document.getElementById('podioArrow').style.transform = 'rotate(180deg)';
     } else {
-        if(window.showView) window.showView('resultados');
+        if(window.showView) window.showView(savedView);
     }
 })();
-
