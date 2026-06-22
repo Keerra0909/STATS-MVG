@@ -33,10 +33,8 @@ if (btnToggleTheme) {
 let currentDashboardView = 'resultados';
 
 function showView(viewId) {
-    if (typeof isVendedoresPage !== 'undefined') {
-        const rStr = isVendedoresPage ? 'vend' : 'sup';
-        localStorage.setItem('powerline_last_view_' + rStr, viewId);
-    }
+    const _rStr = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    localStorage.setItem('powerline_last_view_' + _rStr, viewId);
     if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
@@ -1260,10 +1258,8 @@ window.deleteUser = function(uid) {
 };
 
 window.setCombinedFilter = function(view, time, element) {
-    if (typeof isVendedoresPage !== 'undefined') {
-        const rStr = isVendedoresPage ? 'vend' : 'sup';
-        localStorage.setItem('powerline_last_filter_' + view + '_' + rStr, time);
-    }
+    const _rStrF = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    localStorage.setItem('powerline_last_filter_' + view + '_' + _rStrF, time);
     showView(view);
     
     document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
@@ -1363,10 +1359,8 @@ window.toggleEstanciaMenu = function() {
 };
 
 window.showVacaciones = function(type, element) {
-    if (typeof isVendedoresPage !== 'undefined') {
-        const rStr = isVendedoresPage ? 'vend' : 'sup';
-        localStorage.setItem('powerline_last_vac_tab_' + rStr, type);
-    }
+    const _rStrV = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    localStorage.setItem('powerline_last_vac_tab_' + _rStrV, type);
     currentVacationTab = type;
     showView('vacaciones');
     
@@ -2298,10 +2292,8 @@ if (btnExportExcel) {
         }, 500);
     });
 }window.showEstancia = function(type, element) {
-    if (typeof isVendedoresPage !== 'undefined') {
-        const rStr = isVendedoresPage ? 'vend' : 'sup';
-        localStorage.setItem('powerline_last_est_tab_' + rStr, type);
-    }
+    const _rStrE = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    localStorage.setItem('powerline_last_est_tab_' + _rStrE, type);
     currentEstanciaTab = type;
     showView('estancias');
     
