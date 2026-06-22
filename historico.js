@@ -3766,7 +3766,13 @@ setTimeout(window.updateEstanciaCost, 100);
  
             } 
             if (disp < 1) { 
-             (function restoreState() {
+                             // Silenciado para permitir Tarifa de Colaborador
+            } 
+        }); 
+    } 
+});
+
+(function restoreState() {
     const rStr = (typeof isVendedoresPage !== 'undefined') ? 'vend' : 'admin';
     const savedView = localStorage.getItem('powerline_last_view_' + rStr) || 'resultados';
     
