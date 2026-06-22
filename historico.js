@@ -133,7 +133,17 @@ window.showHorario = function(type, element) {
         if(btnGen) btnGen.style.display = 'block';
         if(btnPub) btnPub.style.display = 'block';
         if(btnDesc) btnDesc.style.display = 'block';
-        if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Pr\u00f3ximamente)</h3>';
+        if(contentEl) {
+            contentEl.innerHTML = `
+                <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151; margin-bottom: 2rem;">
+                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem;">&#x1F4C5; Selecciona la Semana a Generar</h3>
+                    <input type="week" id="horarioWeekPicker" class="stat-input" style="width: 100%; max-width: 300px; padding: 0.8rem; border-radius: 8px; background: #0f172a; color: white; border: 1px solid #4b5563;">
+                </div>
+                <div id="horarioContentArea">
+                    <h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Próximamente)</h3>
+                </div>
+            `;
+        }
     } else if (type === 'Variables') {
         if(titleEl) titleEl.innerHTML = '&#x2699;&#xFE0F; Reglas y Variables';
         if(subEl) subEl.innerHTML = 'Ingresa las proyecciones de Afectos (Salidas) para la pr\u00f3xima semana.';
