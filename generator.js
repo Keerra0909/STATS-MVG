@@ -83,7 +83,7 @@ window.generateHorarioSemanal = async function() {
 
         const usersData = snapUsers.val() || {};
         const limites = snapLimites.val() || {};
-        const afectos = snapAfectos.val() || {};
+        let afectos = snapAfectos.val() || {};
         const excepciones = snapExcep.val() || {};
         const historico = snapHist.val() || {};
         const supDescanso = snapSupDescanso.val() || {};
@@ -108,11 +108,26 @@ window.generateHorarioSemanal = async function() {
         const monday = getDateOfISOWeek(week, year);
         
         let weekDates = [];
-        for(let i=0; i<7; i++){
+        for(let i=0; i<7; i++) {
             let d = new Date(monday);
             d.setDate(d.getDate() + i);
             weekDates.push(d.toISOString().split('T')[0]);
         }
+
+        // Normalizar Afectos desde el formato de DB (por lobby y da de la semana) 
+        // a formato de memoria (por fecha ISO)
+        let normalizedAfectos = {};
+        const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado'];
+        weekDates.forEach(dateStr => {
+            let dt = new Date(dateStr + 'T12:00:00');
+            let diaNombre = daysNameAfectos[dt.getDay()];
+            normalizedAfectos[dateStr] = {
+                nizuc: afectos.nizuc ? (afectos.nizuc[diaNombre] || 0) : 0,
+                sunrise: afectos.sunrise ? (afectos.sunrise[diaNombre] || 0) : 0,
+                grand: afectos.grand ? (afectos.grand[diaNombre] || 0) : 0
+            };
+        });
+        afectos = normalizedAfectos;
 
         // Get active sellers
         let sellers = [];
