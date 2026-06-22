@@ -303,11 +303,15 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
+        let bufferPhase2 = parseInt(limites.bufferShots) || 0;
         let dailyVolume = {};
         weekDates.forEach(d => {
             dailyVolume[d] = 0;
             if(afectos[d]) {
-                dailyVolume[d] += (parseInt(afectos[d].nizuc) || 0) + (parseInt(afectos[d].sunrise) || 0) + (parseInt(afectos[d].grand) || 0);
+                let n = Math.max(0, (parseInt(afectos[d].nizuc) || 0) - bufferPhase2);
+                let s = Math.max(0, (parseInt(afectos[d].sunrise) || 0) - bufferPhase2);
+                let g = Math.max(0, (parseInt(afectos[d].grand) || 0) - bufferPhase2);
+                dailyVolume[d] += (n + s + g);
             }
         });
         
@@ -562,10 +566,12 @@ window.generateHorarioSemanal = async function() {
 
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            let bufferPhase5 = parseInt(limites.bufferShots) || 0;
             
             lobbies.forEach(lobby => {
-                let volLobby = parseInt(dVol[lobby.toLowerCase().replace(' ', '')]) || 0; 
-                if (lobby === 'THE GRAND') volLobby = parseInt(dVol.grand) || 0;
+                let volLobbyRaw = parseInt(dVol[lobby.toLowerCase().replace(' ', '')]) || 0; 
+                if (lobby === 'THE GRAND') volLobbyRaw = parseInt(dVol.grand) || 0;
+                let volLobby = Math.max(0, volLobbyRaw - bufferPhase5);
                 
                 let needed6am = 0; for(let r of r6) { if(volLobby >= r.v) { needed6am = r.r; break; } }
                 let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
