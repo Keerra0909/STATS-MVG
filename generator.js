@@ -72,13 +72,14 @@ window.generateHorarioSemanal = async function() {
     
     try {
         // 1. Fetch Data
-        const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso] = await Promise.all([
+        const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso, snapVacaciones] = await Promise.all([
             db.ref('users').once('value'),
             db.ref('horario_settings/limites').once('value'),
             db.ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
             db.ref('horario_settings/excepciones').once('value'),
             db.ref('historico').once('value'),
-            db.ref(`horario_settings/sup_descanso/${weekId}`).once('value')
+            db.ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
+            db.ref('vacaciones').once('value')
         ]);
 
         const usersData = snapUsers.val() || {};
@@ -87,6 +88,7 @@ window.generateHorarioSemanal = async function() {
         const excepciones = snapExcep.val() || {};
         const historico = snapHist.val() || {};
         const supDescanso = snapSupDescanso.val() || {};
+        const vacacionesData = snapVacaciones.val() || {};
 
         // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
         const diasMap = {'Lunes':0,'Martes':1,'Mi\u00e9rcoles':2,'Jueves':3,'Viernes':4,'S\u00e1bado':5,'Domingo':6};
@@ -273,6 +275,31 @@ window.generateHorarioSemanal = async function() {
             let sName = exc.vendorName.toUpperCase();
             if (!vendorRules[sName]) vendorRules[sName] = [];
             vendorRules[sName].push(exc);
+        });
+
+        // FASE 1.5: Procesar Vacaciones y Descansos (Aprobados en Podio/App)
+        Object.values(vacacionesData).forEach(vac => {
+            if (vac.status && vac.status.toUpperCase() === 'APROBADO' && vac.name) {
+                let sName = vac.name.toUpperCase().trim();
+                // Find matching seller in generatedSchedule (keys might not exactly match if extra spaces, so find it safely)
+                let matchedName = Object.keys(generatedSchedule).find(k => k.toUpperCase().trim() === sName);
+                if (matchedName && vac.start && vac.end) {
+                    let startD = new Date(vac.start + 'T12:00:00');
+                    let endD = new Date(vac.end + 'T12:00:00');
+                    weekDates.forEach(d => {
+                        let currentD = new Date(d + 'T12:00:00');
+                        if (currentD >= startD && currentD <= endD) {
+                            generatedSchedule[matchedName][d] = { 
+                                lobby: null, 
+                                role: vac.type || 'Descanso',
+                                isOff: true, 
+                                isException: true 
+                            };
+                            stats[matchedName].daysOffAssigned++;
+                        }
+                    });
+                }
+            }
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
