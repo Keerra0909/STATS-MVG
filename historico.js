@@ -113,6 +113,9 @@ window.toggleHorarioMenu = function() {
 
 window.showHorario = function(type, element) {
     showView('horario');
+    const _rStr2 = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    localStorage.setItem('powerline_last_view_' + _rStr2, 'horario');
+    localStorage.setItem('powerline_last_hor_tab_' + _rStr2, type);
     
     // Highlight active sublink
     document.querySelectorAll('#horarioSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
@@ -3766,15 +3769,15 @@ setTimeout(window.updateEstanciaCost, 100);
  
             } 
             if (disp < 1) { 
-                             // Silenciado para permitir Tarifa de Colaborador
+                // Silenciado para permitir Tarifa de Colaborador
             } 
         }); 
     } 
 });
 
 (function restoreState() {
-    const rStr = (typeof isVendedoresPage !== 'undefined') ? 'vend' : 'admin';
-    const savedView = localStorage.getItem('powerline_last_view_' + rStr) || 'resultados';
+    const rStr = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
+    const savedView = localStorage.getItem('powerline_last_view_' + rStr) || 'podio';
     
     if (savedView === 'vacaciones') {
         const savedVacTab = localStorage.getItem('powerline_last_vac_tab_' + rStr) || 'D\u00edas de descanso';
@@ -3790,7 +3793,7 @@ setTimeout(window.updateEstanciaCost, 100);
         if (document.getElementById('estanciaArrow')) document.getElementById('estanciaArrow').style.transform = 'rotate(180deg)';
     } else if (savedView === 'horario') {
         const savedHorTab = localStorage.getItem('powerline_last_hor_tab_' + rStr) || 'Generador';
-        let el = Array.from(document.querySelectorAll('#horarioSubMenu .crm-nav-sublink')).find(l => l.textContent.includes(savedHorTab) || (l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedHorTab)));
+        let el = Array.from(document.querySelectorAll('#horarioSubMenu .crm-nav-sublink')).find(l => l.getAttribute('onclick') && l.getAttribute('onclick').includes(savedHorTab));
         if(window.showHorario) window.showHorario(savedHorTab, el);
         if (document.getElementById('horarioSubMenu')) document.getElementById('horarioSubMenu').style.display = 'flex';
         if (document.getElementById('horarioArrow')) document.getElementById('horarioArrow').style.transform = 'rotate(180deg)';
@@ -3818,3 +3821,4 @@ setTimeout(window.updateEstanciaCost, 100);
         if(window.showView) window.showView(savedView);
     }
 })();
+
