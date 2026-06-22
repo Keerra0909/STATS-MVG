@@ -263,7 +263,7 @@ window.generateHorarioSemanal = async function() {
                 daysOffNeeded: (finalTierForOffs === 'TOP' ? parseInt(limites.offTop||1) : (finalTierForOffs === 'REGULAR' ? parseInt(limites.offRegular||2) : parseInt(limites.offBottom||3))),
                 daysOffAssigned: 0,
                 daysWorked: 0,
-                roles: { '6am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
+                roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
                 lobbies: { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 }
             };
         });
@@ -808,13 +808,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     weekDates.forEach(d => {
         let isToday = (d === todayISO);
         let tdClass = isToday ? ' class="today-col"' : '';
-        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px;">`;
+        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
         let offWorkers = offMatrix[d];
         if (offWorkers && offWorkers.length > 0) {
-            html += `<div class="headcount-badge">${offWorkers.length} off</div>`;
+            html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${offWorkers.length} off</div>`;
             offWorkers.forEach(w => {
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                html += `<div class="name-badge off-badge-name" style="justify-content: center; flex: 0 1 auto; padding: 0.1rem 0.3rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.7rem; margin: 1px; border: 1px solid rgba(255,255,255,0.1);" ${clickAction}>${w.name}</div>`;
+                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction}>${w.name}</div>`;
             });
         }
         html += `</div></td>`;
