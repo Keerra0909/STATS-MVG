@@ -275,7 +275,7 @@ window.generateHorarioSemanal = async function() {
             vendorRules[sName].push(exc);
         });
 
-        // FASE 2: Balanceo de Descansos (Day Offs)
+        // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
         let dailyVolume = {};
         weekDates.forEach(d => {
             dailyVolume[d] = 0;
@@ -286,50 +286,83 @@ window.generateHorarioSemanal = async function() {
         
         let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
 
+        // Cargar ratios de la UI
+        let ratioSalidas = parseInt(limites.ratioSalidas) || 10;
+        let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
+        
+        // Calcular m\u00ednimos operativos y llevar conteo de descansos por d\u00eda
+        let offCountsPerDay = {};
+        let minStaffRequiredPerDay = {};
+        weekDates.forEach(d => {
+            // Contar descansos ya asignados (ej. Excepciones manuales previas)
+            offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
+            
+            let vol = dailyVolume[d];
+            let rawNeeded = Math.ceil((vol / ratioSalidas) * ratioVendedores);
+            let minStaff = Math.max(6, rawNeeded); // m\u00ednimo 2 por lobby = 6
+            minStaffRequiredPerDay[d] = minStaff;
+        });
+
+        // PASO A: 1er D\u00eda de Descanso Garantizado
+        let evenOffCap = Math.ceil(sellers.length / 7) + 1; // Para esparcir el 1er descanso equitativamente
+        sellers.forEach(s => {
+            let st = stats[s.name];
+            if (st.daysOffNeeded > 0 && st.daysOffAssigned === 0) {
+                // Asignar en el d\u00eda de menor volumen que no haya superado el cap equitativo
+                let assigned = false;
+                for(let c of daysSortedByVolume) {
+                    if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                        if (offCountsPerDay[c] < evenOffCap) {
+                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                            st.daysOffAssigned++;
+                            offCountsPerDay[c]++;
+                            assigned = true;
+                            break;
+                        }
+                    }
+                }
+                // Si todos los d\u00edas est\u00e1n topados, asigna en el de menor volumen igual
+                if (!assigned) {
+                    for(let c of daysSortedByVolume) {
+                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                            st.daysOffAssigned++;
+                            offCountsPerDay[c]++;
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+
+        // PASO B: 2do D\u00eda de Descanso Condicionado a la Operaci\u00f3n
         sellers.forEach(s => {
             let st = stats[s.name];
             let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
             if (remainingOffs > 0) {
-                // Determine days. We want consecutive if remainingOffs > 1.
-                // Find a window of `remainingOffs` consecutive days with the lowest combined volume.
-                let bestWindow = [];
-                let bestVol = Infinity;
-                if (remainingOffs === 1) {
-                    for(let j = 0; j < daysSortedByVolume.length; j++) {
-                        let c = daysSortedByVolume[j];
-                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
-                            bestWindow = [c];
-                            break;
-                        }
-                    }
-                } else {
-                    // Window search
-                    for (let i = 0; i <= weekDates.length - remainingOffs; i++) {
-                        let windowDays = weekDates.slice(i, i + remainingOffs);
-                        let canUse = windowDays.every(d => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
-                        if (canUse) {
-                            let volSum = windowDays.reduce((sum, d) => sum + dailyVolume[d], 0);
-                            if (volSum < bestVol) {
-                                bestVol = volSum;
-                                bestWindow = windowDays;
-                            }
-                        }
-                    }
-                    // Fallback to greedy if no consecutive window is possible
-                    if (bestWindow.length === 0) {
-                        for(let j = 0; j < daysSortedByVolume.length && bestWindow.length < remainingOffs; j++) {
-                            let c = daysSortedByVolume[j];
-                            if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
-                                bestWindow.push(c);
-                            }
+                let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
+                
+                // Priorizar d\u00edas adyacentes al descanso actual, y luego por menor volumen
+                let candidateDays = [...weekDates].sort((a,b) => {
+                    let aAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(a) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                    let bAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(b) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                    if (aAdj !== bAdj) return aAdj - bAdj;
+                    return dailyVolume[a] - dailyVolume[b];
+                });
+
+                for(let c of candidateDays) {
+                    if (remainingOffs === 0) break;
+                    if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                        // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del d\u00eda?
+                        let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
+                        if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
+                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                            st.daysOffAssigned++;
+                            offCountsPerDay[c]++;
+                            remainingOffs--;
                         }
                     }
                 }
-
-                bestWindow.forEach(d => {
-                    generatedSchedule[s.name][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                    st.daysOffAssigned++;
-                });
             }
         });
 
