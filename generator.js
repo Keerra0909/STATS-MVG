@@ -592,14 +592,14 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     let html = `
     <style>
-        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: #0f172a; color: #f8fafc; font-size: 0.85rem; }
-        .matrix-table th { background: #0f172a; padding: 1rem; font-weight: 600; color: #f8fafc; text-transform: uppercase; font-size: 0.85rem; border: 1px solid #475569; }
-        .matrix-table .th-lobby { width: 40px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid #475569; }
-        .matrix-table .th-shift { width: 90px; font-weight: 600; font-size: 0.8rem; color: #94a3b8; position: sticky; left: 40px; z-index: 9; background: #1e293b; border-right: 1px solid #475569; }
+        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: #0f172a; color: #f8fafc; font-size: 0.7rem; }
+        .matrix-table th { background: #0f172a; padding: 0.5rem; font-weight: 600; color: #f8fafc; text-transform: uppercase; font-size: 0.7rem; border: 1px solid #475569; }
+        .matrix-table .th-lobby { width: 30px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-size: 1rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid #475569; }
+        .matrix-table .th-shift { width: 70px; font-weight: 600; font-size: 0.7rem; color: #94a3b8; position: sticky; left: 30px; z-index: 9; background: #1e293b; border-right: 1px solid #475569; }
         .matrix-table td { padding: 0; border: 1px solid #475569; vertical-align: top; }
-        .matrix-table tbody tr { border-bottom: 3px solid rgba(255, 255, 255, 0.15); }
-        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.85rem; color: #cbd5e1; }
-        .matrix-table .afectos-cell { padding: 0.4rem; border-bottom: 2px solid #475569; }
+        .matrix-table tbody tr { border-bottom: 2px solid rgba(255, 255, 255, 0.1); }
+        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.75rem; color: #cbd5e1; }
+        .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid #475569; }
         .matrix-table .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
         .matrix-table .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #38bdf8; z-index: 20; }
         .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
@@ -721,13 +721,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     weekDates.forEach(d => {
         let isToday = (d === todayISO);
         let tdClass = isToday ? ' class="today-col"' : '';
-        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem;">`;
+        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px;">`;
         let offWorkers = offMatrix[d];
         if (offWorkers && offWorkers.length > 0) {
             html += `<div class="headcount-badge">${offWorkers.length} off</div>`;
             offWorkers.forEach(w => {
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                html += `<div class="name-badge" style="justify-content: center;" ${clickAction}>${w.name}</div>`;
+                html += `<div class="name-badge off-badge-name" style="justify-content: center; flex: 0 1 auto; padding: 0.1rem 0.3rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.7rem; margin: 1px; border: 1px solid rgba(255,255,255,0.1);" ${clickAction}>${w.name}</div>`;
             });
         }
         html += `</div></td>`;
@@ -880,15 +880,15 @@ function exportarHorarioImagen() {
     
     html2canvas(tableContainer, {
         backgroundColor: '#0f172a',
-        scale: 2, // Alta resolución
+        scale: 1.5, // Resolución ajustada para que quepa mejor en una página
         useCORS: true
     }).then(canvas => {
         tableContainer.style.border = originalBorder;
         
         let link = document.createElement('a');
         let weekId = document.getElementById('weekSelect') ? document.getElementById('weekSelect').value : 'Semana';
-        link.download = `Horario_${weekId}.png`;
-        link.href = canvas.toDataURL("image/png");
+        link.download = `Horario_${weekId}.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.95);
         link.click();
     });
 }
