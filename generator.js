@@ -321,12 +321,24 @@ window.generateHorarioSemanal = async function() {
         let offCountsPerDay = {};
         let minStaffRequiredPerDay = {};
         weekDates.forEach(d => {
-            // Contar descansos ya asignados (ej. Excepciones manuales previas)
+            // Contar descansos ya asignados (ej. Vacaciones o Excepciones previas)
             offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
             
             let vol = dailyVolume[d];
+            // 1. Necesidad base matem\u00e1tica (ej. 214 salidas / 10 = 22)
             let rawNeeded = Math.ceil((vol / ratioSalidas) * ratioVendedores);
-            let minStaff = Math.max(6, rawNeeded); // m\u00ednimo 2 por lobby = 6
+            
+            // 2. Descontar a los Supervisores que s\u00ed est\u00e1n trabajando ese d\u00eda
+            let workingSups = 0;
+            ['grand', 'sunrise', 'nizuc'].forEach(lk => {
+                if (!supDescansaHoy(lk, d)) workingSups++;
+            });
+            rawNeeded -= workingSups;
+            
+            // 3. El m\u00ednimo absoluto es 2 cuerpos por lobby (6 totales).
+            // Si hay 3 sups trabajando, solo necesitamos 3 vendedores regulares como base.
+            let minStaff = Math.max(6 - workingSups, Math.max(0, rawNeeded));
+            
             minStaffRequiredPerDay[d] = minStaff;
         });
 
