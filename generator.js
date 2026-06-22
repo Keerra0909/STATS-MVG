@@ -736,16 +736,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     html += `</tbody></table></div>`;
     
-    html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
-        <button onclick="exportarHorarioImagen()" class="btn btn-secondary" style="padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
-            📸 Exportar a WhatsApp
-        </button>`;
     if (!isReadonly) {
-        html += `<button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+        html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
                 &#x1F4BE; Guardar y Publicar Horario
-            </button>`;
+            </button>
+        </div>`;
     }
-    html += `</div>`;
 
     container.innerHTML = html;
 }
