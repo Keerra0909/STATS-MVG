@@ -16,9 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Main function to load published horario for Vendedores
 window.loadPublishedHorario = function() {
-    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const picker = document.getElementById('horarioWeekPicker');
+    const weekInput = picker ? picker.value : '';
     const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
     if (!container) return;
     
@@ -44,7 +44,11 @@ window.loadPublishedHorario = function() {
             // Re-create sellers array with pseudo-tiers if needed, or just alphabetical
             let sellers = sellersList.map(name => ({name: name, tier: ''}));
             
-            renderHorarioGrid(weekDates, sellers, true); // true = readonly
+            // Fetch afectos for rendering the header
+            db.ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAfectos => {
+                const afectos = snapAfectos.val() || {};
+                renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
+            });
         } else {
             container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
         }
@@ -57,7 +61,8 @@ window.loadPublishedHorario = function() {
 
 // The main function to calculate everything
 window.generateHorarioSemanal = async function() {
-    const weekInput = document.getElementById('premiosWeekInput') ? document.getElementById('premiosWeekInput').value : '';
+    const picker = document.getElementById('horarioWeekPicker');
+    const weekInput = picker ? picker.value : '';
     if (!weekInput) return alert('Selecciona una semana en el panel superior.');
     
     currentGeneratorWeekStr = weekInput; // ej: "2026-W24"
@@ -549,7 +554,7 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 6: Renderizar UI
-        renderHorarioGrid(weekDates, sellers, false);
+        renderHorarioGrid(weekDates, sellers, afectos, false);
 
         if (loadingOverlay) loadingOverlay.style.display = 'none';
 
@@ -560,76 +565,336 @@ window.generateHorarioSemanal = async function() {
     }
 };
 
-function renderHorarioGrid(weekDates, sellers, isReadonly) {
+let global_weekDates = [];
+let global_sellers = [];
+let global_afectos = {};
+let global_isReadonly = false;
+
+function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
+    global_weekDates = weekDates;
+    global_sellers = sellers;
+    global_afectos = afectos;
+    global_isReadonly = isReadonly;
+
     const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
     if(!container) return;
 
-    let html = `<div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid #374151;">
-        <table style="width: 100%; border-collapse: collapse; color: white; font-size: 0.85rem; text-align: center; min-width: 900px; background: #0f172a;">
-        <thead>
-            <tr>
-                <th style="padding: 1rem; background: #1e293b; border: 1px solid #374151; position: sticky; left: 0; z-index: 10;">Vendedor</th>`;
+    const lobbies = {
+        'THE GRAND': { class: 'grand', afectosKey: 'grand', display: 'G R A N D' },
+        'SUNRISE': { class: 'sunrise', afectosKey: 'sunrise', display: 'S U N R I S E' },
+        'NIZUC': { class: 'nizuc', afectosKey: 'nizuc', display: 'N I Z U C' }
+    };
+    const shifts = [
+        { key: '6am', label: '6:00 a.m.' },
+        { key: '7am', label: '7:00 a.m.' },
+        { key: '8am', label: '8:00 a.m.' }
+    ];
+
+    let html = `
+    <style>
+        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: #0f172a; color: #f8fafc; font-size: 0.85rem; }
+        .matrix-table th { background: #0f172a; padding: 1rem; font-weight: 600; color: #f8fafc; text-transform: uppercase; font-size: 0.85rem; border: 1px solid #475569; }
+        .matrix-table .th-lobby { width: 40px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid #475569; }
+        .matrix-table .th-shift { width: 90px; font-weight: 600; font-size: 0.8rem; color: #94a3b8; position: sticky; left: 40px; z-index: 9; background: #1e293b; border-right: 1px solid #475569; }
+        .matrix-table td { padding: 0; border: 1px solid #475569; vertical-align: top; }
+        .matrix-table tbody tr { border-bottom: 3px solid rgba(255, 255, 255, 0.15); }
+        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.85rem; color: #cbd5e1; }
+        .matrix-table .afectos-cell { padding: 0.4rem; border-bottom: 2px solid #475569; }
+        .matrix-table .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
+        .matrix-table .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #38bdf8; z-index: 20; }
+        .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
+        .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
+        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .matrix-table .name-badge:last-child { border-bottom: none; }
+        .matrix-table .name-badge:hover { background: rgba(255,255,255,0.1); cursor: default; }
+        .matrix-table .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
+        
+        .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
+        .matrix-table .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
+        .matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
+        
+        .matrix-table .row-grand .th-lobby { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .matrix-table .row-grand td { background: rgba(245, 158, 11, 0.02); }
+        .matrix-table .row-sunrise .th-lobby { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+        .matrix-table .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
+        .matrix-table .row-nizuc .th-lobby { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .matrix-table .row-nizuc td { background: rgba(59, 130, 246, 0.02); }
+        .matrix-table .row-off .th-lobby { background: rgba(148, 163, 184, 0.1); color: #94a3b8; }
+        .matrix-table .row-off td { background: rgba(148, 163, 184, 0.02); }
+    </style>
+    <div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid #374151;">
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th colspan="2">HORARIO OPERATIVO</th>`;
     
-    const daysName = ['Dom', 'Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b'];
+    const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const todayISO = new Date().toISOString().split('T')[0];
     weekDates.forEach(d => {
-        let dt = new Date(d + 'T12:00:00'); // Use 12:00 PM to avoid timezone shifts
-        html += `<th style="padding: 1rem; background: #1e293b; border: 1px solid #374151;">${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+        let dt = new Date(d + 'T12:00:00');
+        let isToday = (d === todayISO);
+        let thClass = isToday ? ' class="today-col"' : '';
+        html += `<th${thClass}>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
+    let matrix = {
+        'THE GRAND': { '6am': {}, '7am': {}, '8am': {} },
+        'SUNRISE': { '6am': {}, '7am': {}, '8am': {} },
+        'NIZUC': { '6am': {}, '7am': {}, '8am': {} }
+    };
+    let offMatrix = {};
+    
+    weekDates.forEach(d => {
+        ['THE GRAND', 'SUNRISE', 'NIZUC'].forEach(l => {
+            matrix[l]['6am'][d] = [];
+            matrix[l]['7am'][d] = [];
+            matrix[l]['8am'][d] = [];
+        });
+        offMatrix[d] = [];
+    });
+
     sellers.forEach(s => {
-        html += `<tr>
-            <td style="padding: 0.8rem; border: 1px solid #374151; background: #1e293b; text-align: left; position: sticky; left: 0; z-index: 1;">
-                <div style="font-weight: bold; color: #f8fafc;">${s.name}</div>
-                ${s.tier ? `<div style="color: #64748b; font-size: 0.7rem; margin-top: 4px;">Tier: ${s.tier}</div>` : ''}
-            </td>`;
-        
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
-            let bgColor = '#0f172a';
-            let txt = '';
             if (cell.isOff) {
-                bgColor = 'rgba(239, 68, 68, 0.05)';
-                txt = '<span style="color: #ef4444; font-weight:bold;">Descanso</span>';
-            } else {
-                if(cell.lobby === 'NIZUC') bgColor = 'rgba(139, 92, 246, 0.15)'; 
-                if(cell.lobby === 'SUNRISE') bgColor = 'rgba(16, 185, 129, 0.15)'; 
-                if(cell.lobby === 'THE GRAND') bgColor = 'rgba(236, 72, 153, 0.15)'; 
+                offMatrix[d].push({ name: s.name });
+            } else if (cell.lobby && matrix[cell.lobby]) {
+                let rowKey = '8am'; 
+                if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
+                if (cell.role === '7am' || cell.role === 'EA') rowKey = '7am';
                 
-                let lobbyShort = cell.lobby === 'THE GRAND' ? 'GRND' : (cell.lobby === 'SUNRISE' ? 'SUNR' : 'NZUC');
-                let roleColor = cell.role !== 'Normal' ? '#f59e0b' : '#9ca3af';
-                txt = `<div style="font-weight: bold; color: #f1f5f9;">${lobbyShort}</div><div style="color: ${roleColor}; font-size: 0.75rem; margin-top: 2px;">${cell.role}</div>`;
+                matrix[cell.lobby][rowKey][d].push({ name: s.name, role: cell.role });
             }
-            
-            let borderStyle = cell.isException ? 'border: 2px solid #3b82f6;' : 'border: 1px solid #374151;';
-            let clickAction = isReadonly ? '' : `onclick="editCell('${s.name}', '${d}')"`;
-            let hoverAction = isReadonly ? '' : `onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1" cursor: pointer;`;
-            
-            html += `<td style="padding: 0.5rem; ${borderStyle} background: ${bgColor}; transition: 0.2s; ${hoverAction}" ${clickAction}>
-                ${txt}
-            </td>`;
         });
-        
-        html += `</tr>`;
     });
-    
+
+    Object.keys(lobbies).forEach(lobbyName => {
+        let lData = lobbies[lobbyName];
+        
+        html += `<tr class="row-${lData.class}">`;
+        html += `<th class="th-lobby" rowspan="4">${lData.display}</th>`;
+        html += `<td class="afectos-row th-shift">AFECTOS ZM</td>`;
+        weekDates.forEach(d => {
+            let isToday = (d === todayISO);
+            let tdClass = isToday ? ' today-col' : '';
+            let vol = 0;
+            if (afectos[d]) vol = parseInt(afectos[d][lData.afectosKey]) || 0;
+            html += `<td class="afectos-row afectos-cell${tdClass}">${vol}</td>`;
+        });
+        html += `</tr>`;
+        
+        shifts.forEach(shiftObj => {
+            html += `<tr class="row-${lData.class} shift-${shiftObj.key}">`;
+            html += `<td class="th-shift" style="border-bottom: 1px solid #475569;">${shiftObj.label}</td>`;
+            weekDates.forEach(d => {
+                let isToday = (d === todayISO);
+                let tdClass = isToday ? ' class="today-col"' : '';
+                html += `<td${tdClass}><div class="names-container">`;
+                
+                let workers = matrix[lobbyName][shiftObj.key][d];
+                if (workers && workers.length > 0) {
+                    workers.forEach(w => {
+                        let icons = "";
+                        if (w.role === 'E') icons += "⭐";
+                        if (w.role === 'EA') icons += "🌅";
+                        if (w.role === 'Cierre') icons += "✅";
+                        
+                        let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                        html += `<div class="name-badge" ${clickAction}><span>${w.name}</span><span class="icons-span">${icons}</span></div>`;
+                    });
+                } else {
+                    html += `<div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
+                }
+                html += `</div></td>`;
+            });
+            html += `</tr>`;
+        });
+    });
+
+    html += `<tr class="row-off">
+        <th class="th-lobby" rowspan="2">O F F</th>
+        <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
+    </tr>
+    <tr class="row-off">
+        <td class="th-shift">Día Libre</td>`;
+    weekDates.forEach(d => {
+        let isToday = (d === todayISO);
+        let tdClass = isToday ? ' class="today-col"' : '';
+        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem;">`;
+        let offWorkers = offMatrix[d];
+        if (offWorkers && offWorkers.length > 0) {
+            html += `<div class="headcount-badge">${offWorkers.length} off</div>`;
+            offWorkers.forEach(w => {
+                let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                html += `<div class="name-badge" style="justify-content: center;" ${clickAction}>${w.name}</div>`;
+            });
+        }
+        html += `</div></td>`;
+    });
+    html += `</tr>`;
+
     html += `</tbody></table></div>`;
     
-    // Add Save Button only if not readonly
+    html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+        <button onclick="exportarHorarioImagen()" class="btn btn-secondary" style="padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+            📸 Exportar a WhatsApp
+        </button>`;
     if (!isReadonly) {
-        html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+        html += `<button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
                 &#x1F4BE; Guardar y Publicar Horario
-            </button>
-        </div>`;
+            </button>`;
     }
+    html += `</div>`;
 
     container.innerHTML = html;
 }
 
-window.editCell = function(sellerName, date) {
-    alert(`Editar celda de ${sellerName} el día ${date}. Próximamente se abrirá un modal aquí para cambiar el rol/lobby.`);
-};
+function injectEditModal() {
+    if (document.getElementById('editHorarioModal')) return;
+    
+    const html = `
+    <div id="editHorarioModal" class="modal-overlay hidden" style="z-index: 9999; display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.8);">
+        <div class="modal-content" style="max-width: 400px; padding: 2rem; background: #1f2937; border-radius: 12px; border: 1px solid #374151;">
+            <h3 style="color:var(--primary); margin-top:0;">✏️ Editar Turno</h3>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                <input type="hidden" id="editModalSellerName">
+                <input type="hidden" id="editModalDate">
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
+                    <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Estado</label>
+                    <select id="editModalEstado" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;" onchange="toggleEditModalFields()">
+                        <option value="activo">Trabajando</option>
+                        <option value="off">Descanso (OFF)</option>
+                    </select>
+                </div>
+
+                <div id="editModalWorkFields" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Lobby</label>
+                        <select id="editModalLobby" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
+                            <option value="THE GRAND">THE GRAND</option>
+                            <option value="SUNRISE">SUNRISE</option>
+                            <option value="NIZUC">NIZUC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Turno / Rol</label>
+                        <select id="editModalRole" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
+                            <option value="6am">6:00 a.m.</option>
+                            <option value="7am">7:00 a.m.</option>
+                            <option value="Normal">8:00 a.m. (Normal)</option>
+                            <option value="E">Encargado General (⭐)</option>
+                            <option value="EA">Early Encargado (🌅)</option>
+                            <option value="Cierre">Cierre (✅)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: #4b5563; color: white; border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
+                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function editCell(sellerName, date) {
+    injectEditModal();
+    const cell = generatedSchedule[sellerName][date];
+    
+    document.getElementById('editModalSellerName').value = sellerName;
+    document.getElementById('editModalDate').value = date;
+    
+    if (cell.isOff) {
+        document.getElementById('editModalEstado').value = 'off';
+    } else {
+        document.getElementById('editModalEstado').value = 'activo';
+        document.getElementById('editModalLobby').value = cell.lobby || 'THE GRAND';
+        document.getElementById('editModalRole').value = cell.role || 'Normal';
+    }
+    
+    toggleEditModalFields();
+    
+    const modal = document.getElementById('editHorarioModal');
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+}
+
+function toggleEditModalFields() {
+    const estado = document.getElementById('editModalEstado').value;
+    const workFields = document.getElementById('editModalWorkFields');
+    if (estado === 'off') {
+        workFields.style.display = 'none';
+    } else {
+        workFields.style.display = 'flex';
+    }
+}
+
+function closeEditModal() {
+    const modal = document.getElementById('editHorarioModal');
+    if(modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
+}
+
+function saveEditModal() {
+    const sellerName = document.getElementById('editModalSellerName').value;
+    const date = document.getElementById('editModalDate').value;
+    const estado = document.getElementById('editModalEstado').value;
+    
+    if (!generatedSchedule[sellerName]) return closeEditModal();
+    
+    let cell = generatedSchedule[sellerName][date];
+    
+    if (estado === 'off') {
+        cell.isOff = true;
+        cell.lobby = null;
+        cell.role = null;
+    } else {
+        cell.isOff = false;
+        cell.lobby = document.getElementById('editModalLobby').value;
+        cell.role = document.getElementById('editModalRole').value;
+    }
+    
+    cell.isException = true; // Marcar como editado manualmente
+    
+    closeEditModal();
+    
+    // Re-render
+    renderHorarioGrid(global_weekDates, global_sellers, global_afectos, global_isReadonly);
+}
+
+function exportarHorarioImagen() {
+    if (typeof html2canvas === 'undefined') {
+        alert("html2canvas no está cargado. Asegúrate de incluirlo en la vista.");
+        return;
+    }
+    
+    const tableContainer = document.querySelector('.matrix-table');
+    if (!tableContainer) return alert("No hay tabla para exportar.");
+    
+    const originalBorder = tableContainer.style.border;
+    tableContainer.style.border = 'none';
+    
+    html2canvas(tableContainer, {
+        backgroundColor: '#0f172a',
+        scale: 2, // Alta resolución
+        useCORS: true
+    }).then(canvas => {
+        tableContainer.style.border = originalBorder;
+        
+        let link = document.createElement('a');
+        let weekId = document.getElementById('weekSelect') ? document.getElementById('weekSelect').value : 'Semana';
+        link.download = `Horario_${weekId}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
 
 window.saveAndPublishHorario = function() {
     if (!generatedSchedule || !currentGeneratorWeekStr) return;
