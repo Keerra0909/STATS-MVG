@@ -1106,10 +1106,11 @@ window.loadUsersManagement = function() {
                 return activeB - activeA; // Activos primero (1 > 0)
             }
             
-            const isSupA = userA.role === 'supervisor' ? 1 : 0;
-            const isSupB = userB.role === 'supervisor' ? 1 : 0;
-            if (isSupA !== isSupB) {
-                return isSupB - isSupA;
+            const rolePriority = { 'gerente': 1, 'supervisor': 2, 'mod': 3, 'user': 4, 'nuevo_ingreso': 5 };
+            const pA = rolePriority[userA.role] || 4;
+            const pB = rolePriority[userB.role] || 4;
+            if (pA !== pB) {
+                return pA - pB;
             }
             
             const nameA = (userA.fullName || userA.firstName || '').toUpperCase();
@@ -1118,48 +1119,34 @@ window.loadUsersManagement = function() {
         });
 
         let vendorCount = 1;
-        let renderedInactivosHeader = false;
-        let renderedSupHeader = false;
-        let renderedVenHeader = false;
+        let renderedHeaders = { 'gerente': false, 'supervisor': false, 'mod': false, 'user': false, 'nuevo_ingreso': false, 'inactivo': false };
         
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
+            const roleKey = u.role || 'user';
             
             if (u.isActive === false) {
-                if (!renderedInactivosHeader) {
-                    html += `
-                    <tr style="background: #1e293b;">
-                        <td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
-                            Inactivos
-                        </td>
-                    </tr>
-                    `;
-                    renderedInactivosHeader = true;
+                if (!renderedHeaders['inactivo']) {
+                    html += `<tr style="background: #1e293b;"><td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Inactivos</td></tr>`;
+                    renderedHeaders['inactivo'] = true;
                 }
             } else {
-                if (u.role === 'supervisor' && !renderedSupHeader) {
-                    html += `
-                    <tr style="background: #1e293b;">
-                        <td colspan="7" style="padding: 1rem; color: #3b82f6; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
-                            Supervisores
-                        </td>
-                    </tr>
-                    `;
-                    renderedSupHeader = true;
-                } else if (u.role !== 'supervisor' && !renderedVenHeader) {
-                    html += `
-                    <tr style="background: #1e293b;">
-                        <td colspan="7" style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">
-                            Vendedores
-                        </td>
-                    </tr>
-                    `;
-                    renderedVenHeader = true;
+                if (!renderedHeaders[roleKey]) {
+                    const headerLabels = {
+                        'gerente': { label: 'Gerencia', color: '#f59e0b' },
+                        'supervisor': { label: 'Supervisión', color: '#3b82f6' },
+                        'mod': { label: 'Moderadores', color: '#a855f7' },
+                        'user': { label: 'Vendedores', color: '#10b981' },
+                        'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#f43f5e' }
+                    };
+                    const hl = headerLabels[roleKey] || headerLabels['user'];
+                    html += `<tr style="background: #1e293b;"><td colspan="7" style="padding: 1rem; color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">${hl.label}</td></tr>`;
+                    renderedHeaders[roleKey] = true;
                 }
             }
             
             let numPrefix = '';
-            if (u.role !== 'supervisor' && u.isActive !== false) {
+            if (roleKey === 'user' && u.isActive !== false) {
                 numPrefix = `#${vendorCount}`;
                 vendorCount++;
             }
@@ -1175,13 +1162,11 @@ window.loadUsersManagement = function() {
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
             let roleBadge = '';
-            if (u.role === 'supervisor') {
-                roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
-            } else if (u.role === 'mod') {
-                roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Moderador</span>';
-            } else {
-                roleBadge = '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
-            }
+            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Gerente</span>';
+            else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
+            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Moderador</span>';
+            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #f43f5e; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Nuevo Ingreso</span>';
+            else roleBadge = '<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
             
             let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
             let currentAntiguedad = baseAntiguedad;
@@ -1197,6 +1182,13 @@ window.loadUsersManagement = function() {
             
             u.realAntiguedad = currentAntiguedad;
             
+            let years = Math.floor(currentAntiguedad / 12);
+            let months = currentAntiguedad % 12;
+            let antiguedadText = '';
+            if (years > 0) antiguedadText += `${years} año${years > 1 ? 's' : ''}`;
+            if (years > 0 && months > 0) antiguedadText += ', ';
+            if (months > 0 || years === 0) antiguedadText += `${months} mes${months !== 1 ? 'es' : ''}`;
+            
             const rowOpacity = u.isActive === false ? 'opacity: 0.5;' : '';
             
             html += `
@@ -1206,10 +1198,9 @@ window.loadUsersManagement = function() {
                     <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
                     <td style="padding: 0.8rem;">${roleBadge}</td>
-                    <td style="padding: 0.8rem; color: #cbd5e1;">${currentAntiguedad} meses</td>
+                    <td style="padding: 0.8rem; color: #cbd5e1;">${antiguedadText}</td>
                     <td style="padding: 0.8rem; text-align: right;">
                         <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
-                        <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
                     </td>
                 </tr>
             `;
@@ -1228,7 +1219,53 @@ window.openUserModal = function() {
     document.getElementById('userModalStatus').value = 'true';
     document.getElementById('userModalAntiguedad').value = '';
     document.getElementById('userModalPassword').value = '';
+    const delSec = document.getElementById('userModalDeleteSection');
+    if(delSec) delSec.style.display = 'none';
+    if(window.updateAntiguedadText) window.updateAntiguedadText('');
     document.getElementById('userModal').style.display = 'flex';
+};
+
+window.updateAntiguedadText = function(val) {
+    const span = document.getElementById('userModalAntiguedadText');
+    if (!span) return;
+    const total = parseInt(val) || 0;
+    let years = Math.floor(total / 12);
+    let months = total % 12;
+    let text = '';
+    if (years > 0) text += ${years} a?o;
+    if (years > 0 && months > 0) text += ', ';
+    if (months > 0 || years === 0) text += ${months} mes;
+    span.innerText = text;
+};
+
+window.toggleDeleteUserLock = function() {
+    const btnDel = document.getElementById('btnDeleteUser');
+    const btnLock = document.getElementById('btnUnlockDeleteUser');
+    if (btnDel.disabled) {
+        btnDel.disabled = false;
+        btnDel.style.cursor = 'pointer';
+        btnDel.style.background = '#ef4444';
+        btnDel.style.color = 'white';
+        btnLock.innerHTML = '&#x1F513;';
+        btnLock.style.color = '#ef4444';
+        btnLock.style.borderColor = '#ef4444';
+        btnLock.title = 'Bloquear Borrado';
+    } else {
+        btnDel.disabled = true;
+        btnDel.style.cursor = 'not-allowed';
+        btnDel.style.background = '#64748b';
+        btnDel.style.color = '#94a3b8';
+        btnLock.innerHTML = '&#x1F512;';
+        btnLock.style.color = '#cbd5e1';
+        btnLock.style.borderColor = '#475569';
+        btnLock.title = 'Desbloquear Borrado';
+    }
+};
+
+window.deleteUserFromModal = function() {
+    const uid = document.getElementById('userModalEmp').value;
+    if (!uid) return;
+    deleteUser(uid);
 };
 
 window.closeUserModal = function() {
@@ -1244,10 +1281,27 @@ window.editUser = function(uid) {
     document.getElementById('userModalName').value = u.firstName || u.name || '';
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
-    document.getElementById('userModalRole').value = u.role === 'supervisor' ? 'supervisor' : (u.role === 'mod' ? 'mod' : 'user');
+    document.getElementById('userModalRole').value = u.role || 'user';
     document.getElementById('userModalStatus').value = (u.isActive === false) ? 'false' : 'true';
-    document.getElementById('userModalAntiguedad').value = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
+    const antVal = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
+    document.getElementById('userModalAntiguedad').value = antVal;
     document.getElementById('userModalPassword').value = ''; // Se limpia para no mostrar la actual
+    
+    const delSec = document.getElementById('userModalDeleteSection');
+    if(delSec) {
+        delSec.style.display = 'flex';
+        const btnLock = document.getElementById('btnUnlockDeleteUser');
+        const btnDel = document.getElementById('btnDeleteUser');
+        btnDel.disabled = true;
+        btnDel.style.cursor = 'not-allowed';
+        btnDel.style.background = '#64748b';
+        btnDel.style.color = '#94a3b8';
+        btnLock.innerHTML = '&#x1F512;';
+        btnLock.style.color = '#cbd5e1';
+        btnLock.style.borderColor = '#475569';
+    }
+    if(window.updateAntiguedadText) window.updateAntiguedadText(antVal);
+    
     document.getElementById('userModal').style.display = 'flex';
 };
 
@@ -1293,7 +1347,7 @@ window.saveUserModal = function() {
 };
 
 window.deleteUser = function(uid) {
-    if (confirm('¿Est\u00e1s seguro de eliminar este usuario de la base de datos?')) {
+    if (confirm('Confirmar: ¿Estás seguro de que quieres borrar a ' + uid + ' permanentemente?')) {
         db.ref('users/' + uid).remove();
     }
 };
