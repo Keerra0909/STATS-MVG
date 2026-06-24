@@ -792,12 +792,13 @@ window.generateHorarioSemanal = async function() {
                     neededCierre = Math.max(1, neededCierre);
                 }
                 
-                let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
-                let neededEA = 1;        // Explicit rule: 1 EA per lobby
+                let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby (entra a las 6am)
+                let neededEA = 1;        // Explicit rule: 1 EA per lobby (entra a las 7am)
                 
-                // Restamos los roles especiales de los turnos generales para no exceder los límites
-                needed6am = Math.max(0, needed6am - neededEncargado - neededEA);
-                needed7am = Math.max(0, needed7am);
+                // E entra a las 6am → resta del cupo de 6am
+                // EA entra a las 7am → resta del cupo de 7am
+                needed6am = Math.max(0, needed6am - neededEncargado);
+                needed7am = Math.max(0, needed7am - neededEA);
 
                 let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff && generatedSchedule[s.name][d].role === 'Normal');
 
