@@ -1329,7 +1329,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
             <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
             <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
-            <td style="padding: 0.6rem 0.8rem; font-weight: 500; font-size: 1.1rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : '#fff')};">${counts.r6}</td>
+            <td style="padding: 0.6rem 0.8rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : '#fff')};">${counts.r6}</td>
             <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
             <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
             <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
