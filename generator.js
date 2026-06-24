@@ -926,7 +926,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     html += `</tbody></table></div>`;
     
     // Lista debug de todos los vendedores incluidos para confirmación visual
-    let sellerNamesList = sellers.map(s => s.name).join(', ');
+    let sellerNamesList = sellers.map(s => s.name).sort((a, b) => a.localeCompare(b)).join(', ');
     html += `<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); color: #9ca3af; font-size: 0.8rem; line-height: 1.4;">
         <strong>Total Vendedores Procesados (${sellers.length}):</strong> ${sellerNamesList}
     </div>`;
