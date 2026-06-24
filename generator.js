@@ -323,9 +323,10 @@ window.generateHorarioSemanal = async function() {
         let ratioSalidasMax = parseInt(limites.ratioSalidasMax) || 15;
         let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
         
-        // Calcular m\u00ednimos operativos y llevar conteo de descansos por d\u00eda
+        // Calcular mínimos operativos y llevar conteo de descansos por día
         let offCountsPerDay = {};
         let minStaffRequiredPerDay = {};
+        let idealStaffRequiredPerDay = {};
         weekDates.forEach(d => {
             // Contar descansos ya asignados (ej. Vacaciones o Excepciones previas)
             offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
@@ -334,7 +335,7 @@ window.generateHorarioSemanal = async function() {
             // 1. Necesidad base matemática usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
             let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
             
-            // 2. Descontar a los Supervisores que s\u00ed est\u00e1n trabajando ese d\u00eda
+            // 2. Descontar a los Supervisores que sí están trabajando ese día
             let workingSups = 0;
             ['grand', 'sunrise', 'nizuc'].forEach(lk => {
                 if (!supDescansaHoy(lk, d)) workingSups++;
@@ -346,6 +347,9 @@ window.generateHorarioSemanal = async function() {
             let minStaff = Math.max(6 - workingSups, Math.max(0, rawNeeded));
             
             minStaffRequiredPerDay[d] = minStaff;
+
+            let idealRawNeeded = Math.ceil((vol / ratioSalidasMin) * ratioVendedores);
+            idealStaffRequiredPerDay[d] = Math.max(6 - workingSups, Math.max(0, idealRawNeeded));
         });
 
         // PASO A: 1er D\u00eda de Descanso Garantizado
@@ -408,6 +412,31 @@ window.generateHorarioSemanal = async function() {
                         }
                     }
                 }
+            }
+        });
+
+        // PASO C: Descansos extra si la plantilla supera lo IDEAL según el volumen (ratio min)
+        weekDates.forEach(d => {
+            let staffAvailableIfResting = sellers.length - offCountsPerDay[d];
+            
+            // Mientras estemos por encima de lo IDEAL, dar descansos adicionales
+            while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
+                let eligibleSellers = sellers.filter(s => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
+                if (eligibleSellers.length === 0) break;
+                
+                // Priorizar a los que tienen menos descansos, luego mayor antigüedad
+                eligibleSellers.sort((a,b) => {
+                    if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
+                        return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
+                    }
+                    return b.seniority - a.seniority;
+                });
+                
+                let s = eligibleSellers[0];
+                generatedSchedule[s.name][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                stats[s.name].daysOffAssigned++;
+                offCountsPerDay[d]++;
+                staffAvailableIfResting--;
             }
         });
 
@@ -592,50 +621,48 @@ window.generateHorarioSemanal = async function() {
                     let maxL = parseInt(limites[maxLimitParam]) || 2;
                     let excluirTopN = parseInt(limites.excluirTop6am) || 3;
 
-                    peopleToday.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
-                    
                     let count = 0;
-                    for(let i=0; i<peopleToday.length && count<neededCount; i++){
-                        let candidate = peopleToday[i];
-                        
-                        // Exclusión para Top Sellers en turnos de apertura
-                        if ((roleName === '6am' || roleName === 'E' || roleName === 'EA' || roleName === '7am') && candidate.ranking <= excluirTopN) {
-                            continue;
-                        }
+                    
+                    // Función interna para intentar asignar con ciertos filtros
+                    const attemptAssign = (skipTop, enforceMaxL) => {
+                        peopleToday.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
+                        for(let i=0; i<peopleToday.length && count<neededCount; i++){
+                            let candidate = peopleToday[i];
+                            
+                            if (skipTop && (roleName === '6am' || roleName === 'E' || roleName === 'EA' || roleName === '7am') && candidate.ranking <= excluirTopN) {
+                                continue;
+                            }
 
-                        // NUEVA REGLA: Bloquear Turno Específico (BLOQUEAR_TURNO)
-                        let cRules = vendorRules[candidate.name] || [];
-                        let isBlocked = false;
-                        for (let r of cRules) {
-                            if (r.rule === 'BLOQUEAR_TURNO') {
-                                const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-                                const todayStr = dayNamesMap[new Date(d + 'T12:00:00').getDay()];
+                            let cRules = vendorRules[candidate.name] || [];
+                            let isBlocked = false;
+                            for (let r of cRules) {
+                                if (r.rule === 'BLOQUEAR_TURNO') {
+                                    const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                                    const todayStr = dayNamesMap[new Date(d + 'T12:00:00').getDay()];
 
-                                // Considerar E y EA como apertura (equivalente a 6am)
-                                let blockedShiftMatches = (roleName === r.shift);
-                                if (r.shift === '6am' && (roleName === 'E' || roleName === 'EA')) {
-                                    blockedShiftMatches = true; 
-                                }
+                                    let blockedShiftMatches = (roleName === r.shift);
+                                    if (r.shift === '6am' && (roleName === 'E' || roleName === 'EA')) blockedShiftMatches = true; 
 
-                                if (blockedShiftMatches && r.days && r.days.includes(todayStr)) {
-                                    isBlocked = true;
-                                    break;
+                                    if (blockedShiftMatches && r.days && r.days.includes(todayStr)) {
+                                        isBlocked = true; break;
+                                    }
                                 }
                             }
-                        }
+                            if (isBlocked) continue; // BLOQUEAR_TURNO is never relaxed
 
-                        if (isBlocked) {
-                            continue; // Omitir este candidato para este turno hoy
+                            if (!enforceMaxL || stats[candidate.name].roles[roleName] < maxL) {
+                                generatedSchedule[candidate.name][d].role = roleName;
+                                stats[candidate.name].roles[roleName]++;
+                                peopleToday.splice(i, 1);
+                                i--; 
+                                count++;
+                            }
                         }
+                    };
 
-                        if (stats[candidate.name].roles[roleName] < maxL) {
-                            generatedSchedule[candidate.name][d].role = roleName;
-                            stats[candidate.name].roles[roleName]++;
-                            peopleToday.splice(i, 1);
-                            i--; 
-                            count++;
-                        }
-                    }
+                    attemptAssign(true, true);   // Pass 1: Strict
+                    if (count < neededCount) attemptAssign(false, true);  // Pass 2: Allow top sellers
+                    if (count < neededCount) attemptAssign(false, false); // Pass 3: Allow exceeding maxL limit per week
                 }
 
                 assignRole('E', neededEncargado, 'maxE');
