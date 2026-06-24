@@ -938,6 +938,11 @@ function injectEditModal() {
                 <input type="hidden" id="editModalSellerName">
                 <input type="hidden" id="editModalDate">
                 
+                <div id="editModalWarning" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⚠️</span>
+                    <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anulará el permiso en el horario generado.</span>
+                </div>
+                
                 <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
                     <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Estado</label>
                     <select id="editModalEstado" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;" onchange="toggleEditModalFields()">
@@ -986,6 +991,12 @@ function editCell(sellerName, date) {
     
     document.getElementById('editModalSellerName').value = sellerName;
     document.getElementById('editModalDate').value = date;
+    
+    // Show warning if it's an authorized request
+    const warningDiv = document.getElementById('editModalWarning');
+    if (warningDiv) {
+        warningDiv.style.display = (cell.isOff && cell.isException) ? 'flex' : 'none';
+    }
     
     if (cell.isOff) {
         document.getElementById('editModalEstado').value = 'off';
