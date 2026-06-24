@@ -665,43 +665,96 @@ window.generateHorarioSemanal = async function() {
             }
         });
 
-        // FASE 4.5: Re-balanceo de Lobbies (Asegurar mnimo 1 The Grand y 1 Sunrise)
-        ['THE GRAND', 'SUNRISE'].forEach(targetLobby => {
-            sellers.forEach(s => {
-                if (stats[s.name].lobbies[targetLobby] === 0) {
-                    let altLobby = targetLobby === 'THE GRAND' ? 'SUNRISE' : 'THE GRAND';
-                    
-                    for (let d of weekDates) {
-                        let cellA = generatedSchedule[s.name][d];
-                        // Buscar un da en el que s.name est en altLobby y le sobre (>1 turno en la semana)
-                        // NOTA: Tambin podra estar en Nizuc, pero como Nizuc ya est forzado a max 1, no se lo robamos a Nizuc.
-                        if (!cellA.isOff && cellA.lobby === altLobby && stats[s.name].lobbies[altLobby] > 1) {
-                            
-                            // Buscar donante en el targetLobby ese mismo da que le sobre (>1 turno en la semana)
-                            let donors = sellers.filter(p => generatedSchedule[p.name][d].lobby === targetLobby && stats[p.name].lobbies[targetLobby] > 1);
-                            
-                            // Ordenar donantes (el que tenga ms turnos en targetLobby primero)
-                            donors.sort((a,b) => stats[b.name].lobbies[targetLobby] - stats[a.name].lobbies[targetLobby]);
-                            
+        // FASE 4.5: Re-balanceo Equitativo de Lobbies (The Grand vs Sunrise)
+        let maxSwaps = 100; // Seguridad contra loops infinitos
+        let swapsDone = 0;
+        let keepSwapping = true;
+        
+        while (keepSwapping && swapsDone < maxSwaps) {
+            keepSwapping = false;
+            
+            for (let i = 0; i < sellers.length; i++) {
+                let sA = sellers[i];
+                let grandA = stats[sA.name].lobbies['THE GRAND'];
+                let sunA = stats[sA.name].lobbies['SUNRISE'];
+                
+                // Si sA tiene exceso de The Grand (dif >= 2)
+                if (grandA - sunA >= 2) {
+                    for (let j = 0; j < sellers.length; j++) {
+                        let sB = sellers[j];
+                        if (i === j) continue;
+                        
+                        let grandB = stats[sB.name].lobbies['THE GRAND'];
+                        let sunB = stats[sB.name].lobbies['SUNRISE'];
+                        
+                        // Buscar a un compaero sB que tenga exceso de Sunrise (o al menos ms Sunrise que Grand)
+                        if (sunB - grandB >= 1) {
                             let swapped = false;
-                            for (let donor of donors) {
-                                generatedSchedule[s.name][d].lobby = targetLobby;
-                                generatedSchedule[donor.name][d].lobby = altLobby;
+                            for (let d of weekDates) {
+                                let cellA = generatedSchedule[sA.name][d];
+                                let cellB = generatedSchedule[sB.name][d];
                                 
-                                stats[s.name].lobbies[altLobby]--;
-                                stats[s.name].lobbies[targetLobby]++;
-                                stats[donor.name].lobbies[targetLobby]--;
-                                stats[donor.name].lobbies[altLobby]++;
-                                
-                                swapped = true;
-                                break;
+                                // Si ese da sA est en Grand y sB est en Sunrise, los cruzamos
+                                if (!cellA.isOff && !cellB.isOff && cellA.lobby === 'THE GRAND' && cellB.lobby === 'SUNRISE') {
+                                    cellA.lobby = 'SUNRISE';
+                                    cellB.lobby = 'THE GRAND';
+                                    
+                                    stats[sA.name].lobbies['THE GRAND']--;
+                                    stats[sA.name].lobbies['SUNRISE']++;
+                                    
+                                    stats[sB.name].lobbies['SUNRISE']--;
+                                    stats[sB.name].lobbies['THE GRAND']++;
+                                    
+                                    swapsDone++;
+                                    keepSwapping = true;
+                                    swapped = true;
+                                    break;
+                                }
                             }
                             if (swapped) break;
                         }
                     }
                 }
-            });
-        });
+                
+                // Si sA tiene exceso de Sunrise (dif >= 2)
+                else if (sunA - grandA >= 2) {
+                    for (let j = 0; j < sellers.length; j++) {
+                        let sB = sellers[j];
+                        if (i === j) continue;
+                        
+                        let grandB = stats[sB.name].lobbies['THE GRAND'];
+                        let sunB = stats[sB.name].lobbies['SUNRISE'];
+                        
+                        // Buscar a un compaero sB que tenga exceso de Grand
+                        if (grandB - sunB >= 1) {
+                            let swapped = false;
+                            for (let d of weekDates) {
+                                let cellA = generatedSchedule[sA.name][d];
+                                let cellB = generatedSchedule[sB.name][d];
+                                
+                                // Si ese da sA est en Sunrise y sB est en Grand, los cruzamos
+                                if (!cellA.isOff && !cellB.isOff && cellA.lobby === 'SUNRISE' && cellB.lobby === 'THE GRAND') {
+                                    cellA.lobby = 'THE GRAND';
+                                    cellB.lobby = 'SUNRISE';
+                                    
+                                    stats[sA.name].lobbies['SUNRISE']--;
+                                    stats[sA.name].lobbies['THE GRAND']++;
+                                    
+                                    stats[sB.name].lobbies['THE GRAND']--;
+                                    stats[sB.name].lobbies['SUNRISE']++;
+                                    
+                                    swapsDone++;
+                                    keepSwapping = true;
+                                    swapped = true;
+                                    break;
+                                }
+                            }
+                            if (swapped) break;
+                        }
+                    }
+                }
+            }
+        }
 
         // FASE 5: Turnos Especiales
         let r6 = [{v: parseInt(limites.vol6am_3)||50, r: parseInt(limites.vol6am_3_reps)||3}, {v: parseInt(limites.vol6am_2)||30, r: parseInt(limites.vol6am_2_reps)||2}, {v: parseInt(limites.vol6am_1)||15, r: parseInt(limites.vol6am_1_reps)||1}];
