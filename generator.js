@@ -841,10 +841,23 @@ window.generateHorarioSemanal = async function() {
             if (stats[s.name].roles['6am'] === 0) {
                 let assigned = false;
                 
+                // Helper to check if 6am is blocked for this seller on this day
+                const is6amBlocked = (workerName, dayStr) => {
+                    let cRules = vendorRules[workerName] || [];
+                    for (let r of cRules) {
+                        if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am') {
+                            const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Mircoles', 'Jueves', 'Viernes', 'Sbado'];
+                            const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
+                            if (r.days && r.days.includes(todayStr)) return true;
+                        }
+                    }
+                    return false;
+                };
+
                 for (let d of weekDates) {
                     let cell = generatedSchedule[s.name][d];
-                    // Si ese da trabaja y tiene un turno que se pueda intercambiar
-                    if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'E' && cell.role !== 'EA' && cell.role !== 'EA_Cierre') {
+                    // Si ese da trabaja, no es cierre, y NO tiene bloqueado el 6am ese da
+                    if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'E' && cell.role !== 'EA' && cell.role !== 'EA_Cierre' && !is6amBlocked(s.name, d)) {
                         let lobby = cell.lobby;
                         // Buscar compaeros en el mismo lobby, mismo da, que tengan 6am y tengan exceso (>1 en la semana)
                         let peopleInLobby = sellers.filter(p => generatedSchedule[p.name][d].lobby === lobby && generatedSchedule[p.name][d].role === '6am');
@@ -875,8 +888,8 @@ window.generateHorarioSemanal = async function() {
                 if (!assigned) {
                     for (let d of weekDates) {
                         let cell = generatedSchedule[s.name][d];
-                        // Solo requerimos que trabaje y que no sea cierre (para no romper cierres)
-                        if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'EA_Cierre') {
+                        // Solo requerimos que trabaje, no sea cierre, y NO tenga bloqueado el turno
+                        if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'EA_Cierre' && !is6amBlocked(s.name, d)) {
                             let oldRole = cell.role;
                             cell.role = '6am';
                             stats[s.name].roles['6am']++;
@@ -1150,7 +1163,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
         let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
         
-        let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+        let excluirTopN = 3;
+        if (typeof limites !== 'undefined' && limites) {
+            excluirTopN = parseInt(limites.excluirTop6am) || 3;
+        } else if (typeof window.lastLimites !== 'undefined' && window.lastLimites) {
+            excluirTopN = parseInt(window.lastLimites.excluirTop6am) || 3;
+        }
+        
         let isTop = s.ranking <= excluirTopN;
         let displayName = isTop ? `${s.name} <span style="font-size: 0.7rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;
         
