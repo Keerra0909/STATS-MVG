@@ -1607,7 +1607,7 @@ function renderReports() {
             items.forEach(rep => {
                 const tr = document.createElement('tr');
                 const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
-                const editBtn = `<button class="btn-edit-room" onclick="editReportRoom(${rep.originalIdx})" title="Editar HAB / ID" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#3b82f6;cursor:pointer;">✏️</button>`;
+                const editBtn = `<button class="btn-edit-room" onclick="addReportId(${rep.originalIdx})" title="Agregar Folio / ID" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#3b82f6;cursor:pointer;">🆔</button>`;
 
                 let actionCell = '';
 
@@ -1719,17 +1719,12 @@ window.deleteReport = function(idx) {
     calculateAll();
 };
 
-window.editReportRoom = function(idx) {
+window.addReportId = function(idx) {
     if (!reportsData[idx]) return;
-    const currentRoom = reportsData[idx].room || '';
-    const newRoom = prompt("Editar # de Habitación:", currentRoom);
-    if (newRoom !== null) {
-        reportsData[idx].room = newRoom.trim().toUpperCase();
-        const currentId = reportsData[idx].id || '';
-        const newId = prompt("Folio / ID (8 dígitos, déjalo vacío si no aplica):", currentId);
-        if (newId !== null) {
-            reportsData[idx].id = newId.trim();
-        }
+    const currentId = reportsData[idx].id || '';
+    const newId = prompt("Agregar Folio / ID (8 dígitos):", currentId);
+    if (newId !== null) {
+        reportsData[idx].id = newId.trim();
         saveReportsToFirebase();
         renderReports();
         calculateAll();
