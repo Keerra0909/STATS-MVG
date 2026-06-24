@@ -1793,10 +1793,19 @@ function initDate() {
     const dateDisplay = document.getElementById('currentDateDisplay');
     if(dateDisplay) {
         const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        const today = new Date();
-        let dateString = today.toLocaleDateString('es-MX', options);
-        dateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
-        dateDisplay.textContent = dateString;
+        if (isHistoricMode && historicDate) {
+            // Show the date being edited, not today
+            const parts = historicDate.split('-');
+            const editDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            let dateString = editDate.toLocaleDateString('es-MX', options);
+            dateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
+            dateDisplay.innerHTML = `<span style="color:#f59e0b; font-weight:700;">&#x1F4C5; Editando: ${dateString}</span>`;
+        } else {
+            const today = new Date();
+            let dateString = today.toLocaleDateString('es-MX', options);
+            dateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
+            dateDisplay.textContent = dateString;
+        }
     }
 }
 
