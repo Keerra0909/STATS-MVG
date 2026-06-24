@@ -772,7 +772,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     <th colspan="2">HORARIO OPERATIVO</th>`;
     
     const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const todayISO = new Date().toISOString().split('T')[0];
+    const nowLocal = new Date();
+    const todayISO = new Date(nowLocal.getTime() - (nowLocal.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
     weekDates.forEach(d => {
         let dt = new Date(d + 'T12:00:00');
         let isToday = (d === todayISO);
