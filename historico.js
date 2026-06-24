@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
 
 // Theme Logic
@@ -198,8 +198,8 @@ window.showHorario = function(type, element) {
                         &#x2699;&#xFE0F; Reglas del Algoritmo
                     </h3>
                     
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
-                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
+                    <div id="reglasAlgoritmoGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; position: relative;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarquía de Lobbies</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignación.</p>
                             <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
@@ -549,6 +549,7 @@ window.showHorario = function(type, element) {
 
             renderAfectosForm();
             loadLimites();
+            setTimeout(window.initLocks, 100);
             loadExcepciones();
             renderSupDescanso();
         }
@@ -841,6 +842,46 @@ window.loadLimites = function() {
             if (data.bottomWeeks !== undefined && document.getElementById('limitBottomWeeks')) document.getElementById('limitBottomWeeks').value = data.bottomWeeks;
             if (data.excluirTop6am !== undefined && document.getElementById('limit6amExcluirTop')) document.getElementById('limit6amExcluirTop').value = data.excluirTop6am;
         }
+    });
+};
+
+window.initLocks = function() {
+    const grid = document.getElementById('reglasAlgoritmoGrid');
+    if (!grid) return;
+    const cards = grid.querySelectorAll(':scope > div');
+    cards.forEach((card) => {
+        const h4 = card.querySelector('h4');
+        if (!h4) return;
+        
+        if (h4.querySelector('.lock-btn')) return; // Already initialized
+
+        const inputs = card.querySelectorAll('input, select');
+        inputs.forEach(inp => inp.disabled = true);
+        
+        const lockBtn = document.createElement('button');
+        lockBtn.className = 'lock-btn';
+        lockBtn.innerHTML = '&#x1F512;'; 
+        lockBtn.style = "background: none; border: none; cursor: pointer; margin-left: auto; font-size: 1.2rem; filter: grayscale(1); transition: 0.2s;";
+        lockBtn.title = "Click para editar esta secci\u00f3n";
+        
+        lockBtn.onclick = function(e) {
+            e.preventDefault();
+            const isLocked = lockBtn.innerHTML.includes('1F512') || lockBtn.innerHTML.includes('🔒');
+            if (isLocked) {
+                lockBtn.innerHTML = '&#x1F513;'; 
+                lockBtn.style.filter = "none";
+                inputs.forEach(inp => inp.disabled = false);
+            } else {
+                lockBtn.innerHTML = '&#x1F512;';
+                lockBtn.style.filter = "grayscale(1)";
+                inputs.forEach(inp => inp.disabled = true);
+            }
+        };
+        
+        h4.style.display = 'flex';
+        h4.style.justifyContent = 'space-between';
+        h4.style.alignItems = 'center';
+        h4.appendChild(lockBtn);
     });
 };
 

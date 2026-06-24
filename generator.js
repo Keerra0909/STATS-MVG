@@ -1,4 +1,4 @@
-﻿// ==========================================
+// ==========================================
 // GENERATOR.JS - Algoritmo Generador de Horarios
 // ==========================================
 
@@ -560,8 +560,15 @@ window.generateHorarioSemanal = async function() {
             // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
             let preAssigned = { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 };
             
-            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR
+            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC
             function canBeInLobby(workerName, lobbyName, dayStr) {
+                // REGLA NIZUC 1 DIA: Si es Nizuc, verificar si ya fue a Nizuc
+                if (lobbyName === 'NIZUC') {
+                    if (stats[workerName] && stats[workerName].lobbies && stats[workerName].lobbies['NIZUC'] >= 1) {
+                        return false;
+                    }
+                }
+                
                 let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName);
                 
                 // Revisar si el trabajador tiene conflicto con alguien ya en el lobby
@@ -587,9 +594,25 @@ window.generateHorarioSemanal = async function() {
                 
                 while (preAssigned[l] < minRequired && availableWorkers.length > 0) {
                     let sIndex = 0;
+                    let found = false;
                     for (let j = 0; j < availableWorkers.length; j++) {
-                        if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; break; }
+                        if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
                     }
+                    // Si no se encontró a nadie que cumpla (ej. todos ya fueron a Nizuc), tomamos el primero (fallback)
+                    if (!found && l === 'NIZUC') {
+                        // Buscar a alguien que no viole SEPARAR, ignorando el límite de NIZUC
+                        for (let j = 0; j < availableWorkers.length; j++) {
+                            // Validar SEPARAR manualmente sin el chequeo de NIZUC
+                            let wName = availableWorkers[j].name;
+                            let wRules = vendorRules[wName] || [];
+                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d].lobby === 'NIZUC');
+                            let conflict = false;
+                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) conflict = true; }
+                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) conflict = true; } }
+                            if (!conflict) { sIndex = j; found = true; break; }
+                        }
+                    }
+                    
                     let s = availableWorkers.splice(sIndex, 1)[0];
                     generatedSchedule[s.name][d].lobby = l;
                     stats[s.name].lobbies[l]++;
@@ -610,7 +633,28 @@ window.generateHorarioSemanal = async function() {
                     }
                 }
                 
+                // Intentar encontrar un trabajador válido para el chosenLobby
                 let sIndex = 0;
+                let found = false;
+                for (let j = 0; j < availableWorkers.length; j++) {
+                    if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
+                }
+                
+                if (!found && chosenLobby === 'NIZUC') {
+                    // Si el que más necesita es Nizuc pero nadie cumple la regla de 1 día, 
+                    // verificamos si podemos forzarlo (ignorar regla de 1 día) o si mejor lo mandamos a otro lado.
+                    // Si SUNRISE o GRAND aún tienen target > 0, mejor lo mandamos allí.
+                    let altLobby = null;
+                    let altNeed = -Infinity;
+                    for(let i=0; i<lobbyPriority.length; i++) {
+                        let l = lobbyPriority[i];
+                        if (l !== 'NIZUC' && targetStaff[l] > altNeed) { altNeed = targetStaff[l]; altLobby = l; }
+                    }
+                    if (altLobby && altNeed > -5) {
+                        chosenLobby = altLobby; // Cambiamos el destino a Sunrise o Grand para evitar que repitan Nizuc
+                    }
+                }
+                
                 for (let j = 0; j < availableWorkers.length; j++) {
                     if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; break; }
                 }
@@ -649,6 +693,11 @@ window.generateHorarioSemanal = async function() {
                 let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
                 let neededCierre = 0; for(let r of rC) { if(volLobby >= r.v) { neededCierre = r.r; break; } }
                 
+                // REGLA CIERRE NIZUC: Forzar siempre 1 Cierre en Nizuc si no hay
+                if (lobby === 'NIZUC') {
+                    neededCierre = Math.max(1, neededCierre);
+                }
+                
                 let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
                 let neededEA = 1;        // Explicit rule: 1 EA per lobby
                 
@@ -664,11 +713,12 @@ window.generateHorarioSemanal = async function() {
 
                     let count = 0;
                     
-                    // Función interna para intentar asignar con ciertos filtros
+                    // First try assigning to 'Normal' (8am) people
                     const attemptAssign = (skipTop, enforceMaxL) => {
-                        peopleToday.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
-                        for(let i=0; i<peopleToday.length && count<neededCount; i++){
-                            let candidate = peopleToday[i];
+                        let pool = peopleToday.filter(p => generatedSchedule[p.name][d].role === 'Normal');
+                        pool.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
+                        for(let i=0; i<pool.length && count<neededCount; i++){
+                            let candidate = pool[i];
                             
                             if (skipTop && (roleName === '6am' || roleName === 'E' || roleName === 'EA' || roleName === '7am') && candidate.ranking <= excluirTopN) {
                                 continue;
@@ -694,8 +744,6 @@ window.generateHorarioSemanal = async function() {
                             if (!enforceMaxL || stats[candidate.name].roles[roleName] < maxL) {
                                 generatedSchedule[candidate.name][d].role = roleName;
                                 stats[candidate.name].roles[roleName]++;
-                                peopleToday.splice(i, 1);
-                                i--; 
                                 count++;
                             }
                         }
@@ -704,6 +752,19 @@ window.generateHorarioSemanal = async function() {
                     attemptAssign(true, true);   // Pass 1: Strict
                     if (count < neededCount) attemptAssign(false, true);  // Pass 2: Allow top sellers
                     if (count < neededCount) attemptAssign(false, false); // Pass 3: Allow exceeding maxL limit per week
+                    
+                    // REGLA CIERRE NIZUC EXTENDIDA: Si falló asignar Cierre a un 'Normal', intentar robárselo a alguien de 7am.
+                    if (roleName === 'Cierre' && count < neededCount && lobby === 'NIZUC') {
+                        let pool7am = peopleToday.filter(p => generatedSchedule[p.name][d].role === '7am');
+                        if (pool7am.length > 0) {
+                            let candidate = pool7am[0];
+                            generatedSchedule[candidate.name][d].role = roleName;
+                            stats[candidate.name].roles['7am']--; // Restore 7am stat
+                            stats[candidate.name].roles[roleName]++;
+                            count++;
+                            needed7am++; // Because we stole a 7am, we increase 7am need!
+                        }
+                    }
                 }
 
                 assignRole('E', neededEncargado, 'maxE');
@@ -810,7 +871,9 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     weekDates.forEach(d => {
         let dt = new Date(d + 'T12:00:00');
-        html += `<th>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+        let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+        let totalShots = (parseInt(dVol.nizuc)||0) + (parseInt(dVol.sunrise)||0) + (parseInt(dVol.grand)||0);
+        html += `<th><div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
