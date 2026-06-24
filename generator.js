@@ -820,8 +820,16 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         if (offWorkers && offWorkers.length > 0) {
             html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${offWorkers.length} off</div>`;
             offWorkers.forEach(w => {
+                let offIndex = 1;
+                for (let prevDay of weekDates) {
+                    if (prevDay === d) break;
+                    if (generatedSchedule[w.name] && generatedSchedule[w.name][prevDay] && generatedSchedule[w.name][prevDay].isOff) {
+                        offIndex++;
+                    }
+                }
+                let displayName = `${w.name} (${offIndex})`;
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction}>${w.name}</div>`;
+                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
             });
         }
         html += `</div></td>`;
