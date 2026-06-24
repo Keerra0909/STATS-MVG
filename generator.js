@@ -344,10 +344,26 @@ window.generateHorarioSemanal = async function() {
             // 3. El m\u00ednimo absoluto es 2 cuerpos por lobby (6 totales).
             // Si hay 3 sups trabajando, solo necesitamos 3 vendedores regulares como base.
             let minStaff = Math.max(6 - workingSups, Math.max(0, rawNeeded));
-            
             minStaffRequiredPerDay[d] = minStaff;
 
-            let idealRawNeeded = Math.ceil((vol / ratioSalidasMin) * ratioVendedores);
+            let currentRatio = ratioSalidasMin;
+            let elasticEnabled = (limites.elasticEnabled === 'true' || limites.elasticEnabled === true);
+            let elasticThreshold = parseInt(limites.elasticThreshold) || 250;
+            
+            if (elasticEnabled) {
+                // Algoritmo elástico: 
+                // Si el volumen total del día es menor al umbral (ej. día flojo), usamos el ratio MAX para dar MÁS descansos.
+                // Si el volumen total supera el umbral, usamos el ratio MIN para dar MENOS descansos.
+                if (vol < elasticThreshold) {
+                    currentRatio = ratioSalidasMax;
+                } else {
+                    currentRatio = ratioSalidasMin;
+                }
+            } else {
+                currentRatio = ratioSalidasMin;
+            }
+
+            let idealRawNeeded = Math.ceil((vol / currentRatio) * ratioVendedores);
             idealStaffRequiredPerDay[d] = Math.max(6 - workingSups, Math.max(0, idealRawNeeded));
         });
 

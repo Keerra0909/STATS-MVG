@@ -419,6 +419,25 @@ window.showHorario = function(type, element) {
                                     <span style="color: #9ca3af; font-size: 0.8rem;">vendedor(es)</span>
                                 </div>
                             </div>
+                            
+                            <hr style="border-color: #374151; margin: 1.5rem 0;">
+                            
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; color: #cbd5e1; font-weight: bold; cursor: pointer;">
+                                    <input type="checkbox" id="limitElasticEnabled" style="accent-color: #38bdf8; width: 16px; height: 16px;">
+                                    Activar Algoritmo Elástico para Descansos Extras
+                                </label>
+                                <p style="color: #94a3b8; font-size: 0.75rem; margin-top: 0; line-height: 1.4;">
+                                    Si está activo, el sistema dará más descansos extras en días lentos y menos descansos en días pesados. 
+                                    Usa el ratio <strong>Máximo</strong> (holgado) cuando las salidas totales del día sean menores al umbral, 
+                                    y el ratio <strong>Mínimo</strong> (estricto) cuando superen el umbral.
+                                </p>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                                    <label style="color: #cbd5e1; font-size: 0.85rem;">Umbral Global de Alta Ocupación:</label>
+                                    <input type="number" id="limitElasticThreshold" value="250" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas en total</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -768,7 +787,10 @@ window.loadLimites = function() {
             if (data.ratioSalidasMax !== undefined && document.getElementById('limitRatioSalidasMax')) document.getElementById('limitRatioSalidasMax').value = data.ratioSalidasMax;
             if (data.ratioVendedores !== undefined && document.getElementById('limitRatioVendedores')) document.getElementById('limitRatioVendedores').value = data.ratioVendedores;
 
-            if (data.topN && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
+            if (data.elasticEnabled !== undefined && document.getElementById('limitElasticEnabled')) document.getElementById('limitElasticEnabled').checked = (data.elasticEnabled === true || data.elasticEnabled === 'true');
+            if (data.elasticThreshold !== undefined && document.getElementById('limitElasticThreshold')) document.getElementById('limitElasticThreshold').value = data.elasticThreshold;
+
+            if (data.topN !== undefined && document.getElementById('limitTopN')) document.getElementById('limitTopN').value = data.topN;
             if (data.topGrand !== undefined && document.getElementById('limitTopGrand')) document.getElementById('limitTopGrand').value = data.topGrand;
             if (data.topSunrise !== undefined && document.getElementById('limitTopSunrise')) document.getElementById('limitTopSunrise').value = data.topSunrise;
             if (data.topNizuc !== undefined && document.getElementById('limitTopNizuc')) document.getElementById('limitTopNizuc').value = data.topNizuc;
@@ -820,6 +842,8 @@ window.saveLimites = function() {
         ratioSalidasMin: parseInt(getVal('limitRatioSalidasMin', 13)) || 13,
         ratioSalidasMax: parseInt(getVal('limitRatioSalidasMax', 15)) || 15,
         ratioVendedores: parseInt(getVal('limitRatioVendedores', 1)) || 1,
+        elasticEnabled:  document.getElementById('limitElasticEnabled') ? document.getElementById('limitElasticEnabled').checked : false,
+        elasticThreshold:parseInt(getVal('limitElasticThreshold', 250)) || 250,
         topN:            parseInt(getVal('limitTopN', 5))      || 5,
         topGrand:        parseInt(getVal('limitTopGrand', 0))  || 0,
         topSunrise:      parseInt(getVal('limitTopSunrise', 0))|| 0,
