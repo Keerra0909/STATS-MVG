@@ -1095,6 +1095,7 @@ window.loadUsersManagement = function() {
 
         currentUsersManagementData = snap.val();
         let html = '';
+        try {
         const sortedKeys = Object.keys(currentUsersManagementData).sort((a, b) => {
             const userA = currentUsersManagementData[a];
             const userB = currentUsersManagementData[b];
@@ -1206,6 +1207,10 @@ window.loadUsersManagement = function() {
             `;
         });
         tbody.innerHTML = html;
+        } catch(e) {
+            console.error(e);
+            tbody.innerHTML = '<tr><td colspan="7" style="color:red; text-align:center;">Error: ' + e.message + '<br>' + e.stack + '</td></tr>';
+        }
     });
 };
 
