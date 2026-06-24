@@ -743,8 +743,6 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table tbody tr { border-bottom: 2px solid rgba(255, 255, 255, 0.1); }
         .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.75rem; color: #cbd5e1; }
         .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid #475569; }
-        .matrix-table .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
-        .matrix-table .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #38bdf8; z-index: 20; }
         .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
         .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
         .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
@@ -772,13 +770,9 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     <th colspan="2">HORARIO OPERATIVO</th>`;
     
     const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const nowLocal = new Date();
-    const todayISO = new Date(nowLocal.getTime() - (nowLocal.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
     weekDates.forEach(d => {
         let dt = new Date(d + 'T12:00:00');
-        let isToday = (d === todayISO);
-        let thClass = isToday ? ' class="today-col"' : '';
-        html += `<th${thClass}>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+        html += `<th>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -820,24 +814,20 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         html += `<th class="th-lobby" rowspan="5">${lData.display}</th>`;
         html += `<td class="afectos-row th-shift">AFECTOS ZM</td>`;
         weekDates.forEach(d => {
-            let isToday = (d === todayISO);
-            let tdClass = isToday ? ' today-col' : '';
             let vol = 0;
             if (afectos[d]) vol = parseInt(afectos[d][lData.afectosKey]) || 0;
-            html += `<td class="afectos-row afectos-cell${tdClass}">${vol}</td>`;
+            html += `<td class="afectos-row afectos-cell">${vol}</td>`;
         });
         html += `</tr>`;
         
         html += `<tr class="row-${lData.class}">`;
         html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
         weekDates.forEach(d => {
-            let isToday = (d === todayISO);
-            let tdClass = isToday ? ' today-col' : '';
             let totalWorkers = 0;
             shifts.forEach(shiftObj => {
                 totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
             });
-            html += `<td class="afectos-row afectos-cell${tdClass}" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
+            html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
         });
         html += `</tr>`;
         
@@ -845,9 +835,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             html += `<tr class="row-${lData.class} shift-${shiftObj.key}">`;
             html += `<td class="th-shift" style="border-bottom: 1px solid #475569;">${shiftObj.label}</td>`;
             weekDates.forEach(d => {
-                let isToday = (d === todayISO);
-                let tdClass = isToday ? ' class="today-col"' : '';
-                html += `<td${tdClass}><div class="names-container">`;
+                html += `<td><div class="names-container">`;
                 
                 let workers = matrix[lobbyName][shiftObj.key][d];
                 if (workers && workers.length > 0) {
@@ -883,9 +871,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     <tr class="row-off">
         <td class="th-shift">Día Libre</td>`;
     weekDates.forEach(d => {
-        let isToday = (d === todayISO);
-        let tdClass = isToday ? ' class="today-col"' : '';
-        html += `<td${tdClass}><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
+        html += `<td><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
         let offWorkers = offMatrix[d];
         if (offWorkers && offWorkers.length > 0) {
             html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${offWorkers.length} off</div>`;
