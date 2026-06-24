@@ -1610,6 +1610,7 @@ function renderReports() {
             items.forEach(rep => {
                 const tr = document.createElement('tr');
                 const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
+                const editBtn = `<button class="btn-edit-room" onclick="editReportRoom(${rep.originalIdx})" title="Editar HAB / ID" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#3b82f6;cursor:pointer;">✏️</button>`;
 
                 let actionCell = '';
 
@@ -1625,6 +1626,7 @@ function renderReports() {
                         <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 ${contactInfo}
+                                ${editBtn}
                                 ${delBtn}
                             </div>
                             <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
@@ -1683,10 +1685,11 @@ function renderReports() {
                                 <option value="7:30 PM" ${timeVal === '7:30 PM' ? 'selected' : ''}>7:30 PM</option>
                                 <option value="8:00 PM" ${timeVal === '8:00 PM' ? 'selected' : ''}>8:00 PM</option>
                             </select>
+                            ${editBtn}
                             ${delBtn}
                         </div>`;
                 } else {
-                    actionCell = delBtn;
+                    actionCell = `<div style="display:flex;align-items:center;gap:4px;justify-content:center;">${editBtn}${delBtn}</div>`;
                 }
 
                 tr.innerHTML = `
@@ -1705,11 +1708,26 @@ function renderReports() {
 }
 
 window.deleteReport = function(idx) {
-    if (!confirm("\u00BFEliminar este reporte?")) return;
+    if (!confirm("¿Eliminar este reporte?")) return;
     reportsData.splice(idx, 1);
     saveReportsToFirebase();
     renderReports();
     calculateAll();
+};
+
+window.editReportRoom = function(idx) {
+    if (!reportsData[idx]) return;
+    const currentVal = reportsData[idx].room || '';
+    const newVal = prompt("Ingrese Folio / ID (o número de habitación):", currentVal);
+    if (newVal !== null) {
+        const cleanVal = newVal.trim().toUpperCase();
+        if (cleanVal) {
+            reportsData[idx].room = cleanVal;
+            saveReportsToFirebase();
+            renderReports();
+            calculateAll();
+        }
+    }
 };
 
 window.updateReportField = function(idx, field, value) {
