@@ -795,6 +795,59 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
+        // FASE 5.5: Re-balanceo de 6am (Asegurar mnimo 1 por vendedor, excluyendo Top N)
+        let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+        let restSellersFor6am = sellers.filter(s => s.ranking > excluirTopN);
+
+        restSellersFor6am.forEach(s => {
+            if (stats[s.name].roles['6am'] === 0) {
+                let assigned = false;
+                
+                for (let d of weekDates) {
+                    let cell = generatedSchedule[s.name][d];
+                    // Si ese da trabaja y tiene un turno que se pueda intercambiar
+                    if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'E' && cell.role !== 'EA' && cell.role !== 'EA_Cierre') {
+                        let lobby = cell.lobby;
+                        // Buscar compaeros en el mismo lobby, mismo da, que tengan 6am y tengan exceso (>1 en la semana)
+                        let peopleInLobby = sellers.filter(p => generatedSchedule[p.name][d].lobby === lobby && generatedSchedule[p.name][d].role === '6am');
+                        
+                        // Priorizar robarle al que tenga ms turnos de 6am en la semana
+                        peopleInLobby.sort((a,b) => stats[b.name].roles['6am'] - stats[a.name].roles['6am']);
+                        
+                        if (peopleInLobby.length > 0 && stats[peopleInLobby[0].name].roles['6am'] > 1) {
+                            // Hacer el intercambio (Swap)
+                            let donor = peopleInLobby[0];
+                            let oldRole = cell.role;
+                            
+                            generatedSchedule[s.name][d].role = '6am';
+                            stats[s.name].roles['6am']++;
+                            if (oldRole !== 'Normal') stats[s.name].roles[oldRole]--;
+                            
+                            generatedSchedule[donor.name][d].role = oldRole;
+                            stats[donor.name].roles['6am']--;
+                            if (oldRole !== 'Normal') stats[donor.name].roles[oldRole]++;
+                            
+                            assigned = true;
+                            break;
+                        }
+                    }
+                }
+                
+                // Si el swap fall porque nadie tena exceso ese da, forzamos el 6am el primer da Normal
+                if (!assigned) {
+                    for (let d of weekDates) {
+                        let cell = generatedSchedule[s.name][d];
+                        if (!cell.isOff && cell.role === 'Normal') {
+                            cell.role = '6am';
+                            stats[s.name].roles['6am']++;
+                            // No sumamos needed6am porque es un forzado para cumplir poltica
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
 
