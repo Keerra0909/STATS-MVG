@@ -871,14 +871,18 @@ window.generateHorarioSemanal = async function() {
                     }
                 }
                 
-                // Si el swap fall porque nadie tena exceso ese da, forzamos el 6am el primer da Normal
+                // Si el swap fall porque nadie tena exceso ese da, forzamos el 6am el primer da que trabaje (quitndole su turno original)
                 if (!assigned) {
                     for (let d of weekDates) {
                         let cell = generatedSchedule[s.name][d];
-                        if (!cell.isOff && cell.role === 'Normal') {
+                        // Solo requerimos que trabaje y que no sea cierre (para no romper cierres)
+                        if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'EA_Cierre') {
+                            let oldRole = cell.role;
                             cell.role = '6am';
                             stats[s.name].roles['6am']++;
-                            // No sumamos needed6am porque es un forzado para cumplir poltica
+                            if (oldRole !== 'Normal') {
+                                stats[s.name].roles[oldRole]--;
+                            }
                             break;
                         }
                     }
@@ -1146,8 +1150,12 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
         let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
         
+        let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+        let isTop = s.ranking <= excluirTopN;
+        let displayName = isTop ? `${s.name} <span style="font-size: 0.7rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;
+        
         html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-            <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: rgba(255,255,255,0.02);">${s.name}</td>
+            <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: rgba(255,255,255,0.02);">${displayName}</td>
             <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
             <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
             <td style="padding: 0.6rem 0.8rem; ${nizucColor}">${counts.nizuc}</td>
