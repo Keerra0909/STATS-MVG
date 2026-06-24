@@ -747,7 +747,7 @@ window.generateHorarioSemanal = async function() {
 
                 function assignRole(roleName, neededCount, maxLimitParam) {
                     let maxL = parseInt(limites[maxLimitParam]) || 2;
-                    let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+                    let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
 
                     let count = 0;
                     
@@ -834,7 +834,7 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 5.5: Re-balanceo de 6am (Asegurar mnimo 1 por vendedor, excluyendo Top N)
-        let excluirTopN = parseInt(limites.excluirTop6am) || 3;
+        let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
         let restSellersFor6am = sellers.filter(s => s.ranking > excluirTopN);
 
         restSellersFor6am.forEach(s => {
@@ -1163,12 +1163,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
         let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
         
-        let excluirTopN = 3;
-        if (typeof limites !== 'undefined' && limites) {
-            excluirTopN = parseInt(limites.excluirTop6am) || 3;
-        } else if (typeof window.lastLimites !== 'undefined' && window.lastLimites) {
-            excluirTopN = parseInt(window.lastLimites.excluirTop6am) || 3;
+        let excluirTopN = 0;
+        if (typeof limites !== 'undefined' && limites && limites.excluirTop6am !== undefined) {
+            excluirTopN = parseInt(limites.excluirTop6am);
+        } else if (typeof window.lastLimites !== 'undefined' && window.lastLimites && window.lastLimites.excluirTop6am !== undefined) {
+            excluirTopN = parseInt(window.lastLimites.excluirTop6am);
         }
+        if (isNaN(excluirTopN)) excluirTopN = 0;
         
         let isTop = s.ranking <= excluirTopN;
         let displayName = isTop ? `${s.name} <span style="font-size: 0.7rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;

@@ -295,7 +295,7 @@ window.showHorario = function(type, element) {
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <span style="color: #64748b; font-size: 0.8rem; padding-left: 1rem;">↳ Excluir al Top N:</span>
-                                <input type="number" id="limit6amExcluirTop" value="3" min="0" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <input type="number" id="limit6amExcluirTop" value="0" min="0" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
@@ -937,7 +937,7 @@ window.saveLimites = function() {
         bufferGrand:     parseInt(getVal('bufferGrand', 0))    || 0,
         policyDaysOffEnabled: document.getElementById('policyDaysOffEnabled') ? document.getElementById('policyDaysOffEnabled').checked : true,
         bottomWeeks:     parseInt(getVal('limitBottomWeeks', 4))|| 4,
-        excluirTop6am:   parseInt(getVal('limit6amExcluirTop', 0))|| 0
+        excluirTop6am:   getVal('limit6amExcluirTop', '0') !== '' ? parseInt(getVal('limit6amExcluirTop', '0')) : 0
     };
 
     return db.ref('horario_settings/limites').set(payload);
