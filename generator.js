@@ -1001,11 +1001,73 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     html += `</tbody></table></div>`;
     
-    // Lista debug de todos los vendedores incluidos para confirmación visual
+    // Lista debug de todos los vendedores incluidos para confirmacin visual
     let sellerNamesList = sellers.map(s => s.name).sort((a, b) => a.localeCompare(b)).join(', ');
     html += `<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); color: #9ca3af; font-size: 0.8rem; line-height: 1.4;">
         <strong>Total Vendedores Procesados (${sellers.length}):</strong> ${sellerNamesList}
     </div>`;
+
+    // TABLA DE RESUMEN DE EQUIDAD
+    html += `<div style="margin-top: 2rem; background: #0f172a; border-radius: 8px; border: 1px solid #374151; overflow-x: auto;">
+        <h4 style="color: white; padding: 1rem; margin: 0; border-bottom: 1px solid #374151;">&#x1F4CA; Resumen de Equidad Semanal</h4>
+        <table class="matrix-table" style="min-width: 800px; font-size: 0.85rem;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 0.8rem;">Vendedor</th>
+                    <th style="padding: 0.8rem;">THE GRAND</th>
+                    <th style="padding: 0.8rem;">SUNRISE</th>
+                    <th style="padding: 0.8rem;">NIZUC</th>
+                    <th style="padding: 0.8rem;">6:00 a.m.</th>
+                    <th style="padding: 0.8rem;">7:00 a.m.</th>
+                    <th style="padding: 0.8rem;">Cierre</th>
+                    <th style="padding: 0.8rem;">Descansos</th>
+                </tr>
+            </thead>
+            <tbody>`;
+            
+    // Ordenar vendedores alfabticamente para el resumen
+    let sortedSellers = [...sellers].sort((a, b) => a.name.localeCompare(b.name));
+    
+    sortedSellers.forEach(s => {
+        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, r7:0, rC:0, off:0 };
+        weekDates.forEach(d => {
+            let cell = generatedSchedule[s.name][d];
+            if (cell) {
+                if (cell.isOff) counts.off++;
+                else {
+                    if (cell.lobby === 'THE GRAND') counts.grand++;
+                    if (cell.lobby === 'SUNRISE') counts.sunrise++;
+                    if (cell.lobby === 'NIZUC') counts.nizuc++;
+                    
+                    if (cell.role === '6am' || cell.role === 'E' || cell.role === 'EA') counts.r6++;
+                    if (cell.role === '7am') counts.r7++;
+                    if (cell.role === 'Cierre' || cell.role === 'EA_Cierre') counts.rC++;
+                }
+            }
+        });
+        
+        // Highlight logic
+        let nizucColor = counts.nizuc > 1 ? 'color: #f59e0b; font-weight: bold;' : '';
+        let offColor = counts.off !== 2 ? 'color: #ef4444; font-weight: bold;' : '';
+        let grandColor = counts.grand === 0 ? 'color: #64748b;' : '';
+        let sunColor = counts.sunrise === 0 ? 'color: #64748b;' : '';
+        let r6Color = counts.r6 === 0 ? 'color: #64748b;' : '';
+        let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
+        let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
+        
+        html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: rgba(255,255,255,0.02);">${s.name}</td>
+            <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
+            <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
+            <td style="padding: 0.6rem 0.8rem; ${nizucColor}">${counts.nizuc}</td>
+            <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${r6Color}">${counts.r6}</td>
+            <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
+            <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
+            <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
+        </tr>`;
+    });
+    
+    html += `</tbody></table></div>`;
     
     html += `</div>`;
     
