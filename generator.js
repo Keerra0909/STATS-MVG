@@ -575,7 +575,7 @@ window.generateHorarioSemanal = async function() {
                 let volLobby = Math.max(0, volLobbyRaw - bufferPhase5);
                 
                 let needed6am = 0; for(let r of r6) { if(volLobby >= r.v) { needed6am = r.r; break; } }
-                let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
+                let needed7am = 1; // Explicit rule from user: exactly 1 EA (7am) per lobby per day
                 let neededCierre = 0; for(let r of rC) { if(volLobby >= r.v) { neededCierre = r.r; break; } }
                 let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
                 
