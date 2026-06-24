@@ -886,98 +886,101 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
-        // FASE 5.5: Re-balanceo de 6am (Asegurar mnimo 1 por vendedor, excluyendo Top N)
+        // FASE 5.5: Re-balanceo de 6am (Asegurar mínimo 1 por vendedor, excluyendo Top N)
         let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
         let restSellersFor6am = sellers.filter(s => s.ranking > excluirTopN);
 
-        let maxSwaps6am = 100;
-        let swapsDone6am = 0;
-        let keepSwapping6am = true;
-        
-        // Helper to check if 6am is blocked for this seller on this day
+        // Helper: checa si el turno 6am está bloqueado para este vendedor ese día
         const is6amBlocked = (workerName, dayStr) => {
+            const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
             let cRules = vendorRules[workerName] || [];
             for (let r of cRules) {
-                if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am') {
-                    const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Mircoles', 'Jueves', 'Viernes', 'Sbado'];
-                    const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
-                    if (r.days && r.days.includes(todayStr)) return true;
-                }
+                if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am' && r.days && r.days.includes(todayStr)) return true;
             }
             return false;
         };
 
-        while (keepSwapping6am && swapsDone6am < maxSwaps6am) {
-            keepSwapping6am = false;
-            
-            for (let i = 0; i < restSellersFor6am.length; i++) {
-                let sA = restSellersFor6am[i];
-                if (stats[sA.name].roles['6am'] === 0) {
-                    
-                    let swapped = false;
-                    for (let j = 0; j < sellers.length; j++) {
-                        let sB = sellers[j];
-                        if (sA.name === sB.name) continue;
-                        
-                        // Buscar donante con > 1 turnos de 6am
-                        if (stats[sB.name].roles['6am'] >= 2) {
-                            for (let d of weekDates) {
-                                let cellA = generatedSchedule[sA.name][d];
-                                let cellB = generatedSchedule[sB.name][d];
-                                
-                                // Ambos trabajan, y sB tiene el turno de 6am
-                                if (!cellA.isOff && !cellB.isOff && cellB.role === '6am') {
-                                    // sA no puede tener cierres u otros turnos intocables, y no tener bloqueado el 6am
-                                    if (cellA.role !== 'Cierre' && cellA.role !== 'E' && cellA.role !== 'EA' && cellA.role !== 'EA_Cierre' && !is6amBlocked(sA.name, d)) {
-                                        
-                                        let lobbyA = cellA.lobby;
-                                        let lobbyB = cellB.lobby;
-                                        
-                                        // Verificar si pueden intercambiar lobbies (Nizuc restriction check)
-                                        let canSwapLobbies = true;
-                                        if (lobbyA !== lobbyB) {
-                                            if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) canSwapLobbies = false;
-                                            if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) canSwapLobbies = false;
-                                        }
-                                        
-                                        if (canSwapLobbies) {
-                                            // Swap roles y lobbies
-                                            let oldRoleA = cellA.role;
-                                            
-                                            cellA.role = '6am';
-                                            cellA.lobby = lobbyB;
-                                            
-                                            cellB.role = oldRoleA;
-                                            cellB.lobby = lobbyA;
-                                            
-                                            stats[sA.name].roles['6am']++;
-                                            if (oldRoleA !== 'Normal') stats[sA.name].roles[oldRoleA]--;
-                                            
-                                            stats[sB.name].roles['6am']--;
-                                            if (oldRoleA !== 'Normal') stats[sB.name].roles[oldRoleA]++;
-                                            
-                                            if (lobbyA !== lobbyB) {
-                                                stats[sA.name].lobbies[lobbyA]--;
-                                                stats[sA.name].lobbies[lobbyB]++;
-                                                
-                                                stats[sB.name].lobbies[lobbyB]--;
-                                                stats[sB.name].lobbies[lobbyA]++;
-                                            }
-                                            
-                                            swapped = true;
-                                            keepSwapping6am = true;
-                                            swapsDone6am++;
-                                            break; // break days loop
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (swapped) break; // break donors loop
+        // Helper: puede sA tomar el rol 6am ese día?
+        const canTake6am = (sA, d) => {
+            let cell = generatedSchedule[sA.name][d];
+            return !cell.isOff
+                && cell.role !== 'Cierre'
+                && cell.role !== 'EA_Cierre'
+                && cell.role !== 'E'
+                && cell.role !== 'EA'
+                && !is6amBlocked(sA.name, d);
+        };
+
+        // PASO 1: Intercambio con donante (sB tiene >= 2 turnos de 6am)
+        restSellersFor6am.forEach(sA => {
+            if (stats[sA.name].roles['6am'] > 0) return;
+
+            // Ordenar donantes: los que más 6am tienen primero
+            let donors = sellers
+                .filter(sB => sB.name !== sA.name && stats[sB.name].roles['6am'] >= 2)
+                .sort((a, b) => stats[b.name].roles['6am'] - stats[a.name].roles['6am']);
+
+            for (let sB of donors) {
+                let swapped = false;
+                for (let d of weekDates) {
+                    let cellA = generatedSchedule[sA.name][d];
+                    let cellB = generatedSchedule[sB.name][d];
+
+                    if (cellB.isOff || cellB.role !== '6am') continue;
+                    if (!canTake6am(sA, d)) continue;
+
+                    // Verificar restricción Nizuc si lobbies son distintos
+                    let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
+                    if (lobbyA !== lobbyB) {
+                        if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
+                        if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) continue;
                     }
+
+                    let oldRoleA = cellA.role;
+
+                    cellA.role = '6am'; cellA.lobby = lobbyB;
+                    cellB.role = oldRoleA; cellB.lobby = lobbyA;
+
+                    stats[sA.name].roles['6am']++;
+                    if (oldRoleA !== 'Normal') stats[sA.name].roles[oldRoleA]--;
+                    stats[sB.name].roles['6am']--;
+                    if (oldRoleA !== 'Normal') stats[sB.name].roles[oldRoleA]++;
+
+                    if (lobbyA !== lobbyB) {
+                        stats[sA.name].lobbies[lobbyA]--; stats[sA.name].lobbies[lobbyB]++;
+                        stats[sB.name].lobbies[lobbyB]--; stats[sB.name].lobbies[lobbyA]++;
+                    }
+
+                    swapped = true;
+                    break;
                 }
+                if (swapped) break;
             }
-        }
+        });
+
+        // PASO 2: Forzar 6am en el primer día válido (si sigue en 0 después del intercambio)
+        restSellersFor6am.forEach(sA => {
+            if (stats[sA.name].roles['6am'] > 0) return;
+
+            // Ordenar días: priorizar días donde más gente trabaje a las 6am (para no sobrepasar límite)
+            let daysSorted = [...weekDates].sort((a, b) => {
+                let cnt6amA = sellers.filter(s => generatedSchedule[s.name][a].role === '6am').length;
+                let cnt6amB = sellers.filter(s => generatedSchedule[s.name][b].role === '6am').length;
+                return cnt6amA - cnt6amB; // menos saturados primero
+            });
+
+            for (let d of daysSorted) {
+                if (!canTake6am(sA, d)) continue;
+
+                let cell = generatedSchedule[sA.name][d];
+                let oldRole = cell.role;
+                cell.role = '6am';
+                stats[sA.name].roles['6am']++;
+                if (oldRole !== 'Normal') stats[sA.name].roles[oldRole]--;
+                break;
+            }
+        });
 
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
