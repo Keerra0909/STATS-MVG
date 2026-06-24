@@ -1,4 +1,4 @@
-﻿// ==========================================
+// ==========================================
 // GENERATOR.JS - Algoritmo Generador de Horarios
 // ==========================================
 
@@ -960,26 +960,62 @@ window.generateHorarioSemanal = async function() {
             }
         });
 
-        // PASO 2: Forzar 6am en el primer día válido (si sigue en 0 después del intercambio)
+        // Helper: cuántas personas ya tienen un turno de 6am (incluyendo E y EA) en un lobby ese día
+        const count6amInLobby = (lobby, d) => {
+            return sellers.filter(s => {
+                let cell = generatedSchedule[s.name][d];
+                return !cell.isOff && cell.lobby === lobby &&
+                    (cell.role === '6am' || cell.role === 'E' || cell.role === 'EA' || cell.role === 'EA_Cierre');
+            }).length;
+        };
+
+        // Helper: cuántos turnos de 6am permite el volumen ese día en ese lobby
+        const getMax6amForDay = (lobby, d) => {
+            let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            let bufferGrand = parseInt(limites.bufferGrand) || 0;
+            let bufferSunrise = parseInt(limites.bufferSunrise) || 0;
+            let bufferNizuc = parseInt(limites.bufferNizuc) || 0;
+            let volRaw = 0, buffer = 0;
+            if (lobby === 'THE GRAND') { volRaw = parseInt(dVol.grand) || 0; buffer = bufferGrand; }
+            else if (lobby === 'SUNRISE') { volRaw = parseInt(dVol.sunrise) || 0; buffer = bufferSunrise; }
+            else if (lobby === 'NIZUC') { volRaw = parseInt(dVol.nizuc) || 0; buffer = bufferNizuc; }
+            let vol = Math.max(0, volRaw - buffer);
+            let max6am = 0;
+            for (let r of r6) { if (vol >= r.v) { max6am = r.r; break; } }
+            return max6am; // incluye E y EA
+        };
+
+        // PASO 2: Forzar 6am SOLO si ese lobby ese día tiene cupo disponible
         restSellersFor6am.forEach(sA => {
             if (stats[sA.name].roles['6am'] > 0) return;
 
-            // Ordenar días: priorizar días donde más gente trabaje a las 6am (para no sobrepasar límite)
+            // Ordenar días: priorizar los menos saturados primero
             let daysSorted = [...weekDates].sort((a, b) => {
-                let cnt6amA = sellers.filter(s => generatedSchedule[s.name][a].role === '6am').length;
-                let cnt6amB = sellers.filter(s => generatedSchedule[s.name][b].role === '6am').length;
-                return cnt6amA - cnt6amB; // menos saturados primero
+                let lobbyA = generatedSchedule[sA.name][a].lobby;
+                let lobbyB = generatedSchedule[sA.name][b].lobby;
+                let capA = getMax6amForDay(lobbyA, a);
+                let capB = getMax6amForDay(lobbyB, b);
+                let usedA = count6amInLobby(lobbyA, a);
+                let usedB = count6amInLobby(lobbyB, b);
+                return (usedA - capA) - (usedB - capB); // el que tenga más espacio va primero
             });
 
             for (let d of daysSorted) {
                 if (!canTake6am(sA, d)) continue;
 
                 let cell = generatedSchedule[sA.name][d];
-                let oldRole = cell.role;
-                cell.role = '6am';
-                stats[sA.name].roles['6am']++;
-                if (oldRole !== 'Normal') stats[sA.name].roles[oldRole]--;
-                break;
+                let lobby = cell.lobby;
+                let max6am = getMax6amForDay(lobby, d);
+                let current6am = count6amInLobby(lobby, d);
+
+                // Solo asignar si hay cupo en ese lobby ese día
+                if (current6am < max6am) {
+                    let oldRole = cell.role;
+                    cell.role = '6am';
+                    stats[sA.name].roles['6am']++;
+                    if (oldRole !== 'Normal') stats[sA.name].roles[oldRole]--;
+                    break;
+                }
             }
         });
 
