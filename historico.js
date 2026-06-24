@@ -1,4 +1,4 @@
-// Identificar si estamos en Vendedores o Supervisores
+﻿// Identificar si estamos en Vendedores o Supervisores
 const isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
 
 // Theme Logic
