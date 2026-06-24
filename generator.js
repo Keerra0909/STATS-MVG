@@ -304,14 +304,13 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
-        let bufferPhase2 = parseInt(limites.bufferShots) || 0;
         let dailyVolume = {};
         weekDates.forEach(d => {
             dailyVolume[d] = 0;
             if(afectos[d]) {
-                let n = Math.max(0, (parseInt(afectos[d].nizuc) || 0) - bufferPhase2);
-                let s = Math.max(0, (parseInt(afectos[d].sunrise) || 0) - bufferPhase2);
-                let g = Math.max(0, (parseInt(afectos[d].grand) || 0) - bufferPhase2);
+                let n = parseInt(afectos[d].nizuc) || 0;
+                let s = parseInt(afectos[d].sunrise) || 0;
+                let g = parseInt(afectos[d].grand) || 0;
                 dailyVolume[d] += (n + s + g);
             }
         });
@@ -475,11 +474,10 @@ window.generateHorarioSemanal = async function() {
 
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
-            let buffer = parseInt(limites.bufferShots) || 0;
             let vols = {
-                'NIZUC': Math.max(0, (parseInt(dVol.nizuc) || 0) - buffer),
-                'SUNRISE': Math.max(0, (parseInt(dVol.sunrise) || 0) - buffer),
-                'THE GRAND': Math.max(0, (parseInt(dVol.grand) || 0) - buffer)
+                'NIZUC': parseInt(dVol.nizuc) || 0,
+                'SUNRISE': parseInt(dVol.sunrise) || 0,
+                'THE GRAND': parseInt(dVol.grand) || 0
             };
             let totalDVol = vols['NIZUC'] + vols['SUNRISE'] + vols['THE GRAND'];
             if(totalDVol === 0) totalDVol = 1; 
