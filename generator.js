@@ -895,9 +895,9 @@ window.generateHorarioSemanal = async function() {
         // SIN exclusiones (no hay stats todav\u00eda)
         // ─────────────────────────────────────────────────────────────────────
 
-        // E entra a las 6am, EA entra a las 7am
+        // E entra a las 6am, EA entra a las 7am, pero en UI y para el usuario cuentan igual
         const getEffective6am = (name) =>
-            (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0);
+            (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0) + (stats[name].roles['EA'] || 0);
 
         // Personas que f\u00edsicamente entran a las 6am en un lobby ese d\u00eda
         const count6amInLobby = (lobby, d) =>
@@ -953,8 +953,8 @@ window.generateHorarioSemanal = async function() {
             // Iterar de mayor a menor buscando par v\u00e1lido
             for (let hi = sorted.length - 1; hi >= 0 && !made; hi--) {
                 let sB = sorted[hi];
-                // Puede donar si tiene >= 2 madrugadas (E + 6am) Y al menos un 6am puro que ceder
-                if (getEffective6am(sB.name) < 2 || stats[sB.name].roles['6am'] === 0) continue;
+                // Puede donar si tiene >= 2 madrugadas en total (6am + E + EA)
+                if (getEffective6am(sB.name) < 2) continue;
 
                 for (let lo = 0; lo < hi && !made; lo++) {
                     let sA = sorted[lo];
@@ -964,7 +964,7 @@ window.generateHorarioSemanal = async function() {
                         let cellB = generatedSchedule[sB.name][d];
                         let cellA = generatedSchedule[sA.name][d];
 
-                        if (cellB.role !== '6am') continue;
+                        if (cellB.role !== '6am' && cellB.role !== 'E' && cellB.role !== 'EA') continue;
                         if (!canTake6am(sA, d)) continue;
 
                         let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
@@ -974,15 +974,19 @@ window.generateHorarioSemanal = async function() {
                         }
 
                         let oldRoleA = cellA.role;
-                        cellA.role = '6am';   cellA.lobby = lobbyB;
+                        let oldRoleB = cellB.role;
+
+                        cellA.role = oldRoleB; cellA.lobby = lobbyB;
                         cellB.role = oldRoleA; cellB.lobby = lobbyA;
 
-                        stats[sA.name].roles['6am']++;
+                        if (stats[sA.name].roles[oldRoleB] === undefined) stats[sA.name].roles[oldRoleB] = 0;
+                        stats[sA.name].roles[oldRoleB]++;
                         if (oldRoleA !== 'Normal') {
                             if (stats[sA.name].roles[oldRoleA] !== undefined) stats[sA.name].roles[oldRoleA]--;
                             if (oldRoleA === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
                         }
-                        stats[sB.name].roles['6am']--;
+                        
+                        if (stats[sB.name].roles[oldRoleB] !== undefined) stats[sB.name].roles[oldRoleB]--;
                         if (oldRoleA !== 'Normal') {
                             if (stats[sB.name].roles[oldRoleA] === undefined) stats[sB.name].roles[oldRoleA] = 0;
                             stats[sB.name].roles[oldRoleA]++;
@@ -1021,7 +1025,11 @@ window.generateHorarioSemanal = async function() {
 
                 for (let altLobby of candidateLobbies) {
                     if (altLobby === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
-                    if (count6amInLobby(altLobby, d) >= getMax6amForDay(altLobby, d)) continue;
+                    
+                    let roleToAssign = '6am';
+                    if (count6amInLobby(altLobby, d) >= getMax6amForDay(altLobby, d)) {
+                        roleToAssign = 'EA'; // Si no hay cupo de 6am, le damos EA para que no se quede en 0
+                    }
 
                     let oldRole = cell.role;
                     if (altLobby !== currentLobby) {
@@ -1029,8 +1037,10 @@ window.generateHorarioSemanal = async function() {
                         stats[sA.name].lobbies[altLobby]++;
                         cell.lobby = altLobby;
                     }
-                    cell.role = '6am';
-                    stats[sA.name].roles['6am']++;
+                    cell.role = roleToAssign;
+                    if (stats[sA.name].roles[roleToAssign] === undefined) stats[sA.name].roles[roleToAssign] = 0;
+                    stats[sA.name].roles[roleToAssign]++;
+                    
                     if (oldRole !== 'Normal') {
                         if (stats[sA.name].roles[oldRole] !== undefined) stats[sA.name].roles[oldRole]--;
                         if (oldRole === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
