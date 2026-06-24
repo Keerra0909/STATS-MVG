@@ -875,7 +875,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'E') suffix = " <span style='font-weight:900; color:#10b981'>E</span>";
                         if (w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
-                        if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
+                        if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                         html += `<div class="name-badge" ${clickAction}><span>${w.name}${suffix}</span></div>`;

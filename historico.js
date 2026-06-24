@@ -401,6 +401,12 @@ window.showHorario = function(type, element) {
                                     <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
                                 </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                                    <input type="number" id="limitVolCierre_3" value="135" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                </div>
                             </div>
                         </div>
 
@@ -782,6 +788,8 @@ window.loadLimites = function() {
             if (data.volCierre_1_reps !== undefined && document.getElementById('limitVolCierre_1_reps')) document.getElementById('limitVolCierre_1_reps').value = data.volCierre_1_reps;
             if (data.volCierre_2 !== undefined && document.getElementById('limitVolCierre_2')) document.getElementById('limitVolCierre_2').value = data.volCierre_2;
             if (data.volCierre_2_reps !== undefined && document.getElementById('limitVolCierre_2_reps')) document.getElementById('limitVolCierre_2_reps').value = data.volCierre_2_reps;
+            if (data.volCierre_3 !== undefined && document.getElementById('limitVolCierre_3')) document.getElementById('limitVolCierre_3').value = data.volCierre_3;
+            if (data.volCierre_3_reps !== undefined && document.getElementById('limitVolCierre_3_reps')) document.getElementById('limitVolCierre_3_reps').value = data.volCierre_3_reps;
             
             if (data.ratioSalidasMin !== undefined && document.getElementById('limitRatioSalidasMin')) document.getElementById('limitRatioSalidasMin').value = data.ratioSalidasMin;
             if (data.ratioSalidasMax !== undefined && document.getElementById('limitRatioSalidasMax')) document.getElementById('limitRatioSalidasMax').value = data.ratioSalidasMax;
@@ -839,6 +847,8 @@ window.saveLimites = function() {
         volCierre_1_reps:parseInt(getVal('limitVolCierre_1_reps', 1)) || 1,
         volCierre_2:     parseInt(getVal('limitVolCierre_2', 120)) || 120,
         volCierre_2_reps:parseInt(getVal('limitVolCierre_2_reps', 2)) || 2,
+        volCierre_3:     parseInt(getVal('limitVolCierre_3', 135)) || 135,
+        volCierre_3_reps:parseInt(getVal('limitVolCierre_3_reps', 3)) || 3,
         ratioSalidasMin: parseInt(getVal('limitRatioSalidasMin', 13)) || 13,
         ratioSalidasMax: parseInt(getVal('limitRatioSalidasMax', 15)) || 15,
         ratioVendedores: parseInt(getVal('limitRatioVendedores', 1)) || 1,
