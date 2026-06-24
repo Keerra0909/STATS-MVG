@@ -1019,6 +1019,55 @@ window.generateHorarioSemanal = async function() {
             }
         });
 
+        // PASO 3: Lobby-flexible force-assign (para quien sigue en 0 porque su lobby est\u00e1 siempre lleno)
+        // Si el lobby propio no tiene cupo, intentamos moverlos a un lobby alternativo ese d\u00eda
+        restSellersFor6am.forEach(sA => {
+            if (stats[sA.name].roles['6am'] > 0) return;
+
+            for (let d of weekDates) {
+                if (!canTake6am(sA, d)) continue;
+
+                let cell = generatedSchedule[sA.name][d];
+                let currentLobby = cell.lobby;
+
+                // Buscar cualquier lobby (incluyendo el actual) que tenga cupo ese d\u00eda
+                let candidateLobbies = [...lobbies].sort((a, b) => {
+                    // Priorizar el lobby actual para no alterar el balance Grand/Sunrise
+                    if (a === currentLobby) return -1;
+                    if (b === currentLobby) return 1;
+                    // Luego los que m\u00e1s cupo tengan
+                    return (getMax6amForDay(b, d) - count6amInLobby(b, d)) - (getMax6amForDay(a, d) - count6amInLobby(a, d));
+                });
+
+                let assigned = false;
+                for (let altLobby of candidateLobbies) {
+                    // Respetar restricci\u00f3n Nizuc: max 1 vez por semana
+                    if (altLobby === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
+
+                    let max6am = getMax6amForDay(altLobby, d);
+                    let current6am = count6amInLobby(altLobby, d);
+
+                    if (current6am < max6am) {
+                        let oldRole = cell.role;
+
+                        // Actualizar lobby si cambia
+                        if (altLobby !== currentLobby) {
+                            stats[sA.name].lobbies[currentLobby]--;
+                            stats[sA.name].lobbies[altLobby]++;
+                            cell.lobby = altLobby;
+                        }
+
+                        cell.role = '6am';
+                        stats[sA.name].roles['6am']++;
+                        if (oldRole !== 'Normal') stats[sA.name].roles[oldRole]--;
+                        assigned = true;
+                        break;
+                    }
+                }
+                if (assigned) break;
+            }
+        });
+
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
 
