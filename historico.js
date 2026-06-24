@@ -418,15 +418,14 @@ window.showHorario = function(type, element) {
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cuál es la proporción deseada de vendedores regulares por cantidad de salidas?</p>
                             
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 55px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <div style="display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;">
+                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">a</span>
-                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 55px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr; asignar</span>
+                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr;</span>
                                     <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">vendedor(es)</span>
                                 </div>
                             </div>
                             
