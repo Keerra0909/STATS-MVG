@@ -575,13 +575,15 @@ window.generateHorarioSemanal = async function() {
                 let volLobby = Math.max(0, volLobbyRaw - bufferPhase5);
                 
                 let needed6am = 0; for(let r of r6) { if(volLobby >= r.v) { needed6am = r.r; break; } }
-                let needed7am = 1; // Explicit rule from user: exactly 1 EA (7am) per lobby per day
+                let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
                 let neededCierre = 0; for(let r of rC) { if(volLobby >= r.v) { neededCierre = r.r; break; } }
-                let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
                 
-                // El Encargado (E) cuenta como una entrada de las 6am. 
-                // Restamos 1 al total de 6am necesarios según la regla para no pasarnos del límite máximo.
+                let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
+                let neededEA = 1;        // Explicit rule: 1 EA per lobby
+                
+                // Restamos los roles especiales de los turnos generales para no exceder los límites
                 needed6am = Math.max(0, needed6am - neededEncargado);
+                needed7am = Math.max(0, needed7am - neededEA);
 
                 let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff && generatedSchedule[s.name][d].role === 'Normal');
 
@@ -596,7 +598,7 @@ window.generateHorarioSemanal = async function() {
                         let candidate = peopleToday[i];
                         
                         // Exclusión para Top Sellers en turnos de apertura
-                        if ((roleName === '6am' || roleName === 'E' || roleName === 'EA') && candidate.ranking <= excluirTopN) {
+                        if ((roleName === '6am' || roleName === 'E' || roleName === 'EA' || roleName === '7am') && candidate.ranking <= excluirTopN) {
                             continue;
                         }
 
@@ -625,17 +627,18 @@ window.generateHorarioSemanal = async function() {
                             continue; // Omitir este candidato para este turno hoy
                         }
 
-                        if(stats[candidate.name].roles[roleName] < maxL) {
+                        if (stats[candidate.name].roles[roleName] < maxL) {
                             generatedSchedule[candidate.name][d].role = roleName;
                             stats[candidate.name].roles[roleName]++;
                             peopleToday.splice(i, 1);
-                            i--;
+                            i--; 
                             count++;
                         }
                     }
                 }
 
                 assignRole('E', neededEncargado, 'maxE');
+                assignRole('EA', neededEA, 'maxEA');
                 assignRole('Cierre', neededCierre, 'maxCierre');
                 assignRole('6am', needed6am, 'max6am');
                 assignRole('7am', needed7am, 'max7am'); 
