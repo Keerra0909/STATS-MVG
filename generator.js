@@ -279,7 +279,8 @@ window.generateHorarioSemanal = async function() {
 
         // FASE 1.5: Procesar Vacaciones y Descansos (Aprobados en Podio/App)
         Object.values(vacacionesData).forEach(vac => {
-            if (vac.status && vac.status.toUpperCase() === 'APROBADO' && vac.name) {
+            let statusUpper = vac.status ? vac.status.toUpperCase() : '';
+            if ((statusUpper === 'APROBADO' || statusUpper === 'APROBADA') && vac.name) {
                 let sName = vac.name.toUpperCase().trim();
                 // Find matching seller in generatedSchedule (keys might not exactly match if extra spaces, so find it safely)
                 let matchedName = Object.keys(generatedSchedule).find(k => k.toUpperCase().trim() === sName);
