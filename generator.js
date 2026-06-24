@@ -952,7 +952,8 @@ window.generateHorarioSemanal = async function() {
             // Iterar de mayor a menor buscando par v\u00e1lido
             for (let hi = sorted.length - 1; hi >= 0 && !made; hi--) {
                 let sB = sorted[hi];
-                if (stats[sB.name].roles['6am'] < 2) continue; // solo dona quien tiene exceso de rol 6am
+                // Puede donar si tiene >= 2 madrugadas (E + 6am) Y al menos un 6am puro que ceder
+                if (getEffective6am(sB.name) < 2 || stats[sB.name].roles['6am'] === 0) continue;
 
                 for (let lo = 0; lo < hi && !made; lo++) {
                     let sA = sorted[lo];
