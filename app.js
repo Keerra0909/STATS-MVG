@@ -1508,8 +1508,11 @@ const reportModal = document.getElementById('reportModal');
 const inputReportRoom = document.getElementById('inputReportRoom');
 const selectReportReason = document.getElementById('selectReportReason');
 
+const inputReportId = document.getElementById('inputReportId');
+
 document.getElementById('btnOpenReportModal').addEventListener('click', () => {
     inputReportRoom.value = '';
+    if (inputReportId) inputReportId.value = '';
     selectReportReason.value = '';
     reportModal.classList.remove('hidden');
     inputReportRoom.focus();
@@ -1519,9 +1522,14 @@ document.getElementById('btnCancelReport').addEventListener('click', () => repor
 
 document.getElementById('btnSaveReport').addEventListener('click', () => {
     let room = inputReportRoom.value.trim().toUpperCase();
+    let repId = inputReportId ? inputReportId.value.trim() : '';
     let reason = selectReportReason.value;
-    if (room && reason) {
-        reportsData.push({ room: room, reason: reason });
+    
+    // Si meten ID, mostramos el ID en vez del cuarto, si no, mostramos el cuarto
+    let displayRoom = repId ? repId : room;
+    
+    if (displayRoom && reason) {
+        reportsData.push({ room: displayRoom, reason: reason });
         saveReportsToFirebase();
         reportModal.classList.add('hidden');
         renderReports();
