@@ -452,12 +452,12 @@ window.generateHorarioSemanal = async function() {
                     let eligibleSellers = sellers.filter(s => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
                     if (eligibleSellers.length === 0) break;
                 
-                    // Priorizar a los que tienen menos descansos, luego mayor antigüedad
+                    // Priorizar a los que tienen menos descansos, luego MENOR antigüedad (novatos primero)
                     eligibleSellers.sort((a,b) => {
                         if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
                             return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
                         }
-                        return b.seniority - a.seniority;
+                        return a.seniority - b.seniority;
                     });
                 
                     let s = eligibleSellers[0];
