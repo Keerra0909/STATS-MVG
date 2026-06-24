@@ -1525,11 +1525,8 @@ document.getElementById('btnSaveReport').addEventListener('click', () => {
     let repId = inputReportId ? inputReportId.value.trim() : '';
     let reason = selectReportReason.value;
     
-    // Si meten ID, mostramos el ID en vez del cuarto, si no, mostramos el cuarto
-    let displayRoom = repId ? repId : room;
-    
-    if (displayRoom && reason) {
-        reportsData.push({ room: displayRoom, reason: reason });
+    if ((room || repId) && reason) {
+        reportsData.push({ room: room, id: repId, reason: reason });
         saveReportsToFirebase();
         reportModal.classList.add('hidden');
         renderReports();
@@ -1692,9 +1689,16 @@ function renderReports() {
                     actionCell = `<div style="display:flex;align-items:center;gap:4px;justify-content:center;">${editBtn}${delBtn}</div>`;
                 }
 
+                let displayStr = rep.room || '';
+                if (rep.id) {
+                    displayStr = displayStr ? `<span style="font-size:0.75rem; color:#9ca3af;">${displayStr}</span><br><span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>` : `<span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>`;
+                } else if (displayStr) {
+                    displayStr = `<span style="font-weight:bold; color:var(--primary)">${displayStr}</span>`;
+                }
+
                 tr.innerHTML = `
                     <td class="row-index">${rowNum++}</td>
-                    <td style="font-weight:bold; color:var(--primary)">${rep.room}</td>
+                    <td style="text-align:center;">${displayStr}</td>
                     <td>${rep.reason}</td>
                     <td>${actionCell}</td>
                 `;
@@ -1717,16 +1721,18 @@ window.deleteReport = function(idx) {
 
 window.editReportRoom = function(idx) {
     if (!reportsData[idx]) return;
-    const currentVal = reportsData[idx].room || '';
-    const newVal = prompt("Ingrese Folio / ID (o número de habitación):", currentVal);
-    if (newVal !== null) {
-        const cleanVal = newVal.trim().toUpperCase();
-        if (cleanVal) {
-            reportsData[idx].room = cleanVal;
-            saveReportsToFirebase();
-            renderReports();
-            calculateAll();
+    const currentRoom = reportsData[idx].room || '';
+    const newRoom = prompt("Editar # de Habitación:", currentRoom);
+    if (newRoom !== null) {
+        reportsData[idx].room = newRoom.trim().toUpperCase();
+        const currentId = reportsData[idx].id || '';
+        const newId = prompt("Folio / ID (8 dígitos, déjalo vacío si no aplica):", currentId);
+        if (newId !== null) {
+            reportsData[idx].id = newId.trim();
         }
+        saveReportsToFirebase();
+        renderReports();
+        calculateAll();
     }
 };
 
