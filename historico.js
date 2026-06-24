@@ -1232,9 +1232,9 @@ window.updateAntiguedadText = function(val) {
     let years = Math.floor(total / 12);
     let months = total % 12;
     let text = '';
-    if (years > 0) text += ${years} a?o;
+    if (years > 0) text += `${years} a?o${years > 1 ? 's' : ''}`;
     if (years > 0 && months > 0) text += ', ';
-    if (months > 0 || years === 0) text += ${months} mes;
+    if (months > 0 || years === 0) text += `${months} mes${months !== 1 ? 'es' : ''}`;
     span.innerText = text;
 };
 
@@ -3909,3 +3909,32 @@ setTimeout(window.updateEstanciaCost, 100);
     }
 })();
 
+// Custom Filter for User Table
+window.filterUserTable = function() {
+    const input = document.getElementById('userSearchInput');
+    if (!input) return;
+    const filter = input.value.toUpperCase();
+    const tbody = document.getElementById('usersTableBody');
+    if (!tbody) return;
+    const trs = tbody.getElementsByTagName('tr');
+    
+    for (let i = 0; i < trs.length; i++) {
+        // Ignorar encabezados de categora que tienen colspan 7
+        if (trs[i].cells.length === 1) {
+            continue;
+        }
+        
+        // Cells: 0: #, 1: fullName, 2: username, 3: ID, 4: Role, 5: Antiguedad, 6: Actions
+        const fullName = trs[i].cells[1] ? trs[i].cells[1].textContent : '';
+        const username = trs[i].cells[2] ? trs[i].cells[2].textContent : '';
+        const uid = trs[i].cells[3] ? trs[i].cells[3].textContent : '';
+        
+        if (fullName.toUpperCase().indexOf(filter) > -1 || 
+            username.toUpperCase().indexOf(filter) > -1 ||
+            uid.toUpperCase().indexOf(filter) > -1) {
+            trs[i].style.display = '';
+        } else {
+            trs[i].style.display = 'none';
+        }
+    }
+};
