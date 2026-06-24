@@ -417,9 +417,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitRatioSalidasMin" value="13" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 55px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">a</span>
-                                    <input type="number" id="limitRatioSalidasMax" value="15" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 55px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr; asignar</span>
                                     <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">vendedor(es)</span>
@@ -849,8 +849,8 @@ window.saveLimites = function() {
         volCierre_2_reps:parseInt(getVal('limitVolCierre_2_reps', 2)) || 2,
         volCierre_3:     parseInt(getVal('limitVolCierre_3', 135)) || 135,
         volCierre_3_reps:parseInt(getVal('limitVolCierre_3_reps', 3)) || 3,
-        ratioSalidasMin: parseInt(getVal('limitRatioSalidasMin', 13)) || 13,
-        ratioSalidasMax: parseInt(getVal('limitRatioSalidasMax', 15)) || 15,
+        ratioSalidasMin: parseFloat(getVal('limitRatioSalidasMin', 13)) || 13,
+        ratioSalidasMax: parseFloat(getVal('limitRatioSalidasMax', 15)) || 15,
         ratioVendedores: parseInt(getVal('limitRatioVendedores', 1)) || 1,
         elasticEnabled:  document.getElementById('limitElasticEnabled') ? document.getElementById('limitElasticEnabled').checked : false,
         elasticThreshold:parseInt(getVal('limitElasticThreshold', 250)) || 250,

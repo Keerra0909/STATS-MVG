@@ -323,8 +323,8 @@ window.generateHorarioSemanal = async function() {
         let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
 
         // Cargar ratios de la UI
-        let ratioSalidasMin = parseInt(limites.ratioSalidasMin) || 13;
-        let ratioSalidasMax = parseInt(limites.ratioSalidasMax) || 15;
+        let ratioSalidasMin = parseFloat(limites.ratioSalidasMin) || 13;
+        let ratioSalidasMax = parseFloat(limites.ratioSalidasMax) || 15;
         let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
         
         // Calcular mínimos operativos y llevar conteo de descansos por día
@@ -514,7 +514,7 @@ window.generateHorarioSemanal = async function() {
             ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
                 const lobbyKey = l === 'THE GRAND' ? 'grand' : l.toLowerCase();
                 const baseVol = vols[l];
-                const ratioTarget = parseInt(limites.ratioSalidasMin) || 13;
+                const ratioTarget = parseFloat(limites.ratioSalidasMin) || 13;
                 let needed = Math.ceil(baseVol / ratioTarget * (parseInt(limites.ratioVendedores) || 1));
                 
                 // Si el sup NO descansa hoy en este lobby, él cubre un cupo → se necesita 1 menos
