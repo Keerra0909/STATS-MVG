@@ -578,6 +578,10 @@ window.generateHorarioSemanal = async function() {
                 let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
                 let neededCierre = 0; for(let r of rC) { if(volLobby >= r.v) { neededCierre = r.r; break; } }
                 let neededEncargado = 1; // Explicit rule: 1 Encargado per lobby
+                
+                // El Encargado (E) cuenta como una entrada de las 6am. 
+                // Restamos 1 al total de 6am necesarios según la regla para no pasarnos del límite máximo.
+                needed6am = Math.max(0, needed6am - neededEncargado);
 
                 let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff && generatedSchedule[s.name][d].role === 'Normal');
 
