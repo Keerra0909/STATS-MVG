@@ -890,71 +890,94 @@ window.generateHorarioSemanal = async function() {
         let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
         let restSellersFor6am = sellers.filter(s => s.ranking > excluirTopN);
 
-        restSellersFor6am.forEach(s => {
-            if (stats[s.name].roles['6am'] === 0) {
-                let assigned = false;
-                
-                // Helper to check if 6am is blocked for this seller on this day
-                const is6amBlocked = (workerName, dayStr) => {
-                    let cRules = vendorRules[workerName] || [];
-                    for (let r of cRules) {
-                        if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am') {
-                            const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Mircoles', 'Jueves', 'Viernes', 'Sbado'];
-                            const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
-                            if (r.days && r.days.includes(todayStr)) return true;
-                        }
-                    }
-                    return false;
-                };
-
-                for (let d of weekDates) {
-                    let cell = generatedSchedule[s.name][d];
-                    // Si ese da trabaja, no es cierre, y NO tiene bloqueado el 6am ese da
-                    if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'E' && cell.role !== 'EA' && cell.role !== 'EA_Cierre' && !is6amBlocked(s.name, d)) {
-                        let lobby = cell.lobby;
-                        // Buscar compaeros en el mismo lobby, mismo da, que tengan 6am y tengan exceso (>1 en la semana)
-                        let peopleInLobby = sellers.filter(p => generatedSchedule[p.name][d].lobby === lobby && generatedSchedule[p.name][d].role === '6am');
-                        
-                        // Priorizar robarle al que tenga ms turnos de 6am en la semana
-                        peopleInLobby.sort((a,b) => stats[b.name].roles['6am'] - stats[a.name].roles['6am']);
-                        
-                        if (peopleInLobby.length > 0 && stats[peopleInLobby[0].name].roles['6am'] > 1) {
-                            // Hacer el intercambio (Swap)
-                            let donor = peopleInLobby[0];
-                            let oldRole = cell.role;
-                            
-                            generatedSchedule[s.name][d].role = '6am';
-                            stats[s.name].roles['6am']++;
-                            if (oldRole !== 'Normal') stats[s.name].roles[oldRole]--;
-                            
-                            generatedSchedule[donor.name][d].role = oldRole;
-                            stats[donor.name].roles['6am']--;
-                            if (oldRole !== 'Normal') stats[donor.name].roles[oldRole]++;
-                            
-                            assigned = true;
-                            break;
-                        }
-                    }
+        let maxSwaps6am = 100;
+        let swapsDone6am = 0;
+        let keepSwapping6am = true;
+        
+        // Helper to check if 6am is blocked for this seller on this day
+        const is6amBlocked = (workerName, dayStr) => {
+            let cRules = vendorRules[workerName] || [];
+            for (let r of cRules) {
+                if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am') {
+                    const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Mircoles', 'Jueves', 'Viernes', 'Sbado'];
+                    const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
+                    if (r.days && r.days.includes(todayStr)) return true;
                 }
-                
-                // Si el swap fall porque nadie tena exceso ese da, forzamos el 6am el primer da que trabaje (quitndole su turno original)
-                if (!assigned) {
-                    for (let d of weekDates) {
-                        let cell = generatedSchedule[s.name][d];
-                        // Solo requerimos que trabaje, no sea cierre, y NO tenga bloqueado el turno
-                        if (!cell.isOff && cell.role !== 'Cierre' && cell.role !== 'EA_Cierre' && !is6amBlocked(s.name, d)) {
-                            let oldRole = cell.role;
-                            cell.role = '6am';
-                            stats[s.name].roles['6am']++;
-                            if (oldRole !== 'Normal') {
-                                stats[s.name].roles[oldRole]--;
+            }
+            return false;
+        };
+
+        while (keepSwapping6am && swapsDone6am < maxSwaps6am) {
+            keepSwapping6am = false;
+            
+            for (let i = 0; i < restSellersFor6am.length; i++) {
+                let sA = restSellersFor6am[i];
+                if (stats[sA.name].roles['6am'] === 0) {
+                    
+                    let swapped = false;
+                    for (let j = 0; j < sellers.length; j++) {
+                        let sB = sellers[j];
+                        if (sA.name === sB.name) continue;
+                        
+                        // Buscar donante con > 1 turnos de 6am
+                        if (stats[sB.name].roles['6am'] >= 2) {
+                            for (let d of weekDates) {
+                                let cellA = generatedSchedule[sA.name][d];
+                                let cellB = generatedSchedule[sB.name][d];
+                                
+                                // Ambos trabajan, y sB tiene el turno de 6am
+                                if (!cellA.isOff && !cellB.isOff && cellB.role === '6am') {
+                                    // sA no puede tener cierres u otros turnos intocables, y no tener bloqueado el 6am
+                                    if (cellA.role !== 'Cierre' && cellA.role !== 'E' && cellA.role !== 'EA' && cellA.role !== 'EA_Cierre' && !is6amBlocked(sA.name, d)) {
+                                        
+                                        let lobbyA = cellA.lobby;
+                                        let lobbyB = cellB.lobby;
+                                        
+                                        // Verificar si pueden intercambiar lobbies (Nizuc restriction check)
+                                        let canSwapLobbies = true;
+                                        if (lobbyA !== lobbyB) {
+                                            if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) canSwapLobbies = false;
+                                            if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) canSwapLobbies = false;
+                                        }
+                                        
+                                        if (canSwapLobbies) {
+                                            // Swap roles y lobbies
+                                            let oldRoleA = cellA.role;
+                                            
+                                            cellA.role = '6am';
+                                            cellA.lobby = lobbyB;
+                                            
+                                            cellB.role = oldRoleA;
+                                            cellB.lobby = lobbyA;
+                                            
+                                            stats[sA.name].roles['6am']++;
+                                            if (oldRoleA !== 'Normal') stats[sA.name].roles[oldRoleA]--;
+                                            
+                                            stats[sB.name].roles['6am']--;
+                                            if (oldRoleA !== 'Normal') stats[sB.name].roles[oldRoleA]++;
+                                            
+                                            if (lobbyA !== lobbyB) {
+                                                stats[sA.name].lobbies[lobbyA]--;
+                                                stats[sA.name].lobbies[lobbyB]++;
+                                                
+                                                stats[sB.name].lobbies[lobbyB]--;
+                                                stats[sB.name].lobbies[lobbyA]++;
+                                            }
+                                            
+                                            swapped = true;
+                                            keepSwapping6am = true;
+                                            swapsDone6am++;
+                                            break; // break days loop
+                                        }
+                                    }
+                                }
                             }
-                            break;
                         }
+                        if (swapped) break; // break donors loop
                     }
                 }
             }
-        });
+        }
 
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
