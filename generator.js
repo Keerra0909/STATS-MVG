@@ -500,6 +500,11 @@ window.generateHorarioSemanal = async function() {
                 if (!supDescansaHoy(lobbyKey, d)) {
                     needed = Math.max(0, needed - 1);
                 }
+
+                // Descontar Top Sellers que ya fueron asignados a este lobby en la FASE 3
+                let topAssigned = sellers.filter(s => s.tier === 'TOP' && generatedSchedule[s.name][d].lobby === l).length;
+                needed = Math.max(0, needed - topAssigned);
+
                 targetStaff[l] = needed;
             });
             
