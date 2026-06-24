@@ -895,9 +895,9 @@ window.generateHorarioSemanal = async function() {
         // SIN exclusiones (no hay stats todav\u00eda)
         // ─────────────────────────────────────────────────────────────────────
 
-        // E entra a las 6am, EA entra a las 7am, pero en UI y para el usuario cuentan igual
+        // E entra a las 6am
         const getEffective6am = (name) =>
-            (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0) + (stats[name].roles['EA'] || 0);
+            (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0);
 
         // Personas que f\u00edsicamente entran a las 6am en un lobby ese d\u00eda
         const count6amInLobby = (lobby, d) =>
@@ -953,7 +953,7 @@ window.generateHorarioSemanal = async function() {
             // Iterar de mayor a menor buscando par v\u00e1lido
             for (let hi = sorted.length - 1; hi >= 0 && !made; hi--) {
                 let sB = sorted[hi];
-                // Puede donar si tiene >= 2 madrugadas en total (6am + E + EA)
+                // Puede donar si tiene >= 2 madrugadas en total (6am + E)
                 if (getEffective6am(sB.name) < 2) continue;
 
                 for (let lo = 0; lo < hi && !made; lo++) {
@@ -964,7 +964,7 @@ window.generateHorarioSemanal = async function() {
                         let cellB = generatedSchedule[sB.name][d];
                         let cellA = generatedSchedule[sA.name][d];
 
-                        if (cellB.role !== '6am' && cellB.role !== 'E' && cellB.role !== 'EA') continue;
+                        if (cellB.role !== '6am' && cellB.role !== 'E') continue;
                         if (!canTake6am(sA, d)) continue;
 
                         let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
@@ -1276,7 +1276,6 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     <th style="padding: 0.8rem;">SUNRISE</th>
                     <th style="padding: 0.8rem;">NIZUC</th>
                     <th style="padding: 0.8rem;">6:00 a.m.</th>
-                    <th style="padding: 0.8rem;">Encargados (E/EA)</th>
                     <th style="padding: 0.8rem;">7:00 a.m.</th>
                     <th style="padding: 0.8rem;">Cierre</th>
                     <th style="padding: 0.8rem;">Descansos</th>
@@ -1288,7 +1287,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     let sortedSellers = [...sellers].sort((a, b) => a.name.localeCompare(b.name));
     
     sortedSellers.forEach(s => {
-        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, rE:0, r7:0, rC:0, off:0 };
+        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, r7:0, rC:0, off:0 };
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell) {
@@ -1298,9 +1297,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     if (cell.lobby === 'SUNRISE') counts.sunrise++;
                     if (cell.lobby === 'NIZUC') counts.nizuc++;
                     
-                    if (cell.role === '6am') counts.r6++;
-                    if (cell.role === 'E' || cell.role === 'EA' || cell.role === 'EA_Cierre') counts.rE++;
-                    if (cell.role === '7am') counts.r7++;
+                    if (cell.role === '6am' || cell.role === 'E') counts.r6++;
+                    if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') counts.r7++;
                     if (cell.role === 'Cierre' || cell.role === 'EA_Cierre') counts.rC++;
                 }
             }
@@ -1312,7 +1310,6 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let grandColor = counts.grand === 0 ? 'color: #64748b;' : '';
         let sunColor = counts.sunrise === 0 ? 'color: #64748b;' : '';
         let r6Color = counts.r6 === 0 ? 'color: #64748b;' : '';
-        let rEColor = counts.rE === 0 ? 'color: #64748b;' : 'color: #10b981;';
         let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
         let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
         
@@ -1333,7 +1330,6 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
             <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
             <td style="padding: 0.6rem 0.8rem; font-weight: 500; font-size: 1.1rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : '#fff')};">${counts.r6}</td>
-            <td style="padding: 0.6rem 0.8rem; font-weight: 500; ${rEColor}">${counts.rE}</td>
             <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
             <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
             <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
