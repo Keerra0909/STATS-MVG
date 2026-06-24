@@ -902,11 +902,12 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let displayName = `${w.name} (${offIndex})`;
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                 
-                let bgColor = w.isRequest ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255,255,255,0.05)';
-                let borderColor = w.isRequest ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.1)';
-                let textColor = w.isRequest ? '#38bdf8' : 'inherit';
+                let bgColor = w.isRequest ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
+                let borderColor = w.isRequest ? '#38bdf8 !important' : 'rgba(255,255,255,0.1)';
+                let textColor = w.isRequest ? '#38bdf8 !important' : 'inherit';
+                let fontWeight = w.isRequest ? 'bold !important' : 'normal';
                 
-                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
+                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
             });
         }
         html += `</div></td>`;
