@@ -597,45 +597,64 @@ window.generateHorarioSemanal = async function() {
                 return true;
             }
 
+            let pickFromTop = true; // ESTRATEGIA PING-PONG: Alternar entre el m\u00e1s veterano y el m\u00e1s novato
+
             for (let i = 0; i < lobbyPriority.length; i++) {
                 let l = lobbyPriority[i];
                 // Excepción: Si hay 10 o menos salidas, el mínimo es 1. Si hay más, el mínimo es 2.
                 let minRequired = (vols[l] <= 10) ? 1 : 2;
                 
                 while (preAssigned[l] < minRequired && availableWorkers.length > 0) {
-                    let sIndex = 0;
+                    let sIndex = -1;
                     let found = false;
-                    for (let j = 0; j < availableWorkers.length; j++) {
-                        if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
+                    
+                    if (pickFromTop) {
+                        for (let j = 0; j < availableWorkers.length; j++) {
+                            if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
+                        }
+                    } else {
+                        for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                            if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
+                        }
                     }
+
                     // Si no se encontró a nadie que cumpla (ej. todos ya fueron a Nizuc), tomamos el primero (fallback)
                     if (!found && l === 'NIZUC') {
-                        // Buscar a alguien que no viole SEPARAR, ignorando el límite de NIZUC
-                        for (let j = 0; j < availableWorkers.length; j++) {
-                            let wName = availableWorkers[j].name;
-                            
-                            // REGLA NANCY: Evitar a Nancy en lobbies con <= 2 reps en total ese d\u00eda
+                        let checkFallback = (wName) => {
+                            // REGLA NANCY
                             if (wName === 'NANCY') {
                                 let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === l).length;
                                 let remainingNeeded = targetStaff[l] || 0;
-                                if ((currentlyInLobby + remainingNeeded) <= 2) continue;
+                                if ((currentlyInLobby + remainingNeeded) <= 2) return false;
                             }
-                            
-                            // Validar SEPARAR manualmente sin el chequeo de NIZUC
                             let wRules = vendorRules[wName] || [];
                             let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === 'NIZUC');
-                            let conflict = false;
-                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) conflict = true; }
-                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) conflict = true; } }
-                            if (!conflict) { sIndex = j; found = true; break; }
+                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
+                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
+                            return true;
+                        };
+
+                        if (pickFromTop) {
+                            for (let j = 0; j < availableWorkers.length; j++) {
+                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                            }
+                        } else {
+                            for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                            }
                         }
                     }
                     
-                    let s = availableWorkers.splice(sIndex, 1)[0];
-                    generatedSchedule[s.name][d].lobby = l;
-                    stats[s.name].lobbies[l]++;
-                    preAssigned[l]++;
-                    targetStaff[l]--; // Restamos de su necesidad para mantener la proporción matemática justa
+                    if (found) {
+                        pickFromTop = !pickFromTop;
+                        let s = availableWorkers.splice(sIndex, 1)[0];
+                        generatedSchedule[s.name][d].lobby = l;
+                        stats[s.name].lobbies[l]++;
+                        preAssigned[l]++;
+                        targetStaff[l]--; // Restamos de su necesidad para mantener la proporción matemática justa
+                    } else {
+                        break; // Nadie pudo ser asignado, evitar loop infinito
+                    }
                 }
             }
 
@@ -651,11 +670,18 @@ window.generateHorarioSemanal = async function() {
                     }
                 }
                 
-                // Intentar encontrar un trabajador válido para el chosenLobby
-                let sIndex = 0;
+                // Intentar encontrar un trabajador válido para el chosenLobby usando Ping-Pong
+                let sIndex = -1;
                 let found = false;
-                for (let j = 0; j < availableWorkers.length; j++) {
-                    if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
+
+                if (pickFromTop) {
+                    for (let j = 0; j < availableWorkers.length; j++) {
+                        if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
+                    }
+                } else {
+                    for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                        if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
+                    }
                 }
                 
                 if (!found && chosenLobby === 'NIZUC') {
@@ -663,23 +689,87 @@ window.generateHorarioSemanal = async function() {
                     // verificamos si podemos forzarlo (ignorar regla de 1 día) o si mejor lo mandamos a otro lado.
                     // Si SUNRISE o GRAND aún tienen target > 0, mejor lo mandamos allí.
                     let altLobby = null;
-                    let altNeed = -Infinity;
-                    for(let i=0; i<lobbyPriority.length; i++) {
+                    for (let i = 0; i < lobbyPriority.length; i++) {
                         let l = lobbyPriority[i];
-                        if (l !== 'NIZUC' && targetStaff[l] > altNeed) { altNeed = targetStaff[l]; altLobby = l; }
+                        if (l !== 'NIZUC' && targetStaff[l] > 0) {
+                            if (pickFromTop) {
+                                for (let j = 0; j < availableWorkers.length; j++) {
+                                    if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; altLobby = l; break; }
+                                }
+                            } else {
+                                for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                                    if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; altLobby = l; break; }
+                                }
+                            }
+                            if (found) break;
+                        }
                     }
-                    if (altLobby && altNeed > -5) {
-                        chosenLobby = altLobby; // Cambiamos el destino a Sunrise o Grand para evitar que repitan Nizuc
+                    
+                    if (found) {
+                        chosenLobby = altLobby;
+                    } else {
+                        // Si a\u00fan despu\u00e9s de descartar Nizuc seguimos sin encontrar a nadie (ej. todos violan SEPARAR en Sunrise y Grand), 
+                        // entonces metemos al primero disponible en Nizuc ignorando la regla de 1 d\u00eda.
+                        let checkFallback = (wName) => {
+                            // REGLA NANCY
+                            if (wName === 'NANCY') {
+                                let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === chosenLobby).length;
+                                let remainingNeeded = targetStaff[chosenLobby] || 0;
+                                if ((currentlyInLobby + remainingNeeded) <= 2) return false;
+                            }
+                            let wRules = vendorRules[wName] || [];
+                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === 'NIZUC');
+                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
+                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
+                            return true;
+                        };
+
+                        if (pickFromTop) {
+                            for (let j = 0; j < availableWorkers.length; j++) {
+                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                            }
+                        } else {
+                            for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                            }
+                        }
+                    }
+                }
+
+                if (!found && chosenLobby !== 'NIZUC') {
+                    // Fallback para GRAND o SUNRISE si fall\u00f3 canBeInLobby (casi imposible salvo SEPARAR)
+                    let checkFallback = (wName) => {
+                        let wRules = vendorRules[wName] || [];
+                        let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === chosenLobby);
+                        for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
+                        for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
+                        return true;
+                    };
+                    if (pickFromTop) {
+                        for (let j = 0; j < availableWorkers.length; j++) {
+                            if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                        }
+                    } else {
+                        for (let j = availableWorkers.length - 1; j >= 0; j--) {
+                            if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
+                        }
                     }
                 }
                 
-                for (let j = 0; j < availableWorkers.length; j++) {
-                    if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; break; }
+                if (found) {
+                    pickFromTop = !pickFromTop;
+                    let s = availableWorkers.splice(sIndex, 1)[0];
+                    generatedSchedule[s.name][d].lobby = chosenLobby;
+                    stats[s.name].lobbies[chosenLobby]++;
+                    targetStaff[chosenLobby]--;
+                } else {
+                    // Si ya de plano nada funciona, as\u00edgnale el lobby con m\u00e1s necesidad forzosamente (evitar loops infinitos)
+                    pickFromTop = !pickFromTop;
+                    let s = availableWorkers.splice(0, 1)[0];
+                    generatedSchedule[s.name][d].lobby = chosenLobby;
+                    stats[s.name].lobbies[chosenLobby]++;
+                    targetStaff[chosenLobby]--;
                 }
-                let s = availableWorkers.splice(sIndex, 1)[0];
-                targetStaff[chosenLobby]--;
-                generatedSchedule[s.name][d].lobby = chosenLobby;
-                stats[s.name].lobbies[chosenLobby]++;
             }
         });
 
