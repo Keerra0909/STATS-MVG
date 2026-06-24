@@ -166,9 +166,20 @@ window.showHorario = function(type, element) {
                         <span style="color: #64748b; font-size: 0.8rem; margin-left: auto;">Los afectos y los días de descanso se guardan por semana</span>
                     </div>
 
-                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 0.5rem;">
-                        <label style="color: #cbd5e1; font-size: 0.85rem;">Restar Shots por Lobby (Buffer):</label>
-                        <input type="number" id="bufferShots" value="15" min="0" max="50" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap;">
+                        <span style="color: #cbd5e1; font-size: 0.85rem; font-weight: bold;">Buffer (Cantidad a Restar):</span>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <label style="color: #9ca3af; font-size: 0.8rem;">Nizuc:</label>
+                            <input type="number" id="bufferNizuc" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <label style="color: #9ca3af; font-size: 0.8rem;">Sunrise:</label>
+                            <input type="number" id="bufferSunrise" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <label style="color: #9ca3af; font-size: 0.8rem;">The Grand:</label>
+                            <input type="number" id="bufferGrand" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                        </div>
                     </div>
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;" id="afectosFormsContainer">
@@ -225,7 +236,13 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Pol&iacute;tica de D&iacute;as de Descanso (Day Offs)</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <h4 style="color: #cbd5e1; margin: 0;">Pol&iacute;tica de D&iacute;as de Descanso</h4>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                    <input type="checkbox" id="policyDaysOffEnabled" checked style="accent-color: #10b981; width: 16px; height: 16px;">
+                                    <span style="color: #9ca3af; font-size: 0.85rem;">Habilitar</span>
+                                </label>
+                            </div>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados seg&uacute;n rendimiento <strong style="color: #f59e0b;">constante</strong>. El castigo de Bottom solo aplica si el vendedor lleva X semanas consecutivas con mal rendimiento.</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -479,9 +496,14 @@ window.showHorario = function(type, element) {
                             <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
                                 <option value="SEPARAR">No juntar con...</option>
+                                <option value="CANTIDAD_DESCANSOS">Fijar Cantidad de Descansos</option>
                             </select>
                             <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="">Seleccionar persona...</option>
+                            </select>
+                            <select id="excDaysAmount" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                                <option value="1">1 D?a de Descanso</option>
+                                <option value="2">2 D?as de Descanso</option>
                             </select>
                             
                             <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #1e293b; border: 1px solid #374151; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
@@ -812,7 +834,10 @@ window.loadLimites = function() {
             if (data.bottomN !== undefined && document.getElementById('limitBottomN')) document.getElementById('limitBottomN').value = data.bottomN;
             if (data.offBottom !== undefined && document.getElementById('limitOffBottom')) document.getElementById('limitOffBottom').value = data.offBottom;
             
-            if (data.bufferShots !== undefined && document.getElementById('bufferShots')) document.getElementById('bufferShots').value = data.bufferShots;
+            if (data.bufferNizuc !== undefined && document.getElementById('bufferNizuc')) document.getElementById('bufferNizuc').value = data.bufferNizuc;
+            if (data.bufferSunrise !== undefined && document.getElementById('bufferSunrise')) document.getElementById('bufferSunrise').value = data.bufferSunrise;
+            if (data.bufferGrand !== undefined && document.getElementById('bufferGrand')) document.getElementById('bufferGrand').value = data.bufferGrand;
+            if (data.policyDaysOffEnabled !== undefined && document.getElementById('policyDaysOffEnabled')) document.getElementById('policyDaysOffEnabled').checked = data.policyDaysOffEnabled;
             if (data.bottomWeeks !== undefined && document.getElementById('limitBottomWeeks')) document.getElementById('limitBottomWeeks').value = data.bottomWeeks;
             if (data.excluirTop6am !== undefined && document.getElementById('limit6amExcluirTop')) document.getElementById('limit6amExcluirTop').value = data.excluirTop6am;
         }
@@ -866,7 +891,10 @@ window.saveLimites = function() {
         offRegular:      parseInt(getVal('limitOffRegular', 2))|| 0,
         bottomN:         parseInt(getVal('limitBottomN', 5))   || 0,
         offBottom:       parseInt(getVal('limitOffBottom', 3)) || 0,
-        bufferShots:     parseInt(getVal('bufferShots', 0))    || 0,
+        bufferNizuc:     parseInt(getVal('bufferNizuc', 0))    || 0,
+        bufferSunrise:   parseInt(getVal('bufferSunrise', 0))  || 0,
+        bufferGrand:     parseInt(getVal('bufferGrand', 0))    || 0,
+        policyDaysOffEnabled: document.getElementById('policyDaysOffEnabled') ? document.getElementById('policyDaysOffEnabled').checked : true,
         bottomWeeks:     parseInt(getVal('limitBottomWeeks', 4))|| 4,
         excluirTop6am:   parseInt(getVal('limit6amExcluirTop', 0))|| 0
     };
@@ -998,15 +1026,23 @@ window.onExcRuleChange = function() {
     const rule = document.getElementById('excRuleType').value;
     const targetEl = document.getElementById('excTargetVendor');
     const shiftOpts = document.getElementById('excShiftOptions');
+    const daysAmt = document.getElementById('excDaysAmount');
     if (rule === 'SEPARAR') {
         targetEl.style.display = 'block';
         if (shiftOpts) shiftOpts.style.display = 'none';
+        if (daysAmt) daysAmt.style.display = 'none';
     } else if (rule === 'BLOQUEAR_TURNO') {
         targetEl.style.display = 'none';
         if (shiftOpts) shiftOpts.style.display = 'flex';
+        if (daysAmt) daysAmt.style.display = 'none';
+    } else if (rule === 'CANTIDAD_DESCANSOS') {
+        targetEl.style.display = 'none';
+        if (shiftOpts) shiftOpts.style.display = 'none';
+        if (daysAmt) daysAmt.style.display = 'block';
     } else {
         targetEl.style.display = 'none';
         if (shiftOpts) shiftOpts.style.display = 'none';
+        if (daysAmt) daysAmt.style.display = 'none';
     }
 };
 
@@ -3432,7 +3468,7 @@ window.openManualPassModal = function() {
     const sel = document.getElementById('manualPassVendor');
     sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
     
-    let usersArr = Object.keys(currentPremiosUsers).filter(uid => currentPremiosUsers[uid].role !== 'supervisor' && currentPremiosUsers[uid].isActive !== false).map(uid => {
+    let usersArr = Object.keys(currentPremiosUsers).filter(uid => currentPremiosUsers[uid].isActive !== false).map(uid => {
         const u = currentPremiosUsers[uid];
         const name = u.fullName || u.firstName || 'Sin Nombre';
         return { uid, name: name.toUpperCase() };
@@ -3530,9 +3566,24 @@ window.toggleDayPassStatus = function(uid, pid, currentStatus) {
     }
 };
 
+window.toggleManualReason = function() {
+    const sel = document.getElementById('manualPassReasonSelect');
+    const inp = document.getElementById('manualPassReason');
+    if (sel && inp) {
+        if (sel.value === 'Otro') {
+            inp.style.display = 'block';
+        } else {
+            inp.style.display = 'none';
+        }
+    }
+};
+
 window.saveManualPass = function() {
     const uid = document.getElementById('manualPassVendor').value;
-    const reason = document.getElementById('manualPassReason').value.trim();
+    const selectVal = document.getElementById('manualPassReasonSelect') ? document.getElementById('manualPassReasonSelect').value : 'Otro';
+    const rawReason = document.getElementById('manualPassReason').value.trim();
+    const reason = (selectVal === 'Otro') ? rawReason : selectVal;
+
     const weekInput = document.getElementById('manualPassWeek').value;
     
     if (!uid) return alert('Selecciona un vendedor.');

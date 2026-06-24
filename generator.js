@@ -136,9 +136,9 @@ window.generateHorarioSemanal = async function() {
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
             
-            // Solo generar horario para vendedores normales (excluir gerentes, supervisores, mods, nuevos ingresos)
+            // Solo generar horario para vendedores normales y moderadores (excluir gerentes, supervisores, nuevos ingresos)
             let roleStr = (u.role || 'user').toString().toLowerCase().trim();
-            if (roleStr !== 'user') return;
+            if (roleStr !== 'user' && roleStr !== 'mod') return;
             
             // Ignorar inactivos (soportar boolean o string)
             if (u.isActive === false || String(u.isActive).toLowerCase() === 'false') return;
@@ -280,6 +280,10 @@ window.generateHorarioSemanal = async function() {
             let sName = exc.vendorName.toUpperCase();
             if (!vendorRules[sName]) vendorRules[sName] = [];
             vendorRules[sName].push(exc);
+            
+            if (exc.rule === 'CANTIDAD_DESCANSOS' && stats[sName]) {
+                stats[sName].daysOffNeeded = parseInt(exc.daysAmount) || 1;
+            }
         });
 
         // FASE 1.5: Procesar Vacaciones y Descansos (Aprobados en Podio/App)
@@ -309,163 +313,166 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
-        let dailyVolume = {};
-        weekDates.forEach(d => {
-            dailyVolume[d] = 0;
-            if(afectos[d]) {
-                let n = parseInt(afectos[d].nizuc) || 0;
-                let s = parseInt(afectos[d].sunrise) || 0;
-                let g = parseInt(afectos[d].grand) || 0;
-                dailyVolume[d] += (n + s + g);
-            }
-        });
-        
-        let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
-
-        // Cargar ratios de la UI
-        let ratioSalidasMin = parseFloat(limites.ratioSalidasMin) || 13;
-        let ratioSalidasMax = parseFloat(limites.ratioSalidasMax) || 15;
-        let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
-        
-        // Calcular mínimos operativos y llevar conteo de descansos por día
-        let offCountsPerDay = {};
-        let minStaffRequiredPerDay = {};
-        let idealStaffRequiredPerDay = {};
-        weekDates.forEach(d => {
-            // Contar descansos ya asignados (ej. Vacaciones o Excepciones previas)
-            offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
-            
-            let vol = dailyVolume[d];
-            // 1. Necesidad base matemática usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
-            let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
-            
-            // 2. Descontar a los Supervisores que sí están trabajando ese día
-            let workingSups = 0;
-            ['grand', 'sunrise', 'nizuc'].forEach(lk => {
-                if (!supDescansaHoy(lk, d)) workingSups++;
+        if (limites.policyDaysOffEnabled !== false) {
+            let dailyVolume = {};
+            weekDates.forEach(d => {
+                dailyVolume[d] = 0;
+                if(afectos[d]) {
+                    let n = parseInt(afectos[d].nizuc) || 0;
+                    let s = parseInt(afectos[d].sunrise) || 0;
+                    let g = parseInt(afectos[d].grand) || 0;
+                    dailyVolume[d] += (n + s + g);
+                }
             });
-            rawNeeded -= workingSups;
-            
-            // 3. El m\u00ednimo absoluto es 2 cuerpos por lobby (6 totales).
-            // Si hay 3 sups trabajando, solo necesitamos 3 vendedores regulares como base.
-            let minStaff = Math.max(6 - workingSups, Math.max(0, rawNeeded));
-            minStaffRequiredPerDay[d] = minStaff;
+        
+            let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
 
-            let currentRatio = ratioSalidasMin;
-            let elasticEnabled = (limites.elasticEnabled === 'true' || limites.elasticEnabled === true);
-            let elasticThreshold = parseInt(limites.elasticThreshold) || 250;
+            // Cargar ratios de la UI
+            let ratioSalidasMin = parseFloat(limites.ratioSalidasMin) || 13;
+            let ratioSalidasMax = parseFloat(limites.ratioSalidasMax) || 15;
+            let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
+        
+            // Calcular mínimos operativos y llevar conteo de descansos por día
+            let offCountsPerDay = {};
+            let minStaffRequiredPerDay = {};
+            let idealStaffRequiredPerDay = {};
+            weekDates.forEach(d => {
+                // Contar descansos ya asignados (ej. Vacaciones o Excepciones previas)
+                offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
             
-            if (elasticEnabled) {
-                // Algoritmo elástico: 
-                // Si el volumen total del día es menor al umbral (ej. día flojo), usamos el ratio MAX para dar MÁS descansos.
-                // Si el volumen total supera el umbral, usamos el ratio MIN para dar MENOS descansos.
-                if (vol < elasticThreshold) {
-                    currentRatio = ratioSalidasMax;
+                let vol = dailyVolume[d];
+                // 1. Necesidad base matemática usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
+                let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
+            
+                // 2. Descontar a los Supervisores que sí están trabajando ese día
+                let workingSups = 0;
+                ['grand', 'sunrise', 'nizuc'].forEach(lk => {
+                    if (!supDescansaHoy(lk, d)) workingSups++;
+                });
+                rawNeeded -= workingSups;
+            
+                // 3. El m\u00ednimo absoluto es 2 cuerpos por lobby (6 totales).
+                // Si hay 3 sups trabajando, solo necesitamos 3 vendedores regulares como base.
+                let minStaff = Math.max(6 - workingSups, Math.max(0, rawNeeded));
+                minStaffRequiredPerDay[d] = minStaff;
+
+                let currentRatio = ratioSalidasMin;
+                let elasticEnabled = (limites.elasticEnabled === 'true' || limites.elasticEnabled === true);
+                let elasticThreshold = parseInt(limites.elasticThreshold) || 250;
+            
+                if (elasticEnabled) {
+                    // Algoritmo elástico: 
+                    // Si el volumen total del día es menor al umbral (ej. día flojo), usamos el ratio MAX para dar MÁS descansos.
+                    // Si el volumen total supera el umbral, usamos el ratio MIN para dar MENOS descansos.
+                    if (vol < elasticThreshold) {
+                        currentRatio = ratioSalidasMax;
+                    } else {
+                        currentRatio = ratioSalidasMin;
+                    }
                 } else {
                     currentRatio = ratioSalidasMin;
                 }
-            } else {
-                currentRatio = ratioSalidasMin;
-            }
 
-            let idealRawNeeded = Math.ceil((vol / currentRatio) * ratioVendedores);
-            idealStaffRequiredPerDay[d] = Math.max(6 - workingSups, Math.max(0, idealRawNeeded));
-        });
+                let idealRawNeeded = Math.ceil((vol / currentRatio) * ratioVendedores);
+                idealStaffRequiredPerDay[d] = Math.max(6 - workingSups, Math.max(0, idealRawNeeded));
+            });
 
-        // PASO A: 1er D\u00eda de Descanso Garantizado
-        let evenOffCap = Math.ceil(sellers.length / 7) + 1; // Para esparcir el 1er descanso equitativamente
-        sellers.forEach(s => {
-            let st = stats[s.name];
-            if (st.daysOffNeeded > 0 && st.daysOffAssigned === 0) {
-                // Asignar en el d\u00eda de menor volumen que no haya superado el cap equitativo
-                let assigned = false;
-                for(let c of daysSortedByVolume) {
-                    if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
-                        if (offCountsPerDay[c] < evenOffCap) {
-                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                            st.daysOffAssigned++;
-                            offCountsPerDay[c]++;
-                            assigned = true;
-                            break;
-                        }
-                    }
-                }
-                // Si todos los d\u00edas est\u00e1n topados, asigna en el de menor volumen igual
-                if (!assigned) {
+            // PASO A: 1er D\u00eda de Descanso Garantizado
+            let evenOffCap = Math.ceil(sellers.length / 7) + 1; // Para esparcir el 1er descanso equitativamente
+            sellers.forEach(s => {
+                let st = stats[s.name];
+                if (st.daysOffNeeded > 0 && st.daysOffAssigned === 0) {
+                    // Asignar en el d\u00eda de menor volumen que no haya superado el cap equitativo
+                    let assigned = false;
                     for(let c of daysSortedByVolume) {
                         if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
-                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                            st.daysOffAssigned++;
-                            offCountsPerDay[c]++;
-                            break;
+                            if (offCountsPerDay[c] < evenOffCap) {
+                                generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                st.daysOffAssigned++;
+                                offCountsPerDay[c]++;
+                                assigned = true;
+                                break;
+                            }
+                        }
+                    }
+                    // Si todos los d\u00edas est\u00e1n topados, asigna en el de menor volumen igual
+                    if (!assigned) {
+                        for(let c of daysSortedByVolume) {
+                            if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                                generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                st.daysOffAssigned++;
+                                offCountsPerDay[c]++;
+                                break;
+                            }
                         }
                     }
                 }
-            }
-        });
-
-        // PASO B: 2do D\u00eda de Descanso Condicionado a la Operaci\u00f3n
-        sellers.forEach(s => {
-            let st = stats[s.name];
-            let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
-            if (remainingOffs > 0) {
-                let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
-                
-                // Priorizar d\u00edas adyacentes al descanso actual, y luego por menor volumen
-                let candidateDays = [...weekDates].sort((a,b) => {
-                    let aAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(a) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
-                    let bAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(b) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
-                    if (aAdj !== bAdj) return aAdj - bAdj;
-                    return dailyVolume[a] - dailyVolume[b];
-                });
-
-                for(let c of candidateDays) {
-                    if (remainingOffs === 0) break;
-                    if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
-                        // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del d\u00eda?
-                        let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
-                        if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
-                            generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                            st.daysOffAssigned++;
-                            offCountsPerDay[c]++;
-                            remainingOffs--;
-                        }
-                    }
-                }
-            }
-        });
-
-        // PASO C: Descansos extra si la plantilla supera lo IDEAL según el volumen (ratio min)
-        weekDates.forEach(d => {
-            let staffAvailableIfResting = sellers.length - offCountsPerDay[d];
-            
-            // Mientras estemos por encima de lo IDEAL, dar descansos adicionales
-            while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
-                let eligibleSellers = sellers.filter(s => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
-                if (eligibleSellers.length === 0) break;
-                
-                // Priorizar a los que tienen menos descansos, luego mayor antigüedad
-                eligibleSellers.sort((a,b) => {
-                    if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
-                        return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
-                    }
-                    return b.seniority - a.seniority;
-                });
-                
-                let s = eligibleSellers[0];
-                generatedSchedule[s.name][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                stats[s.name].daysOffAssigned++;
-                offCountsPerDay[d]++;
-                staffAvailableIfResting--;
-            }
-        });
-
-        // Count working days
-        sellers.forEach(s => {
-            weekDates.forEach(d => {
-                if(!generatedSchedule[s.name][d].isOff) stats[s.name].daysWorked++;
             });
-        });
+
+            // PASO B: 2do D\u00eda de Descanso Condicionado a la Operaci\u00f3n
+            sellers.forEach(s => {
+                let st = stats[s.name];
+                let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
+                if (remainingOffs > 0) {
+                    let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
+                
+                    // Priorizar d\u00edas adyacentes al descanso actual, y luego por menor volumen
+                    let candidateDays = [...weekDates].sort((a,b) => {
+                        let aAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(a) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                        let bAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(b) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                        if (aAdj !== bAdj) return aAdj - bAdj;
+                        return dailyVolume[a] - dailyVolume[b];
+                    });
+
+                    for(let c of candidateDays) {
+                        if (remainingOffs === 0) break;
+                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                            // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del d\u00eda?
+                            let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
+                            if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
+                                generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                st.daysOffAssigned++;
+                                offCountsPerDay[c]++;
+                                remainingOffs--;
+                            }
+                        }
+                    }
+                }
+            });
+
+            // PASO C: Descansos extra si la plantilla supera lo IDEAL según el volumen (ratio min)
+            weekDates.forEach(d => {
+                let staffAvailableIfResting = sellers.length - offCountsPerDay[d];
+            
+                // Mientras estemos por encima de lo IDEAL, dar descansos adicionales
+                while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
+                    let eligibleSellers = sellers.filter(s => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
+                    if (eligibleSellers.length === 0) break;
+                
+                    // Priorizar a los que tienen menos descansos, luego mayor antigüedad
+                    eligibleSellers.sort((a,b) => {
+                        if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
+                            return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
+                        }
+                        return b.seniority - a.seniority;
+                    });
+                
+                    let s = eligibleSellers[0];
+                    generatedSchedule[s.name][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                    stats[s.name].daysOffAssigned++;
+                    offCountsPerDay[d]++;
+                    staffAvailableIfResting--;
+                }
+            });
+
+            // Count working days
+            sellers.forEach(s => {
+                weekDates.forEach(d => {
+                    if(!generatedSchedule[s.name][d].isOff) stats[s.name].daysWorked++;
+                });
+            });
+
+        }
 
         // FASE 3: Asignar Lobbies a Top Performers
         const topSellers = sellers.filter(s => s.tier === 'TOP');
@@ -625,12 +632,18 @@ window.generateHorarioSemanal = async function() {
 
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
-            let bufferPhase5 = parseInt(limites.bufferShots) || 0;
+            let bufferNizuc = parseInt(limites.bufferNizuc) || 0;
+            let bufferSunrise = parseInt(limites.bufferSunrise) || 0;
+            let bufferGrand = parseInt(limites.bufferGrand) || 0;
             
             lobbies.forEach(lobby => {
                 let volLobbyRaw = parseInt(dVol[lobby.toLowerCase().replace(' ', '')]) || 0; 
-                if (lobby === 'THE GRAND') volLobbyRaw = parseInt(dVol.grand) || 0;
-                let volLobby = Math.max(0, volLobbyRaw - bufferPhase5);
+                let bufferLobby = 0;
+                if (lobby === 'THE GRAND') { volLobbyRaw = parseInt(dVol.grand) || 0; bufferLobby = bufferGrand; }
+                else if (lobby === 'NIZUC') { bufferLobby = bufferNizuc; }
+                else if (lobby === 'SUNRISE') { bufferLobby = bufferSunrise; }
+                
+                let volLobby = Math.max(0, volLobbyRaw - bufferLobby);
                 
                 let needed6am = 0; for(let r of r6) { if(volLobby >= r.v) { needed6am = r.r; break; } }
                 let needed7am = 0; for(let r of r7) { if(volLobby >= r.v) { needed7am = r.r; break; } }
