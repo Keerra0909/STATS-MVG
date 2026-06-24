@@ -1756,18 +1756,35 @@ window.openUserPickerForReport = function(repIdx) {
     loading.style.display = 'block';
     modal.classList.remove('hidden');
 
-    firebase.database().ref('users').once('value').then(snap => {
+    Promise.all([
+        firebase.database().ref('users').once('value'),
+        firebase.database().ref('appSettings/exceptions').once('value')
+    ]).then(([usersSnap, excSnap]) => {
         loading.style.display = 'none';
-        const users = snap.val();
-        if (!users) {
-            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados.</p>';
-            return;
-        }
-        Object.values(users)
-            .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
-            .forEach(u => {
+        
+        let allNames = new Set();
+        
+        const users = usersSnap.val();
+        if (users) {
+            Object.values(users).forEach(u => {
                 const name = (u.firstName || '').toUpperCase();
-                if (!name) return;
+                if (name) allNames.add(name);
+            });
+        }
+
+        const excs = excSnap.val();
+        if (excs) {
+            Object.values(excs).forEach(exc => {
+                if (exc.rule === 'FORZAR_RANGO' && exc.rankType === 'NOVATO' && exc.sellerName) {
+                    allNames.add(exc.sellerName.toUpperCase());
+                }
+            });
+        }
+        
+        if (allNames.size === 0) {
+            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados.</p>';
+        } else {
+            Array.from(allNames).sort().forEach(name => {
                 const btn = document.createElement('button');
                 btn.className = 'user-picker-btn';
                 btn.textContent = name;
@@ -1780,9 +1797,31 @@ window.openUserPickerForReport = function(repIdx) {
                 });
                 list.appendChild(btn);
             });
-    }).catch(() => {
+        }
+
+        // Add "Otro" button at the end
+        const otherBtn = document.createElement('button');
+        otherBtn.className = 'user-picker-btn';
+        otherBtn.style.backgroundColor = 'rgba(59,130,246,0.1)';
+        otherBtn.style.color = '#60a5fa';
+        otherBtn.style.fontWeight = 'bold';
+        otherBtn.textContent = '➕ OTRO VENDEDOR...';
+        otherBtn.addEventListener('click', () => {
+            const customName = prompt('Nombre del vendedor:');
+            if (customName && customName.trim()) {
+                reportsData[repIdx].contactedBy = customName.trim().toUpperCase();
+                saveReportsToFirebase();
+                modal.classList.add('hidden');
+                renderReports();
+                calculateAll();
+            }
+        });
+        list.appendChild(otherBtn);
+
+    }).catch((err) => {
         loading.style.display = 'none';
         list.innerHTML = '<p style="color:#ef4444;text-align:center;">Error cargando usuarios.</p>';
+        console.error("Error loading user picker:", err);
     });
 
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
