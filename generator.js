@@ -795,6 +795,12 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 
                 let workers = matrix[lobbyName][shiftObj.key][d];
                 if (workers && workers.length > 0) {
+                    workers.sort((a, b) => {
+                        let aSpecial = (a.role === 'Cierre' || a.role === 'E' || a.role === 'EA') ? 1 : 0;
+                        let bSpecial = (b.role === 'Cierre' || b.role === 'E' || b.role === 'EA') ? 1 : 0;
+                        return bSpecial - aSpecial; // Special roles come first (1 comes before 0)
+                    });
+                    
                     workers.forEach(w => {
                         let suffix = "";
                         if (w.role === 'E') suffix = " <span style='font-weight:900; color:#10b981'>E</span>";
