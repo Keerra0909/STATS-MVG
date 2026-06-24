@@ -812,7 +812,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell.isOff) {
-                offMatrix[d].push({ name: s.name });
+                offMatrix[d].push({ name: s.name, isRequest: cell.isException });
             } else if (cell.lobby && matrix[cell.lobby]) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
@@ -901,7 +901,12 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 }
                 let displayName = `${w.name} (${offIndex})`;
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
+                
+                let bgColor = w.isRequest ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255,255,255,0.05)';
+                let borderColor = w.isRequest ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255,255,255,0.1)';
+                let textColor = w.isRequest ? '#38bdf8' : 'inherit';
+                
+                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
             });
         }
         html += `</div></td>`;
