@@ -1,4 +1,4 @@
-// ==========================================
+﻿// ==========================================
 // GENERATOR.JS - Algoritmo Generador de Horarios
 // ==========================================
 
@@ -58,6 +58,9 @@ window.loadPublishedHorario = function() {
         container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
     });
 };
+
+// Shared day name map used throughout the generator
+const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 // The main function to calculate everything
 window.generateHorarioSemanal = async function() {
@@ -819,8 +822,7 @@ window.generateHorarioSemanal = async function() {
                             let isBlocked = false;
                             for (let r of cRules) {
                                 if (r.rule === 'BLOQUEAR_TURNO') {
-                                    const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-                                    const todayStr = dayNamesMap[new Date(d + 'T12:00:00').getDay()];
+                                    const todayStr = DAY_NAMES[new Date(d + 'T12:00:00').getDay()];
 
                                     let blockedShiftMatches = (roleName === r.shift);
                                     if (r.shift === '6am' && (roleName === 'E' || roleName === 'EA')) blockedShiftMatches = true; 
@@ -892,8 +894,7 @@ window.generateHorarioSemanal = async function() {
 
         // Helper: checa si el turno 6am está bloqueado para este vendedor ese día
         const is6amBlocked = (workerName, dayStr) => {
-            const dayNamesMap = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-            const todayStr = dayNamesMap[new Date(dayStr + 'T12:00:00').getDay()];
+            const todayStr = DAY_NAMES[new Date(dayStr + 'T12:00:00').getDay()];
             let cRules = vendorRules[workerName] || [];
             for (let r of cRules) {
                 if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am' && r.days && r.days.includes(todayStr)) return true;
