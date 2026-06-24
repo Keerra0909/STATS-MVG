@@ -789,13 +789,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let workers = matrix[lobbyName][shiftObj.key][d];
                 if (workers && workers.length > 0) {
                     workers.forEach(w => {
-                        let icons = "";
-                        if (w.role === 'E') icons += "⭐";
-                        if (w.role === 'EA') icons += "🌅";
-                        if (w.role === 'Cierre') icons += "✅";
+                        let suffix = "";
+                        if (w.role === 'E') suffix = " <span style='font-weight:900; color:#10b981'>E</span>";
+                        if (w.role === '7am' || w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
+                        if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                        html += `<div class="name-badge" ${clickAction}><span>${w.name}</span><span class="icons-span">${icons}</span></div>`;
+                        html += `<div class="name-badge" ${clickAction}><span>${w.name}${suffix}</span></div>`;
                     });
                 } else {
                     html += `<div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
