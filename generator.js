@@ -670,6 +670,17 @@ window.generateHorarioSemanal = async function() {
                 assignRole('Cierre', neededCierre, 'maxCierre');
                 assignRole('6am', needed6am, 'max6am');
                 assignRole('7am', needed7am, 'max7am'); 
+
+                // REGLA: Si el lobby tiene exactamente 2 vendedores en total este día, 
+                // el que tiene rol EA (Early) absorbe también el Cierre.
+                let lobbyWorkers = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff);
+                if (lobbyWorkers.length === 2) {
+                    let eaWorker = lobbyWorkers.find(s => generatedSchedule[s.name][d].role === 'EA');
+                    if (eaWorker) {
+                        generatedSchedule[eaWorker.name][d].role = 'EA_Cierre';
+                        stats[eaWorker.name].roles['Cierre']++;
+                    }
+                }
             });
         });
 
@@ -791,7 +802,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             } else if (cell.lobby && matrix[cell.lobby]) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
-                if (cell.role === '7am' || cell.role === 'EA') rowKey = '7am';
+                if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') rowKey = '7am';
                 
                 matrix[cell.lobby][rowKey][d].push({ name: s.name, role: cell.role });
             }
@@ -824,8 +835,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let workers = matrix[lobbyName][shiftObj.key][d];
                 if (workers && workers.length > 0) {
                     workers.sort((a, b) => {
-                        let aSpecial = (a.role === 'Cierre' || a.role === 'E' || a.role === 'EA') ? 1 : 0;
-                        let bSpecial = (b.role === 'Cierre' || b.role === 'E' || b.role === 'EA') ? 1 : 0;
+                        let aSpecial = (a.role === 'Cierre' || a.role === 'E' || a.role === 'EA' || a.role === 'EA_Cierre') ? 1 : 0;
+                        let bSpecial = (b.role === 'Cierre' || b.role === 'E' || b.role === 'EA' || b.role === 'EA_Cierre') ? 1 : 0;
                         return bSpecial - aSpecial; // Special roles come first (1 comes before 0)
                     });
                     
@@ -834,6 +845,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'E') suffix = " <span style='font-weight:900; color:#10b981'>E</span>";
                         if (w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
+                        if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                         html += `<div class="name-badge" ${clickAction}><span>${w.name}${suffix}</span></div>`;
@@ -925,9 +937,10 @@ function injectEditModal() {
                             <option value="6am">6:00 a.m.</option>
                             <option value="7am">7:00 a.m.</option>
                             <option value="Normal">8:00 a.m. (Normal)</option>
-                            <option value="E">Encargado General (⭐)</option>
-                            <option value="EA">Early Encargado (🌅)</option>
-                            <option value="Cierre">Cierre (✅)</option>
+                            <option value="E">Encargado General (E)</option>
+                            <option value="EA">Early Encargado (EA)</option>
+                            <option value="Cierre">Cierre (*)</option>
+                            <option value="EA_Cierre">Early + Cierre (EA *)</option>
                         </select>
                     </div>
                 </div>
