@@ -565,6 +565,13 @@ window.generateHorarioSemanal = async function() {
             
             // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC
             function canBeInLobby(workerName, lobbyName, dayStr) {
+                // REGLA NANCY: Evitar a Nancy en lobbies con <= 2 reps en total ese d\u00eda
+                if (workerName === 'NANCY') {
+                    let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName).length;
+                    let remainingNeeded = targetStaff[lobbyName] || 0;
+                    if ((currentlyInLobby + remainingNeeded) <= 2) return false;
+                }
+
                 // REGLA NIZUC 1 DIA: Si es Nizuc, verificar si ya fue a Nizuc
                 if (lobbyName === 'NIZUC') {
                     if (stats[workerName] && stats[workerName].lobbies && stats[workerName].lobbies['NIZUC'] >= 1) {
@@ -605,10 +612,18 @@ window.generateHorarioSemanal = async function() {
                     if (!found && l === 'NIZUC') {
                         // Buscar a alguien que no viole SEPARAR, ignorando el límite de NIZUC
                         for (let j = 0; j < availableWorkers.length; j++) {
-                            // Validar SEPARAR manualmente sin el chequeo de NIZUC
                             let wName = availableWorkers[j].name;
+                            
+                            // REGLA NANCY: Evitar a Nancy en lobbies con <= 2 reps en total ese d\u00eda
+                            if (wName === 'NANCY') {
+                                let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === l).length;
+                                let remainingNeeded = targetStaff[l] || 0;
+                                if ((currentlyInLobby + remainingNeeded) <= 2) continue;
+                            }
+                            
+                            // Validar SEPARAR manualmente sin el chequeo de NIZUC
                             let wRules = vendorRules[wName] || [];
-                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d].lobby === 'NIZUC');
+                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === 'NIZUC');
                             let conflict = false;
                             for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) conflict = true; }
                             for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) conflict = true; } }
@@ -889,6 +904,26 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
+        // ── STATS HELPERS ──────────────────────────────────────────────────
+        const addRoleStats = (workerName, roleStr) => {
+            if (roleStr === 'Normal' || roleStr === 'Descanso') return;
+            if (roleStr === 'EA_Cierre') {
+                stats[workerName].roles['EA'] = (stats[workerName].roles['EA'] || 0) + 1;
+                stats[workerName].roles['Cierre'] = (stats[workerName].roles['Cierre'] || 0) + 1;
+            } else {
+                stats[workerName].roles[roleStr] = (stats[workerName].roles[roleStr] || 0) + 1;
+            }
+        };
+        const removeRoleStats = (workerName, roleStr) => {
+            if (roleStr === 'Normal' || roleStr === 'Descanso') return;
+            if (roleStr === 'EA_Cierre') {
+                if (stats[workerName].roles['EA']) stats[workerName].roles['EA']--;
+                if (stats[workerName].roles['Cierre']) stats[workerName].roles['Cierre']--;
+            } else {
+                if (stats[workerName].roles[roleStr]) stats[workerName].roles[roleStr]--;
+            }
+        };
+
         // ─── FASE 5.5: Distribuci\u00f3n equitativa de 6am ────────────────────────
         // REGLA DURA : no exceder el cap diario de 6am por lobby (E + rol 6am)
         // REGLA BLANDA: weekly max de rol puede ignorarse en este paso
@@ -979,19 +1014,10 @@ window.generateHorarioSemanal = async function() {
                         cellA.role = oldRoleB; cellA.lobby = lobbyB;
                         cellB.role = oldRoleA; cellB.lobby = lobbyA;
 
-                        if (stats[sA.name].roles[oldRoleB] === undefined) stats[sA.name].roles[oldRoleB] = 0;
-                        stats[sA.name].roles[oldRoleB]++;
-                        if (oldRoleA !== 'Normal') {
-                            if (stats[sA.name].roles[oldRoleA] !== undefined) stats[sA.name].roles[oldRoleA]--;
-                            if (oldRoleA === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
-                        }
-                        
-                        if (stats[sB.name].roles[oldRoleB] !== undefined) stats[sB.name].roles[oldRoleB]--;
-                        if (oldRoleA !== 'Normal') {
-                            if (stats[sB.name].roles[oldRoleA] === undefined) stats[sB.name].roles[oldRoleA] = 0;
-                            stats[sB.name].roles[oldRoleA]++;
-                            if (oldRoleA === 'EA_Cierre') { stats[sB.name].roles['Cierre']++; stats[sB.name].roles['EA']++; }
-                        }
+                        addRoleStats(sA.name, oldRoleB);
+                        removeRoleStats(sA.name, oldRoleA);
+                        removeRoleStats(sB.name, oldRoleB);
+                        addRoleStats(sB.name, oldRoleA);
 
                         if (lobbyA !== lobbyB) {
                             stats[sA.name].lobbies[lobbyA]--; stats[sA.name].lobbies[lobbyB]++;
@@ -1025,11 +1051,7 @@ window.generateHorarioSemanal = async function() {
 
                 for (let altLobby of candidateLobbies) {
                     if (altLobby === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
-                    
-                    let roleToAssign = '6am';
-                    if (count6amInLobby(altLobby, d) >= getMax6amForDay(altLobby, d)) {
-                        roleToAssign = 'EA'; // Si no hay cupo de 6am, le damos EA para que no se quede en 0
-                    }
+                    if (count6amInLobby(altLobby, d) >= getMax6amForDay(altLobby, d)) continue;
 
                     let oldRole = cell.role;
                     if (altLobby !== currentLobby) {
@@ -1037,20 +1059,138 @@ window.generateHorarioSemanal = async function() {
                         stats[sA.name].lobbies[altLobby]++;
                         cell.lobby = altLobby;
                     }
-                    cell.role = roleToAssign;
-                    if (stats[sA.name].roles[roleToAssign] === undefined) stats[sA.name].roles[roleToAssign] = 0;
-                    stats[sA.name].roles[roleToAssign]++;
+                    cell.role = '6am';
+                    addRoleStats(sA.name, '6am');
+                    removeRoleStats(sA.name, oldRole);
                     
-                    if (oldRole !== 'Normal') {
-                        if (stats[sA.name].roles[oldRole] !== undefined) stats[sA.name].roles[oldRole]--;
-                        if (oldRole === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
-                    }
                     assigned = true;
                     break;
                 }
                 if (assigned) break;
             }
         });
+
+        // ─── FASE 5.6: Distribuci\u00f3n equitativa de 7am ────────────────────────
+        // EA y EA_Cierre entran a las 7am
+        const getEffective7am = (name) =>
+            (stats[name].roles['7am'] || 0) + (stats[name].roles['EA'] || 0);
+
+        const count7amInLobby = (lobby, d) =>
+            sellers.filter(s => {
+                let c = generatedSchedule[s.name][d];
+                return !c.isOff && c.lobby === lobby && (c.role === '7am' || c.role === 'EA' || c.role === 'EA_Cierre');
+            }).length;
+
+        const getMax7amForDay = (lobby, d) => {
+            let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
+            let volRaw = 0, buffer = 0;
+            if (lobby === 'THE GRAND')  { volRaw = parseInt(dVol.grand)   || 0; buffer = parseInt(limites.bufferGrand)   || 0; }
+            else if (lobby === 'SUNRISE') { volRaw = parseInt(dVol.sunrise) || 0; buffer = parseInt(limites.bufferSunrise) || 0; }
+            else if (lobby === 'NIZUC')   { volRaw = parseInt(dVol.nizuc)   || 0; buffer = parseInt(limites.bufferNizuc)   || 0; }
+            let vol = Math.max(0, volRaw - buffer);
+            let cap = 0;
+            for (let r of r7) { if (vol >= r.v) { cap = r.r; break; } }
+            return cap;
+        };
+
+        const canTake7am = (s, d) => {
+            let cell = generatedSchedule[s.name][d];
+            if (cell.isOff) return false;
+            if (cell.role === '6am' || cell.role === 'E') return false; 
+            
+            const todayStr = DAY_NAMES[new Date(d + 'T12:00:00').getDay()];
+            for (let r of vendorRules[s.name] || []) {
+                if (r.rule === 'BLOQUEAR_TURNO' && r.shift === '7am' && r.days && r.days.includes(todayStr)) return false;
+            }
+            return true;
+        };
+
+        let swapping7 = true;
+        let swapIter7 = 0;
+        while (swapping7 && swapIter7++ < 400) {
+            swapping7 = false;
+            let sorted = [...sellers].sort((a, b) => getEffective7am(a.name) - getEffective7am(b.name));
+            if (getEffective7am(sorted[0].name) > 0 && getEffective7am(sorted[sorted.length-1].name) - getEffective7am(sorted[0].name) <= 1) break;
+
+            let made = false;
+            for (let hi = sorted.length - 1; hi >= 0 && !made; hi--) {
+                let sB = sorted[hi];
+                if (getEffective7am(sB.name) < 2) continue;
+
+                for (let lo = 0; lo < hi && !made; lo++) {
+                    let sA = sorted[lo];
+                    if (getEffective7am(sA.name) >= getEffective7am(sB.name)) break;
+
+                    for (let d of weekDates) {
+                        let cellB = generatedSchedule[sB.name][d];
+                        let cellA = generatedSchedule[sA.name][d];
+
+                        if (cellB.role !== '7am' && cellB.role !== 'EA' && cellB.role !== 'EA_Cierre') continue;
+                        if (!canTake7am(sA, d)) continue;
+
+                        let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
+                        if (lobbyA !== lobbyB) {
+                            if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
+                            if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) continue;
+                        }
+
+                        let oldRoleA = cellA.role;
+                        let oldRoleB = cellB.role;
+
+                        cellA.role = oldRoleB; cellA.lobby = lobbyB;
+                        cellB.role = oldRoleA; cellB.lobby = lobbyA;
+
+                        addRoleStats(sA.name, oldRoleB);
+                        removeRoleStats(sA.name, oldRoleA);
+                        removeRoleStats(sB.name, oldRoleB);
+                        addRoleStats(sB.name, oldRoleA);
+
+                        if (lobbyA !== lobbyB) {
+                            stats[sA.name].lobbies[lobbyA]--; stats[sA.name].lobbies[lobbyB]++;
+                            stats[sB.name].lobbies[lobbyB]--; stats[sB.name].lobbies[lobbyA]++;
+                        }
+
+                        swapping7 = true; made = true; break;
+                    }
+                }
+            }
+        }
+
+        sellers.forEach(sA => {
+            if (getEffective7am(sA.name) > 0) return;
+            let assigned = false;
+            for (let d of weekDates) {
+                if (!canTake7am(sA, d)) continue;
+                let cell = generatedSchedule[sA.name][d];
+                let currentLobby = cell.lobby;
+
+                let candidateLobbies = [...lobbies].sort((a, b) => {
+                    if (a === currentLobby) return -1;
+                    if (b === currentLobby) return 1;
+                    return (getMax7amForDay(b, d) - count7amInLobby(b, d))
+                         - (getMax7amForDay(a, d) - count7amInLobby(a, d));
+                });
+
+                for (let altLobby of candidateLobbies) {
+                    if (altLobby === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
+                    if (count7amInLobby(altLobby, d) >= getMax7amForDay(altLobby, d)) continue;
+
+                    let oldRole = cell.role;
+                    if (altLobby !== currentLobby) {
+                        stats[sA.name].lobbies[currentLobby]--;
+                        stats[sA.name].lobbies[altLobby]++;
+                        cell.lobby = altLobby;
+                    }
+                    cell.role = '7am';
+                    addRoleStats(sA.name, '7am');
+                    removeRoleStats(sA.name, oldRole);
+                    assigned = true;
+                    break;
+                }
+                if (assigned) break;
+            }
+        });
+
 
 
         // FASE 6: Renderizar UI
