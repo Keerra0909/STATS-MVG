@@ -131,14 +131,19 @@ window.generateHorarioSemanal = async function() {
         });
         afectos = normalizedAfectos;
 
-        // Get active sellers
         let sellers = [];
         const now = new Date();
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
-            if (u.role === 'supervisor') return;
-            if (u.isActive === false) return;
-            const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
+            
+            // Ignorar supervisores reales
+            let roleStr = (u.role || '').toString().toLowerCase().trim();
+            if (roleStr === 'supervisor') return;
+            
+            // Ignorar inactivos (soportar boolean o string)
+            if (u.isActive === false || String(u.isActive).toLowerCase() === 'false') return;
+            
+            const name = (u.firstName || u.name || u.fullName || '').toUpperCase().trim();
             if (!name) return;
 
             // Calcular antigüedad real al vuelo igual que en historico.js
