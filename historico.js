@@ -497,6 +497,7 @@ window.showHorario = function(type, element) {
                                 <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
                                 <option value="SEPARAR">No juntar con...</option>
                                 <option value="CANTIDAD_DESCANSOS">Fijar Cantidad de Descansos</option>
+                                <option value="FORZAR_RANGO">Forzar Rango de Antigüedad</option>
                             </select>
                             <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="">Seleccionar persona...</option>
@@ -504,6 +505,10 @@ window.showHorario = function(type, element) {
                             <select id="excDaysAmount" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="1">1 D?a de Descanso</option>
                                 <option value="2">2 D?as de Descanso</option>
+                            </select>
+                            <select id="excRankType" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                                <option value="VETERANO">Fuerte / Veterano</option>
+                                <option value="NOVATO">Novato / Menos Fuerte</option>
                             </select>
                             
                             <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #1e293b; border: 1px solid #374151; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
@@ -1028,12 +1033,25 @@ window.loadExcepciones = function() {
             } else if (exc.rule === 'SEPARAR') {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: white;">${exc.targetVendor}</strong>`;
             }
-
             const isActive = exc.isActive !== false;
             
             const activeBadge = isActive 
                 ? '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
                 : '<span style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
+
+            let ruleText = '';
+            if (exc.rule === 'NO_6AM_LV') {
+                ruleText = `Bloquear apertura 6am (Lunes - Viernes)`;
+            } else if (exc.rule === 'BLOQUEAR_TURNO') {
+                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                ruleText = `No puede entrar a las <b>${exc.shift}</b> los días: <span style="color: #9ca3af;">${dias}</span>`;
+            } else if (exc.rule === 'SEPARAR') {
+                ruleText = `Nunca juntar con <b>${exc.targetVendor}</b>`;
+            } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
+                ruleText = `Fijado a <b>${exc.daysAmount || 1} días</b> de descanso`;
+            } else if (exc.rule === 'FORZAR_RANGO') {
+                ruleText = `Rango Forzado a: <b>${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</b>`;
+            }
 
             const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
             const toggleBtnStyle = isActive ? 'background: #374151; color: white;' : 'background: #10b981; color: white;';
@@ -1068,29 +1086,30 @@ window.onExcRuleChange = function() {
     const targetEl = document.getElementById('excTargetVendor');
     const shiftOpts = document.getElementById('excShiftOptions');
     const daysAmt = document.getElementById('excDaysAmount');
+    const rankEl = document.getElementById('excRankType');
+    
+    if (targetEl) targetEl.style.display = 'none';
+    if (shiftOpts) shiftOpts.style.display = 'none';
+    if (daysAmt) daysAmt.style.display = 'none';
+    if (rankEl) rankEl.style.display = 'none';
+
     if (rule === 'SEPARAR') {
-        targetEl.style.display = 'block';
-        if (shiftOpts) shiftOpts.style.display = 'none';
-        if (daysAmt) daysAmt.style.display = 'none';
+        if (targetEl) targetEl.style.display = 'block';
     } else if (rule === 'BLOQUEAR_TURNO') {
-        targetEl.style.display = 'none';
         if (shiftOpts) shiftOpts.style.display = 'flex';
-        if (daysAmt) daysAmt.style.display = 'none';
     } else if (rule === 'CANTIDAD_DESCANSOS') {
-        targetEl.style.display = 'none';
-        if (shiftOpts) shiftOpts.style.display = 'none';
         if (daysAmt) daysAmt.style.display = 'block';
-    } else {
-        targetEl.style.display = 'none';
-        if (shiftOpts) shiftOpts.style.display = 'none';
-        if (daysAmt) daysAmt.style.display = 'none';
+    } else if (rule === 'FORZAR_RANGO') {
+        if (rankEl) rankEl.style.display = 'block';
     }
 };
 
 window.addExcepcion = function() {
     const vendor = document.getElementById('excVendor').value.trim();
     const rule = document.getElementById('excRuleType').value;
-    const targetVendor = document.getElementById('excTargetVendor').value.trim();
+    const targetVendor = document.getElementById('excTargetVendor') ? document.getElementById('excTargetVendor').value.trim() : '';
+    const daysAmount = document.getElementById('excDaysAmount') ? document.getElementById('excDaysAmount').value : '1';
+    const rankType = document.getElementById('excRankType') ? document.getElementById('excRankType').value : 'VETERANO';
     
     // For BLOQUEAR_TURNO
     const shift = document.getElementById('excShift') ? document.getElementById('excShift').value : '';
@@ -1120,6 +1139,8 @@ window.addExcepcion = function() {
         targetVendor: rule === 'SEPARAR' ? targetVendor : '',
         shift: rule === 'BLOQUEAR_TURNO' ? shift : '',
         days: rule === 'BLOQUEAR_TURNO' ? selectedDays : [],
+        daysAmount: rule === 'CANTIDAD_DESCANSOS' ? parseInt(daysAmount) : null,
+        rankType: rule === 'FORZAR_RANGO' ? rankType : null,
         timestamp: Date.now()
     }).then(() => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
