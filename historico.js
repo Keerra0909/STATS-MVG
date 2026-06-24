@@ -1137,7 +1137,7 @@ window.loadUsersManagement = function() {
                         'supervisor': { label: 'Supervisión', color: '#3b82f6' },
                         'mod': { label: 'Moderadores', color: '#a855f7' },
                         'user': { label: 'Vendedores', color: '#10b981' },
-                        'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#f43f5e' }
+                        'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#06b6d4' }
                     };
                     const hl = headerLabels[roleKey] || headerLabels['user'];
                     html += `<tr style="background: #1e293b;"><td colspan="7" style="padding: 1rem; color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">${hl.label}</td></tr>`;
@@ -1162,11 +1162,11 @@ window.loadUsersManagement = function() {
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
             let roleBadge = '';
-            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Gerente</span>';
-            else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
-            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Moderador</span>';
-            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #f43f5e; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Nuevo Ingreso</span>';
-            else roleBadge = '<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
+            else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
+            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Moderador</span>';
+            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #06b6d4; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
+            else roleBadge = '<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
             
             let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
             let currentAntiguedad = baseAntiguedad;
