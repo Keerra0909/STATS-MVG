@@ -318,7 +318,8 @@ window.generateHorarioSemanal = async function() {
         let daysSortedByVolume = [...weekDates].sort((a,b) => dailyVolume[a] - dailyVolume[b]);
 
         // Cargar ratios de la UI
-        let ratioSalidas = parseInt(limites.ratioSalidas) || 10;
+        let ratioSalidasMin = parseInt(limites.ratioSalidasMin) || 13;
+        let ratioSalidasMax = parseInt(limites.ratioSalidasMax) || 15;
         let ratioVendedores = parseInt(limites.ratioVendedores) || 1;
         
         // Calcular m\u00ednimos operativos y llevar conteo de descansos por d\u00eda
@@ -329,8 +330,8 @@ window.generateHorarioSemanal = async function() {
             offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
             
             let vol = dailyVolume[d];
-            // 1. Necesidad base matem\u00e1tica (ej. 214 salidas / 10 = 22)
-            let rawNeeded = Math.ceil((vol / ratioSalidas) * ratioVendedores);
+            // 1. Necesidad base matemática usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
+            let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
             
             // 2. Descontar a los Supervisores que s\u00ed est\u00e1n trabajando ese d\u00eda
             let workingSups = 0;
@@ -464,8 +465,8 @@ window.generateHorarioSemanal = async function() {
             ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
                 const lobbyKey = l === 'THE GRAND' ? 'grand' : l.toLowerCase();
                 const baseVol = vols[l];
-                const ratio = parseInt(limites.ratioSalidas) || 10;
-                let needed = Math.ceil(baseVol / ratio * (parseInt(limites.ratioVendedores) || 1));
+                const ratioTarget = parseInt(limites.ratioSalidasMin) || 13;
+                let needed = Math.ceil(baseVol / ratioTarget * (parseInt(limites.ratioVendedores) || 1));
                 
                 // Si el sup NO descansa hoy en este lobby, él cubre un cupo → se necesita 1 menos
                 if (!supDescansaHoy(lobbyKey, d)) {
