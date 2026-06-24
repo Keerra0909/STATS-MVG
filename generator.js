@@ -1276,6 +1276,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     <th style="padding: 0.8rem;">SUNRISE</th>
                     <th style="padding: 0.8rem;">NIZUC</th>
                     <th style="padding: 0.8rem;">6:00 a.m.</th>
+                    <th style="padding: 0.8rem;">Encargados (E/EA)</th>
                     <th style="padding: 0.8rem;">7:00 a.m.</th>
                     <th style="padding: 0.8rem;">Cierre</th>
                     <th style="padding: 0.8rem;">Descansos</th>
@@ -1287,7 +1288,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     let sortedSellers = [...sellers].sort((a, b) => a.name.localeCompare(b.name));
     
     sortedSellers.forEach(s => {
-        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, r7:0, rC:0, off:0 };
+        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, rE:0, r7:0, rC:0, off:0 };
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell) {
@@ -1297,7 +1298,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     if (cell.lobby === 'SUNRISE') counts.sunrise++;
                     if (cell.lobby === 'NIZUC') counts.nizuc++;
                     
-                    if (cell.role === '6am' || cell.role === 'E' || cell.role === 'EA') counts.r6++;
+                    if (cell.role === '6am') counts.r6++;
+                    if (cell.role === 'E' || cell.role === 'EA' || cell.role === 'EA_Cierre') counts.rE++;
                     if (cell.role === '7am') counts.r7++;
                     if (cell.role === 'Cierre' || cell.role === 'EA_Cierre') counts.rC++;
                 }
@@ -1310,6 +1312,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let grandColor = counts.grand === 0 ? 'color: #64748b;' : '';
         let sunColor = counts.sunrise === 0 ? 'color: #64748b;' : '';
         let r6Color = counts.r6 === 0 ? 'color: #64748b;' : '';
+        let rEColor = counts.rE === 0 ? 'color: #64748b;' : 'color: #10b981;';
         let r7Color = counts.r7 === 0 ? 'color: #64748b;' : '';
         let rCColor = counts.rC === 0 ? 'color: #64748b;' : '';
         
@@ -1328,8 +1331,9 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: rgba(255,255,255,0.02);">${displayName}</td>
             <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
             <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
-            <td style="padding: 0.6rem 0.8rem; ${nizucColor}">${counts.nizuc}</td>
-            <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${r6Color}">${counts.r6}</td>
+            <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
+            <td style="padding: 0.6rem 0.8rem; font-weight: 500; font-size: 1.1rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : '#fff')};">${counts.r6}</td>
+            <td style="padding: 0.6rem 0.8rem; font-weight: 500; ${rEColor}">${counts.rE}</td>
             <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
             <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
             <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
