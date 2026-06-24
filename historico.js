@@ -401,7 +401,11 @@ window.showHorario = function(type, element) {
                                     <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVolCierre_3" value="135" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
                                     <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
