@@ -1175,6 +1175,7 @@ function calculateAll() {
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
         const isSalto = (row.agency === 'SALTO');
         const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
+        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA' || row.agency === 'SALIDA DE MAANA');
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
