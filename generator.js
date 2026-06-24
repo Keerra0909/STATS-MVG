@@ -665,6 +665,44 @@ window.generateHorarioSemanal = async function() {
             }
         });
 
+        // FASE 4.5: Re-balanceo de Lobbies (Asegurar mnimo 1 The Grand y 1 Sunrise)
+        ['THE GRAND', 'SUNRISE'].forEach(targetLobby => {
+            sellers.forEach(s => {
+                if (stats[s.name].lobbies[targetLobby] === 0) {
+                    let altLobby = targetLobby === 'THE GRAND' ? 'SUNRISE' : 'THE GRAND';
+                    
+                    for (let d of weekDates) {
+                        let cellA = generatedSchedule[s.name][d];
+                        // Buscar un da en el que s.name est en altLobby y le sobre (>1 turno en la semana)
+                        // NOTA: Tambin podra estar en Nizuc, pero como Nizuc ya est forzado a max 1, no se lo robamos a Nizuc.
+                        if (!cellA.isOff && cellA.lobby === altLobby && stats[s.name].lobbies[altLobby] > 1) {
+                            
+                            // Buscar donante en el targetLobby ese mismo da que le sobre (>1 turno en la semana)
+                            let donors = sellers.filter(p => generatedSchedule[p.name][d].lobby === targetLobby && stats[p.name].lobbies[targetLobby] > 1);
+                            
+                            // Ordenar donantes (el que tenga ms turnos en targetLobby primero)
+                            donors.sort((a,b) => stats[b.name].lobbies[targetLobby] - stats[a.name].lobbies[targetLobby]);
+                            
+                            let swapped = false;
+                            for (let donor of donors) {
+                                generatedSchedule[s.name][d].lobby = targetLobby;
+                                generatedSchedule[donor.name][d].lobby = altLobby;
+                                
+                                stats[s.name].lobbies[altLobby]--;
+                                stats[s.name].lobbies[targetLobby]++;
+                                stats[donor.name].lobbies[targetLobby]--;
+                                stats[donor.name].lobbies[altLobby]++;
+                                
+                                swapped = true;
+                                break;
+                            }
+                            if (swapped) break;
+                        }
+                    }
+                }
+            });
+        });
+
         // FASE 5: Turnos Especiales
         let r6 = [{v: parseInt(limites.vol6am_3)||50, r: parseInt(limites.vol6am_3_reps)||3}, {v: parseInt(limites.vol6am_2)||30, r: parseInt(limites.vol6am_2_reps)||2}, {v: parseInt(limites.vol6am_1)||15, r: parseInt(limites.vol6am_1_reps)||1}];
         let r7 = [{v: parseInt(limites.vol7am_3)||50, r: parseInt(limites.vol7am_3_reps)||3}, {v: parseInt(limites.vol7am_2)||30, r: parseInt(limites.vol7am_2_reps)||2}, {v: parseInt(limites.vol7am_1)||15, r: parseInt(limites.vol7am_1_reps)||1}];
