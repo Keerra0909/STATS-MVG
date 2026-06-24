@@ -920,13 +920,14 @@ window.generateHorarioSemanal = async function() {
         };
 
         // Puede este vendedor recibir el rol '6am' ese d\u00eda?
-        // Solo bloqueamos si ya ES el Encargado (ya est\u00e1 en 6am), hace Cierre, o tiene BLOQUEAR_TURNO
+        // Solo bloqueamos si ya ES el Encargado (ya est\u00e1 en 6am) o tiene BLOQUEAR_TURNO
         const canTake6am = (s, d) => {
             let cell = generatedSchedule[s.name][d];
             if (cell.isOff) return false;
-            if (cell.role === 'E')          return false; // ya est\u00e1 en 6am como Encargado
-            if (cell.role === 'Cierre')     return false;
-            if (cell.role === 'EA_Cierre')  return false;
+            if (cell.role === 'E') return false; // ya est\u00e1 en 6am como Encargado
+            
+            // Los roles 'Cierre' y 'EA_Cierre' ya NO bloquean, se pueden intercambiar/sobrescribir
+            
             // BLOQUEAR_TURNO
             const todayStr = DAY_NAMES[new Date(d + 'T12:00:00').getDay()];
             for (let r of vendorRules[s.name] || []) {
@@ -977,9 +978,16 @@ window.generateHorarioSemanal = async function() {
                         cellB.role = oldRoleA; cellB.lobby = lobbyA;
 
                         stats[sA.name].roles['6am']++;
-                        if (oldRoleA !== 'Normal') stats[sA.name].roles[oldRoleA]--;
+                        if (oldRoleA !== 'Normal') {
+                            if (stats[sA.name].roles[oldRoleA] !== undefined) stats[sA.name].roles[oldRoleA]--;
+                            if (oldRoleA === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
+                        }
                         stats[sB.name].roles['6am']--;
-                        if (oldRoleA !== 'Normal') stats[sB.name].roles[oldRoleA]++;
+                        if (oldRoleA !== 'Normal') {
+                            if (stats[sB.name].roles[oldRoleA] === undefined) stats[sB.name].roles[oldRoleA] = 0;
+                            stats[sB.name].roles[oldRoleA]++;
+                            if (oldRoleA === 'EA_Cierre') { stats[sB.name].roles['Cierre']++; stats[sB.name].roles['EA']++; }
+                        }
 
                         if (lobbyA !== lobbyB) {
                             stats[sA.name].lobbies[lobbyA]--; stats[sA.name].lobbies[lobbyB]++;
@@ -1023,7 +1031,10 @@ window.generateHorarioSemanal = async function() {
                     }
                     cell.role = '6am';
                     stats[sA.name].roles['6am']++;
-                    if (oldRole !== 'Normal') stats[sA.name].roles[oldRole]--;
+                    if (oldRole !== 'Normal') {
+                        if (stats[sA.name].roles[oldRole] !== undefined) stats[sA.name].roles[oldRole]--;
+                        if (oldRole === 'EA_Cierre') { stats[sA.name].roles['Cierre']--; stats[sA.name].roles['EA']--; }
+                    }
                     assigned = true;
                     break;
                 }
