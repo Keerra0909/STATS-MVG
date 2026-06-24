@@ -921,7 +921,15 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     html += `</tbody></table></div>`;
     
-    if (!isReadonly) {
+    // Lista debug de todos los vendedores incluidos para confirmación visual
+    let sellerNamesList = sellers.map(s => s.name).join(', ');
+    html += `<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); color: #9ca3af; font-size: 0.8rem; line-height: 1.4;">
+        <strong>Total Vendedores Procesados (${sellers.length}):</strong> ${sellerNamesList}
+    </div>`;
+    
+    html += `</div>`;
+    
+    if (container) {
         html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
             <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
                 &#x1F4BE; Guardar y Publicar Horario
