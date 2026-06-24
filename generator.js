@@ -617,7 +617,11 @@ window.generateHorarioSemanal = async function() {
         // FASE 5: Turnos Especiales
         let r6 = [{v: parseInt(limites.vol6am_3)||50, r: parseInt(limites.vol6am_3_reps)||3}, {v: parseInt(limites.vol6am_2)||30, r: parseInt(limites.vol6am_2_reps)||2}, {v: parseInt(limites.vol6am_1)||15, r: parseInt(limites.vol6am_1_reps)||1}];
         let r7 = [{v: parseInt(limites.vol7am_3)||50, r: parseInt(limites.vol7am_3_reps)||3}, {v: parseInt(limites.vol7am_2)||30, r: parseInt(limites.vol7am_2_reps)||2}, {v: parseInt(limites.vol7am_1)||15, r: parseInt(limites.vol7am_1_reps)||1}];
-        let rC = [{v: parseInt(limites.volCierre_2)||120, r: parseInt(limites.volCierre_2_reps)||2}, {v: parseInt(limites.volCierre_1)||50, r: parseInt(limites.volCierre_1_reps)||1}];
+        let rC = [
+            {v: parseInt(limites.volCierre_3)||135, r: parseInt(limites.volCierre_3_reps)||3}, 
+            {v: parseInt(limites.volCierre_2)||120, r: parseInt(limites.volCierre_2_reps)||2}, 
+            {v: parseInt(limites.volCierre_1)||50, r: parseInt(limites.volCierre_1_reps)||1}
+        ];
 
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
@@ -871,7 +875,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'E') suffix = " <span style='font-weight:900; color:#10b981'>E</span>";
                         if (w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
-                        if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
+                        if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                         html += `<div class="name-badge" ${clickAction}><span>${w.name}${suffix}</span></div>`;
