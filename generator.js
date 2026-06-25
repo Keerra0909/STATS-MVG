@@ -149,14 +149,10 @@ window.generateHorarioSemanal = async function() {
             const name = (u.firstName || u.name || u.fullName || '').toUpperCase().trim();
             if (!name) return;
 
-            // Calcular antigüedad real al vuelo igual que en historico.js
-            let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
-            let seniority = baseAntiguedad;
-            if (u.antiguedadDate) {
-                const savedDate = new Date(u.antiguedadDate);
-                const monthsDiff = (now.getFullYear() - savedDate.getFullYear()) * 12 + (now.getMonth() - savedDate.getMonth());
-                if (monthsDiff > 0) seniority += monthsDiff;
-            }
+            // Calcular antigüedad: u.antiguedad ya contiene los meses reales acumulados.
+            // antiguedadDate se guarda como la fecha del último guardado, NO la fecha de ingreso,
+            // por lo que NO se usa para recalcular — se usa u.antiguedad directamente.
+            let seniority = u.antiguedad !== undefined ? parseInt(u.antiguedad) : 0;
 
             sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority });
         });
@@ -202,18 +198,15 @@ window.generateHorarioSemanal = async function() {
             return b.totalCierre - a.totalCierre;
         });
 
-        const limitTopN = parseInt(limites.topN) || 5;
-        const limitBottomN = parseInt(limites.bottomN) || 5;
-        
+        // Desactivar Tiers por Ventas (Todos compiten por igual sin importar ventas)
         sellers.forEach((s, index) => {
             s.ranking = index + 1;
-            if (index < limitTopN) s.tier = 'TOP';
-            else if (index >= sellers.length - limitBottomN) s.tier = 'BOTTOM';
-            else s.tier = 'REGULAR';
+            s.tier = 'REGULAR';
         });
 
         // REGLA: Semanas consecutivas para Bottom
         const limitBottomWeeks = parseInt(limites.bottomWeeks) || 4;
+        const limitBottomN = parseInt(limites.bottomN) || 5;
         let pastWeeksData = [];
         let tempYear = year;
         let tempWeek = week;
@@ -267,8 +260,12 @@ window.generateHorarioSemanal = async function() {
             if (finalTierForOffs === 'BOTTOM' && consecutiveBottomCount[s.name] < limitBottomWeeks) {
                 finalTierForOffs = 'REGULAR'; // Salvado por la regla de semanas consecutivas
             }
+            let sSen = s.seniority || 0;
+            // Veteranos (>= 6 meses) meta de 2 descansos. Novatos (< 6 meses) meta de 3.
+            let needed = (sSen < 6) ? 3 : 2;
+
             stats[s.name] = {
-                daysOffNeeded: (finalTierForOffs === 'TOP' ? parseInt(limites.offTop||1) : (finalTierForOffs === 'REGULAR' ? parseInt(limites.offRegular||2) : parseInt(limites.offBottom||3))),
+                daysOffNeeded: needed,
                 daysOffAssigned: 0,
                 daysWorked: 0,
                 roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
@@ -419,10 +416,11 @@ window.generateHorarioSemanal = async function() {
                 }
             });
 
-            // PASO B: 2do D\u00eda de Descanso Condicionado a la Operaci\u00f3n
+            // PASO B.1: 2do Día de Descanso (Garantizar que todos lleguen a 2 antes del 3ro)
             sellers.forEach(s => {
                 let st = stats[s.name];
-                let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
+                let targetOffs = Math.min(2, st.daysOffNeeded);
+                let remainingOffs = targetOffs - st.daysOffAssigned;
                 if (remainingOffs > 0) {
                     let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
                 
@@ -450,13 +448,53 @@ window.generateHorarioSemanal = async function() {
                 }
             });
 
+            // PASO B.2: 3er Día de Descanso para Novatos (o quienes necesiten > 2)
+            // Para no beneficiar siempre a los primeros en orden alfabético, los ordenamos por menor antigüedad (novatos primero) y aleatorizamos empates.
+            let sellersParaTercero = [...sellers].sort((a,b) => {
+                if (a.seniority !== b.seniority) return a.seniority - b.seniority;
+                return Math.random() - 0.5;
+            });
+
+            sellersParaTercero.forEach(s => {
+                let st = stats[s.name];
+                let remainingOffs = st.daysOffNeeded - st.daysOffAssigned;
+                if (remainingOffs > 0) {
+                    let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
+                
+                    let candidateDays = [...weekDates].sort((a,b) => {
+                        let aAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(a) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                        let bAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(b) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
+                        if (aAdj !== bAdj) return aAdj - bAdj;
+                        return dailyVolume[a] - dailyVolume[b];
+                    });
+
+                    for(let c of candidateDays) {
+                        if (remainingOffs === 0) break;
+                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                            let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
+                            if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
+                                generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                st.daysOffAssigned++;
+                                offCountsPerDay[c]++;
+                                remainingOffs--;
+                            }
+                        }
+                    }
+                }
+            });
+
             // PASO C: Descansos extra si la plantilla supera lo IDEAL según el volumen (ratio min)
             weekDates.forEach(d => {
                 let staffAvailableIfResting = sellers.length - offCountsPerDay[d];
             
                 // Mientras estemos por encima de lo IDEAL, dar descansos adicionales
                 while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
-                    let eligibleSellers = sellers.filter(s => !generatedSchedule[s.name][d].isException && !generatedSchedule[s.name][d].isOff);
+                    // Solo elegibles aquellos que aún NO han cumplido su meta de descansos (estricto)
+                    let eligibleSellers = sellers.filter(s => 
+                        !generatedSchedule[s.name][d].isException && 
+                        !generatedSchedule[s.name][d].isOff &&
+                        stats[s.name].daysOffAssigned < stats[s.name].daysOffNeeded
+                    );
                     if (eligibleSellers.length === 0) break;
                 
                     // Priorizar a los que tienen menos descansos, luego MENOR antigüedad (novatos primero)
@@ -464,7 +502,8 @@ window.generateHorarioSemanal = async function() {
                         if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
                             return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
                         }
-                        return a.seniority - b.seniority;
+                        if (a.seniority !== b.seniority) return a.seniority - b.seniority;
+                        return Math.random() - 0.5;
                     });
                 
                     let s = eligibleSellers[0];

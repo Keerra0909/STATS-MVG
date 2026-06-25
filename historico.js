@@ -216,22 +216,9 @@ window.showHorario = function(type, element) {
                         </div>
                         
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #374151; padding-bottom: 0.5rem;">
-                                <label style="color: var(--text-main); font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
-                                <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en The Grand</label>
-                                <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Sunrise</label>
-                                <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Nizuc</label>
-                                <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
+                            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem;">
+                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Top Sellers Desactivado</p>
+                                <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">La asignación prioritaria de lobbies por volumen de ventas está deshabilitada temporalmente porque no hay estadísticas. Todos los vendedores compiten equitativamente por los lobbies bajo las reglas de máximo de días.</p>
                             </div>
                         </div>
 
@@ -243,42 +230,12 @@ window.showHorario = function(type, element) {
                                     <span style="color: #9ca3af; font-size: 0.85rem;">Habilitar</span>
                                 </label>
                             </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados seg&uacute;n rendimiento <strong style="color: #f59e0b;">constante</strong>. El castigo de Bottom solo aplica si el vendedor lleva X semanas consecutivas con mal rendimiento.</p>
-                            
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: var(--text-main); font-size: 0.85rem;">Top Performers (Los mejores)</label>
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffTop" value="1" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
-                                </div>
-                            </div>
-                            
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: var(--text-main); font-size: 0.85rem;">Regulares (El resto del equipo)</label>
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffRegular" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
-                                </div>
-                            </div>
-
-                            <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
-                                    <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                </div>
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
-                                    <span style="color: #64748b; font-size: 0.8rem;">Semanas consecutivas:</span>
-                                    <input type="number" id="limitBottomWeeks" value="4" min="1" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                </div>
-                            </div>
-                            
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: var(--text-main); font-size: 0.85rem;">D&iacute;as de descanso para el Bottom</label>
-                                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffBottom" value="3" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
-                                </div>
+                            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem;">
+                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Sistema por Antigüedad Activo</p>
+                                <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Los Tiers por ventas están apagados. Los descansos se asignan en <b>capas</b> por antigüedad:<br><br>
+                                • <b>Veteranos y Regulares (≥ 6 meses):</b> Meta de 2 descansos.<br>
+                                • <b>Novatos (< 6 meses):</b> Meta de 3 descansos.<br><br>
+                                El algoritmo asegurará que todos tengan sus 2 descansos antes de otorgar el 3er descanso al novato.</p>
                             </div>
                         </div>
 
@@ -1299,17 +1256,8 @@ window.loadUsersManagement = function() {
             else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #06b6d4; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
             else roleBadge = '<span style="background: #10b981; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
             
-            let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
-            let currentAntiguedad = baseAntiguedad;
-            
-            if (u.antiguedadDate) {
-                const savedDate = new Date(u.antiguedadDate);
-                const now = new Date();
-                const monthsDiff = (now.getFullYear() - savedDate.getFullYear()) * 12 + (now.getMonth() - savedDate.getMonth());
-                if (monthsDiff > 0) {
-                    currentAntiguedad += monthsDiff;
-                }
-            }
+            let currentAntiguedad = u.antiguedad !== undefined ? parseInt(u.antiguedad, 10) : 0;
+            // Eliminada la lógica de antiguedadDate que sumaba meses erróneamente
             
             u.realAntiguedad = currentAntiguedad;
             
