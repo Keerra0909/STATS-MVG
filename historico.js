@@ -816,10 +816,7 @@ window.loadLimites = function() {
             
             if (data.maxGrand !== undefined && document.getElementById('limitMaxGrand')) document.getElementById('limitMaxGrand').value = data.maxGrand;
             if (data.maxSunrise !== undefined && document.getElementById('limitMaxSunrise')) document.getElementById('limitMaxSunrise').value = data.maxSunrise;
-            if (data.excepcionesAntiguedad) {
-                excepcionesData = data.excepcionesAntiguedad;
-                if(window.renderExcepciones) window.renderExcepciones();
-            }
+
 if (data.max6am !== undefined && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
             if (data.min6am !== undefined && document.getElementById('limit6amMin')) document.getElementById('limit6amMin').value = data.min6am;
             if (data.maxCierre !== undefined && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
@@ -927,7 +924,7 @@ window.saveLimites = function() {
         
         maxGrand:        parseInt(getVal('limitMaxGrand', 3)) || 3,
         maxSunrise:      parseInt(getVal('limitMaxSunrise', 3)) || 3,
-        excepcionesAntiguedad: excepcionesData,
+
 max6am:          parseInt(getVal('limit6am', 0))     || 0,
         min6am:          parseInt(getVal('limit6amMin', 0))  || 0,
         maxCierre:       parseInt(getVal('limitCierre', 0))  || 0,
