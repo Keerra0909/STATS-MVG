@@ -1392,7 +1392,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell.isOff) {
-                offMatrix[d].push({ name: s.name, isRequest: cell.isException });
+                offMatrix[d].push({ name: s.name, isRequest: cell.isException, role: cell.role });
             } else if (cell.lobby && matrix[cell.lobby]) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
@@ -1460,18 +1460,27 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         });
     });
 
+    let hasVacations = false;
+    weekDates.forEach(d => {
+        if (offMatrix[d] && offMatrix[d].some(w => w.role && w.role !== 'Descanso' && w.role !== 'Normal')) {
+            hasVacations = true;
+        }
+    });
+
     html += `<tr class="row-off">
-        <th class="th-lobby" rowspan="2">O F F</th>
+        <th class="th-lobby" rowspan="${hasVacations ? 3 : 2}">O F F</th>
         <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
     </tr>
     <tr class="row-off">
         <td class="th-shift">Día Libre</td>`;
     weekDates.forEach(d => {
         html += `<td><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
-        let offWorkers = offMatrix[d];
-        if (offWorkers && offWorkers.length > 0) {
-            html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${offWorkers.length} off</div>`;
-            offWorkers.forEach(w => {
+        let offWorkers = offMatrix[d] || [];
+        let regularOffs = offWorkers.filter(w => !w.role || w.role === 'Descanso' || w.role === 'Normal');
+        
+        if (regularOffs.length > 0) {
+            html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${regularOffs.length} off</div>`;
+            regularOffs.forEach(w => {
                 let offIndex = 1;
                 for (let prevDay of weekDates) {
                     if (prevDay === d) break;
@@ -1493,6 +1502,28 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         html += `</div></td>`;
     });
     html += `</tr>`;
+
+    if (hasVacations) {
+        html += `<tr class="row-off" style="border-top: 1px dashed rgba(255,255,255,0.1);">
+            <td class="th-shift" style="color: #fca5a5;">Ausencias / Vac.</td>`;
+        weekDates.forEach(d => {
+            html += `<td><div class="names-container" style="padding-top: 0.5rem; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-items: stretch; padding-bottom: 0.5rem;">`;
+            let offWorkers = offMatrix[d] || [];
+            let vacOffs = offWorkers.filter(w => w.role && w.role !== 'Descanso' && w.role !== 'Normal');
+            
+            if (vacOffs.length > 0) {
+                vacOffs.forEach(w => {
+                    let displayName = w.name;
+                    let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
+                    let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                    
+                    html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(248, 113, 113, 0.1) !important; color: #fca5a5 !important; font-weight: bold !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(248, 113, 113, 0.4) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}<br><span style="font-size: 0.55rem; color:#f87171;">${vacType.toUpperCase()}</span></div>`;
+                });
+            }
+            html += `</div></td>`;
+        });
+        html += `</tr>`;
+    }
 
     html += `</tbody></table></div>`;
     
