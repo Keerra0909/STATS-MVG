@@ -1,3 +1,6 @@
 # Reglas del Proyecto Powerline
 
 - Despu√©s de realizar cualquier cambio en el c√≥digo y hacer el despliegue a Firebase, **DEBES** siempre hacer un commit y empujar los cambios a Github (`git add . ; git commit -m "..." ; git push`). Github es la fuente principal de la verdad para este proyecto.
+
+## Despliegue Autom·tico
+Siempre que realices cambios en el cÛdigo de este proyecto, debes ejecutar autom·ticamente el script desplegar_cambios.bat para subir los cambios a Firebase, y empujar los cambios a GitHub (git push). El usuario no debe hacer esto manualmente.
