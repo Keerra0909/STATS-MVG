@@ -2975,7 +2975,7 @@ if (btnSolicitarEstancia) {
                         const p = passes[pid];
                         if(p.status === 'disponible' && now < p.expires_at) {
                             disp++;
-                            let earnedDateStr = p.earned_dates || 'Sin fecha';
+                            let earnedDateStr = String(p.earned_dates || 'Sin fecha');
                             if (earnedDateStr.includes('-W')) {
                                 const match = earnedDateStr.match(/(\d{4})-W(\d{2})/);
                                 if (match) {
@@ -3866,7 +3866,7 @@ window.loadMyPremios = function() {
             else if (p.status === 'usado') statusBadge = '<span style="background: rgba(100, 116, 139, 0.2); color: #64748b; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">USADO</span>';
             else statusBadge = '<span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">EXPIRADO</span>';
             
-                let earnedDateStr = p.earned_dates || 'Sin fecha';
+                let earnedDateStr = String(p.earned_dates || 'Sin fecha');
                 if (earnedDateStr.includes('-W')) {
                     const match = earnedDateStr.match(/(\d{4})-W(\d{2})/);
                     if (match) {
@@ -3924,7 +3924,7 @@ document.addEventListener('change', function(e) {
                     const isSelected = (typeof window.editingEstanciaWonWeek !== 'undefined' && window.editingEstanciaWonWeek === p.id);
                     if((p.status === 'disponible' && now < p.expires_at) || isSelected) { 
                         if (p.status === 'disponible') disp++; 
-                        let earnedDateStr = p.earned_dates || 'Sin fecha'; 
+                        let earnedDateStr = String(p.earned_dates || 'Sin fecha'); 
                         if (earnedDateStr.includes('-W')) { 
                             const match = earnedDateStr.match(/(\d{4})-W(\d{2})/); 
                             if (match) { 
