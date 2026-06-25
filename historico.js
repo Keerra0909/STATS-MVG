@@ -1581,12 +1581,24 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 datePicker.value = currentDate;
 
 // Load Data
-Promise.all([
-    db.ref('historico').once('value'),
-    db.ref('vacaciones').once('value'),
-    db.ref('estancias').once('value'),
-    db.ref('users').once('value')
-]).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
+let promises = [];
+if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+    promises = [
+        Promise.resolve({ exists: () => false }), // mock historico
+        db.ref('vacaciones').once('value'),
+        db.ref('estancias').once('value'),
+        Promise.resolve({ exists: () => false })  // mock users
+    ];
+} else {
+    promises = [
+        db.ref('historico').once('value'),
+        db.ref('vacaciones').once('value'),
+        db.ref('estancias').once('value'),
+        db.ref('users').once('value')
+    ];
+}
+
+Promise.all(promises).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
     try {
         if (histSnap.exists()) fullHistoryData = histSnap.val();
         if (vacSnap.exists()) vacacionesData = vacSnap.val();
@@ -1606,6 +1618,7 @@ Promise.all([
 }).catch(err => {
     console.error(err);
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
+    loadingOverlay.style.display = 'none'; // Ensure overlay is removed even on error
 });
 
 function populateNameDropdown() {
