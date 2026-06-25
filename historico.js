@@ -799,7 +799,14 @@ window.loadLimites = function() {
     db.ref('horario_settings/limites').once('value').then(snap => {
         if (snap.exists()) {
             const data = snap.val();
-            if (data.max6am !== undefined && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
+            
+            if (data.maxGrand !== undefined && document.getElementById('limitMaxGrand')) document.getElementById('limitMaxGrand').value = data.maxGrand;
+            if (data.maxSunrise !== undefined && document.getElementById('limitMaxSunrise')) document.getElementById('limitMaxSunrise').value = data.maxSunrise;
+            if (data.excepcionesAntiguedad) {
+                excepcionesData = data.excepcionesAntiguedad;
+                if(window.renderExcepciones) window.renderExcepciones();
+            }
+if (data.max6am !== undefined && document.getElementById('limit6am')) document.getElementById('limit6am').value = data.max6am;
             if (data.min6am !== undefined && document.getElementById('limit6amMin')) document.getElementById('limit6amMin').value = data.min6am;
             if (data.maxCierre !== undefined && document.getElementById('limitCierre')) document.getElementById('limitCierre').value = data.maxCierre;
             if (data.minCierre !== undefined && document.getElementById('limitCierreMin')) document.getElementById('limitCierreMin').value = data.minCierre;
@@ -903,7 +910,11 @@ window.saveLimites = function() {
     };
 
     const payload = {
-        max6am:          parseInt(getVal('limit6am', 0))     || 0,
+        
+        maxGrand:        parseInt(getVal('limitMaxGrand', 3)) || 3,
+        maxSunrise:      parseInt(getVal('limitMaxSunrise', 3)) || 3,
+        excepcionesAntiguedad: excepcionesData,
+max6am:          parseInt(getVal('limit6am', 0))     || 0,
         min6am:          parseInt(getVal('limit6amMin', 0))  || 0,
         maxCierre:       parseInt(getVal('limitCierre', 0))  || 0,
         minCierre:       parseInt(getVal('limitCierreMin', 0)) || 0,

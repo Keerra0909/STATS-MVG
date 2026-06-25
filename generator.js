@@ -579,6 +579,12 @@ window.generateHorarioSemanal = async function() {
                     if ((currentlyInLobby + remainingNeeded) <= 2) return false;
                 }
 
+                
+                let limitMaxGrand = parseInt(limites.maxGrand) || 3;
+                let limitMaxSunrise = parseInt(limites.maxSunrise) || 3;
+                if (lobbyName === 'THE GRAND' && stats[workerName] && stats[workerName].lobbies['THE GRAND'] >= limitMaxGrand) return false;
+                if (lobbyName === 'SUNRISE' && stats[workerName] && stats[workerName].lobbies['SUNRISE'] >= limitMaxSunrise) return false;
+
                 // REGLA NIZUC 1 DIA: Si es Nizuc, verificar si ya fue a Nizuc
                 if (lobbyName === 'NIZUC') {
                     if (stats[workerName] && stats[workerName].lobbies && stats[workerName].lobbies['NIZUC'] >= 1) {
@@ -997,11 +1003,23 @@ window.generateHorarioSemanal = async function() {
                         if (cellB.role !== '6am' && cellB.role !== 'E') continue;
                         if (!canTake6am(sA, d)) continue;
 
+                        
                         let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
                         if (lobbyA !== lobbyB) {
                             if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
                             if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) continue;
+                            
+                            // NO ROMPER LIMITES DE ORO
+                            let limitMaxGrand = parseInt(limites.maxGrand) || 3;
+                            let limitMaxSunrise = parseInt(limites.maxSunrise) || 3;
+                            
+                            if (lobbyB === 'THE GRAND' && stats[sA.name].lobbies['THE GRAND'] >= limitMaxGrand) continue;
+                            if (lobbyB === 'SUNRISE' && stats[sA.name].lobbies['SUNRISE'] >= limitMaxSunrise) continue;
+                            
+                            if (lobbyA === 'THE GRAND' && stats[sB.name].lobbies['THE GRAND'] >= limitMaxGrand) continue;
+                            if (lobbyA === 'SUNRISE' && stats[sB.name].lobbies['SUNRISE'] >= limitMaxSunrise) continue;
                         }
+
 
                         let oldRoleA = cellA.role;
                         let oldRoleB = cellB.role;
@@ -1123,11 +1141,23 @@ window.generateHorarioSemanal = async function() {
                         if (cellB.role !== '7am' && cellB.role !== 'EA' && cellB.role !== 'EA_Cierre') continue;
                         if (!canTake7am(sA, d)) continue;
 
+                        
                         let lobbyA = cellA.lobby, lobbyB = cellB.lobby;
                         if (lobbyA !== lobbyB) {
                             if (lobbyB === 'NIZUC' && stats[sA.name].lobbies['NIZUC'] >= 1) continue;
                             if (lobbyA === 'NIZUC' && stats[sB.name].lobbies['NIZUC'] >= 1) continue;
+                            
+                            // NO ROMPER LIMITES DE ORO
+                            let limitMaxGrand = parseInt(limites.maxGrand) || 3;
+                            let limitMaxSunrise = parseInt(limites.maxSunrise) || 3;
+                            
+                            if (lobbyB === 'THE GRAND' && stats[sA.name].lobbies['THE GRAND'] >= limitMaxGrand) continue;
+                            if (lobbyB === 'SUNRISE' && stats[sA.name].lobbies['SUNRISE'] >= limitMaxSunrise) continue;
+                            
+                            if (lobbyA === 'THE GRAND' && stats[sB.name].lobbies['THE GRAND'] >= limitMaxGrand) continue;
+                            if (lobbyA === 'SUNRISE' && stats[sB.name].lobbies['SUNRISE'] >= limitMaxSunrise) continue;
                         }
+
 
                         let oldRoleA = cellA.role;
                         let oldRoleB = cellB.role;
