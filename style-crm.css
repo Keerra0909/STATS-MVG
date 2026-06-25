@@ -1,32 +1,59 @@
 :root {
     /* MODO CLARO PREMIUM */
-    --bg-main: #F3F4F6;      /* Gris perlado muy suave, sin fatiga visual */
-    --bg-card: #FFFFFF;      /* Blanco puro para contraste de lectura */
-    --text-main: #111827;    /* Casi negro absoluto para maxima legibilidad */
-    --border-color: #E5E7EB; /* Divisores sutiles y limpios */
-    --primary: #0F172A;      /* Azul marino/Pizarra oscuro muy elegante para botones */
-    --primary-hover: #334155;
-    --secondary: #E5E7EB;    
-    --highlight: #FEF3C7;    /* Dorado suave para resaltos */
-    --accent: #059669;       /* Verde esmeralda premium para exito/guardar */
-    --header-bg: #0F172A;    /* Encabezado oscuro y fuerte, da toque ejecutivo */
+    --bg-main: #F3F4F6;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #F9FAFB;   /* Para inputs y campos dentro de cards */
+    --text-main: #111827;
+    --text-muted: #6B7280;    /* SubtÃ­tulos, labels, texto secundario */
+    --border-color: #E5E7EB;
+    --primary: #1D4ED8;       /* Azul vibrante legible en claro y oscuro */
+    --primary-hover: #1E40AF;
+    --secondary: #E5E7EB;
+    --secondary-text: #374151; /* Texto sobre fondos secundarios */
+    --highlight: #FEF3C7;
+    --accent: #059669;
+    --header-bg: #0F172A;
     --header-text: #FFFFFF;
+    --modal-bg: #FFFFFF;
+    --modal-input: #F3F4F6;
+    --modal-input-border: #D1D5DB;
+    --input-text: #111827;
+    --btn-cancel-bg: #6B7280;
+    --btn-secondary-bg: #6B7280;
+    --nav-sublink-color: #4B5563;
+    --nav-sublink-hover: #111827;
+    --nav-sublink-active: #111827;
+    --stat-label-color: #6B7280;
+    --table-row-border: #E5E7EB;
 }
 
 [data-theme="dark"] {
     /* MODO OSCURO PREMIUM (High Contrast) */
-    --bg-main: #0B0F19;      /* Azul noche extra profundo y rico */
-    --bg-card: #111827;      /* Elevacion sutil para las tarjetas */
-    --text-main: #F9FAFB;    /* Blanco diamante, salta a la vista y resalta */
-    --border-color: #1F2937; /* Bordes invisibles pero estructurados */
-    --primary: #3B82F6;      /* Azul electrico para que las acciones resalten de verdad */
+    --bg-main: #0B0F19;
+    --bg-card: #111827;
+    --bg-elevated: #1F2937;
+    --text-main: #F9FAFB;
+    --text-muted: #9CA3AF;
+    --border-color: #1F2937;
+    --primary: #3B82F6;
     --primary-hover: #60A5FA;
-    --secondary: #1F2937;    
-    --highlight: #92400E;    /* Ã mbar oscuro, elegante */
-    --accent: #10B981;       /* Esmeralda vibrante brillante */
+    --secondary: #1F2937;
+    --secondary-text: #D1D5DB;
+    --highlight: #92400E;
+    --accent: #10B981;
     --header-bg: #0B0F19;
     --header-text: #F9FAFB;
-    --modal-input: #1F2937;
+    --modal-bg: #1F2937;
+    --modal-input: #0F172A;
+    --modal-input-border: #374151;
+    --input-text: #F9FAFB;
+    --btn-cancel-bg: #374151;
+    --btn-secondary-bg: #475569;
+    --nav-sublink-color: #9CA3AF;
+    --nav-sublink-hover: #F9FAFB;
+    --nav-sublink-active: #F9FAFB;
+    --stat-label-color: #9CA3AF;
+    --table-row-border: #374151;
     color-scheme: dark;
 }
 
@@ -167,7 +194,7 @@ h1 {
 .toggle-btn {
     padding: 0.5rem 1rem;
     border: 1px solid var(--border-color);
-    background: white;
+    background: var(--bg-card);
     border-radius: 4px;
     cursor: pointer;
     font-weight: 600;
@@ -201,6 +228,8 @@ h1 {
     border-radius: 4px;
     width: 80px;
     text-transform: uppercase;
+    background: var(--bg-elevated);
+    color: var(--text-main);
 }
 
 .section-title {
@@ -242,8 +271,8 @@ h1 {
 .data-table th:nth-child(5), .data-table td:nth-child(5) { width: 85px; } /* ROOM */
 .data-table th:nth-child(6), .data-table td:nth-child(6) { width: 100px; } /* AGENCY */
 .data-table th:nth-child(7), .data-table td:nth-child(7) { width: 50px; } /* VTS */
-.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÃ“N */
-.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* ðŸ”’ */
+.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÃƒâ€œN */
+.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* Ã°Å¸â€â€™ */
 .data-table th:nth-child(10), .data-table td:nth-child(10) { width: 30px; }
 
 /* VENTAS DETALLE (TOP RIGHT) Widths */
@@ -260,7 +289,7 @@ h1 {
 #lobbyTable th:nth-child(3), #lobbyTable td:nth-child(3) { width: 35px; } /* SHOTS */
 #lobbyTable th:nth-child(4), #lobbyTable td:nth-child(4) { width: 35px; } /* VENTAS */
 #lobbyTable th:nth-child(5), #lobbyTable td:nth-child(5) { width: 35px; } /* ADS */
-#lobbyTable th:nth-child(6), #lobbyTable td:nth-child(6) { width: 35px; } /* ARPÃ“N */
+#lobbyTable th:nth-child(6), #lobbyTable td:nth-child(6) { width: 35px; } /* ARPÃƒâ€œN */
 
 .small-table th, .small-table td {
     padding: 0.15rem;
@@ -360,7 +389,7 @@ h1 {
     color: #94a3b8;
     border: 1px solid #475569;
     border-radius: 4px;
-    width: 16px; /* AÃºn mas chicos */
+    width: 16px; /* AÃƒÂºn mas chicos */
     height: 16px;
     cursor: pointer;
     font-size: 0.8rem;
@@ -404,8 +433,9 @@ h1 {
 }
 
 .btn-secondary:hover {
-    background: #334155;
-    border-color: #64748b;
+    background: var(--primary-hover);
+    border-color: var(--border-color);
+    color: white;
 }
 
 /* User picker modal buttons */
@@ -485,7 +515,7 @@ h1 {
     border-bottom: 1px solid rgba(59,130,246,0.3);
 }
 .select-arpon-ventas {
-    width: 42px !important; /* Espacio para el nÃºmero y la flecha nativa */
+    width: 42px !important; /* Espacio para el nÃƒÂºmero y la flecha nativa */
     padding: 0 !important;
     text-align: center;
     border: 1px solid var(--border-color);
@@ -510,7 +540,7 @@ h1 {
     font-weight: 600;
 }
 .btn-primary { background: var(--primary); color: white; }
-.btn-secondary { background: #475569; color: white; }
+.btn-secondary { background: var(--btn-secondary-bg); color: white; border: 1px solid var(--border-color); }
 .btn-danger { background: #ef4444; color: white; }
 
 .header-actions {
@@ -603,12 +633,12 @@ h1 {
     cursor: pointer;
 }
 .btn-cancel {
-    background: #374151;
+    background: var(--btn-cancel-bg);
     color: white;
     border: none;
 }
 .btn-cancel:hover {
-    background: #4b5563;
+    background: var(--btn-secondary-bg);
 }
 .btn-save {
     background: var(--accent);
@@ -657,7 +687,7 @@ tr.salto-row select {
 .stat-label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #64748b;
+    color: var(--stat-label-color);
     letter-spacing: 0.5px;
 }
 
@@ -680,6 +710,8 @@ tr.salto-row select {
     padding: 0.25rem;
     border: 1px solid var(--border-color);
     border-radius: 4px;
+    background: var(--modal-input);
+    color: var(--text-main);
 }
 
 .modal-input {
@@ -960,7 +992,7 @@ input[type=number] {
     display: flex;
     align-items: center;
     padding: 0.6rem 1.5rem 0.6rem 3.5rem;
-    color: #9ca3af;
+    color: var(--nav-sublink-color);
     font-size: 0.9rem;
     cursor: pointer;
     transition: 0.2s;
@@ -968,11 +1000,11 @@ input[type=number] {
 }
 
 .crm-nav-sublink:hover {
-    color: white;
+    color: var(--nav-sublink-hover);
 }
 
 .crm-nav-sublink.active {
-    color: white;
+    color: var(--nav-sublink-active);
     font-weight: bold;
     background: rgba(128, 128, 128, 0.05);
 }
@@ -1244,7 +1276,7 @@ input[type=number] {
     padding: 0.8rem 1rem;
 }
 
-.data-table tbody tr { border-bottom: 1px solid #374151; }
+.data-table tbody tr { border-bottom: 1px solid var(--table-row-border); }
 /* MODO LECTURA */
 .readonly-mode input, 
 .readonly-mode select, 
@@ -1266,3 +1298,525 @@ input[type=number] {
 .readonly-mode #btnAdminPanel {
     display: none !important;
 }
+
+/* ====================================================
+   THEME CONSISTENCY â€” SURGICAL FIXES ONLY
+   Auth modals (#authModal, #panelSelectionModal,
+   #welcomeModal) are intentionally always dark and
+   are NOT touched here.
+==================================================== */
+
+/* â”€â”€ Nav title labels â”€â”€ */
+.crm-nav-title {
+    color: var(--text-muted);
+}
+
+/* â”€â”€ Sidebar footer theme toggle text â”€â”€ */
+#btnToggleTheme {
+    color: var(--text-main);
+}
+
+/* â”€â”€ CRM user role badge â”€â”€ */
+.crm-user-role {
+    color: var(--text-muted);
+}
+
+/* â”€â”€ Row index numbers in main table â”€â”€ */
+.row-index {
+    color: var(--text-muted);
+}
+
+/* â”€â”€ Vacation request date range text â”€â”€ */
+.vr-dates {
+    color: var(--text-muted);
+}
+
+/* â”€â”€ Podium title â”€â”€ */
+.podium-title {
+    color: var(--text-main);
+}
+
+/* â”€â”€ Dash table (Resultados Generales) â”€â”€ */
+.dash-table th {
+    color: var(--text-muted);
+    background: var(--secondary);
+    padding: 1rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+.dash-table td {
+    color: var(--text-main);
+}
+table thead tr {
+    border-bottom-color: var(--border-color) !important;
+}
+
+/* â”€â”€ Action bar border â”€â”€ */
+.action-bar {
+    border: 1px solid var(--border-color);
+}
+
+/* â”€â”€ CRM Header â”€â”€ */
+.crm-header {
+    background: var(--bg-card);
+    color: var(--text-main);
+}
+
+/* â”€â”€ Filter buttons always white text (colored backgrounds) â”€â”€ */
+.filter-btn {
+    color: white !important;
+}
+/* View sub-filter buttons (POR VENDEDORES / AGENCIAS / LOBBIES) */
+#viewFilters .filter-btn {
+    color: var(--text-main) !important;
+    background: var(--secondary) !important;
+}
+#viewFilters .filter-btn.active {
+    border-color: var(--primary) !important;
+}
+
+/* â”€â”€ CRM search / date inputs (inside the CRM views, NOT auth) â”€â”€ */
+#userSearchInput,
+#searchInput {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 6px;
+}
+#datePicker {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 8px;
+}
+
+/* â”€â”€ Modal inputs inside CRM modals (NOT #authModal) â”€â”€ */
+/* modal-overlay .modal-content targets linkModal, reportModal, etc. */
+.modal-overlay .modal-content {
+    background: var(--modal-bg);
+    border-color: var(--border-color);
+}
+.modal-overlay .modal-content input,
+.modal-overlay .modal-content select,
+.modal-overlay .modal-content textarea {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* â”€â”€ stat-input (modal dropdowns, Afectas input) â”€â”€ */
+.stat-input {
+    background: var(--modal-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+/* â”€â”€ Historico inline modals â”€â”€ */
+#userModal > div,
+#manualPassModal > div,
+#editWalletModal > div {
+    background: var(--modal-bg) !important;
+    border-color: var(--border-color) !important;
+}
+#userModal input,
+#userModal select,
+#manualPassModal input,
+#manualPassModal select,
+#editWalletModal input,
+#editWalletModal select {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* Labels inside historico modals */
+#userModal label,
+#manualPassModal label {
+    color: var(--text-muted) !important;
+}
+
+/* â”€â”€ premios / usuarios container borders â”€â”€ */
+#usuariosContent > div,
+#premiosContent > div {
+    border-color: var(--border-color) !important;
+}
+
+/* â”€â”€ Premios week input â”€â”€ */
+#premiosWeekInput {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* â”€â”€ Vacation / estancia modal inputs (use .modal-input class) â”€â”€ */
+#vacationModal .modal-content,
+#estanciaModal .modal-content,
+#descuentosModal .modal-content {
+    background: var(--modal-bg) !important;
+    border-color: var(--border-color) !important;
+}
+.modal-input {
+    background: var(--modal-input);
+    color: var(--text-main);
+    border: 1px solid var(--modal-input-border);
+}
+
+/* â”€â”€ estancia name select hardcoded bg â”€â”€ */
+#estName {
+    background: var(--modal-input) !important;
+    color: var(--text-main) !important;
+}
+
+/* â”€â”€ Quote of the day input â€” amber, visible both themes â”€â”€ */
+#inputQuote {
+    color: #b45309 !important;
+}
+[data-theme="dark"] #inputQuote {
+    color: #fbbf24 !important;
+}
+
+/* â”€â”€ Confirm / done input in header â”€â”€ */
+#inputConfirmDone {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* â”€â”€ Header date text and user display â”€â”€ */
+#currentDateDisplay {
+    color: var(--text-muted) !important;
+    border-left-color: var(--border-color) !important;
+}
+
+/* â”€â”€ Placeholder text â”€â”€ */
+::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+/* â”€â”€ Select options â”€â”€ */
+option {
+    background: var(--modal-input);
+    color: var(--text-main);
+}
+
+/* â”€â”€ month-card-body scrollbar â”€â”€ */
+.month-card-body::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+/* â”€â”€ Inline cancel buttons in historico modals â”€â”€ */
+#userModal .btn:not(.btn-primary),
+#manualPassModal .btn:not(.btn-primary),
+#editWalletModal .btn:not(.btn-primary) {
+    background: var(--btn-cancel-bg);
+    color: white;
+}
+
+/* â”€â”€ Focus ring consistent everywhere â”€â”€ */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* â”€â”€ Loading overlay always dark â”€â”€ */
+.loading-overlay {
+    background: rgba(0, 0, 0, 0.85) !important;
+}
+
+/* â”€â”€ .date-picker class â”€â”€ */
+.date-picker {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* ====================================================
+   DYNAMIC / JS-GENERATED ELEMENT CLASSES
+   These classes are used by historico.js innerHTML
+   so hardcoded dark hex values aren't needed.
+==================================================== */
+
+/* Group header rows (GERENCIA, SUPERVISIÓN, etc.) */
+.js-group-header-row {
+    background: var(--secondary) !important;
+}
+.js-group-header-row td {
+    padding: 1rem;
+    font-weight: bold;
+    text-align: center;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Individual user data rows */
+.js-user-row {
+    background: var(--bg-card) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+.js-user-row:hover {
+    background: var(--bg-elevated) !important;
+}
+.js-user-row td {
+    padding: 0.8rem;
+    color: var(--text-main);
+}
+.js-user-row .td-muted {
+    color: var(--text-muted);
+}
+.js-user-row .td-antiguedad {
+    color: var(--text-main);
+}
+
+/* Horario / Schedule cards */
+.js-horario-lobby-card {
+    background: var(--bg-elevated) !important;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+/* Afectos / vars form cards */
+.js-vars-card {
+    background: var(--bg-card) !important;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+/* Exclusion / rules form cards */
+.js-rules-card {
+    background: var(--bg-card) !important;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    margin-top: 1.5rem;
+}
+.js-rules-card-alt {
+    background: var(--bg-elevated) !important;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    margin-top: 1.5rem;
+}
+
+/* Inline form inputs inside JS-generated HTML */
+.js-input {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+.js-select {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 6px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+}
+.js-select-wide {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 6px;
+    padding: 0.6rem;
+}
+
+/* Shift option container */
+.js-shift-container {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+}
+
+/* Podium bars background */
+.js-podium-bar-bg {
+    background: var(--secondary) !important;
+}
+
+/* Estancia card */
+.js-estancia-card {
+    background: var(--bg-elevated) !important;
+}
+
+/* Inline label muted color */
+.js-label-muted {
+    color: var(--text-muted) !important;
+    font-size: 0.75rem;
+}
+.js-label {
+    color: var(--text-main) !important;
+}
+
+/* Week input inside horario generador */
+#horarioWeekInput,
+#horarioVariablesWeek,
+#premiosWeekInput,
+#manualPassWeek {
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ====================================================
+   SCOPED OVERRIDE — CRM CONTENT AREAS
+   Forces theme-aware colors on ALL inputs/selects/divs
+   inside CRM view containers. Inline styles have lower
+   priority than !important. Auth modals NOT affected.
+==================================================== */
+
+/* The main CRM content area wraps all views */
+#horarioContent input,
+#horarioContent select,
+#horarioContent textarea,
+.crm-main input[type="number"],
+.crm-main input[type="week"],
+.crm-main input[type="text"],
+.crm-main input[type="date"],
+.crm-main select {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* Scoped container cards generated by JS in horario/reglas views */
+#horarioContent > div,
+#reglasAlgoritmoGrid > div,
+#afectosFormsContainer > div,
+#supDescansoContainer > div,
+#excepcionesListContainer > div {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Reglas algorithm cards inner containers */
+#reglasAlgoritmoGrid div[style*="#0f172a"],
+#reglasAlgoritmoGrid div[style*="#1e293b"],
+#afectosFormsContainer div[style*="#0f172a"],
+#afectosFormsContainer div[style*="#1e293b"],
+#horarioContent div[style*="#0f172a"],
+#horarioContent div[style*="#1e293b"],
+#horarioContent div[style*="#374151"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Week picker inside generador semanal */
+#horarioWeekPicker,
+#horarioVariablesWeek {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--text-main) !important;
+}
+
+/* Week header bar (has #0f172a bg + #3b82f6 border) */
+#horarioContent div[style*="border: 1px solid #3b82f6"],
+#horarioContent div[style*="border:1px solid #3b82f6"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--primary) !important;
+}
+
+/* All labels inside horario content */
+#horarioContent label {
+    color: var(--text-main) !important;
+}
+
+/* Muted spans inside horario */
+#horarioContent span[style*="#9ca3af"],
+#horarioContent span[style*="#64748b"],
+#horarioContent p[style*="#9ca3af"],
+#horarioContent p[style*="#64748b"] {
+    color: var(--text-muted) !important;
+}
+
+/* h4 headings inside reglas cards */
+#reglasAlgoritmoGrid h4 {
+    color: var(--text-main) !important;
+}
+
+/* Borders inside reglas cards */
+#reglasAlgoritmoGrid div[style*="border-top"],
+#reglasAlgoritmoGrid div[style*="border-bottom"] {
+    border-color: var(--border-color) !important;
+}
+
+/* HR inside reglas cards */
+#horarioContent hr {
+    border-color: var(--border-color) !important;
+}
+
+/* Estancia cards generated at runtime */
+#estanciasContent .js-estancia-card,
+#estanciasContent div[style*="#1e293b"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Estancias toggle button inactive state */
+#toggleArchivedBtn button[style*="#374151"] {
+    background: var(--btn-cancel-bg) !important;
+    color: white !important;
+}
+
+/* viewHorario card */
+#viewHorario > div[style*="#0f172a"],
+#viewHorario > div[style*="#1e293b"] {
+    background: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* viewResultados filter toolbar */
+#viewResultados div[style*="#0f172a"],
+#viewResultados div[style*="#1e293b"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* viewPodio dark containers */
+#viewPodio div[style*="#0f172a"],
+#viewPodio div[style*="#1e293b"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* usuariosContent - search bar container */
+#usuariosContent div[style*="#0f172a"],
+#usuariosContent div[style*="#1e293b"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* premiosContent containers */
+#premiosContent div[style*="#0f172a"],
+#premiosContent div[style*="#1e293b"],
+#premiosContent div[style*="#374151"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Modal label colors for premios/usuarios modals */
+#userModal label,
+#manualPassModal label,
+#editWalletModal label {
+    color: var(--text-muted) !important;
+}
+
+
+
+
+
+

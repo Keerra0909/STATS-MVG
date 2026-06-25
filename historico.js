@@ -400,26 +400,26 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVolCierre_3" value="135" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
+                                    <input type="number" id="limitVolCierre_3" value="135" class="js-input" style="width: 50px; text-align: center;">
+                                    <span class="js-label-muted">&rarr;</span>
+                                    <input type="number" id="limitVolCierre_3_reps" value="3" class="js-input" style="width: 40px; text-align: center;">
+                                    <span class="js-label-muted">reps de cierre</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 1.5rem;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
+                        <div class="js-rules-card-alt">
+                            <h4 class="js-label" style="margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">¿Cuál es la proporción deseada de vendedores regulares por cantidad de salidas?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
+                                <label class="js-label" style="font-size: 0.85rem;">Por cada:</label>
                                 <div style="display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;">
-                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">a</span>
-                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr;</span>
-                                    <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" class="js-input" style="width: 48px; text-align: center;">
+                                    <span class="js-label-muted">a</span>
+                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" class="js-input" style="width: 48px; text-align: center;">
+                                    <span class="js-label-muted">salidas &rarr;</span>
+                                    <input type="number" id="limitRatioVendedores" value="1" class="js-input" style="width: 40px; text-align: center;">
                                 </div>
                             </div>
                             
@@ -436,15 +436,15 @@ window.showHorario = function(type, element) {
                                     y el ratio <strong>Mínimo</strong> (estricto) cuando superen el umbral.
                                 </p>
                                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
-                                    <label style="color: #cbd5e1; font-size: 0.85rem;">Umbral Global de Alta Ocupación:</label>
-                                    <input type="number" id="limitElasticThreshold" value="250" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
-                                    <span style="color: #9ca3af; font-size: 0.8rem;">salidas en total</span>
+                                    <label class="js-label" style="font-size: 0.85rem;">Umbral Global de Alta Ocupación:</label>
+                                    <input type="number" id="limitElasticThreshold" value="250" class="js-input" style="width: 60px; text-align: center;">
+                                    <span class="js-label-muted">salidas en total</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                     
-                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #3b82f6; margin-top: 1.5rem;">
+                    <div class="js-rules-card" style="border: 1px solid var(--primary);">
                         <h4 style="color: #60a5fa; margin-top: 0; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F46E; D\u00edas de Descanso de Supervisores
                         </h4>
@@ -461,35 +461,35 @@ window.showHorario = function(type, element) {
                         </button>
                     </div>
 
-                    <div style="background: #0f172a; padding: 1.5rem; border-radius: 8px; border: 1px solid #1e293b; margin-top: 2rem;">
+                    <div class="js-rules-card">
                         <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F6A7; Excepciones (Casos Especiales)
                         </h4>
                         
                         <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-                            <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px;">
+                            <select id="excVendor" class="js-select-wide" style="flex: 1; min-width: 200px;">
                                 <option value="">Selecciona un vendedor...</option>
                             </select>
-                            <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excRuleType" onchange="window.onExcRuleChange()" class="js-select-wide" style="flex: 1; min-width: 180px;">
                                 <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
                                 <option value="SEPARAR">No juntar con...</option>
                                 <option value="CANTIDAD_DESCANSOS">Fijar Cantidad de Descansos</option>
                                 <option value="FORZAR_RANGO">Forzar Rango de Antigüedad</option>
                             </select>
-                            <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excTargetVendor" class="js-select-wide" style="display: none; flex: 1; min-width: 180px;">
                                 <option value="">Seleccionar persona...</option>
                             </select>
-                            <select id="excDaysAmount" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excDaysAmount" class="js-select-wide" style="display: none; flex: 1; min-width: 180px;">
                                 <option value="1">1 D?a de Descanso</option>
                                 <option value="2">2 D?as de Descanso</option>
                             </select>
-                            <select id="excRankType" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excRankType" class="js-select-wide" style="display: none; flex: 1; min-width: 180px;">
                                 <option value="VETERANO">Fuerte / Veterano</option>
                                 <option value="NOVATO">Novato / Menos Fuerte</option>
                             </select>
                             
-                            <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #1e293b; border: 1px solid #374151; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
-                                <select id="excShift" style="background: #0f172a; border: 1px solid #3b82f6; color: var(--text-main); padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                            <div id="excShiftOptions" class="js-shift-container" style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; flex: 2; min-width: 350px;">
+                                <select id="excShift" class="js-select" style="border-color: var(--primary);">
                                     <option value="6am">6am</option>
                                     <option value="7am">7am</option>
                                 </select>
@@ -651,15 +651,15 @@ window.renderSupDescanso = function() {
             });
 
             html += `
-                <div style="background: #1e293b; border-radius: 8px; border-left: 3px solid ${lobby.color}; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.6rem;">
+                <div class="js-horario-lobby-card" style="border-left: 3px solid ${lobby.color};">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <span style="color: ${lobby.color}; font-weight: bold; font-size: 0.9rem;">${lobby.name}</span>
-                        <select id="supDescansoSup_${lobby.id}" style="background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.85rem; flex: 1; min-width: 150px; max-width: 220px;">
+                        <select id="supDescansoSup_${lobby.id}" class="js-select" style="flex: 1; min-width: 150px; max-width: 220px;">
                             ${supOptions}
                         </select>
                     </div>
                     <div>
-                        <span style="color: #64748b; font-size: 0.75rem; display: block; margin-bottom: 0.4rem;">Días de descanso esta semana:</span>
+                        <span class="js-label-muted">Días de descanso esta semana:</span>
                         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem;">
                             ${dayCheckboxes}
                         </div>
@@ -703,7 +703,7 @@ window.renderAfectosForm = function() {
     let html = '';
     lobbiesConfig.forEach(lobby => {
         html += `
-            <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobby.color};">
+            <div class="js-vars-card" style="border-left: 4px solid ${lobby.color};">
                 <h4 style="color: ${lobby.color}; margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">${lobby.name}</h4>
                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
         `;
@@ -712,8 +712,8 @@ window.renderAfectosForm = function() {
             const inputId = `afecto_${lobby.id}_${dia}`;
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <label style="color: #cbd5e1; font-size: 0.9rem;">${dia}</label>
-                    <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px 8px; border-radius: 4px; text-align: center;">
+                    <label class="js-label" style="font-size: 0.9rem;">${dia}</label>
+                    <input type="number" id="${inputId}" placeholder="0" min="0" class="js-input" style="width: 80px; text-align: center;">
                 </div>
             `;
         });
@@ -1043,12 +1043,12 @@ window.loadExcepciones = function() {
             }
 
             const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
-            const toggleBtnStyle = isActive ? 'background: #374151; color: var(--text-main);' : 'background: #10b981; color: white;';
+            const toggleBtnStyle = isActive ? 'background: var(--btn-cancel-bg); color: white;' : 'background: #10b981; color: white;';
             const rowOpacity = isActive ? '' : 'opacity: 0.5;';
             const borderLeft = isActive ? 'border-left: 3px solid #f59e0b;' : 'border-left: 3px solid #64748b;';
             
             html += `
-                <div style="background: #1e293b; ${borderLeft} padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; ${rowOpacity}">
+                <div class="js-horario-lobby-card" style="${borderLeft} flex-direction: row; justify-content: space-between; align-items: center; ${rowOpacity}">
                     <div>
                         <div style="color: var(--text-main); font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${activeBadge}</div>
                         <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.2rem;">${lbl}</div>
@@ -1215,7 +1215,7 @@ window.loadUsersManagement = function() {
             
             if (u.isActive === false) {
                 if (!renderedHeaders['inactivo']) {
-                    html += `<tr style="background: #1e293b;"><td colspan="7" style="padding: 1rem; color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Inactivos</td></tr>`;
+                    html += `<tr class="js-group-header-row"><td colspan="7" style="color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem;">Inactivos</td></tr>`;
                     renderedHeaders['inactivo'] = true;
                 }
             } else {
@@ -1228,7 +1228,7 @@ window.loadUsersManagement = function() {
                         'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#06b6d4' }
                     };
                     const hl = headerLabels[roleKey] || headerLabels['user'];
-                    html += `<tr style="background: #1e293b;"><td colspan="7" style="padding: 1rem; color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">${hl.label}</td></tr>`;
+                    html += `<tr class="js-group-header-row"><td colspan="7" style="color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem;">${hl.label}</td></tr>`;
                     renderedHeaders[roleKey] = true;
                 }
             }
@@ -1271,13 +1271,13 @@ window.loadUsersManagement = function() {
             const rowOpacity = u.isActive === false ? 'opacity: 0.5;' : '';
             
             html += `
-                <tr style="border-bottom: 1px solid #1e293b; background: #0f172a; ${rowOpacity}">
-                    <td style="padding: 0.8rem; color: #9ca3af; font-weight: bold; text-align: center;">${numPrefix}</td>
+                <tr class="js-user-row" style="${rowOpacity}">
+                    <td style="padding: 0.8rem; font-weight: bold; text-align: center;" class="td-muted">${numPrefix}</td>
                     <td style="padding: 0.8rem;">${fullName}</td>
-                    <td style="padding: 0.8rem; color: #9ca3af;">${username}</td>
-                    <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
+                    <td style="padding: 0.8rem;" class="td-muted">${username}</td>
+                    <td style="padding: 0.8rem;" class="td-muted">${uid}</td>
                     <td style="padding: 0.8rem;">${roleBadge}</td>
-                    <td style="padding: 0.8rem; color: #cbd5e1;">${antiguedadText}</td>
+                    <td style="padding: 0.8rem;" class="td-antiguedad">${antiguedadText}</td>
                     <td style="padding: 0.8rem; text-align: right;">
                         <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
                     </td>
