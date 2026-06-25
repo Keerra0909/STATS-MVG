@@ -1547,7 +1547,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     // TABLA DE RESUMEN DE EQUIDAD
     html += `<div style="margin-top: 2rem; background: #0f172a; border-radius: 8px; border: 1px solid #374151; overflow-x: auto;">
-        <h4 style="color: white; padding: 1rem; margin: 0; border-bottom: 1px solid #374151;">&#x1F4CA; Resumen de Equidad Semanal</h4>
+        <h4 style="color: var(--text-main); padding: 1rem; margin: 0; border-bottom: 1px solid #374151;">&#x1F4CA; Resumen de Equidad Semanal</h4>
         <table class="matrix-table" style="min-width: 800px; font-size: 0.85rem;">
             <thead>
                 <tr>
@@ -1609,7 +1609,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
             <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
             <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
-            <td style="padding: 0.6rem 0.8rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : '#fff')};">${counts.r6}</td>
+            <td style="padding: 0.6rem 0.8rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : 'var(--text-main)')};">${counts.r6}</td>
             <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
             <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
             <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
@@ -1649,7 +1649,7 @@ function injectEditModal() {
                 
                 <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
                     <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Estado</label>
-                    <select id="editModalEstado" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;" onchange="toggleEditModalFields()">
+                    <select id="editModalEstado" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;" onchange="toggleEditModalFields()">
                         <option value="activo">Trabajando</option>
                         <option value="off">Descanso (OFF)</option>
                     </select>
@@ -1658,7 +1658,7 @@ function injectEditModal() {
                 <div id="editModalWorkFields" style="display: flex; flex-direction: column; gap: 1rem;">
                     <div>
                         <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Lobby</label>
-                        <select id="editModalLobby" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
+                        <select id="editModalLobby" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
                             <option value="THE GRAND">THE GRAND</option>
                             <option value="SUNRISE">SUNRISE</option>
                             <option value="NIZUC">NIZUC</option>
@@ -1667,7 +1667,7 @@ function injectEditModal() {
 
                     <div>
                         <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Turno / Rol</label>
-                        <select id="editModalRole" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: white; padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
+                        <select id="editModalRole" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
                             <option value="6am">6:00 a.m.</option>
                             <option value="7am">7:00 a.m.</option>
                             <option value="Normal">8:00 a.m. (Normal)</option>
@@ -1680,8 +1680,8 @@ function injectEditModal() {
                 </div>
             </div>
             <div class="modal-footer" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: #4b5563; color: white; border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
-                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">Guardar Cambios</button>
+                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
+                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Guardar Cambios</button>
             </div>
         </div>
     </div>
@@ -1818,3 +1818,4 @@ function getDateOfISOWeek(w, y) {
     else ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
     return ISOweekStart;
 }
+

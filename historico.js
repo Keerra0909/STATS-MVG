@@ -137,8 +137,8 @@ window.showHorario = function(type, element) {
         if(contentEl) {
             contentEl.innerHTML = `
                 <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151; margin-bottom: 2rem;">
-                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem;">&#x1F4C5; Selecciona la Semana a Generar</h3>
-                    <input type="week" id="horarioWeekPicker" class="stat-input" style="width: 100%; max-width: 300px; padding: 0.8rem; border-radius: 8px; background: #0f172a; color: white; border: 1px solid #4b5563;">
+                    <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1rem;">&#x1F4C5; Selecciona la Semana a Generar</h3>
+                    <input type="week" id="horarioWeekPicker" class="stat-input" style="width: 100%; max-width: 300px; padding: 0.8rem; border-radius: 8px; background: #0f172a; color: var(--text-main); border: 1px solid #4b5563;">
                 </div>
                 <div id="horarioContentArea">
                     <h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Próximamente)</h3>
@@ -154,14 +154,14 @@ window.showHorario = function(type, element) {
         if(contentEl) {
             contentEl.innerHTML = `
                 <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
-                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                         &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
                     </h3>
                     <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictará cuántos vendedores se asignarán a cada hotel.</p>
                     
                     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0f172a; border-radius: 8px; border: 1px solid #3b82f6; flex-wrap: wrap;">
                         <label style="color: #60a5fa; font-weight: bold; font-size: 0.9rem; white-space: nowrap;">&#x1F4C5; Semana a configurar:</label>
-                        <input type="week" id="horarioVariablesWeek" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.5rem 0.8rem; border-radius: 6px; flex: 1; min-width: 160px;" onchange="onVariablesWeekChange()">
+                        <input type="week" id="horarioVariablesWeek" style="background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.5rem 0.8rem; border-radius: 6px; flex: 1; min-width: 160px;" onchange="onVariablesWeekChange()">
                         <span id="horarioVariablesDateRange" style="color: #10b981; font-weight: bold; font-size: 0.95rem;"></span>
                         <span style="color: #64748b; font-size: 0.8rem; margin-left: auto;">Los afectos y los días de descanso se guardan por semana</span>
                     </div>
@@ -170,15 +170,15 @@ window.showHorario = function(type, element) {
                         <span style="color: #cbd5e1; font-size: 0.85rem; font-weight: bold;">Buffer (Cantidad a Restar):</span>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <label style="color: #9ca3af; font-size: 0.8rem;">Nizuc:</label>
-                            <input type="number" id="bufferNizuc" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            <input type="number" id="bufferNizuc" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <label style="color: #9ca3af; font-size: 0.8rem;">Sunrise:</label>
-                            <input type="number" id="bufferSunrise" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            <input type="number" id="bufferSunrise" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                             <label style="color: #9ca3af; font-size: 0.8rem;">The Grand:</label>
-                            <input type="number" id="bufferGrand" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                            <input type="number" id="bufferGrand" value="15" min="0" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                         </div>
                     </div>
                     
@@ -194,7 +194,7 @@ window.showHorario = function(type, element) {
                 </div>
 
                 <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151; margin-top: 2rem;">
-                    <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                         &#x2699;&#xFE0F; Reglas del Algoritmo
                     </h3>
                     
@@ -202,14 +202,14 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b; position: relative;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarquía de Lobbies</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignación.</p>
-                            <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
+                            <ol style="color: var(--text-main); padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
                                 <li>The Grand / Sunrise (Equivalentes)</li>
                                 <li>Nizuc</li>
                             </ol>
                             <div style="border-top: 1px solid #374151; padding-top: 0.8rem; margin-top: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Umbral para Invertir Prioridad</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitUmbralSalidas" value="40" min="0" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitUmbralSalidas" value="40" min="0" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">diferencia de salidas</span>
                                 </div>
                             </div>
@@ -218,20 +218,20 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #374151; padding-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
-                                <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <label style="color: var(--text-main); font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
+                                <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en The Grand</label>
-                                <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Sunrise</label>
-                                <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Nizuc</label>
-                                <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                         </div>
 
@@ -246,17 +246,17 @@ window.showHorario = function(type, element) {
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">D&iacute;as libres asignados seg&uacute;n rendimiento <strong style="color: #f59e0b;">constante</strong>. El castigo de Bottom solo aplica si el vendedor lleva X semanas consecutivas con mal rendimiento.</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.85rem;">Top Performers (Los mejores)</label>
+                                <label style="color: var(--text-main); font-size: 0.85rem;">Top Performers (Los mejores)</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffTop" value="1" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitOffTop" value="1" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
                                 </div>
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.85rem;">Regulares (El resto del equipo)</label>
+                                <label style="color: var(--text-main); font-size: 0.85rem;">Regulares (El resto del equipo)</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffRegular" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitOffRegular" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
                                 </div>
                             </div>
@@ -265,18 +265,18 @@ window.showHorario = function(type, element) {
                                 <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
-                                    <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Semanas consecutivas:</span>
-                                    <input type="number" id="limitBottomWeeks" value="4" min="1" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitBottomWeeks" value="4" min="1" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: white; font-size: 0.85rem;">D&iacute;as de descanso para el Bottom</label>
+                                <label style="color: var(--text-main); font-size: 0.85rem;">D&iacute;as de descanso para el Bottom</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitOffBottom" value="3" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitOffBottom" value="3" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">d&iacute;as</span>
                                 </div>
                             </div>
@@ -285,43 +285,43 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Min</span>
-                                    <input type="number" id="limit6amMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limit6amMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Max</span>
-                                    <input type="number" id="limit6am" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limit6am" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <span style="color: #64748b; font-size: 0.8rem; padding-left: 1rem;">↳ Excluir al Top N:</span>
-                                <input type="number" id="limit6amExcluirTop" value="0" min="0" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                <input type="number" id="limit6amExcluirTop" value="0" min="0" max="10" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Roles Cierre (*)</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Min</span>
-                                    <input type="number" id="limitCierreMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitCierreMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Max</span>
-                                    <input type="number" id="limitCierre" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitCierre" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Encargado (E)</label>
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Roles Encargado (E)</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Min</span>
-                                    <input type="number" id="limitEMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitEMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Max</span>
-                                    <input type="number" id="limitE" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitE" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: white; font-size: 0.9rem; flex: 1;">Roles Earlys (EA)</label>
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Roles Earlys (EA)</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Min</span>
-                                    <input type="number" id="limitEAMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitEAMin" value="0" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Max</span>
-                                    <input type="number" id="limitEA" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitEA" value="2" min="0" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                         </div>
@@ -333,9 +333,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol6am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol6am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
                                 </div>
                             </div>
@@ -343,9 +343,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol6am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol6am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
                                 </div>
                             </div>
@@ -353,9 +353,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol6am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol6am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol6am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 6am</span>
                                 </div>
                             </div>
@@ -368,9 +368,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol7am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_1" value="15" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol7am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
                                 </div>
                             </div>
@@ -378,9 +378,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol7am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_2" value="30" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol7am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
                                 </div>
                             </div>
@@ -388,9 +388,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVol7am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_3" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVol7am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVol7am_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps a las 7am</span>
                                 </div>
                             </div>
@@ -403,9 +403,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVolCierre_1" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_1" value="50" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVolCierre_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_1_reps" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
                                 </div>
                             </div>
@@ -413,9 +413,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVolCierre_2" value="120" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_2" value="120" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_2_reps" value="2" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
                                 </div>
                             </div>
@@ -423,9 +423,9 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                    <input type="number" id="limitVolCierre_3" value="135" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_3" value="135" style="width: 50px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
-                                    <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitVolCierre_3_reps" value="3" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">reps de cierre</span>
                                 </div>
                             </div>
@@ -438,11 +438,11 @@ window.showHorario = function(type, element) {
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
                                 <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
                                 <div style="display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap;">
-                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioSalidasMin" value="13" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">a</span>
-                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioSalidasMax" value="15" step="0.1" style="width: 48px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr;</span>
-                                    <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitRatioVendedores" value="1" style="width: 40px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                 </div>
                             </div>
                             
@@ -460,7 +460,7 @@ window.showHorario = function(type, element) {
                                 </p>
                                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
                                     <label style="color: #cbd5e1; font-size: 0.85rem;">Umbral Global de Alta Ocupación:</label>
-                                    <input type="number" id="limitElasticThreshold" value="250" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px; border-radius: 4px; text-align: center;">
+                                    <input type="number" id="limitElasticThreshold" value="250" style="width: 60px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">salidas en total</span>
                                 </div>
                             </div>
@@ -479,7 +479,7 @@ window.showHorario = function(type, element) {
                     </div>
                     
                     <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAll()" class="btn btn-primary" style="background: #10b981; color: white; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: #10b981; color: var(--text-main); padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             &#x1F4BE; Aplicar Cambios al Algoritmo
                         </button>
                     </div>
@@ -490,29 +490,29 @@ window.showHorario = function(type, element) {
                         </h4>
                         
                         <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-                            <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px;">
+                            <select id="excVendor" style="flex: 1; min-width: 200px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px;">
                                 <option value="">Selecciona un vendedor...</option>
                             </select>
-                            <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excRuleType" onchange="window.onExcRuleChange()" style="background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
                                 <option value="SEPARAR">No juntar con...</option>
                                 <option value="CANTIDAD_DESCANSOS">Fijar Cantidad de Descansos</option>
                                 <option value="FORZAR_RANGO">Forzar Rango de Antigüedad</option>
                             </select>
-                            <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excTargetVendor" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="">Seleccionar persona...</option>
                             </select>
-                            <select id="excDaysAmount" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excDaysAmount" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="1">1 D?a de Descanso</option>
                                 <option value="2">2 D?as de Descanso</option>
                             </select>
-                            <select id="excRankType" style="display: none; background: #1e293b; border: 1px solid #374151; color: white; padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
+                            <select id="excRankType" style="display: none; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem; border-radius: 6px; flex: 1; min-width: 180px;">
                                 <option value="VETERANO">Fuerte / Veterano</option>
                                 <option value="NOVATO">Novato / Menos Fuerte</option>
                             </select>
                             
                             <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #1e293b; border: 1px solid #374151; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
-                                <select id="excShift" style="background: #0f172a; border: 1px solid #3b82f6; color: white; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                                <select id="excShift" style="background: #0f172a; border: 1px solid #3b82f6; color: var(--text-main); padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
                                     <option value="6am">6am</option>
                                     <option value="7am">7am</option>
                                 </select>
@@ -677,7 +677,7 @@ window.renderSupDescanso = function() {
                 <div style="background: #1e293b; border-radius: 8px; border-left: 3px solid ${lobby.color}; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.6rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <span style="color: ${lobby.color}; font-weight: bold; font-size: 0.9rem;">${lobby.name}</span>
-                        <select id="supDescansoSup_${lobby.id}" style="background: #0f172a; border: 1px solid #374151; color: white; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.85rem; flex: 1; min-width: 150px; max-width: 220px;">
+                        <select id="supDescansoSup_${lobby.id}" style="background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.85rem; flex: 1; min-width: 150px; max-width: 220px;">
                             ${supOptions}
                         </select>
                     </div>
@@ -736,7 +736,7 @@ window.renderAfectosForm = function() {
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <label style="color: #cbd5e1; font-size: 0.9rem;">${dia}</label>
-                    <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #1e293b; border: 1px solid #374151; color: white; padding: 4px 8px; border-radius: 4px; text-align: center;">
+                    <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px 8px; border-radius: 4px; text-align: center;">
                 </div>
             `;
         });
@@ -968,7 +968,7 @@ window.saveAll = function() {
         // Toast en lugar de alert bloqueante
         const toast = document.createElement('div');
         toast.textContent = '✅ Todo guardado correctamente';
-        toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#10b981;color:white;padding:1rem 1.5rem;border-radius:8px;font-weight:bold;font-size:1rem;z-index:9999;box-shadow:0 4px 20px rgba(16,185,129,0.4);transition:opacity 0.5s;';
+        toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#10b981;color: var(--text-main);padding:1rem 1.5rem;border-radius:8px;font-weight:bold;font-size:1rem;z-index:9999;box-shadow:0 4px 20px rgba(16,185,129,0.4);transition:opacity 0.5s;';
         document.body.appendChild(toast);
         setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
     }).catch(err => {
@@ -1029,15 +1029,15 @@ window.loadExcepciones = function() {
                 lbl = `Bloquear apertura 6am (Lunes - Viernes)`;
             } else if (exc.rule === 'BLOQUEAR_TURNO') {
                 const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
-                lbl = `No puede entrar a las <strong style="color: white;">${exc.shift}</strong> los días: <span style="color: #9ca3af;">${dias}</span>`;
+                lbl = `No puede entrar a las <strong style="color: var(--text-main);">${exc.shift}</strong> los días: <span style="color: #9ca3af;">${dias}</span>`;
             } else if (exc.rule === 'SEPARAR') {
-                lbl = `No juntar en el mismo lobby con: <strong style="color: white;">${exc.targetVendor}</strong>`;
+                lbl = `No juntar en el mismo lobby con: <strong style="color: var(--text-main);">${exc.targetVendor}</strong>`;
             }
             const isActive = exc.isActive !== false;
             
             const activeBadge = isActive 
-                ? '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
-                : '<span style="background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
+                ? '<span style="background: #10b981; color: var(--text-main); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
+                : '<span style="background: #ef4444; color: var(--text-main); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
 
             let ruleText = '';
             if (exc.rule === 'NO_6AM_LV') {
@@ -1054,14 +1054,14 @@ window.loadExcepciones = function() {
             }
 
             const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
-            const toggleBtnStyle = isActive ? 'background: #374151; color: white;' : 'background: #10b981; color: white;';
+            const toggleBtnStyle = isActive ? 'background: #374151; color: var(--text-main);' : 'background: #10b981; color: white;';
             const rowOpacity = isActive ? '' : 'opacity: 0.5;';
             const borderLeft = isActive ? 'border-left: 3px solid #f59e0b;' : 'border-left: 3px solid #64748b;';
             
             html += `
                 <div style="background: #1e293b; ${borderLeft} padding: 0.8rem 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; ${rowOpacity}">
                     <div>
-                        <div style="color: white; font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${activeBadge}</div>
+                        <div style="color: var(--text-main); font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${activeBadge}</div>
                         <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 0.2rem;">${lbl}</div>
                     </div>
                     <div style="display: flex; gap: 0.5rem;">
@@ -1261,11 +1261,11 @@ window.loadUsersManagement = function() {
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
             let roleBadge = '';
-            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
-            else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
-            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Moderador</span>';
-            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #06b6d4; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
-            else roleBadge = '<span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
+            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
+            else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
+            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Moderador</span>';
+            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #06b6d4; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
+            else roleBadge = '<span style="background: #10b981; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
             
             let baseAntiguedad = u.antiguedad !== undefined ? u.antiguedad : 0;
             let currentAntiguedad = baseAntiguedad;
@@ -2097,22 +2097,22 @@ function renderVacaciones() {
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
                             <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
                             <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
                         </div>
                     `;
                 } else if (!isVendedoresPage) {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                         </div>
                     `;
                 } else {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
                         </div>
                     `;
                 }
@@ -2773,7 +2773,7 @@ function renderEstancias() {
     // Archive toggle button
     const toggleBtn = document.createElement('div');
     toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
-    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: ${showArchivedEstancias ? '#3b82f6' : '#374151'}; color: white; border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: ${showArchivedEstancias ? '#3b82f6' : '#374151'}; color: var(--text-main); border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
     grid.appendChild(toggleBtn);
 
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
@@ -2858,25 +2858,25 @@ function renderEstancias() {
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
                     <button onclick="updateEstanciaStatus('${req.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
                     <button onclick="updateEstanciaStatus('${req.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
-                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
                 </div>
             `;
         } else if (!isVendedoresPage) {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
-                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
-                    <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
-                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
-                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
-                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: #8b5cf6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Desarchivar</button>` : ''}
+                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                    <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
+                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
+                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: #8b5cf6; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Desarchivar</button>` : ''}
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'APROBADA') {
@@ -3511,12 +3511,12 @@ window.loadPremiosManagement = function() {
             const name = user.fullName || user.firstName || 'Sin Nombre';
             html += `
                 <tr style="border-bottom: 1px solid #374151;">
-                    <td style="padding: 1rem; color: white;">${name}</td>
+                    <td style="padding: 1rem; color: var(--text-main);">${name}</td>
                     <td style="padding: 1rem; color: #10b981; font-weight: bold; text-align: center;">${disponibles}</td>
                     <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
                     <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
                     <td style="padding: 1rem; text-align: right;">
-                        <button onclick="openEditWalletModal('${uid}')" style="background: #3b82f6; border: none; color: white; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Ver Pases</button>
+                        <button onclick="openEditWalletModal('${uid}')" style="background: #3b82f6; border: none; color: var(--text-main); padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Ver Pases</button>
                     </td>
                 </tr>
             `;
@@ -3586,7 +3586,7 @@ window.openEditWalletModal = function(uid) {
         
         html += `
             <tr style="border-bottom: 1px solid #374151;">
-                <td style="padding: 0.8rem; font-size: 0.85rem; color: white;">
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: var(--text-main);">
                     <div style="font-weight: 500;">${dateStr}</div>
                     <div style="color: #9ca3af; font-size: 0.75rem;">${p.earned_dates || p.reason || 'Premio'}</div>
                 </td>
@@ -3594,8 +3594,8 @@ window.openEditWalletModal = function(uid) {
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
                 <td style="padding: 0.8rem; text-align: right;">
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: ${isDisponible ? '#f59e0b' : '#10b981'}; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
-                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: #ef4444; border: none; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Eliminar Pase">&#x1F5D1;</button>
+                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: ${isDisponible ? '#f59e0b' : '#10b981'}; border: none; color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
+                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: #ef4444; border: none; color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Eliminar Pase">&#x1F5D1;</button>
                     </div>
                 </td>
             </tr>
@@ -3904,7 +3904,7 @@ window.loadMyPremios = function() {
                 }
                 html += `
                 <tr style="border-bottom: 1px solid #374151;">
-                    <td style="padding: 1rem; color: white;">${earnedDateStr}</td>
+                    <td style="padding: 1rem; color: var(--text-main);">${earnedDateStr}</td>
                     <td style="padding: 1rem; color: #9ca3af;">${expiresDate}</td>
                     <td style="padding: 1rem; text-align: center;">${statusBadge}</td>
                 </tr>
@@ -4056,3 +4056,4 @@ window.filterUserTable = function() {
         }
     }
 };
+
