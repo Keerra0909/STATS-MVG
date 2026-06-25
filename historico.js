@@ -291,6 +291,20 @@ window.showHorario = function(type, element) {
                         <div style="background: #0f172a; padding: 1rem; border-radius: 8px; border: 1px solid #1e293b;">
                             <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Turnos The Grand</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitMaxGrand" value="3" min="1" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Turnos Sunrise</label>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span style="color: #64748b; font-size: 0.8rem;">Max</span>
+                                    <input type="number" id="limitMaxSunrise" value="3" min="1" max="7" style="width: 45px; background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: var(--text-main); font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Min</span>
@@ -1049,6 +1063,10 @@ window.loadExcepciones = function() {
                 lbl = `No puede entrar a las <strong style="color: var(--text-main);">${exc.shift}</strong> los días: <span style="color: #9ca3af;">${dias}</span>`;
             } else if (exc.rule === 'SEPARAR') {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: var(--text-main);">${exc.targetVendor}</strong>`;
+            } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
+                lbl = `Fijado a <strong style="color: var(--text-main);">${exc.daysAmount || 1} días</strong> de descanso`;
+            } else if (exc.rule === 'FORZAR_RANGO') {
+                lbl = `Rango Forzado a: <strong style="color: var(--text-main);">${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</strong>`;
             }
             const isActive = exc.isActive !== false;
             
