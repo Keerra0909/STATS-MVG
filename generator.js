@@ -1513,7 +1513,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     if (hasVacations) {
         html += `<tr class="row-off" style="border-top: 1px dashed rgba(255,255,255,0.1);">
-            <td class="th-shift" style="color: #fbbf24;">Ausencias / Vac.</td>`;
+            <td class="th-shift" style="color: #94a3b8;">Ausencias / Vac.</td>`;
         weekDates.forEach(d => {
             html += `<td><div class="names-container" style="padding-top: 0.5rem; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-items: stretch; padding-bottom: 0.5rem;">`;
             let offWorkers = offMatrix[d] || [];
@@ -1529,7 +1529,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
                     let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                     
-                    html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(245, 158, 11, 0.1) !important; color: #fbbf24 !important; font-weight: bold !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(245, 158, 11, 0.4) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}<br><span style="font-size: 0.55rem; color:#f59e0b;">${vacType.toUpperCase()}</span></div>`;
+                    html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(148, 163, 184, 0.1) !important; color: #94a3b8 !important; font-weight: normal !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}<br><span style="font-size: 0.55rem; color:#64748b;">${vacType.toUpperCase()}</span></div>`;
                 });
             }
             html += `</div></td>`;
