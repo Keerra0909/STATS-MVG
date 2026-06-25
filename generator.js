@@ -605,20 +605,32 @@ window.generateHorarioSemanal = async function() {
             }
 
             
-            let pickFromTop = true; // ESTRATEGIA PING-PONG: Alternar entre el más veterano y el más novato
-
             // NUEVA FUNCIÓN: Encontrar al trabajador de forma EQUITATIVA por número de turnos en el lobby
             let findBestWorker = (targetLobby, checkFn) => {
                 let bestScore = Infinity;
                 let sIndex = -1;
+                
+                let vetsInLobby = 0;
+                for (let k = 0; k < sellers.length; k++) {
+                    let s = sellers[k];
+                    if (generatedSchedule[s.name] && generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === targetLobby) {
+                        if (s.seniority >= 6) vetsInLobby++;
+                    }
+                }
+                let needsVeteran = (vetsInLobby === 0);
+
                 for (let j = 0; j < availableWorkers.length; j++) {
                     let wName = availableWorkers[j].name;
+                    let wSen = availableWorkers[j].seniority || 0;
                     if (checkFn(wName)) {
                         let count = stats[wName].lobbies[targetLobby] || 0;
-                        // Score formula: primarily prioritize lowest assignments to targetLobby.
-                        // Tie-breaker: j index (seniority is already sorted in availableWorkers)
-                        // If pickFromTop is true, lower j is better (-1). If false, higher j is better (1).
-                        let score = count * 1000 + (pickFromTop ? j : -j);
+                        let isRookie = wSen < 6;
+                        
+                        // Equitativo: count * 1000
+                        // Evitar puros novatos: penalización de 500 si se necesita veterano y es novato.
+                        // Flexible (no 50/50): empate aleatorio.
+                        let score = count * 1000 + (needsVeteran && isRookie ? 500 : 0) + Math.random();
+                        
                         if (score < bestScore) {
                             bestScore = score;
                             sIndex = j;
@@ -661,7 +673,6 @@ window.generateHorarioSemanal = async function() {
                     }
                     
                     if (found) {
-                        pickFromTop = !pickFromTop;
                         let s = availableWorkers.splice(sIndex, 1)[0];
                         generatedSchedule[s.name][d].lobby = l;
                         stats[s.name].lobbies[l]++;
@@ -700,15 +711,8 @@ window.generateHorarioSemanal = async function() {
                     for (let i = 0; i < lobbyPriority.length; i++) {
                         let l = lobbyPriority[i];
                         if (l !== 'NIZUC' && targetStaff[l] > 0) {
-                            if (pickFromTop) {
-                                for (let j = 0; j < availableWorkers.length; j++) {
-                                    if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; altLobby = l; break; }
-                                }
-                            } else {
-                                for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                                    if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; altLobby = l; break; }
-                                }
-                            }
+                            sIndex = findBestWorker(l, (wName) => canBeInLobby(wName, l, d));
+                            if (sIndex !== -1) { found = true; altLobby = l; break; }
                             if (found) break;
                         }
                     }
@@ -751,14 +755,12 @@ window.generateHorarioSemanal = async function() {
                 }
                 
                 if (found) {
-                    pickFromTop = !pickFromTop;
                     let s = availableWorkers.splice(sIndex, 1)[0];
                     generatedSchedule[s.name][d].lobby = chosenLobby;
                     stats[s.name].lobbies[chosenLobby]++;
                     targetStaff[chosenLobby]--;
                 } else {
                     // Si ya de plano nada funciona, as\u00edgnale el lobby con m\u00e1s necesidad forzosamente (evitar loops infinitos)
-                    pickFromTop = !pickFromTop;
                     let s = availableWorkers.splice(0, 1)[0];
                     generatedSchedule[s.name][d].lobby = chosenLobby;
                     stats[s.name].lobbies[chosenLobby]++;
@@ -766,97 +768,6 @@ window.generateHorarioSemanal = async function() {
                 }
             }
         });
-
-        // FASE 4.5: Re-balanceo Equitativo de Lobbies (The Grand vs Sunrise)
-        let maxSwaps = 100; // Seguridad contra loops infinitos
-        let swapsDone = 0;
-        let keepSwapping = true;
-        
-        while (keepSwapping && swapsDone < maxSwaps) {
-            keepSwapping = false;
-            
-            for (let i = 0; i < sellers.length; i++) {
-                let sA = sellers[i];
-                let grandA = stats[sA.name].lobbies['THE GRAND'];
-                let sunA = stats[sA.name].lobbies['SUNRISE'];
-                
-                // Si sA tiene exceso de The Grand (dif >= 2)
-                if (grandA - sunA >= 2) {
-                    for (let j = 0; j < sellers.length; j++) {
-                        let sB = sellers[j];
-                        if (i === j) continue;
-                        
-                        let grandB = stats[sB.name].lobbies['THE GRAND'];
-                        let sunB = stats[sB.name].lobbies['SUNRISE'];
-                        
-                        // Buscar a un compaero sB que tenga exceso de Sunrise (o al menos ms Sunrise que Grand)
-                        if (sunB - grandB >= 1) {
-                            let swapped = false;
-                            for (let d of weekDates) {
-                                let cellA = generatedSchedule[sA.name][d];
-                                let cellB = generatedSchedule[sB.name][d];
-                                
-                                // Si ese da sA est en Grand y sB est en Sunrise, los cruzamos
-                                if (!cellA.isOff && !cellB.isOff && cellA.lobby === 'THE GRAND' && cellB.lobby === 'SUNRISE') {
-                                    cellA.lobby = 'SUNRISE';
-                                    cellB.lobby = 'THE GRAND';
-                                    
-                                    stats[sA.name].lobbies['THE GRAND']--;
-                                    stats[sA.name].lobbies['SUNRISE']++;
-                                    
-                                    stats[sB.name].lobbies['SUNRISE']--;
-                                    stats[sB.name].lobbies['THE GRAND']++;
-                                    
-                                    swapsDone++;
-                                    keepSwapping = true;
-                                    swapped = true;
-                                    break;
-                                }
-                            }
-                            if (swapped) break;
-                        }
-                    }
-                }
-                
-                // Si sA tiene exceso de Sunrise (dif >= 2)
-                else if (sunA - grandA >= 2) {
-                    for (let j = 0; j < sellers.length; j++) {
-                        let sB = sellers[j];
-                        if (i === j) continue;
-                        
-                        let grandB = stats[sB.name].lobbies['THE GRAND'];
-                        let sunB = stats[sB.name].lobbies['SUNRISE'];
-                        
-                        // Buscar a un compaero sB que tenga exceso de Grand
-                        if (grandB - sunB >= 1) {
-                            let swapped = false;
-                            for (let d of weekDates) {
-                                let cellA = generatedSchedule[sA.name][d];
-                                let cellB = generatedSchedule[sB.name][d];
-                                
-                                // Si ese da sA est en Sunrise y sB est en Grand, los cruzamos
-                                if (!cellA.isOff && !cellB.isOff && cellA.lobby === 'SUNRISE' && cellB.lobby === 'THE GRAND') {
-                                    cellA.lobby = 'THE GRAND';
-                                    cellB.lobby = 'SUNRISE';
-                                    
-                                    stats[sA.name].lobbies['SUNRISE']--;
-                                    stats[sA.name].lobbies['THE GRAND']++;
-                                    
-                                    stats[sB.name].lobbies['THE GRAND']--;
-                                    stats[sB.name].lobbies['SUNRISE']++;
-                                    
-                                    swapsDone++;
-                                    keepSwapping = true;
-                                    swapped = true;
-                                    break;
-                                }
-                            }
-                            if (swapped) break;
-                        }
-                    }
-                }
-            }
-        }
 
         // FASE 5: Turnos Especiales
         let r6 = [{v: parseInt(limites.vol6am_3)||50, r: parseInt(limites.vol6am_3_reps)||3}, {v: parseInt(limites.vol6am_2)||30, r: parseInt(limites.vol6am_2_reps)||2}, {v: parseInt(limites.vol6am_1)||15, r: parseInt(limites.vol6am_1_reps)||1}];
