@@ -1462,7 +1462,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     let hasVacations = false;
     weekDates.forEach(d => {
-        if (offMatrix[d] && offMatrix[d].some(w => w.role && w.role !== 'Descanso' && w.role !== 'Normal')) {
+        if (offMatrix[d] && offMatrix[d].some(w => {
+            if (!w.role) return false;
+            let rLower = w.role.toLowerCase();
+            return rLower !== 'descanso' && rLower !== 'normal' && !rLower.includes('descanso');
+        })) {
             hasVacations = true;
         }
     });
@@ -1476,7 +1480,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     weekDates.forEach(d => {
         html += `<td><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
         let offWorkers = offMatrix[d] || [];
-        let regularOffs = offWorkers.filter(w => !w.role || w.role === 'Descanso' || w.role === 'Normal');
+        let regularOffs = offWorkers.filter(w => {
+            if (!w.role) return true;
+            let rLower = w.role.toLowerCase();
+            return rLower === 'descanso' || rLower === 'normal' || rLower.includes('descanso');
+        });
         
         if (regularOffs.length > 0) {
             html += `<div class="headcount-badge" style="grid-column: 1 / -1; justify-self: end; margin-bottom: 4px;">${regularOffs.length} off</div>`;
@@ -1509,7 +1517,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         weekDates.forEach(d => {
             html += `<td><div class="names-container" style="padding-top: 0.5rem; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-items: stretch; padding-bottom: 0.5rem;">`;
             let offWorkers = offMatrix[d] || [];
-            let vacOffs = offWorkers.filter(w => w.role && w.role !== 'Descanso' && w.role !== 'Normal');
+            let vacOffs = offWorkers.filter(w => {
+                if (!w.role) return false;
+                let rLower = w.role.toLowerCase();
+                return rLower !== 'descanso' && rLower !== 'normal' && !rLower.includes('descanso');
+            });
             
             if (vacOffs.length > 0) {
                 vacOffs.forEach(w => {
