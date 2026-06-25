@@ -105,46 +105,75 @@ if (formLogin) {
         btn.textContent = 'Conectando...';
         btn.disabled = true;
 
-        firebase.database().ref('users/' + emp).once('value')
+        firebase.database().ref('users').once('value')
             .then(snap => {
                 if (snap.exists()) {
-                    let u = snap.val();
+                    let matchedUid = null;
+                    let u = null;
                     
-                    if (u.isActive === false) {
-                        if (loginError) {
-                            loginError.textContent = 'Esta cuenta se encuentra inactiva. Por favor contacta a un administrador.';
-                            loginError.style.display = 'block';
+                    snap.forEach(child => {
+                        const childUser = child.val();
+                        const id = child.key;
+                        if (id === emp || 
+                            (childUser.firstName && childUser.firstName.toUpperCase() === emp) || 
+                            (childUser.name && childUser.name.toUpperCase() === emp) || 
+                            (childUser.fullName && childUser.fullName.toUpperCase() === emp) ||
+                            (childUser.fullName && childUser.fullName.toUpperCase().includes(emp))) {
+                            matchedUid = id;
+                            u = childUser;
                         }
-                        btn.textContent = origText;
-                        btn.disabled = false;
-                        return;
-                    }
-                    
-                    if (u.role === 'supervisor' || u.role === 'mod') {
-                        if (u.password && u.password !== pwd) {
+                    });
+
+                    if (matchedUid && u) {
+                        if (u.isActive === false) {
                             if (loginError) {
-                                loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
+                                loginError.textContent = 'Esta cuenta se encuentra inactiva. Por favor contacta a un administrador.';
                                 loginError.style.display = 'block';
                             }
                             btn.textContent = origText;
                             btn.disabled = false;
                             return;
                         }
-                    }
-                    
-                    currentUserData = u;
-                    localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
-                    if (authModal) authModal.style.display = 'none';
-                    // Now show lobby picker
-                    if (authWelcome) authWelcome.style.display = 'flex';
-                    
-                    // Show admin buttons if applicable
-                    if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
-                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
-                        if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+                        
+                        if (u.role === 'supervisor' || u.role === 'mod') {
+                            if (u.password && u.password !== pwd) {
+                                if (loginError) {
+                                    loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
+                                    loginError.style.display = 'block';
+                                }
+                                btn.textContent = origText;
+                                btn.disabled = false;
+                                return;
+                            }
+                        }
+                        
+                        // Success
+                        u.employeeId = matchedUid; // ensure it's saved
+                        currentUserData = u;
+                        localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
+                        if (authModal) authModal.style.display = 'none';
+                        // Now show lobby picker
+                        const savedLobby = localStorage.getItem('powerline_current_lobby');
+                        if (!savedLobby) {
+                            if (authWelcome) authWelcome.style.display = 'flex';
+                        } else {
+                            if (authWelcome) authWelcome.style.display = 'none';
+                            _appStart();
+                        }
+                        
+                        // Show admin buttons if applicable
+                        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
+                            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+                        } else {
+                            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
+                        }
                     } else {
-                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
-                        if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
+                        if (loginError) {
+                            loginError.textContent = 'Número de empleado no registrado.';
+                            loginError.style.display = 'block';
+                        }
                     }
                 } else {
                     if (loginError) {

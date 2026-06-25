@@ -3783,7 +3783,7 @@ window.syncDayPasses = function() {
             
             const isTop3 = topVentasNames.some(topName => {
                 const cleanTop = topName.trim();
-                return cleanTop === shortName || cleanTop === fullName || shortName.startsWith(cleanTop) || fullName.startsWith(cleanTop);
+                return cleanTop === shortName || cleanTop === fullName || shortName.startsWith(cleanTop) || fullName.startsWith(cleanTop) || fullName.includes(cleanTop) || cleanTop.includes(shortName);
             });
 
             if (isTop3) {
