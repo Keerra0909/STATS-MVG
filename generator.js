@@ -604,7 +604,29 @@ window.generateHorarioSemanal = async function() {
                 return true;
             }
 
-            let pickFromTop = true; // ESTRATEGIA PING-PONG: Alternar entre el m\u00e1s veterano y el m\u00e1s novato
+            
+            let pickFromTop = true; // ESTRATEGIA PING-PONG: Alternar entre el más veterano y el más novato
+
+            // NUEVA FUNCIÓN: Encontrar al trabajador de forma EQUITATIVA por número de turnos en el lobby
+            let findBestWorker = (targetLobby, checkFn) => {
+                let bestScore = Infinity;
+                let sIndex = -1;
+                for (let j = 0; j < availableWorkers.length; j++) {
+                    let wName = availableWorkers[j].name;
+                    if (checkFn(wName)) {
+                        let count = stats[wName].lobbies[targetLobby] || 0;
+                        // Score formula: primarily prioritize lowest assignments to targetLobby.
+                        // Tie-breaker: j index (seniority is already sorted in availableWorkers)
+                        // If pickFromTop is true, lower j is better (-1). If false, higher j is better (1).
+                        let score = count * 1000 + (pickFromTop ? j : -j);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            sIndex = j;
+                        }
+                    }
+                }
+                return sIndex;
+            };
 
             for (let i = 0; i < lobbyPriority.length; i++) {
                 let l = lobbyPriority[i];
@@ -615,15 +637,8 @@ window.generateHorarioSemanal = async function() {
                     let sIndex = -1;
                     let found = false;
                     
-                    if (pickFromTop) {
-                        for (let j = 0; j < availableWorkers.length; j++) {
-                            if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
-                        }
-                    } else {
-                        for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                            if (canBeInLobby(availableWorkers[j].name, l, d)) { sIndex = j; found = true; break; }
-                        }
-                    }
+                    sIndex = findBestWorker(l, (wName) => canBeInLobby(wName, l, d));
+                    if (sIndex !== -1) found = true;
 
                     // Si no se encontró a nadie que cumpla (ej. todos ya fueron a Nizuc), tomamos el primero (fallback)
                     if (!found && l === 'NIZUC') {
@@ -641,15 +656,8 @@ window.generateHorarioSemanal = async function() {
                             return true;
                         };
 
-                        if (pickFromTop) {
-                            for (let j = 0; j < availableWorkers.length; j++) {
-                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                            }
-                        } else {
-                            for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                            }
-                        }
+                        sIndex = findBestWorker(l, checkFallback);
+                        if (sIndex !== -1) found = true;
                     }
                     
                     if (found) {
@@ -681,15 +689,8 @@ window.generateHorarioSemanal = async function() {
                 let sIndex = -1;
                 let found = false;
 
-                if (pickFromTop) {
-                    for (let j = 0; j < availableWorkers.length; j++) {
-                        if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
-                    }
-                } else {
-                    for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                        if (canBeInLobby(availableWorkers[j].name, chosenLobby, d)) { sIndex = j; found = true; break; }
-                    }
-                }
+                sIndex = findBestWorker(chosenLobby, (wName) => canBeInLobby(wName, chosenLobby, d));
+                if (sIndex !== -1) found = true;
                 
                 if (!found && chosenLobby === 'NIZUC') {
                     // Si el que más necesita es Nizuc pero nadie cumple la regla de 1 día, 
@@ -731,15 +732,8 @@ window.generateHorarioSemanal = async function() {
                             return true;
                         };
 
-                        if (pickFromTop) {
-                            for (let j = 0; j < availableWorkers.length; j++) {
-                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                            }
-                        } else {
-                            for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                                if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                            }
-                        }
+                        sIndex = findBestWorker(altLobby, checkFallback);
+                        if (sIndex !== -1) found = true;
                     }
                 }
 
@@ -752,15 +746,8 @@ window.generateHorarioSemanal = async function() {
                         for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
                         return true;
                     };
-                    if (pickFromTop) {
-                        for (let j = 0; j < availableWorkers.length; j++) {
-                            if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                        }
-                    } else {
-                        for (let j = availableWorkers.length - 1; j >= 0; j--) {
-                            if (checkFallback(availableWorkers[j].name)) { sIndex = j; found = true; break; }
-                        }
-                    }
+                    sIndex = findBestWorker(chosenLobby, checkFallback);
+                    if (sIndex !== -1) found = true;
                 }
                 
                 if (found) {
