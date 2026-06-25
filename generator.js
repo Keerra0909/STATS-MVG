@@ -1416,7 +1416,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
-                        html += `<div class="name-badge" ${clickAction}><span>${w.name}${suffix}</span></div>`;
+                        let cleanName = w.name.replace(/VACACIONES/i, '').trim();
+                        html += `<div class="name-badge" ${clickAction}><span>${cleanName}${suffix}</span></div>`;
                     });
                 } else {
                     html += `<div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
@@ -1463,7 +1464,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         offIndex++;
                     }
                 }
-                let displayName = `${w.name} (${offIndex})`;
+                let cleanName = w.name.replace(/VACACIONES/i, '').trim();
+                let displayName = `${cleanName} (${offIndex})`;
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                 
                 let bgColor = w.isRequest ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
@@ -1492,7 +1494,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             
             if (vacOffs.length > 0) {
                 vacOffs.forEach(w => {
-                    let displayName = w.name;
+                    let displayName = w.name.replace(/VACACIONES/i, '').trim();
                     let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
                     let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                     
@@ -1507,7 +1509,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     html += `</tbody></table></div>`;
     
     // Lista debug de todos los vendedores incluidos para confirmacin visual
-    let sellerNamesList = sellers.map(s => s.name).sort((a, b) => a.localeCompare(b)).join(', ');
+    let sellerNamesList = sellers.map(s => s.name.replace(/VACACIONES/i, '').trim()).sort((a, b) => a.localeCompare(b)).join(', ');
     html += `<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); color: #9ca3af; font-size: 0.8rem; line-height: 1.4;">
         <strong>Total Vendedores Procesados (${sellers.length}):</strong> ${sellerNamesList}
     </div>`;
