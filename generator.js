@@ -248,6 +248,21 @@ window.generateHorarioSemanal = async function() {
             }
         });
 
+        // FASE 0: Aplicar Reglas de FORZAR_RANGO antes de inicializar stats para que aplique en la meta de descansos
+        if (typeof excepciones === 'object') {
+            Object.values(excepciones).forEach(exc => {
+                if (!exc.vendorName || !exc.rule || exc.isActive === false) return;
+                let sName = exc.vendorName.toUpperCase();
+                if (exc.rule === 'FORZAR_RANGO') {
+                    let sellerObj = sellers.find(s => s.name === sName);
+                    if (sellerObj) {
+                        if (exc.rankType === 'VETERANO') sellerObj.seniority = 9999;
+                        else if (exc.rankType === 'NOVATO') sellerObj.seniority = -9999;
+                    }
+                }
+            });
+        }
+
         // Initialize Schedule Grid
         generatedSchedule = {};
         let stats = {};
@@ -284,13 +299,7 @@ window.generateHorarioSemanal = async function() {
             if (exc.rule === 'CANTIDAD_DESCANSOS' && stats[sName]) {
                 stats[sName].daysOffNeeded = parseInt(exc.daysAmount) || 1;
             }
-            if (exc.rule === 'FORZAR_RANGO') {
-                let sellerObj = sellers.find(s => s.name === sName);
-                if (sellerObj) {
-                    if (exc.rankType === 'VETERANO') sellerObj.seniority = 9999;
-                    else if (exc.rankType === 'NOVATO') sellerObj.seniority = -9999;
-                }
-            }
+            // (La regla FORZAR_RANGO ya fue aplicada en la FASE 0, pero se guarda en vendorRules)
         });
 
         // FASE 1.5: Procesar Vacaciones y Descansos (Aprobados en Podio/App)
