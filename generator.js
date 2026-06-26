@@ -65,7 +65,12 @@ const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Vierne
 // The main function to calculate everything
 window.generateHorarioSemanal = async function() {
     const picker = document.getElementById('horarioWeekPicker');
-    const weekInput = picker ? picker.value : '';
+    let weekInput = picker ? picker.value : '';
+    
+    if (!weekInput && currentGeneratorWeekStr) {
+        weekInput = currentGeneratorWeekStr;
+    }
+    
     if (!weekInput) return alert('Selecciona una semana en el panel superior.');
     
     currentGeneratorWeekStr = weekInput; // ej: "2026-W24"
