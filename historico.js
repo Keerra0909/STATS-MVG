@@ -620,7 +620,7 @@ window.renderSupDescanso = function() {
         const sups = [];
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
-            if (u.role === 'supervisor') {
+            if (u.role === 'supervisor' || u.role === 'gerente') {
                 const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
                 if (name) sups.push({ uid, name });
             }
@@ -3474,7 +3474,7 @@ window.loadPremiosManagement = function() {
 
         sortedKeys.forEach(uid => {
             const user = currentPremiosUsers[uid];
-            if(user.role === 'supervisor') return;
+            if(user.role === 'supervisor' || user.role === 'gerente') return;
             
             const wallet = user.wallet || {};
             const passes = wallet.day_passes || {};

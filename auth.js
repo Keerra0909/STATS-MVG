@@ -47,7 +47,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (authModal)   authModal.style.display   = 'none';
         
         // Show admin buttons if applicable
-        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
+        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod' || currentUserData.role === 'gerente') {
             const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
         } else {
@@ -135,7 +135,7 @@ if (formLogin) {
                             return;
                         }
                         
-                        if (u.role === 'supervisor' || u.role === 'mod') {
+                        if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'gerente') {
                             if (u.password && u.password !== pwd) {
                                 if (loginError) {
                                     loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
@@ -162,7 +162,7 @@ if (formLogin) {
                         }
                         
                         // Show admin buttons if applicable
-                        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod') {
+                        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod' || currentUserData.role === 'gerente') {
                             const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
                         } else {
