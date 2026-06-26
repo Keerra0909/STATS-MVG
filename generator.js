@@ -275,12 +275,13 @@ window.generateHorarioSemanal = async function() {
             if (finalTierForOffs === 'BOTTOM' && consecutiveBottomCount[s.name] < limitBottomWeeks) {
                 finalTierForOffs = 'REGULAR'; // Salvado por la regla de semanas consecutivas
             }
-            let sSen = s.seniority || 0;
-            // Veteranos (>= 6 meses) meta de 2 descansos. Novatos (< 6 meses) meta de 3.
-            let needed = (sSen < 6) ? 3 : 2;
+            // Por regla general, todos tienen una meta mandatoria de 2 días libres.
+            // El 3er día es flexible y se otorga si hay bajo volumen de afectos (priorizando novatos).
+            let needed = 2;
 
             stats[s.name] = {
                 daysOffNeeded: needed,
+                hasFixedDaysOff: false,
                 daysOffAssigned: 0,
                 daysWorked: 0,
                 roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
@@ -298,6 +299,7 @@ window.generateHorarioSemanal = async function() {
             
             if (exc.rule === 'CANTIDAD_DESCANSOS' && stats[sName]) {
                 stats[sName].daysOffNeeded = parseInt(exc.daysAmount) || 1;
+                stats[sName].hasFixedDaysOff = true;
             }
             // (La regla FORZAR_RANGO ya fue aplicada en la FASE 0, pero se guarda en vendorRules)
         });
@@ -499,11 +501,13 @@ window.generateHorarioSemanal = async function() {
                 // Mientras estemos por encima de lo IDEAL, dar descansos adicionales
                 while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
                     // Solo elegibles aquellos que aún NO han cumplido su meta de descansos (estricto)
-                    let eligibleSellers = sellers.filter(s => 
-                        !generatedSchedule[s.name][d].isException && 
-                        !generatedSchedule[s.name][d].isOff &&
-                        stats[s.name].daysOffAssigned < stats[s.name].daysOffNeeded
-                    );
+                    let eligibleSellers = sellers.filter(s => {
+                        if (generatedSchedule[s.name][d].isException || generatedSchedule[s.name][d].isOff) return false;
+                        // El máximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
+                        // a menos que tengan una regla fija de excepciones que dicte otra cantidad.
+                        let maxAllowed = stats[s.name].hasFixedDaysOff ? stats[s.name].daysOffNeeded : 3;
+                        return stats[s.name].daysOffAssigned < maxAllowed;
+                    });
                     if (eligibleSellers.length === 0) break;
                 
                     // Priorizar a los que tienen menos descansos, luego MENOR antigüedad (novatos primero)
