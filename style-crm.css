@@ -1840,10 +1840,11 @@ textarea:focus {
 .crm-sidebar.collapsed .crm-nav-link {
     justify-content: center !important;
     padding: 1rem 0;
+    font-size: 0 !important;
 }
 .crm-sidebar.collapsed .crm-nav-link span:first-child {
     margin: 0 !important;
-    font-size: 1.5rem;
+    font-size: 1.5rem !important;
 }
 .crm-sidebar.collapsed .crm-user-profile {
     justify-content: center !important;
