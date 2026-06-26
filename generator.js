@@ -428,7 +428,11 @@ window.generateHorarioSemanal = async function() {
             });
 
             // PASO B.1: 2do Día de Descanso (Garantizar que todos lleguen a 2 antes del 3ro)
-            sellers.forEach(s => {
+            let sellersParaSegundo = [...sellers].sort((a,b) => {
+                if (a.seniority !== b.seniority) return a.seniority - b.seniority;
+                return Math.random() - 0.5;
+            });
+            sellersParaSegundo.forEach(s => {
                 let st = stats[s.name];
                 let targetOffs = Math.min(2, st.daysOffNeeded);
                 let remainingOffs = targetOffs - st.daysOffAssigned;
