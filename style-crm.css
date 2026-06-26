@@ -1820,3 +1820,37 @@ textarea:focus {
 
 
 
+
+/* Sidebar Collapse Styles */
+.crm-sidebar.collapsed {
+    width: 70px !important;
+}
+.crm-sidebar.collapsed .crm-sidebar-header h2,
+.crm-sidebar.collapsed .crm-nav-title,
+.crm-sidebar.collapsed .crm-nav-link span:not(:first-child),
+.crm-sidebar.collapsed .crm-nav-sublink,
+.crm-sidebar.collapsed .crm-user-info,
+.crm-sidebar.collapsed #themeText {
+    display: none !important;
+}
+.crm-sidebar.collapsed .crm-sidebar-header {
+    justify-content: center !important;
+    padding: 1.5rem 0;
+}
+.crm-sidebar.collapsed .crm-nav-link {
+    justify-content: center !important;
+    padding: 1rem 0;
+}
+.crm-sidebar.collapsed .crm-nav-link span:first-child {
+    margin: 0 !important;
+    font-size: 1.5rem;
+}
+.crm-sidebar.collapsed .crm-user-profile {
+    justify-content: center !important;
+}
+.crm-sidebar.collapsed .crm-sidebar-footer button {
+    display: none;
+}
+.crm-sidebar.collapsed .crm-avatar {
+    margin: 0;
+}
