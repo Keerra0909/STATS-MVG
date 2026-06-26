@@ -1473,7 +1473,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let textColor = w.isRequest ? '#38bdf8 !important' : 'inherit';
                 let fontWeight = w.isRequest ? 'bold !important' : 'normal';
                 
-                html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
+                html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
             });
         }
         html += `</div></td>`;
@@ -1498,7 +1498,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
                     let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                     
-                    html += `<div class="name-badge off-badge-name" style="justify-content: center; padding: 0.2rem 0.1rem; background: rgba(148, 163, 184, 0.1) !important; color: #94a3b8 !important; font-weight: normal !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}<br><span style="font-size: 0.55rem; color:#64748b;">${vacType.toUpperCase()}</span></div>`;
+                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: rgba(148, 163, 184, 0.1) !important; color: #94a3b8 !important; font-weight: normal !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;
                 });
             }
             html += `</div></td>`;
