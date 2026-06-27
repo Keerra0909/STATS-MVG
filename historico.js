@@ -2601,10 +2601,10 @@ window.deleteEstancia = function(id) {
                 });
             }
             // Delete associated auto-generated vacation request if it exists
-            db.ref('vacaciones').orderByChild('fromEstanciaId').equalTo(id).once('value').then(snap => {
+            db.ref('peticiones').orderByChild('fromEstanciaId').equalTo(id).once('value').then(snap => {
                 if (snap.exists()) {
                     snap.forEach(child => {
-                        db.ref('vacaciones/' + child.key).remove();
+                        db.ref('peticiones/' + child.key).remove();
                     });
                 }
             });
@@ -2675,18 +2675,24 @@ window.updateEstanciaStatus = function(id, newStatus) {
                     var dEnd   = new Date(est.dateEnd   + 'T00:00:00');
                     nights = Math.max(1, Math.round((dEnd - dStart) / msPerDay));
                 }
-                var reqType = nights < 3 ? 'D\u00edas de descanso' : 'Vacaciones';
+                var reqType = nights < 3 ? 'dia_libre' : 'vacaciones';
+                var datesArr = [];
+                if (isDayPass) {
+                    datesArr.push(est.date || est.dateStart || '');
+                } else {
+                    if (est.dateStart) datesArr.push(est.dateStart);
+                    if (est.dateEnd && est.dateEnd !== est.dateStart) datesArr.push(est.dateEnd);
+                }
                 var autoPayload = {
                     name: est.name,
-                    start: est.dateStart || est.date || '',
-                    end: est.dateEnd || est.dateStart || est.date || '',
+                    dates: datesArr,
                     reason: 'Auto-generado: aprobaci\u00f3n de ' + est.type + ' en ' + (est.hotel || ''),
                     type: reqType,
                     status: 'PENDIENTE',
                     timestamp: Date.now(),
                     fromEstanciaId: id
                 };
-                db.ref('vacaciones').push(autoPayload).then(function() {
+                db.ref('peticiones').push(autoPayload).then(function() {
                     db.ref('estancias/' + id).update({ autoRequestGenerated: true });
                     estanciasData[id].autoRequestGenerated = true;
                 });

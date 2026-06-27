@@ -87,7 +87,7 @@ window.generateHorarioSemanal = async function() {
             db.ref('horario_settings/excepciones').once('value'),
             db.ref('historico').once('value'),
             db.ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
-            db.ref('vacaciones').once('value')
+            db.ref('peticiones').once('value')
         ]);
 
         const usersData = snapUsers.val() || {};
@@ -96,7 +96,7 @@ window.generateHorarioSemanal = async function() {
         const excepciones = snapExcep.val() || {};
         const historico = snapHist.val() || {};
         const supDescanso = snapSupDescanso.val() || {};
-        const vacacionesData = snapVacaciones.val() || {};
+        const peticionesData = snapVacaciones.val() || {};
 
         // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
         const diasMap = {'Lunes':0,'Martes':1,'Mi\u00e9rcoles':2,'Jueves':3,'Viernes':4,'S\u00e1bado':5,'Domingo':6};
@@ -309,22 +309,18 @@ window.generateHorarioSemanal = async function() {
             // (La regla FORZAR_RANGO ya fue aplicada en la FASE 0, pero se guarda en vendorRules)
         });
 
-        // FASE 1.5: Procesar Vacaciones y Descansos (Aprobados en Podio/App)
-        Object.values(vacacionesData).forEach(vac => {
-            let statusUpper = vac.status ? vac.status.toUpperCase() : '';
-            if ((statusUpper === 'APROBADO' || statusUpper === 'APROBADA') && vac.name) {
-                let sName = vac.name.toUpperCase().trim();
-                // Find matching seller in generatedSchedule (keys might not exactly match if extra spaces, so find it safely)
+        // FASE 1.5: Procesar Peticiones (Días Libres y Vacaciones Aprobadas)
+        Object.values(peticionesData).forEach(pet => {
+            if(pet.status === 'APROBADA' && pet.dates && Array.isArray(pet.dates)) {
+                let sName = pet.name.toUpperCase().trim();
                 let matchedName = Object.keys(generatedSchedule).find(k => k.toUpperCase().trim() === sName);
-                if (matchedName && vac.start && vac.end) {
-                    let startD = new Date(vac.start + 'T12:00:00');
-                    let endD = new Date(vac.end + 'T12:00:00');
-                    weekDates.forEach(d => {
-                        let currentD = new Date(d + 'T12:00:00');
-                        if (currentD >= startD && currentD <= endD) {
-                            generatedSchedule[matchedName][d] = { 
+                if (matchedName) {
+                    pet.dates.forEach(dStr => {
+                        if (weekDates.includes(dStr)) {
+                            let roleStr = pet.type === 'vacaciones' ? 'Vacaciones' : 'Descanso';
+                            generatedSchedule[matchedName][dStr] = { 
                                 lobby: null, 
-                                role: vac.type || 'Descanso',
+                                role: roleStr,
                                 isOff: true, 
                                 isException: true 
                             };
