@@ -1468,19 +1468,7 @@ window.setCombinedFilter = function(view, time, element) {
 };
 
 // Firebase Config
-const firebaseConfig = {
-    apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
-    authDomain: "powerline-mvg.firebaseapp.com",
-    projectId: "powerline-mvg",
-    storageBucket: "powerline-mvg.firebasestorage.app",
-    messagingSenderId: "198261500020",
-    appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
-    databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
-};
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
 var db = firebase.database();
 
 // State - Dashboard
@@ -2932,8 +2920,7 @@ function renderEstancias() {
 const btnSolicitarEstancia = document.getElementById('btnSolicitarEstancia');
 const btnSaveEstancia = document.getElementById('btnSaveEstancia');
 
-if (btnSolicitarEstancia) {
-    btnSolicitarEstancia.addEventListener('click', () => {
+window.openEstanciaModal = function() {
         const doOpen = () => {
             editingEstanciaId = null;
             
@@ -3045,11 +3032,7 @@ setTimeout(window.updateEstanciaCost, 100);
                 }
                 doOpen();
             });
-        } else {
-            doOpen();
-        }
-    });
-}
+        } else { doOpen(); } };
 
 if (btnSaveEstancia) {
     btnSaveEstancia.addEventListener('click', () => {
@@ -4070,4 +4053,6 @@ window.filterUserTable = function() {
         }
     }
 };
+
+
 

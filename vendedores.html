@@ -288,7 +288,7 @@
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
                             <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
                         </div>
-                        <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
+                        <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
 
                     <!-- Stats -->
@@ -491,11 +491,28 @@ window.addEventListener("error", function(e) {
     document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
-<script src="historico.js?v=1782529729837"></script>
-<script src="peticiones_v2.js?v=1782529729837"></script>
+<script src="historico.js?v=1782589433537"></script>
+<script>
+  const firebaseConfig = {
+      apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
+      authDomain: "powerline-mvg.firebaseapp.com",
+      projectId: "powerline-mvg",
+      storageBucket: "powerline-mvg.firebasestorage.app",
+      messagingSenderId: "198261500020",
+      appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
+      databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
+  };
+  if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+  }
+</script>
+<script src="peticiones_v2.js?v=1782589433537"></script>
 <script src="generator.js?v=1782528358758"></script>
 </body>
 </html>
+
+
+
 
 
 
