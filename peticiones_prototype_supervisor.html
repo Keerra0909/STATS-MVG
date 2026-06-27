@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo: Peticiones Supervisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-blue: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.15), transparent 25%),
+                              radial-gradient(circle at 15% 80%, rgba(16, 185, 129, 0.1), transparent 25%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .header-titles h1 {
+            font-size: 2rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header-titles p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-icon.warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .card-icon.success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .card-icon.blue { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+
+        .card-info h3 { margin: 0; font-size: 1.8rem; font-weight: 700; }
+        .card-info p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-control {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            color: var(--text-main);
+            font-family: inherit;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: opacity 0.2s;
+        }
+        
+        .btn:hover { opacity: 0.8; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-primary { background: var(--accent-blue); color: white; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            background: var(--panel-bg);
+            z-index: 10;
+        }
+        
+        /* Indicador de ordenamiento */
+        .sort-icon {
+            color: var(--accent-blue);
+            margin-left: 5px;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .checkbox-cell { width: 40px; text-align: center; }
+        
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+
+        .badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-approved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-type-dl { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+        .badge-type-vac { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); }
+        
+        .rep-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .rep-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover { color: white; }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        .form-control-modal {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-titles">
+            <h1>Gestión de Peticiones</h1>
+            <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('manualModal').style.display='flex'">
+            <i class="fa-solid fa-plus"></i> Nueva Petición Manual
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card">
+            <div class="card-icon warning"><i class="fa-solid fa-bell"></i></div>
+            <div class="card-info">
+                <h3>15</h3>
+                <p>Nuevas Pendientes</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-icon blue"><i class="fa-solid fa-mug-hot"></i></div>
+            <div class="card-info">
+                <h3>10</h3>
+                <p>Días Libres (Mes)</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-icon success"><i class="fa-solid fa-umbrella-beach"></i></div>
+            <div class="card-info">
+                <h3>5</h3>
+                <p>Vacaciones Aprobadas</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Table Panel -->
+    <div class="glass-panel" style="max-height: 600px; display: flex; flex-direction: column;">
+        
+        <div class="toolbar" style="flex-shrink: 0;">
+            <div class="filters">
+                <select class="form-control" style="width: 200px;">
+                    <option>Estado: Todos</option>
+                    <option>Estado: Pendientes</option>
+                    <option>Estado: Aprobadas</option>
+                </select>
+                <select class="form-control" style="width: 200px;">
+                    <option>Vendedor: Todos</option>
+                    <option>Juan Pérez</option>
+                    <option>María López</option>
+                    <option>Carlos Ramírez</option>
+                    <option>Ana Palacio</option>
+                    <option>Luis Gómez</option>
+                </select>
+            </div>
+            <div class="bulk-actions">
+                <button class="btn btn-success" onclick="alert('Peticiones aprobadas correctamente')"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
+                <button class="btn btn-danger" onclick="alert('Peticiones rechazadas')"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
+            </div>
+        </div>
+
+        <div class="table-responsive" style="overflow-y: auto; flex-grow: 1;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="checkbox-cell"><input type="checkbox" onclick="toggleAll(this)"></th>
+                        <th>Vendedor</th>
+                        <th>Tipo</th>
+                        <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" title="Ordenado cronológicamente"></i></th>
+                        <th>Comentario del Vendedor</th>
+                        <th>Enviado el</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Filas inyectadas por JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Manual Request Modal -->
+    <div id="manualModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="document.getElementById('manualModal').style.display='none'">&times;</button>
+            <h2 style="margin-top:0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-user-pen" style="color: var(--accent-blue);"></i> Crear Petición Manual
+            </h2>
+            
+            <div class="form-group">
+                <label class="form-label">Seleccionar Vendedor</label>
+                <select class="form-control-modal">
+                    <option value="">-- Selecciona un Vendedor --</option>
+                    <option>Juan Pérez</option>
+                    <option>María López</option>
+                    <option>Carlos Ramírez</option>
+                    <option>Ana Palacio</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Tipo de Petición</label>
+                <select class="form-control-modal">
+                    <option value="dia_libre">Día Libre</option>
+                    <option value="vacaciones">Vacaciones</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Fecha(s) Solicitadas</label>
+                <input type="date" class="form-control-modal">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Comentario Interno / Motivo</label>
+                <textarea class="form-control-modal" rows="3" placeholder="Ej: Vendedor no pudo acceder al sistema..."></textarea>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.875rem;" onclick="alert('Petición manual creada y aprobada automáticamente.'); document.getElementById('manualModal').style.display='none'">
+                <i class="fa-solid fa-paper-plane"></i> Guardar Petición
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function toggleAll(source) {
+            const checkboxes = document.querySelectorAll('.row-chk:not([disabled])');
+            for(let i=0; i<checkboxes.length; i++) {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+
+        // Datos de ejemplo para generar 15 peticiones ordenadas por "Fecha Solicitada"
+        const requests = [
+            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "01 Jul 2026", sortDate: "2026-07-01", comment: "Tramite bancario urgente.", sent: "Ayer, 10:00 AM", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "05 Jul 2026", sortDate: "2026-07-05", comment: "Consulta médica.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Luis Gómez", init: "LG", color: "#d97706", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "08 Jul - 14 Jul 2026", sortDate: "2026-07-08", comment: "Viaje familiar.", sent: "hace 3 días", status: "Rechazado", sBadge: "badge-rejected", sIcon: "fa-xmark" },
+            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "12 Jul 2026", sortDate: "2026-07-12", comment: "Cita pasaporte.", sent: "Hoy, 11:30 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "María López", init: "ML", color: "#be185d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Jul 2026", sortDate: "2026-07-15", comment: "Asunto personal.", sent: "Ayer, 16:20 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Sofía Ruiz", init: "SR", color: "#0f766e", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Jul - 25 Jul 2026", sortDate: "2026-07-20", comment: "Descanso programado.", sent: "hace 5 días", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "28 Jul 2026", sortDate: "2026-07-28", comment: "Mudanza de departamento.", sent: "Hoy, 08:00 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "03 Ago 2026", sortDate: "2026-08-03", comment: "Sin comentario", sent: "hace 1 hora", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Elena Cruz", init: "EC", color: "#c026d3", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "05 Ago - 12 Ago 2026", sortDate: "2026-08-05", comment: "Vacaciones de verano", sent: "hace 1 semana", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Luis Gómez", init: "LG", color: "#d97706", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Ago 2026", sortDate: "2026-08-15", comment: "Cumpleaños", sent: "Ayer, 14:10 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "María López", init: "ML", color: "#be185d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Ago - 30 Ago 2026", sortDate: "2026-08-20", comment: "Viaje al extranjero.", sent: "Hoy, 10:45 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "02 Sep 2026", sortDate: "2026-09-02", comment: "Festival escolar del hijo", sent: "hace 2 días", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "10 Sep - 15 Sep 2026", sortDate: "2026-09-10", comment: "Semana libre por ventas.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Sofía Ruiz", init: "SR", color: "#0f766e", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "22 Sep 2026", sortDate: "2026-09-22", comment: "Día libre acumulado.", sent: "hace 4 días", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "01 Oct - 15 Oct 2026", sortDate: "2026-10-01", comment: "Vacaciones anuales.", sent: "hace 1 mes", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" }
+        ];
+
+        // Sort por fecha solicitada
+        requests.sort((a, b) => new Date(a.sortDate) - new Date(b.sortDate));
+
+        const tbody = document.getElementById('tableBody');
+        requests.forEach(req => {
+            const isResolved = req.status !== 'Pendiente';
+            const opacity = isResolved ? 'opacity: 0.6;' : '';
+            const chk = isResolved ? '<input type="checkbox" disabled>' : '<input type="checkbox" class="row-chk">';
+            
+            const tr = document.createElement('tr');
+            tr.style = opacity;
+            tr.innerHTML = `
+                <td class="checkbox-cell">${chk}</td>
+                <td>
+                    <div class="rep-info">
+                        <div class="rep-avatar" style="background:${req.color};">${req.init}</div>
+                        <strong>${req.name}</strong>
+                    </div>
+                </td>
+                <td><span class="badge ${req.badge}"><i class="fa-solid ${req.icon}"></i> ${req.type}</span></td>
+                <td><strong>${req.dates}</strong></td>
+                <td>${req.comment}</td>
+                <td><span style="color:var(--text-muted); font-size: 0.85rem;">${req.sent}</span></td>
+                <td><span class="badge ${req.sBadge}"><i class="fa-solid ${req.sIcon}"></i> ${req.status}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    </script>
+</body>
+</html>

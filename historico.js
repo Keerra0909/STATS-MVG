@@ -38,6 +38,7 @@ function showView(viewId) {
     if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
+    if (document.getElementById('viewPeticiones')) document.getElementById('viewPeticiones').classList.add('hidden');
     if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.add('hidden');
     if (document.getElementById('viewHorario')) document.getElementById('viewHorario').classList.add('hidden');
     if (document.getElementById('viewUsuarios')) document.getElementById('viewUsuarios').classList.add('hidden');
@@ -62,6 +63,10 @@ function showView(viewId) {
         if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.remove('hidden');
         if (document.getElementById('navVacacionesGroup')) document.getElementById('navVacacionesGroup').classList.add('active');
         // Clear sublinks for dashboard
+        document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+    } else if (viewId === 'peticiones') {
+        if (document.getElementById('viewPeticiones')) document.getElementById('viewPeticiones').classList.remove('hidden');
+        if (document.getElementById('navPeticionesMain')) document.getElementById('navPeticionesMain').classList.add('active');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
     } else if (viewId === 'estancias') {
         if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.remove('hidden');
@@ -1558,12 +1563,12 @@ window.showVacaciones = function(type, element) {
 };
 
 // State - Vacaciones & Estancias
-let vacacionesData = {}; // key: unique id, value: { name, start, end, reason, status, timestamp }
-let estanciasData = {};
+let peticionesData = {};
 let usersData = {}; // To store all registered users for dropdowns
-let currentEstanciaTab = 'Noches';
-let showArchivedEstancias = false;
-let editingEstanciaId = null;
+let peticionesTabVendedor = 'activas';
+let peticionesTabSupervisor = 'activas';
+let selectedDatesArray = [];
+let currentCalendarDate = new Date();
 
 // DOM Elements
 const datePicker = document.getElementById('datePicker');
@@ -1580,38 +1585,33 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 // Initialization
 datePicker.value = currentDate;
 
-// Load Data
 let promises = [];
 if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
     promises = [
         Promise.resolve({ exists: () => false }), // mock historico
-        db.ref('vacaciones').once('value'),
-        db.ref('estancias').once('value'),
+        db.ref('peticiones').once('value'),
         Promise.resolve({ exists: () => false })  // mock users
     ];
 } else {
     promises = [
         db.ref('historico').once('value'),
-        db.ref('vacaciones').once('value'),
-        db.ref('estancias').once('value'),
+        db.ref('peticiones').once('value'),
         db.ref('users').once('value')
     ];
 }
 
-Promise.all(promises).then(([histSnap, vacSnap, estSnap, usersSnap]) => {
+Promise.all(promises).then(([histSnap, petSnap, usersSnap]) => {
     try {
         if (histSnap.exists()) fullHistoryData = histSnap.val();
-        if (vacSnap.exists()) vacacionesData = vacSnap.val();
-        if (estSnap.exists()) estanciasData = estSnap.val();
+        if (petSnap.exists()) peticionesData = petSnap.val();
         if (usersSnap.exists()) {
             usersData = usersSnap.val();
             populateNameDropdown();
         }
         
         loadingOverlay.style.display = 'none';
-        renderDashboard();
-        renderVacaciones();
-        renderEstancias();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        if (typeof renderPeticiones === 'function') renderPeticiones();
     } catch (e) {
         document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
     }
