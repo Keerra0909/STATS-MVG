@@ -289,7 +289,7 @@
                                 <h1>Gestión de Peticiones</h1>
                                 <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
-                            <button class="btn btn-primary" onclick="window.populateManualModal(); document.getElementById('manualModal').style.display='flex'" style="padding: 0.75rem 1.5rem;">
+                            <button class="btn btn-primary" onclick="document.getElementById('manualModal').style.display='flex'; try { window.populateManualModal(); } catch(e) { console.error('Error populating modal:', e); }" style="padding: 0.75rem 1.5rem;">
                                 <i class="fa-solid fa-plus"></i> Nueva Petición Manual
                             </button>
                         </div>
@@ -749,8 +749,8 @@
             </div>
         </div>
     </div>
-                        <script src="historico.js?v=321"></script>
-                        <script src="peticiones.js?v=2"></script>
+                        <script src="historico.js?v=322"></script>
+                        <script src="peticiones_v2.js?v=3"></script>
     <script src="generator.js?v=320"></script>
 </body>
 </html>

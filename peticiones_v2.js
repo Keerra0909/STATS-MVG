@@ -342,9 +342,11 @@ window.aproveReq = function(id, skipConfirm = false) {
                     const excRef = db.ref('horario_settings/excepciones').push();
                     excRef.set({
                         vendorName: req.name,
-                        type: \`Aprobado: \${req.type === 'dia_libre' ? 'Día Libre' : 'Vacaciones'}\`,
+                        type: `Aprobado: ${req.type === 'dia_libre' ? 'Día Libre' : 'Vacaciones'}`,
+                        rule: 'BLOQUEAR_DIA',
                         duration: 'temporal', // Treated as temporary exception for the date
-                        date: dateStr
+                        date: dateStr,
+                        isActive: true
                     });
                 });
             }
