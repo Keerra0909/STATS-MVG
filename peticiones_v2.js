@@ -28,7 +28,7 @@ function renderCalendar() {
 
     for (let i = 0; i < firstDay; i++) {
         const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'day';
+        emptyDiv.className = 'calendar-day empty';
         emptyDiv.style.visibility = 'hidden';
         calendarDays.appendChild(emptyDiv);
     }
@@ -38,7 +38,7 @@ function renderCalendar() {
 
     for (let day = 1; day <= daysInMonth; day++) {
         const dayDiv = document.createElement('div');
-        dayDiv.className = 'day';
+        dayDiv.className = 'calendar-day';
         dayDiv.textContent = day;
 
         const loopDate = new Date(currentYear, currentMonth, day);

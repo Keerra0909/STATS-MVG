@@ -1927,3 +1927,6 @@ textarea:focus {
     font-weight: bold;
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
 }
+
+.calendar-day.disabled { opacity: 0.3; cursor: not-allowed; background: transparent !important; color: #64748b; }
+.calendar-day.disabled:hover { background: transparent !important; }
