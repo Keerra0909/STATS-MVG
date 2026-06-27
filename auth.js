@@ -386,3 +386,4 @@ function _appStart() {
         window._onAppReady();
     }
 }
+
