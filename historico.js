@@ -1499,7 +1499,9 @@ try {
     }
 } catch(e) {}
 let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+window.currentUser = currentUser;
 let currentUserUid = currentUserData && currentUserData.employeeId ? currentUserData.employeeId : null;
+window.currentUserUid = currentUserUid;
 
 // Adjust Sidebar Profile based on page and logged-in user
 if (isVendedoresPage) {
@@ -1572,6 +1574,8 @@ window.showVacaciones = function(type, element) {
 // State - Vacaciones & Estancias
 let peticionesData = {};
 let estanciasData = {};
+let currentEstanciaTab = 'Noches';
+let showArchivedEstancias = false;
 let usersData = {}; // To store all registered users for dropdowns
 let peticionesTabVendedor = 'activas';
 let peticionesTabSupervisor = 'activas';
