@@ -12,6 +12,16 @@ let selectedDatesSet = new Set();
 let peticionesList = [];
 let currentTabVendedor = 'activas';
 let currentTabSupervisor = 'activas';
+let editingPeticionId = null;
+
+function formatDates(dates) {
+    if (!dates) return '';
+    return dates.map(d => {
+        const parts = d.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return d;
+    }).join(', ');
+}
 
 const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
@@ -121,32 +131,79 @@ window.submitReq = function() {
     const datesArr = Array.from(selectedDatesSet).sort();
     
     const payload = {
-        name: window.currentUser,
-        uid: window.currentUserUid,
         type: type, // 'dia_libre' o 'vacaciones'
         dates: datesArr,
         comment: comment,
-        status: 'PENDIENTE',
         timestamp: Date.now()
     };
 
     if (window.loadingOverlay) window.loadingOverlay.style.display = 'flex';
-    db.ref('peticiones').push(payload).then(() => {
-        if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-        alert('Petición enviada correctamente.');
+    
+    if (editingPeticionId) {
+        db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
+            if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
+            alert('Petición actualizada correctamente.');
+            document.getElementById('reqComment').value = '';
+            selectedDatesSet.clear();
+            updateDatesInput();
+            renderCalendar();
+            editingPeticionId = null;
+            const btnSpan = document.querySelector('.btn-primary span');
+            if (btnSpan) btnSpan.textContent = 'Enviar Petición';
+        }).catch(err => {
+            if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
+            alert('Error al actualizar: ' + err.message);
+        });
+    } else {
+        payload.name = window.currentUser;
+        payload.uid = window.currentUserUid;
+        payload.status = 'PENDIENTE';
         
-        // Reset form
-        selectedDatesSet.clear();
-        renderCalendar();
-        updateDatesInput();
-        document.getElementById('reqComment').value = '';
-    }).catch(err => {
-        if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-        console.error(err);
-        alert('Error al enviar la petición: ' + err.message);
-    });
+        db.ref('peticiones').push(payload).then(() => {
+            if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
+            alert('Petición enviada correctamente.');
+            
+            document.getElementById('reqComment').value = '';
+            selectedDatesSet.clear();
+            updateDatesInput();
+            renderCalendar();
+        }).catch(err => {
+            if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
+            alert('Error al enviar: ' + err.message);
+        });
+    }
 };
 
+window.editPeticion = function(id) {
+    const req = peticionesList.find(r => r.id === id);
+    if (!req) return;
+    
+    editingPeticionId = id;
+    
+    const typeEl = document.getElementById('reqType');
+    if (typeEl) typeEl.value = req.type || 'dia_libre';
+    
+    const commentEl = document.getElementById('reqComment');
+    if (commentEl) commentEl.value = req.comment || '';
+    
+    selectedDatesSet = new Set(req.dates || []);
+    updateDatesInput();
+    
+    if (req.dates && req.dates.length > 0) {
+        const firstDate = new Date(req.dates[0] + 'T12:00:00');
+        currentYear = firstDate.getFullYear();
+        currentMonth = firstDate.getMonth();
+    }
+    renderCalendar();
+    
+    const btnSpan = document.querySelector('.btn-primary span');
+    if (btnSpan) btnSpan.textContent = 'Actualizar Petición';
+    
+    const formPanel = document.getElementById('calendarDays');
+    if (formPanel) {
+        formPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+};
 
 // FIREBASE LISTENER
 db.ref('peticiones').on('value', snap => {
@@ -223,7 +280,12 @@ function renderVendedorPeticiones() {
             <td>${req.comment || '-'}</td>
             <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
             <td>
-                ${req.status === 'PENDIENTE' ? `<button class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i></button>` : '-'}
+                ${req.status === 'PENDIENTE' ? `
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-danger" title="Eliminar" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                ` : '-'}
             </td>
         `;
         tbody.appendChild(tr);
@@ -314,18 +376,22 @@ function renderSupervisorPeticiones() {
                 </div>
             </td>
             <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
-            <td><strong>${req.dates.join(', ')}</strong></td>
+            <td><strong>${formatDates(req.dates)}</strong></td>
             <td>${req.comment || '-'}</td>
             <td><span style="color:var(--text-muted); font-size: 0.85rem;">${reqDate}</span></td>
             <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
             <td>
                 ${!isResolved ? `
-                    <div style="display: flex; gap: 0.5rem;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-primary" title="Aprobar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #10b981; border: none;" onclick="aproveReq('${req.id}')"><i class="fa-solid fa-check"></i></button>
                         <button class="btn btn-danger" title="Rechazar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="rejectReq('${req.id}')"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 ` : `
-                    <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
+                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i> Editar</button>
+                    </div>
                 `}
             </td>
         `;
