@@ -184,39 +184,41 @@ window.editPeticion = function(id) {
     if (!req) return;
     
     editingPeticionId = id;
-    
-    const typeEl = document.getElementById('reqType');
-    if (typeEl) typeEl.value = req.type || 'dia_libre';
-    
-    const commentEl = document.getElementById('reqComment');
-    if (commentEl) commentEl.value = req.comment || '';
-    
-    selectedDatesSet.clear();
-    if (req.dates && Array.isArray(req.dates)) {
-        req.dates.forEach(d => selectedDatesSet.add(d));
-    }
-    
-    if (req.dates && req.dates.length > 0) {
-        const firstDate = new Date(req.dates[0] + 'T12:00:00');
-        currentYear = firstDate.getFullYear();
-        currentMonth = firstDate.getMonth();
-    }
-    renderCalendar();
-    updateDatesInput();
-    
-    const btnSpan = document.querySelector('.btn-primary span');
-    if (btnSpan) btnSpan.textContent = 'Actualizar Petición';
-    
-    const formPanel = document.getElementById('calendarDays');
-    if (formPanel) {
-        if (typeof isVendedoresPage !== 'undefined' && !isVendedoresPage) {
-            const vView = document.getElementById('peticionesVendedorView');
-            if (vView) vView.style.display = 'block';
-        }
-        formPanel.scrollIntoView({ behavior: 'smooth' });
-    }
-};
+    const title = document.getElementById('manualModalTitle');
+    if (title) title.innerHTML = '&#x1F4DD; Editar Petici�n';
 
+    const sel = document.getElementById('manVendedor');
+    if (sel) sel.innerHTML = '<option value="">Cargando vendedores...</option>';
+    
+    const mod = document.getElementById('manualModal');
+    if (mod) mod.style.display = 'flex';
+    
+    const manType = document.getElementById('manType');
+    if (manType) manType.value = req.type || 'dia_libre';
+    const manDates = document.getElementById('manDates');
+    if (manDates) manDates.value = (req.dates || []).join(', ');
+    const manReason = document.getElementById('manReason');
+    if (manReason) manReason.value = req.reason || req.comment || '';
+
+    db.ref('users').once('value').then(snap => {
+        if (sel) sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        if (snap.exists()) {
+            const usersObj = snap.val();
+            Object.entries(usersObj).forEach(([uid, u]) => {
+                if (u.firstName && u.firstName.trim() !== '') {
+                    const opt = document.createElement('option');
+                    opt.value = u.firstName; 
+                    opt.textContent = u.firstName + (u.lastName ? ' ' + u.lastName : '');
+                    if (sel) sel.appendChild(opt);
+                }
+            });
+        }
+        if (sel) sel.value = req.name;
+    }).catch(err => {
+        console.error(err);
+        if (sel) sel.innerHTML = '<option value="">Error al cargar vendedores</option>';
+    });
+};
 // FIREBASE LISTENER
 db.ref('peticiones').on('value', snap => {
     peticionesList = [];
@@ -493,29 +495,44 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.populateManualModal = function() {
+    editingPeticionId = null;
+    const title = document.getElementById('manualModalTitle');
+    if (title) title.innerHTML = '&#x1F4DD; Crear Petici�n Manual';
+
+    const manType = document.getElementById('manType');
+    if (manType) manType.value = 'dia_libre';
+    const manDates = document.getElementById('manDates');
+    if (manDates) manDates.value = '';
+    const manReason = document.getElementById('manReason');
+    if (manReason) manReason.value = '';
+
     const sel = document.getElementById('manVendedor');
-    if (!sel) return;
-    sel.innerHTML = '<option value="">Cargando vendedores...</option>';
+    if (sel) {
+        sel.value = '';
+        sel.innerHTML = '<option value="">Cargando vendedores...</option>';
+    }
+    
+    const mod = document.getElementById('manualModal');
+    if (mod) mod.style.display = 'flex';
     
     db.ref('users').once('value').then(snap => {
-        sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
+        if (sel) sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
         if (snap.exists()) {
             const usersObj = snap.val();
             Object.entries(usersObj).forEach(([uid, u]) => {
                 if (u.firstName && u.firstName.trim() !== '') {
                     const opt = document.createElement('option');
-                    opt.value = u.firstName; // using firstName since our legacy system relies on it
+                    opt.value = u.firstName; 
                     opt.textContent = u.firstName + (u.lastName ? ' ' + u.lastName : '');
-                    sel.appendChild(opt);
+                    if (sel) sel.appendChild(opt);
                 }
             });
         }
     }).catch(err => {
         console.error(err);
-        sel.innerHTML = '<option value="">Error al cargar vendedores</option>';
+        if (sel) sel.innerHTML = '<option value="">Error al cargar vendedores</option>';
     });
 };
-
 window.submitManualReq = function() {
     const name = document.getElementById('manVendedor').value;
     const type = document.getElementById('manType').value;
@@ -527,33 +544,38 @@ window.submitManualReq = function() {
         return;
     }
 
-    // Split dates by comma and map
     const datesArr = datesStr.split(',').map(d => d.trim()).filter(d => d !== '');
     if (datesArr.length === 0) {
-        alert('Formato de fecha inválido.');
+        alert('Formato de fecha inv�lido.');
         return;
     }
 
-    const newReqRef = db.ref('peticiones').push();
-    newReqRef.set({
+    const payload = {
         name: name,
         type: type,
         dates: datesArr,
-        reason: reason,
-        status: 'PENDIENTE',
-        timestamp: firebase.database.ServerValue.TIMESTAMP,
-        isManual: true
-    }).then(() => {
-        alert('Petición manual creada con éxito.');
-        document.getElementById('manualModal').style.display = 'none';
+        reason: reason
+    };
+
+    if (editingPeticionId) {
+        db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
+            alert('Petici�n actualizada con �xito.');
+            document.getElementById('manualModal').style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al actualizar la petici�n.');
+        });
+    } else {
+        payload.status = 'PENDIENTE';
+        payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
+        payload.isManual = true;
         
-        // reset form
-        document.getElementById('manVendedor').value = '';
-        document.getElementById('manType').value = 'dia_libre';
-        document.getElementById('manDates').value = '';
-        document.getElementById('manReason').value = '';
-    }).catch(err => {
-        console.error(err);
-        alert('Error al crear la petición.');
-    });
+        db.ref('peticiones').push().set(payload).then(() => {
+            alert('Petici�n manual creada con �xito.');
+            document.getElementById('manualModal').style.display = 'none';
+        }).catch(err => {
+            console.error(err);
+            alert('Error al crear la petici�n.');
+        });
+    }
 };
