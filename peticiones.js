@@ -249,6 +249,22 @@ function renderSupervisorPeticiones() {
     const tbody = document.getElementById('supervisorPeticionesBody'); // Matches the ID in historico.html Supervisor view
     if (!tbody) return;
     tbody.innerHTML = '';
+
+    let pendientes = 0;
+    let aprobadasDL = 0;
+    let aprobadasVac = 0;
+    
+    peticionesList.forEach(r => {
+        if (r.status === 'PENDIENTE') pendientes++;
+        if (r.status === 'APROBADA') {
+            if (r.type === 'dia_libre') aprobadasDL++;
+            if (r.type === 'vacaciones') aprobadasVac++;
+        }
+    });
+    
+    if (document.getElementById('statSupPendientes')) document.getElementById('statSupPendientes').textContent = pendientes;
+    if (document.getElementById('statSupDias')) document.getElementById('statSupDias').textContent = aprobadasDL;
+    if (document.getElementById('statSupVac')) document.getElementById('statSupVac').textContent = aprobadasVac;
     
     const todayStr = new Date().toISOString().split('T')[0];
     
@@ -383,6 +399,15 @@ window.rejectSelectedRequests = function() {
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         renderCalendar();
+        
+        // Show correct view based on role
+        if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+            const vView = document.getElementById('peticionesVendedorView');
+            if (vView) vView.style.display = 'block';
+        } else {
+            const sView = document.getElementById('peticionesSupervisorView');
+            if (sView) sView.style.display = 'block';
+        }
     }, 1000);
 });
 
