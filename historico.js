@@ -3975,7 +3975,7 @@ document.addEventListener('change', function(e) {
                             } 
                         } 
                         const extraLabel = isSelected && p.status !== 'disponible' ? ` (${p.status})` : '';
-                        optionsHtml += '<div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;"><input type="checkbox" name="estWonWeekCheckbox" value="' + pid + '" data-label="' + earnedDateStr + extraLabel + '" onchange="window.updateCheckboxStatus()"> <label style="color: var(--text-main); font-size: 0.9rem;">Premio ganado: ' + earnedDateStr + extraLabel + '</label></div>'; 
+                        optionsHtml += '<div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;"><input type="checkbox" id="cb_' + pid + '" name="estWonWeekCheckbox" value="' + pid + '" data-label="' + earnedDateStr + extraLabel + '" onchange="window.updateCheckboxStatus()"> <label for="cb_' + pid + '" style="color: var(--text-main); font-size: 0.9rem; cursor: pointer;">Premio ganado: ' + earnedDateStr + extraLabel + '</label></div>'; 
                     } 
                 }); 
             } 
