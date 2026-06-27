@@ -1481,7 +1481,7 @@ const firebaseConfig = {
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
 }
-const db = firebase.database();
+var db = firebase.database();
 
 // State - Dashboard
 let fullHistoryData = {}; 

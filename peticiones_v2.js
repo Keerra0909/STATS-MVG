@@ -3,6 +3,7 @@
  * Unified Requests (Peticiones) System
  * Replaces old Vacaciones and Estancias logic.
  */
+var db = firebase.database();
 
 // CALENDAR LOGIC (For Vendedores)
 let petCurrentDate = new Date();
@@ -145,11 +146,15 @@ window.submitReq = function() {
             alert('Petición actualizada correctamente.');
             document.getElementById('reqComment').value = '';
             selectedDatesSet.clear();
-            updateDatesInput();
-            renderCalendar();
             editingPeticionId = null;
+            renderCalendar();
+            updateDatesInput();
             const btnSpan = document.querySelector('.btn-primary span');
-            if (btnSpan) btnSpan.textContent = 'Enviar Petición';
+            if (btnSpan) btnSpan.textContent = 'Solicitar Petición';
+            if (typeof isVendedoresPage !== 'undefined' && !isVendedoresPage) {
+                const vView = document.getElementById('peticionesVendedorView');
+                if (vView) vView.style.display = 'none';
+            }
         }).catch(err => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
             alert('Error al actualizar: ' + err.message);
@@ -186,8 +191,10 @@ window.editPeticion = function(id) {
     const commentEl = document.getElementById('reqComment');
     if (commentEl) commentEl.value = req.comment || '';
     
-    selectedDatesSet = new Set(req.dates || []);
-    updateDatesInput();
+    selectedDatesSet.clear();
+    if (req.dates && Array.isArray(req.dates)) {
+        req.dates.forEach(d => selectedDatesSet.add(d));
+    }
     
     if (req.dates && req.dates.length > 0) {
         const firstDate = new Date(req.dates[0] + 'T12:00:00');
@@ -195,12 +202,17 @@ window.editPeticion = function(id) {
         currentMonth = firstDate.getMonth();
     }
     renderCalendar();
+    updateDatesInput();
     
     const btnSpan = document.querySelector('.btn-primary span');
     if (btnSpan) btnSpan.textContent = 'Actualizar Petición';
     
     const formPanel = document.getElementById('calendarDays');
     if (formPanel) {
+        if (typeof isVendedoresPage !== 'undefined' && !isVendedoresPage) {
+            const vView = document.getElementById('peticionesVendedorView');
+            if (vView) vView.style.display = 'block';
+        }
         formPanel.scrollIntoView({ behavior: 'smooth' });
     }
 };
