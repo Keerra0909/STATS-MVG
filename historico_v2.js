@@ -1019,6 +1019,9 @@ window.loadExcepciones = function() {
         let html = '';
         Object.keys(data).forEach(key => {
             const exc = data[key];
+
+            // Ocultar excepciones automáticas de vacaciones/dia libre del panel visual
+            if (exc && exc.type && exc.type.startsWith('Aprobado:')) return;
             
             // Format legacy and new rules
             let lbl = exc.type || 'Sin descripci\u00f3n'; // legacy free-text fallback

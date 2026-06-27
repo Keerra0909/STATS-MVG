@@ -1,0 +1,15 @@
+const fs = require('fs');
+let content = fs.readFileSync('peticiones_v2.js', 'utf8');
+content = content.replace(/PeticiA3n/g, 'Petición');
+content = content.replace(/AEstAs/g, '¿Estás');
+content = content.replace(/AEstAs/g, '¿Estás');
+content = content.replace(/peticiA3n/g, 'petición');
+content = content.replace(/dA-a/g, 'día');
+content = content.replace(/registrarAn/g, 'registrarán');
+content = content.replace(/registrarAn/g, 'registrarán');
+content = content.replace(/AAprobar/g, '¿Aprobar');
+content = content.replace(/AAprobar/g, '¿Aprobar');
+content = content.replace(/VolverA/g, 'Volverá');
+content = content.replace(/ARevertir/g, '¿Revertir');
+content = content.replace(/ARechazar/g, '¿Rechazar');
+fs.writeFileSync('peticiones_v2.js', content, 'utf8');

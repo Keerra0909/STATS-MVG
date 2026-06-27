@@ -1,42 +1,10 @@
 const fs = require('fs');
-const files = ['vendedores.html', 'historico.html'];
-
-files.forEach(file => {
-    let content = fs.readFileSync(file, 'utf8');
-    
-    // Reverse the bad replacements from D[^\w]as
-    content = content.replace(/Dashboard/g, 'dashboard');
-    content = content.replace(/Dash/g, 'dash');
-    content = content.replace(/SeleccionaDas/g, 'Seleccionadas');
-    content = content.replace(/archivaDas/g, 'archivadas');
-    content = content.replace(/ArchivaDas/g, 'Archivadas');
-    content = content.replace(/SolicitaDas/g, 'Solicitadas');
-    
-    // Fix the real mojibake
-    content = content.replace(/Das/g, 'D铆as');
-    content = content.replace(/das/g, 'd铆as');
-    content = content.replace(/rpida/g, 'r谩pida');
-    content = content.replace(/Seleccin/g, 'Selecci贸n');
-    content = content.replace(/Mic/g, 'Mi茅'); // Just in case
-    content = content.replace(/Sb/g, 'S谩b');
-    content = content.replace(/Peticin/g, 'Petici贸n');
-    content = content.replace(/Aade/g, 'A帽ade');
-    content = content.replace(/algn/g, 'alg煤n');
-    content = content.replace(/Accin/g, 'Acci贸n');
-    content = content.replace(/Gestin/g, 'Gesti贸n');
-    
-    // The previous agent's DA-as stuff
-    content = content.replace(/DA-as/g, 'D铆as');
-    content = content.replace(/rApida/g, 'r谩pida');
-    content = content.replace(/SelecciA3n/g, 'Selecci贸n');
-    content = content.replace(/PeticiA3n/g, 'Petici贸n');
-    content = content.replace(/AcciA3n/g, 'Acci贸n');
-    content = content.replace(/GestiA3n/g, 'Gesti贸n');
-    content = content.replace(/MiAc/g, 'Mi茅');
-    content = content.replace(/SAb/g, 'S谩b');
-    content = content.replace(/AAade/g, 'A帽ade');
-    content = content.replace(/algAn/g, 'alg煤n');
-    
-    fs.writeFileSync(file, content, 'utf8');
-});
-console.log("Done");
+let code = fs.readFileSync('peticiones_v2.js', 'utf8');
+code = code.replace(/PeticiA3n/g, 'Petici髇').replace(/peticiA3n/g, 'petici髇');
+code = code.replace(/AEstAs/g, '縀st醩').replace(/AEstAs/g, '縀st醩');
+code = code.replace(/dA-a/g, 'd韆');
+code = code.replace(/AAprobar/g, '緼probar').replace(/AAprobar/g, '緼probar');
+code = code.replace(/ARechazar/g, '縍echazar').replace(/ARechazar/g, '縍echazar');
+code = code.replace(/ARevertir/g, '縍evertir').replace(/ARevertir/g, '縍evertir');
+code = code.replace(/registrarAn/g, 'registrar醤').replace(/registrarAn/g, 'registrar醤');
+fs.writeFileSync('peticiones_v2.js', code, 'utf8');

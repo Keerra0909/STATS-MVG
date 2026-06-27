@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "firebase-tools": "^15.21.0"
+    "firebase-tools": "^15.21.0",
+    "jsdom": "^29.1.1"
   }
 }
