@@ -5,9 +5,9 @@
  */
 
 // CALENDAR LOGIC (For Vendedores)
-let currentDate = new Date();
-let currentMonth = currentDate.getMonth();
-let currentYear = currentDate.getFullYear();
+let petCurrentDate = new Date();
+let currentMonth = petCurrentDate.getMonth();
+let currentYear = petCurrentDate.getFullYear();
 let selectedDatesSet = new Set();
 let peticionesList = [];
 let currentTabVendedor = 'activas';

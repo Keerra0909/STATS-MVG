@@ -1571,6 +1571,7 @@ window.showVacaciones = function(type, element) {
 
 // State - Vacaciones & Estancias
 let peticionesData = {};
+let estanciasData = {};
 let usersData = {}; // To store all registered users for dropdowns
 let peticionesTabVendedor = 'activas';
 let peticionesTabSupervisor = 'activas';
@@ -1597,20 +1598,23 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
     promises = [
         Promise.resolve({ exists: () => false }), // mock historico
         db.ref('peticiones').once('value'),
+        db.ref('estancias').once('value'),
         Promise.resolve({ exists: () => false })  // mock users
     ];
 } else {
     promises = [
         db.ref('historico').once('value'),
         db.ref('peticiones').once('value'),
+        db.ref('estancias').once('value'),
         db.ref('users').once('value')
     ];
 }
 
-Promise.all(promises).then(([histSnap, petSnap, usersSnap]) => {
+Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
     try {
         if (histSnap.exists()) fullHistoryData = histSnap.val();
         if (petSnap.exists()) peticionesData = petSnap.val();
+        if (estSnap.exists()) estanciasData = estSnap.val();
         if (usersSnap.exists()) {
             usersData = usersSnap.val();
             populateNameDropdown();
