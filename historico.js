@@ -68,6 +68,13 @@ function showView(viewId) {
         if (document.getElementById('viewPeticiones')) document.getElementById('viewPeticiones').classList.remove('hidden');
         if (document.getElementById('navPeticionesMain')) document.getElementById('navPeticionesMain').classList.add('active');
         document.querySelectorAll('#podioSubMenu .crm-nav-sublink, #resultadosSubMenu .crm-nav-sublink').forEach(el => el.classList.remove('active'));
+        
+        // Ensure the correct sub-view is visible
+        if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+            if (document.getElementById('peticionesVendedorView')) document.getElementById('peticionesVendedorView').style.display = 'block';
+        } else {
+            if (document.getElementById('peticionesSupervisorView')) document.getElementById('peticionesSupervisorView').style.display = 'block';
+        }
     } else if (viewId === 'estancias') {
         if (document.getElementById('viewEstancias')) document.getElementById('viewEstancias').classList.remove('hidden');
         if (document.getElementById('navEstanciaGroup')) document.getElementById('navEstanciaGroup').classList.add('active');
