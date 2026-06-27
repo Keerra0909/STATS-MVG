@@ -312,6 +312,7 @@ window.generateHorarioSemanal = async function() {
         // FASE 1.5: Procesar Peticiones (Días Libres y Vacaciones Aprobadas)
         Object.values(peticionesData).forEach(pet => {
             if(pet.status === 'APROBADA' && pet.dates && Array.isArray(pet.dates)) {
+                if(!pet.name) return;
                 let sName = pet.name.toUpperCase().trim();
                 let matchedName = Object.keys(generatedSchedule).find(k => k.toUpperCase().trim() === sName);
                 if (matchedName) {

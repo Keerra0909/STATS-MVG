@@ -185,7 +185,7 @@ function renderVendedorPeticiones() {
     const todayStr = new Date().toISOString().split('T')[0];
     
     // Filter for current user
-    let myReqs = peticionesList.filter(r => r.name.toUpperCase() === window.currentUser.toUpperCase());
+    let myReqs = peticionesList.filter(r => r.name && window.currentUser && r.name.toUpperCase() === window.currentUser.toUpperCase());
     
     // Filter active/archived
     myReqs = myReqs.filter(r => {
@@ -297,7 +297,8 @@ function renderSupervisorPeticiones() {
         const isResolved = req.status !== 'PENDIENTE';
         const opacity = isResolved ? 'opacity: 0.6;' : '';
         
-        const init = req.name.substring(0, 2).toUpperCase();
+        const reqName = req.name || 'Desconocido';
+        const init = reqName.substring(0, 2).toUpperCase();
         
         const tr = document.createElement('tr');
         tr.style = opacity;
@@ -309,7 +310,7 @@ function renderSupervisorPeticiones() {
             <td>
                 <div class="rep-info">
                     <div class="rep-avatar" style="background: #3b82f6;">${init}</div>
-                    <strong>${req.name}</strong>
+                    <strong>${reqName}</strong>
                 </div>
             </td>
             <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
