@@ -297,7 +297,7 @@
                                 <h1>Gestión de Peticiones</h1>
                                 <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
-                            <button class="btn btn-primary" onclick="document.getElementById('manualModal').style.display='flex'; try { window.populateManualModal(); } catch(e) { console.error('Error populating modal:', e); }" style="padding: 0.75rem 1.5rem;">
+                            <button class="btn btn-primary" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem;">
                                 <i class="fa-solid fa-plus"></i> Nueva Petición Manual
                             </button>
                         </div>
@@ -682,9 +682,13 @@
         </div>
     </div>
 
+    
+
+    
+
     <!-- MODAL SOLICITAR ESTANCIA -->
     <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
@@ -696,14 +700,20 @@
                 </div>
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
-                    <select id="estName" class="modal-input" style="background: #0f172a; width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;">
-                        <option value="">Cargando vendedores...</option>
-                    </select>
+                    <input type="text" id="estName" class="modal-input" placeholder="Ej. Nancy" readonly style="background: #1f2937;">
                 </div>
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Hotel:</label>
                     <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">>
-                        <option value="NIZUC">NIZUC</option><option value="THE GRAND">THE GRAND</option><option value="SUNRISE">SUNRISE</option><option value="BEACH PALACE">BEACH PALACE</option><option value="SUN PALACE">SUN PALACE</option><option value="LEBLANC">LEBLANC</option><option value="COZUMEL">COZUMEL</option><option value="PLAYACAR">PLAYACAR</option></select>
+                        <option value="NIZUC">NIZUC</option>
+                        <option value="THE GRAND">THE GRAND</option>
+                        <option value="SUNRISE">SUNRISE</option>
+                        <option value="BEACH PALACE">BEACH PALACE</option>
+                        <option value="SUN PALACE">SUN PALACE</option>
+                        <option value="LEBLANC">LEBLANC</option>
+                        <option value="COZUMEL">COZUMEL</option>
+                        <option value="PLAYACAR">PLAYACAR</option>
+                    </select>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
@@ -717,7 +727,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
+                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">MÃ©todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -725,10 +735,27 @@
                     </div>
                     <div id="estWonWeekContainer" style="width: 100%;">
                         <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
-                        <input type="date" id="estWonWeek" class="modal-input">
+                        <select id="estWonWeek" class="modal-input">
+                            <option value="">Selecciona un premio disponible...</option>
+                        </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
+                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">NÃºmero de pax:</label>
+                        <input type="number" id="estPax" class="modal-input" placeholder="0">
+                    </div>
+                </div>
+                  <div>
+                      <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupacin %:</label>
+                      <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
+                  </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('estanciaModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveEstancia" class="btn-modal btn-primary">Enviar Solicitud</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DESCUENTOS Y COMENTARIOS -->
     <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
         <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
@@ -1063,6 +1090,10 @@
     <script src="generator.js?v=1782528358757"></script>
 </body>
 </html>
+
+
+
+
 
 
 
