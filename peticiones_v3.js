@@ -195,8 +195,10 @@ window.editPeticion = function(id) {
     
     const manType = document.getElementById('manType');
     if (manType) manType.value = req.type || 'dia_libre';
-    const manDates = document.getElementById('manDates');
-    if (manDates) manDates.value = (req.dates || []).join(', ');
+    const manDateStart = document.getElementById('manDateStart');
+    const manDateEnd = document.getElementById('manDateEnd');
+    if (manDateStart) manDateStart.value = '';
+    if (manDateEnd) manDateEnd.value = '';
     const manReason = document.getElementById('manReason');
     if (manReason) manReason.value = req.reason || req.comment || '';
 
@@ -204,7 +206,15 @@ window.editPeticion = function(id) {
         if (sel) sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
         if (snap.exists()) {
             const usersObj = snap.val();
-            Object.entries(usersObj).forEach(([uid, u]) => {
+            let usersArr = Object.entries(usersObj).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+            usersArr.sort((a, b) => {
+                const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                if (nameA < nameB) return -1;
+                if (nameA > nameB) return 1;
+                return 0;
+            });
+            usersArr.forEach(([uid, u]) => {
                 if (u.firstName && u.firstName.trim() !== '') {
                     const opt = document.createElement('option');
                     opt.value = u.firstName; 
@@ -501,8 +511,10 @@ window.populateManualModal = function() {
 
     const manType = document.getElementById('manType');
     if (manType) manType.value = 'dia_libre';
-    const manDates = document.getElementById('manDates');
-    if (manDates) manDates.value = '';
+    const manDateStart = document.getElementById('manDateStart');
+    if (manDateStart) manDateStart.value = '';
+    const manDateEnd = document.getElementById('manDateEnd');
+    if (manDateEnd) manDateEnd.value = '';
     const manReason = document.getElementById('manReason');
     if (manReason) manReason.value = '';
 
@@ -519,7 +531,15 @@ window.populateManualModal = function() {
         if (sel) sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
         if (snap.exists()) {
             const usersObj = snap.val();
-            Object.entries(usersObj).forEach(([uid, u]) => {
+            let usersArr = Object.entries(usersObj).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+            usersArr.sort((a, b) => {
+                const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
+                const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                if (nameA < nameB) return -1;
+                if (nameA > nameB) return 1;
+                return 0;
+            });
+            usersArr.forEach(([uid, u]) => {
                 if (u.firstName && u.firstName.trim() !== '') {
                     const opt = document.createElement('option');
                     opt.value = u.firstName; 
@@ -536,17 +556,43 @@ window.populateManualModal = function() {
 window.submitManualReq = function() {
     const name = document.getElementById('manVendedor').value;
     const type = document.getElementById('manType').value;
-    const datesStr = document.getElementById('manDates').value;
+    const start = document.getElementById('manDateStart').value;
+    const end = document.getElementById('manDateEnd').value;
     const reason = document.getElementById('manReason').value;
 
-    if (!name || !datesStr) {
-        alert('Por favor selecciona un vendedor y las fechas.');
+    if (!name || !start) {
+        alert('Por favor selecciona un vendedor y al menos la Fecha Inicial.');
         return;
     }
 
-    const datesArr = datesStr.split(',').map(d => d.trim()).filter(d => d !== '');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function formatDate(dateStr) {
+        if (!dateStr) return null;
+        const d = new Date(dateStr + 'T12:00:00');
+        if (isNaN(d.getTime())) return null;
+        return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    const datesArr = [];
+    if (!end || end === start) {
+        const f = formatDate(start);
+        if (f) datesArr.push(f);
+    } else {
+        const d1 = new Date(start + 'T12:00:00');
+        const d2 = new Date(end + 'T12:00:00');
+        if (d1 > d2) {
+            alert('La Fecha Inicial no puede ser posterior a la Fecha Final.');
+            return;
+        }
+        let current = new Date(d1);
+        while (current <= d2) {
+            datesArr.push(`${current.getDate()} ${months[current.getMonth()]} ${current.getFullYear()}`);
+            current.setDate(current.getDate() + 1);
+        }
+    }
+
     if (datesArr.length === 0) {
-        alert('Formato de fecha inv�lido.');
+        alert('Fechas invlidas.');
         return;
     }
 
