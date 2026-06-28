@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-crm.css?v=1782528810693">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
-        body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); }
+        body { margin: 0; padding: 0; font-family: 'Outfit', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; background: var(--bg-main); color: var(--text-main); }
         .hidden { display: none !important; }
         
         /* Loading Overlay */
@@ -199,9 +199,9 @@
                                 <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici&oacute;n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de PeticiA3n</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petici�n</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
-                                        <option value="dia_libre">DA-a Libre</option>
+                                        <option value="dia_libre">D�a Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
@@ -485,7 +485,7 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1782610638437"></script>
+<script src="peticiones_v3.js?v=1782610891385"></script>
 <script src="historico_v2.js?v=1782610022069"></script>
 <script src="generator.js?v=1782609844057"></script>
 </body>
