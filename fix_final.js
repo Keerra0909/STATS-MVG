@@ -1,48 +1,31 @@
 const fs = require('fs');
+let html = fs.readFileSync('vendedores.html', 'utf8');
 
-const scriptsBlock = `
-<script>
-  const firebaseConfig = {
-      apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
-      authDomain: "powerline-mvg.firebaseapp.com",
-      projectId: "powerline-mvg",
-      storageBucket: "powerline-mvg.firebasestorage.app",
-      messagingSenderId: "198261500020",
-      appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
-      databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
-  };
-  if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-  }
-</script>
-<script src="peticiones_v3.js?v=1782590040674"></script>
-<script src="historico_v2.js?v=1782589698414"></script>
-    <script src="generator.js?v=1782528358757"></script>
-</body>
-</html>
-`;
+// The replacement string containing the exact broken text:
+const broken1 = 'Tipo de Petici\uFFFDn';
+const broken2 = 'D\uFFFDa Libre';
+const broken3 = '<div class="pet-header">';
+const broken4 = '<h1>Mis Peticiones</h1>';
+const broken5 = '<p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>';
 
-['historico.html', 'historico_v2.html'].forEach(file => {
-    let html = fs.readFileSync(file, 'utf8');
-    
-    // Find the end of manualModal
-    let marker = "document.getElementById('manualModal').style.display = 'none'\">Cancelar</button>";
-    let markerIndex = html.indexOf(marker);
-    
-    if (markerIndex !== -1) {
-        // Find the second </div> after the marker
-        let firstDiv = html.indexOf('</div>', markerIndex);
-        let secondDiv = html.indexOf('</div>', firstDiv + 6);
-        let thirdDiv = html.indexOf('</div>', secondDiv + 6);
-        
-        // We cut after the third </div> because it's inside a flex div, then modal-content, then modal.
-        let cutIndex = thirdDiv + 6;
-        
-        let cleanHtml = html.substring(0, cutIndex) + '\n\n' + scriptsBlock;
-        
-        // Fix the PeticiA3n
-        cleanHtml = cleanHtml.replace(/PeticiA3n/g, 'Petici&oacute;n');
-        
-        fs.writeFileSync(file, cleanHtml);
+html = html.replace(new RegExp(broken1, 'g'), 'Tipo de Petición');
+html = html.replace(new RegExp(broken2, 'g'), 'Día Libre');
+
+// Now the header replacement
+const headerHtml = '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">' +
+'<div>' +
+'<h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle">&#x1F4CB; Mis Peticiones</h2>' +
+'<p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>' +
+'</div></div>';
+
+let startIdx = html.indexOf(broken3);
+if (startIdx !== -1) {
+    let endIdx = html.indexOf('</div>', startIdx + broken3.length);
+    endIdx = html.indexOf('</div>', endIdx + 6) + 6;
+    if (endIdx > startIdx) {
+        html = html.substring(0, startIdx) + headerHtml + html.substring(endIdx);
     }
-});
+}
+
+fs.writeFileSync('vendedores.html', html);
+console.log('Fixed');

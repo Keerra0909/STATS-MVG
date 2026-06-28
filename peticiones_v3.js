@@ -553,7 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
 window.populateManualModal = function() {
     editingPeticionId = null;
     const title = document.getElementById('manualModalTitle');
-    if (title) title.innerHTML = '&#x1F4DD; Crear Petici�n Manual';
+    if (title) title.innerHTML = '&#x1F4DD; Crear Petición Manual';
 
     const manType = document.getElementById('manType');
     if (manType) manType.value = 'dia_libre';
@@ -651,7 +651,7 @@ window.submitManualReq = function() {
 
     if (editingPeticionId) {
         db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
-            alert('Petici�n actualizada con �xito.');
+            alert('Petición actualizada con �xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
@@ -663,7 +663,7 @@ window.submitManualReq = function() {
         payload.isManual = true;
         
         db.ref('peticiones').push().set(payload).then(() => {
-            alert('Petici�n manual creada con �xito.');
+            alert('Petición manual creada con �xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
