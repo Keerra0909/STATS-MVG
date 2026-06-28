@@ -1807,6 +1807,7 @@ function renderDashboard() {
                     
                     if (row.arponVentas > 0) {
                         aggregatedData[arponKey].arpon += row.arponVentas;
+                        aggregatedData[arponKey].ventas += row.arponVentas;
                         if (row.exp === true) aggregatedData[arponKey].exp += row.arponVentas;
                         if (row.arponVentas > 1) aggregatedData[arponKey].ads += (row.arponVentas - 1);
                     }
