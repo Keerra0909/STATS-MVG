@@ -2454,7 +2454,8 @@ window.approveEditRequest = function(lobby, rowIdx) {
     if (confirm(`¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
         if (typeof db !== 'undefined' && db) {
             const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
-            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false })
+            // autoLocked: true prevents checkAutoLock from immediately re-locking the row
+            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false, autoLocked: true })
                 .then(() => {
                     // If it's the current lobby, update mainData too
                     if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
@@ -2462,6 +2463,7 @@ window.approveEditRequest = function(lobby, rowIdx) {
                         mainData[rowIdx].editRequestedBy = '';
                         mainData[rowIdx].editRequestedLobby = '';
                         mainData[rowIdx].locked = false;
+                        mainData[rowIdx].autoLocked = true;
                     }
                     renderSupervisorEditsModal();
                     updateSupervisorBell();
