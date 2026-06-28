@@ -1808,7 +1808,7 @@ function exportarHorarioImagen() {
         
         let link = document.createElement('a');
         let weekId = document.getElementById('weekSelect') ? document.getElementById('weekSelect').value : 'Semana';
-        link.download = Horario_.jpg;
+        link.download = `Horario_${weekId}.jpg`;
         link.href = canvas.toDataURL("image/jpeg", 0.95);
         link.click();
     });
