@@ -1107,7 +1107,15 @@ window.onExcRuleChange = function() {
     if (rule === 'SEPARAR') {
         if (targetEl) targetEl.style.display = 'block';
     } else if (rule === 'BLOQUEAR_TURNO') {
-        if (shiftOpts) shiftOpts.style.display = 'flex';
+        if (shiftOpts) {
+            shiftOpts.style.display = 'flex';
+            if (document.getElementById('excShift')) document.getElementById('excShift').style.display = 'block';
+        }
+    } else if (rule === 'FORZAR_TRABAJO') {
+        if (shiftOpts) {
+            shiftOpts.style.display = 'flex';
+            if (document.getElementById('excShift')) document.getElementById('excShift').style.display = 'none';
+        }
     } else if (rule === 'CANTIDAD_DESCANSOS') {
         if (daysAmt) daysAmt.style.display = 'block';
     } else if (rule === 'FORZAR_RANGO') {
