@@ -314,7 +314,10 @@ window.generateHorarioSemanal = async function() {
             if(pet.status === 'APROBADA' && pet.dates && Array.isArray(pet.dates)) {
                 if(!pet.name) return;
                 let sName = pet.name.toUpperCase().trim();
-                let matchedName = Object.keys(generatedSchedule).find(k => k.toUpperCase().trim() === sName);
+                let matchedName = Object.keys(generatedSchedule).find(k => {
+                    let kt = k.toUpperCase().trim();
+                    return kt === sName || sName.startsWith(kt + ' ') || kt.startsWith(sName + ' ');
+                });
                 if (matchedName) {
                     pet.dates.forEach(dStr => {
                         if (weekDates.includes(dStr)) {

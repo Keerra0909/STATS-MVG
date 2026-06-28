@@ -2582,6 +2582,15 @@ window.deleteEstancia = function(id) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         var est = estanciasData[id];
         db.ref('estancias/' + id).remove().then(() => {
+            // Eliminar peticiones auto-generadas
+            db.ref('peticiones').orderByChild('fromEstanciaId').equalTo(id).once('value').then(snap => {
+                if(snap.exists()) {
+                    let updates = {};
+                    snap.forEach(child => { updates[child.key] = null; });
+                    db.ref('peticiones').update(updates);
+                }
+            });
+
             if (est && est.employeeId && est.employeeId !== 'SUPERVISOR' && est.paymentMethod !== 'Tarifa') {
                 let passesToProcess = [];
                 if (est.wonWeeks && Array.isArray(est.wonWeeks)) {
@@ -2683,18 +2692,30 @@ window.updateEstanciaStatus = function(id, newStatus) {
                 if (isDayPass) {
                     datesArr.push(est.date || est.dateStart || '');
                 } else {
-                    if (est.dateStart) datesArr.push(est.dateStart);
-                    if (est.dateEnd && est.dateEnd !== est.dateStart) datesArr.push(est.dateEnd);
+                    if (est.dateStart && est.dateEnd) {
+                        var currD = new Date(est.dateStart + 'T00:00:00');
+                        var endD = new Date(est.dateEnd + 'T00:00:00');
+                        while (currD <= endD) {
+                            var yyyy = currD.getFullYear();
+                            var mm = String(currD.getMonth() + 1).padStart(2, '0');
+                            var dd = String(currD.getDate()).padStart(2, '0');
+                            datesArr.push(`${yyyy}-${mm}-${dd}`);
+                            currD.setDate(currD.getDate() + 1);
+                        }
+                    } else if (est.dateStart) {
+                        datesArr.push(est.dateStart);
+                    }
                 }
                 var autoPayload = {
                     name: est.name,
                     dates: datesArr,
                     reason: 'Auto-generado: aprobaci\u00f3n de ' + est.type + ' en ' + (est.hotel || ''),
                     type: reqType,
-                    status: 'PENDIENTE',
+                    status: 'APROBADA',
                     timestamp: Date.now(),
                     fromEstanciaId: id
                 };
+                if (est.employeeId) autoPayload.uid = est.employeeId;
                 db.ref('peticiones').push(autoPayload).then(function() {
                     db.ref('estancias/' + id).update({ autoRequestGenerated: true });
                     estanciasData[id].autoRequestGenerated = true;
