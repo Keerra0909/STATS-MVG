@@ -104,7 +104,7 @@ function createEmptyRow() {
         arponEnteredBy: '',
         arponVentas: 0,
         ventas: "",
-        exp: false,
+        exp: null,
         locked: false,
         bb: false
     };
@@ -184,10 +184,13 @@ function _attachFirebaseListeners() {
             selVentas.value = row.ventas;
         }
 
-        const chkExp = tr.querySelector('.input-exp');
-        if (chkExp && active !== chkExp) {
+        const radioYes = tr.querySelector(.input-exp-radio[value="yes"]);
+        const radioNo = tr.querySelector(.input-exp-radio[value="no"]);
+        if (radioYes && radioNo && active !== radioYes && active !== radioNo) {
             mainData[i].exp = row.exp;
-            chkExp.checked = row.exp;
+            if (row.exp === true) { radioYes.checked = true; radioNo.checked = false; }
+            else if (row.exp === false) { radioNo.checked = true; radioYes.checked = false; }
+            else { radioYes.checked = false; radioNo.checked = false; }
         }
 
         const chkBb = tr.querySelector('.input-bb');
@@ -939,16 +942,31 @@ function initTables() {
     document.querySelectorAll('.input-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
+            let val = parseInt(e.target.value) || 0;
+            if (val > 0 && mainData[idx].exp === null) {
+                e.target.value = mainData[idx].ventas === "" ? "" : mainData[idx].ventas;
+                const td = document.querySelector(input[name="exp_"])?.closest('td');
+                if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¡Falta Express Checkout!',
+                    text: 'Debes indicar si la venta es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar la cantidad.',
+                    confirmButtonColor: '#3b82f6'
+                });
+                return;
+            }
             mainData[idx].ventas = e.target.value === "" ? "" : parseInt(e.target.value);
             saveRowToFirebase(idx);
             calculateAll();
         });
     });
 
-    document.querySelectorAll('.input-exp').forEach(chk => {
-        chk.addEventListener('change', (e) => {
+    document.querySelectorAll('.input-exp-radio').forEach(radio => {
+        radio.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            mainData[idx].exp = e.target.checked;
+            mainData[idx].exp = (e.target.value === 'yes');
+            const td = e.target.closest('td');
+            if (td) { td.style.border = '1px solid #334155'; td.style.animation = 'none'; }
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -1299,7 +1317,7 @@ function calculateAll() {
                 name: link.name,
                 isAds: isAds,
                 isArpon: false,
-                exp: false,
+                exp: null,
                 isLink: true
             });
         }
@@ -1948,7 +1966,7 @@ if (btnAddMainRow) {
             arpon: '',
             arponVentas: 0,
             ventas: "",
-            exp: false,
+            exp: null,
             locked: false,
             bb: false
         });
@@ -2071,7 +2089,7 @@ if (btnNewDay) {
                             arpon: '',
                             arponVentas: 0,
                             ventas: "",
-                            exp: false,
+                            exp: null,
                             locked: false,
                             bb: false
                         }));

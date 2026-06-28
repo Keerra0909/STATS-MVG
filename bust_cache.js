@@ -1,7 +1,6 @@
-const fs = require('fs');
-['historico.html', 'historico_v2.html'].forEach(file => {
-    let html = fs.readFileSync(file, 'utf8');
-    let timestamp = Date.now();
-    html = html.replace(/historico_v2\.js\?v=\d+/g, 'historico_v2.js?v=' + timestamp);
-    fs.writeFileSync(file, html);
-});
+﻿const fs = require('fs');
+let html = fs.readFileSync('index.html', 'utf8');
+let timestamp = Date.now();
+html = html.replace(/app\.js\?v=\d+/g, 'app.js?v=' + timestamp);
+html = html.replace(/style-crm\.css\?v=\d+/g, 'style-crm.css?v=' + timestamp);
+fs.writeFileSync('index.html', html);
