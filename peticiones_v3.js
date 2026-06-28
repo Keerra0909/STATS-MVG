@@ -123,58 +123,72 @@ window.submitReq = function() {
     
     const type = document.getElementById('reqType').value;
     const comment = document.getElementById('reqComment').value;
+    const dateStart = document.getElementById('reqDateStart').value;
+    const dateEnd = document.getElementById('reqDateEnd').value;
     
-    if (selectedDatesSet.size === 0) {
-        alert('Por favor selecciona al menos un día en el calendario.');
+    if (!dateStart) {
+        alert('Por favor selecciona la fecha de inicio.');
         return;
     }
 
-    const datesArr = Array.from(selectedDatesSet).sort();
+    let datesArr = [];
+    if (dateStart && dateEnd && dateEnd >= dateStart) {
+        let currD = new Date(dateStart + 'T00:00:00');
+        let endD = new Date(dateEnd + 'T00:00:00');
+        while (currD <= endD) {
+            let yyyy = currD.getFullYear();
+            let mm = String(currD.getMonth() + 1).padStart(2, '0');
+            let dd = String(currD.getDate()).padStart(2, '0');
+            datesArr.push(yyyy + '-' + mm + '-' + dd);
+            currD.setDate(currD.getDate() + 1);
+        }
+    } else {
+        datesArr.push(dateStart);
+    }
     
     const payload = {
-        type: type, // 'dia_libre' o 'vacaciones'
+        type: type,
         dates: datesArr,
         comment: comment,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        name: window.currentUser,
+        uid: window.currentUserUid,
+        status: 'PENDIENTE'
     };
 
     if (window.loadingOverlay) window.loadingOverlay.style.display = 'flex';
     
     if (editingPeticionId) {
+        const req = peticionesList.find(r => r.id === editingPeticionId);
+        if(req) {
+            payload.timestamp = req.timestamp;
+            payload.status = req.status;
+            payload.name = req.name;
+            payload.uid = req.uid;
+            payload.reason = req.reason || null;
+        }
+
         db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-            alert('Petición actualizada correctamente.');
             document.getElementById('reqComment').value = '';
-            selectedDatesSet.clear();
+            document.getElementById('reqDateStart').value = '';
+            document.getElementById('reqDateEnd').value = '';
             editingPeticionId = null;
-            renderCalendar();
-            updateDatesInput();
-            const btnSpan = document.querySelector('.btn-primary span');
-            if (btnSpan) btnSpan.textContent = 'Solicitar Petición';
-            if (typeof isVendedoresPage !== 'undefined' && !isVendedoresPage) {
-                const vView = document.getElementById('peticionesVendedorView');
-                if (vView) vView.style.display = 'none';
-            }
+            const btnSpan = document.querySelector('.glass-panel .btn-primary span');
+            if (btnSpan) btnSpan.textContent = 'Enviar Petici\u00f3n';
         }).catch(err => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-            alert('Error al actualizar: ' + err.message);
+            alert('Error: ' + err.message);
         });
     } else {
-        payload.name = window.currentUser;
-        payload.uid = window.currentUserUid;
-        payload.status = 'PENDIENTE';
-        
         db.ref('peticiones').push(payload).then(() => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-            alert('Petición enviada correctamente.');
-            
             document.getElementById('reqComment').value = '';
-            selectedDatesSet.clear();
-            updateDatesInput();
-            renderCalendar();
+            document.getElementById('reqDateStart').value = '';
+            document.getElementById('reqDateEnd').value = '';
         }).catch(err => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
-            alert('Error al enviar: ' + err.message);
+            alert('Error: ' + err.message);
         });
     }
 };
@@ -184,8 +198,28 @@ window.editPeticion = function(id) {
     if (!req) return;
     
     editingPeticionId = id;
+
+    if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
+        document.getElementById('reqType').value = req.type || 'dia_libre';
+        if (req.dates && req.dates.length > 0) {
+            document.getElementById('reqDateStart').value = req.dates[0];
+            if (req.dates.length > 1) {
+                document.getElementById('reqDateEnd').value = req.dates[req.dates.length - 1];
+            } else {
+                document.getElementById('reqDateEnd').value = '';
+            }
+        }
+        document.getElementById('reqComment').value = req.comment || req.reason || '';
+        
+        const btnSpan = document.querySelector('.glass-panel .btn-primary span');
+        if (btnSpan) btnSpan.textContent = 'Actualizar Petici\u00f3n';
+
+        document.getElementById('reqType').scrollIntoView({behavior: 'smooth'});
+        return;
+    }
+
     const title = document.getElementById('manualModalTitle');
-    if (title) title.innerHTML = '&#x1F4DD; Editar Petici�n';
+    if (title) title.innerHTML = '&#x1F4DD; Editar Petici\u00f3n';
 
     const sel = document.getElementById('manVendedor');
     if (sel) sel.innerHTML = '<option value="">Cargando vendedores...</option>';
@@ -208,8 +242,8 @@ window.editPeticion = function(id) {
             const usersObj = snap.val();
             let usersArr = Object.entries(usersObj).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
             usersArr.sort((a, b) => {
-                const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
-                const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();
+                const nameA = (a[1].firstName + ' ' + (a[1].lastName || '')).trim().toUpperCase();
+                const nameB = (b[1].firstName + ' ' + (b[1].lastName || '')).trim().toUpperCase();
                 if (nameA < nameB) return -1;
                 if (nameA > nameB) return 1;
                 return 0;
@@ -229,6 +263,7 @@ window.editPeticion = function(id) {
         if (sel) sel.innerHTML = '<option value="">Error al cargar vendedores</option>';
     });
 };
+
 // FIREBASE LISTENER
 db.ref('peticiones').on('value', snap => {
     peticionesList = [];
@@ -267,9 +302,7 @@ function renderVendedorPeticiones() {
     
     // Filter for current user
     let myReqs = peticionesList.filter(r => {
-        if (r.uid && window.currentUserUid) {
-            return r.uid === window.currentUserUid;
-        }
+        if (r.uid && window.currentUserUid) return r.uid === window.currentUserUid;
         if (r.name && window.currentUser) {
             const rName = r.name.toUpperCase();
             const cName = window.currentUser.toUpperCase();
@@ -280,48 +313,51 @@ function renderVendedorPeticiones() {
     
     // Filter active/archived
     myReqs = myReqs.filter(r => {
-        // A request is "archived" if all its dates are in the past
         const allDatesPast = r.dates.every(d => d < todayStr);
-        if (currentTabVendedor === 'activas') {
-            return !allDatesPast;
-        } else {
-            return allDatesPast;
-        }
+        return currentTabVendedor === 'activas' ? !allDatesPast : allDatesPast;
     });
 
     if (myReqs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #9ca3af; padding: 2rem;">No hay peticiones ${currentTabVendedor}</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #9ca3af; padding: 2rem;">No hay peticiones ' + currentTabVendedor + '</td></tr>';
         return;
     }
 
     myReqs.forEach(req => {
-        const typeStr = req.type === 'dia_libre' ? 'Día Libre' : 'Vacaciones';
-        const typeBadge = req.type === 'dia_libre' ? 'badge-type-dl' : 'badge-type-vac';
-        const typeIcon = req.type === 'dia_libre' ? 'fa-mug-hot' : 'fa-umbrella-beach';
+        const isVac = req.type === 'vacaciones';
+        const typeHtml = isVac 
+            ? '<span style="background:rgba(139, 92, 246, 0.15); color:#a78bfa; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-plane"></i> Vacaciones</span>'
+            : '<span style="background:rgba(59, 130, 246, 0.15); color:#60a5fa; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-umbrella-beach"></i> D\u00eda Libre</span>';
+            
+        let statusHtml = '';
+        if (req.status === 'APROBADA') {
+            statusHtml = '<span style="background:rgba(16, 185, 129, 0.1); color:#10b981; border:1px solid rgba(16, 185, 129, 0.3); padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:bold; letter-spacing:1px;">APROBADA</span>';
+        } else if (req.status === 'RECHAZADA') {
+            statusHtml = '<span style="background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:bold; letter-spacing:1px;">RECHAZADA</span>';
+        } else {
+            statusHtml = '<span style="background:rgba(245, 158, 11, 0.1); color:#f59e0b; border:1px solid rgba(245, 158, 11, 0.3); padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:bold; letter-spacing:1px;">PENDIENTE</span>';
+        }
         
-        let statusBadge = 'badge-pending';
-        let statusIcon = 'fa-hourglass-half';
-        if (req.status === 'APROBADA') { statusBadge = 'badge-approved'; statusIcon = 'fa-check'; }
-        if (req.status === 'RECHAZADA') { statusBadge = 'badge-rejected'; statusIcon = 'fa-xmark'; }
-        
-        const reqDate = new Date(req.timestamp).toLocaleDateString('es-MX', {day: '2-digit', month: 'short', year: 'numeric'});
+        let datesStr = '';
+        if (req.dates.length === 1) {
+            datesStr = req.dates[0];
+        } else if (req.dates.length > 1) {
+            datesStr = req.dates[0] + ' al ' + req.dates[req.dates.length - 1];
+        }
         
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${reqDate}</td>
-            <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
-            <td><strong>${req.dates.join(', ')}</strong></td>
-            <td>${req.reason || req.comment || '-'}</td>
-            <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
-            <td>
-                ${req.status === 'PENDIENTE' ? `
-                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-danger" title="Eliminar" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                ` : '-'}
-            </td>
-        `;
+        tr.style = "border-bottom:1px solid #334155; transition: background 0.2s;";
+        
+        let actionsHtml = '<span style="color:#475569; font-size:0.8rem; font-style:italic;">Inmodificable</span>';
+        if (req.status === 'PENDIENTE') {
+            actionsHtml = '<button style="background:#3b82f6; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; margin-right:5px; transition:0.2s;" onmouseover="this.style.background=\'#2563eb\'" onmouseout="this.style.background=\'#3b82f6\'" title="Editar" onclick="editPeticion(\'' + req.id + '\')">&#x270F;&#xFE0F;</button>' +
+                          '<button style="background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; transition:0.2s;" onmouseover="this.style.background=\'#dc2626\'" onmouseout="this.style.background=\'#ef4444\'" title="Eliminar" onclick="deleteReq(\'' + req.id + '\')">&#x274C;</button>';
+        }
+        
+        tr.innerHTML = '<td style="padding:1rem 0.5rem;">' + typeHtml + '</td>' +
+                       '<td style="padding:1rem 0.5rem; font-weight:600; color:#e2e8f0;">' + datesStr + '</td>' +
+                       '<td style="padding:1rem 0.5rem; color:#94a3b8;">' + (req.reason || req.comment || '-') + '</td>' +
+                       '<td style="padding:1rem 0.5rem; text-align:center;">' + statusHtml + '</td>' +
+                       '<td style="padding:1rem 0.5rem; text-align:right;">' + actionsHtml + '</td>';
         tbody.appendChild(tr);
     });
 }

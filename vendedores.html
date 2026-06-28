@@ -193,48 +193,29 @@
                                 <h1>Mis Peticiones</h1>
                                 <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
                             </div>
-                        </div>
-
-                        <div class="dashboard-grid">
-                            <!-- Calendar Panel -->
-                            <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
-                                
-                                <div class="calendar-header">
-                                    <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
-                                    <h3 id="currentMonthYear">Agosto 2026</h3>
-                                    <button class="calendar-btn" onclick="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
-                                </div>
-                                
-                                <div class="calendar-grid">
-                                    <div class="weekday">Dom</div><div class="weekday">Lun</div><div class="weekday">Mar</div>
-                                    <div class="weekday">Mié</div><div class="weekday">Jue</div><div class="weekday">Vie</div>
-                                    <div class="weekday">Sáb</div>
-                                </div>
-                                <div class="calendar-grid" id="calendarDays">
-                                    <!-- JS Will populate days -->
-                                </div>
-                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
-                                    * Selecciona uno o varios días en el calendario para tu solicitud.
-                                </p>
-                            </div>
-
+                                            <div style="max-width: 600px; margin: 0 auto 2rem auto;">
                             <!-- Request Form Panel -->
                             <div class="glass-panel">
                                 <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici&oacute;n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de PeticiA3n</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
-                                        <option value="dia_libre">Día Libre</option>
+                                        <option value="dia_libre">DA-a Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
                                 
-                                <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fechas Seleccionadas</label>
-                                    <input type="text" id="selectedDates" placeholder="Selecciona en el calendario..." readonly style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
-                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                                    <div class="form-group">
+                                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fecha Inicial</label>
+                                        <input type="date" id="reqDateStart" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color-scheme: dark;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fecha Final (Opcional)</label>
+                                        <input type="date" id="reqDateEnd" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color-scheme: dark;">
+                                    </div>
+                                </div>              </div>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
@@ -259,13 +240,12 @@
                             <div style="overflow-x: auto;">
                                 <table class="data-table">
                                     <thead>
-                                        <tr>
-                                            <th>Fecha de Solicitud</th>
-                                            <th>Tipo</th>
-                                            <th>Fechas Solicitadas</th>
-                                            <th>Comentario</th>
-                                            <th>Estado</th>
-                                            <th>Acción</th>
+                                        <tr style="border-bottom:1px solid #334155; color:#94a3b8; font-size: 0.85rem; text-transform:uppercase;">
+                                            <th style="padding:1rem 0.5rem;">Tipo</th>
+                                            <th style="padding:1rem 0.5rem;">Fechas</th>
+                                            <th style="padding:1rem 0.5rem;">Comentario</th>
+                                            <th style="padding:1rem 0.5rem; text-align:center;">Estado</th>
+                                            <th style="padding:1rem 0.5rem; text-align:right;">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody id="vendedorPeticionesBody">
@@ -505,7 +485,7 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1782609270449"></script>
+<script src="peticiones_v3.js?v=1782610638437"></script>
 <script src="historico_v2.js?v=1782610022069"></script>
 <script src="generator.js?v=1782609844057"></script>
 </body>
