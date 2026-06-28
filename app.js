@@ -1306,7 +1306,7 @@ function calculateAll() {
     });
 
     // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
-    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
+    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
     noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
@@ -1575,7 +1575,7 @@ function renderReports() {
     if (reportsData.length === 0) return;
 
     const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
-    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'EARLIES HOY', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
+    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
 
         const groups = {};
     [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
@@ -1584,6 +1584,9 @@ function renderReports() {
         if (!rep) return;
         if (rep.reason && rep.reason.startsWith('EARLIES DE MA')) {
             rep.reason = 'EARLIES DE MAÑANA';
+        }
+        if (rep.reason === 'EARLIES HOY') {
+            rep.reason = 'CHECKED OUT';
         }
         let key = rep.reason;
         if (!groups[key]) {
@@ -1607,7 +1610,7 @@ function renderReports() {
             items.forEach(rep => {
                 const tr = document.createElement('tr');
                 const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
-                const editBtn = `<button class="btn-edit-room" onclick="addReportId(${rep.originalIdx})" title="Agregar Folio / ID" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#3b82f6;cursor:pointer;">🆔</button>`;
+                const editBtn = '';
 
                 let actionCell = '';
 
