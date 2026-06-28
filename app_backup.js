@@ -103,7 +103,7 @@ function initTables() {
                 </div>
             </td>
             <td>
-                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '&#128190;'}</button>
+                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '\uD83D\uDCBE'}</button>
             </td>
         `;
         mainTbody.appendChild(tr);
@@ -294,7 +294,7 @@ function initTables() {
                 input.disabled = isLocked;
             });
             
-            e.target.textContent = isLocked ? '✏️' : '&#128190;';
+            e.target.textContent = isLocked ? '✏️' : '\uD83D\uDCBE';
             e.target.title = isLocked ? 'Editar' : 'Guardar';
         });
     });
