@@ -1345,6 +1345,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
         .matrix-table .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
         .matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
+          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f43f5e; padding-left: 0.6rem; background: rgba(244, 63, 94, 0.05); color: #f43f5e !important; font-weight: bold; }
         
         .matrix-table .row-grand .th-lobby { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
         .matrix-table .row-grand td { background: rgba(245, 158, 11, 0.02); }
@@ -1371,9 +1372,9 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     html += `</tr></thead><tbody>`;
 
     let matrix = {
-        'THE GRAND': { '6am': {}, '7am': {}, '8am': {} },
-        'SUNRISE': { '6am': {}, '7am': {}, '8am': {} },
-        'NIZUC': { '6am': {}, '7am': {}, '8am': {} }
+        'THE GRAND': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} },
+        'SUNRISE': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} },
+        'NIZUC': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} }
     };
     let offMatrix = {};
     
@@ -1395,6 +1396,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
                 if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') rowKey = '7am';
+                if (cell.role === 'Arpon') rowKey = 'Arpon';
                 
                 matrix[cell.lobby][rowKey][d].push({ name: s.name, role: cell.role });
             }
@@ -1445,6 +1447,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
                         if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
+                        if (w.role === 'Arpon') suffix = " <span style='font-size:1.1rem; margin-left: 4px;'>🔱</span>";
                         
                         let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                         let cleanName = w.name.replace(/VACACIONES/i, '').trim();
@@ -1671,6 +1674,7 @@ function injectEditModal() {
                             <option value="6am">6:00 a.m.</option>
                             <option value="7am">7:00 a.m.</option>
                             <option value="Normal">8:00 a.m. (Normal)</option>
+                              <option value="Arpon">Arpón 🔱</option>
                             <option value="E">Encargado General (E)</option>
                             <option value="EA">Early Encargado (EA)</option>
                             <option value="Cierre">Cierre (*)</option>

@@ -1,76 +1,60 @@
 ﻿import sys
+import re
 
-with open('app.js', 'r', encoding='utf-8') as f:
+with open('generator.js', 'r', encoding='utf-8') as f:
     code = f.read()
 
-oldArponListener = '''        document.querySelectorAll('.select-arpon-ventas').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
-            
-            if (val === "") {
-                const cell = e.target.closest('.arpon-cell');
-                const inputsContainer = cell.querySelector('.arpon-inputs');
-                const arponBtn = cell.querySelector('.btn-arpon');
-                const nameInput = inputsContainer.querySelector('.input-arpon');
-                
-                inputsContainer.classList.add('hidden');
-                arponBtn.classList.remove('hidden');
-                
-                nameInput.value = '';
-                
-                mainData[idx].arpon = '';
-                mainData[idx].arponVentas = 0;
-            } else {
-                mainData[idx].arponVentas = parseInt(val) || 0;
-            }
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });'''
+# 1. Add Arpon to matrix
+code = code.replace(
+    "'THE GRAND': { '6am': {}, '7am': {}, '8am': {} },",
+    "'THE GRAND': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} },"
+)
+code = code.replace(
+    "'SUNRISE': { '6am': {}, '7am': {}, '8am': {} },",
+    "'SUNRISE': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} },"
+)
+code = code.replace(
+    "'NIZUC': { '6am': {}, '7am': {}, '8am': {} }",
+    "'NIZUC': { '6am': {}, '7am': {}, '8am': {}, 'Arpon': {} }"
+)
 
-newArponListener = '''        document.querySelectorAll('.select-arpon-ventas').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
-            
-            if (val === "") {
-                const cell = e.target.closest('.arpon-cell');
-                const inputsContainer = cell.querySelector('.arpon-inputs');
-                const arponBtn = cell.querySelector('.btn-arpon');
-                const nameInput = inputsContainer.querySelector('.input-arpon');
-                
-                inputsContainer.classList.add('hidden');
-                arponBtn.classList.remove('hidden');
-                
-                nameInput.value = '';
-                
-                mainData[idx].arpon = '';
-                mainData[idx].arponVentas = 0;
-            } else {
-                let parsedVal = parseInt(val) || 0;
-                if (parsedVal > 0 && mainData[idx].exp === null) {
-                    e.target.value = mainData[idx].arponVentas === 0 ? "" : mainData[idx].arponVentas;
-                    const td = document.querySelector(input[name="exp_"])?.closest('td');
-                    if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '¡Falta Express Checkout!',
-                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar ventas de arpón.',
-                        confirmButtonColor: '#3b82f6'
-                    });
-                    return;
-                }
-                mainData[idx].arponVentas = parsedVal;
-            }
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });'''
+# 2. Add Arpon to weekDates matrix init
+code = code.replace(
+    "matrix[l]['8am'][d] = [];\n          });",
+    "matrix[l]['8am'][d] = [];\n              matrix[l]['Arpon'][d] = [];\n          });"
+)
 
-code = code.replace(oldArponListener, newArponListener)
+# 3. Add rowKey logic for Arpon
+code = code.replace(
+    "if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') rowKey = '7am';",
+    "if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') rowKey = '7am';\n                if (cell.role === 'Arpon') rowKey = 'Arpon';"
+)
 
-with open('app.js', 'w', encoding='utf-8') as f:
+# 4. Add to shifts array
+code = code.replace(
+    "{ key: '8am', label: '8:00 a.m.' }\n      ];",
+    "{ key: '8am', label: '8:00 a.m.' },\n          { key: 'Arpon', label: 'Arpón 🔱' }\n      ];"
+)
+
+# 5. Add to CSS styles
+code = code.replace(
+    ".matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }",
+    ".matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }\n          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f43f5e; padding-left: 0.6rem; background: rgba(244, 63, 94, 0.05); color: #f43f5e !important; font-weight: bold; }"
+)
+
+# 6. Add to dropdown
+code = code.replace(
+    '<option value="Normal">8:00 a.m. (Normal)</option>',
+    '<option value="Normal">8:00 a.m. (Normal)</option>\n                              <option value="Arpon">Arpón 🔱</option>'
+)
+
+# 7. Add suffix logic
+code = code.replace(
+    "if (w.role === 'EA_Cierre') suffix = \" <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>\";",
+    "if (w.role === 'EA_Cierre') suffix = \" <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>\";\n                        if (w.role === 'Arpon') suffix = \" <span style='font-size:1.1rem; margin-left: 4px;'>🔱</span>\";"
+)
+
+with open('generator.js', 'w', encoding='utf-8') as f:
     f.write(code)
 
-print("Arpon patched correctly")
+print("Success")
