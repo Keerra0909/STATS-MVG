@@ -417,7 +417,7 @@ window.generateHorarioSemanal = async function() {
                     // Asignar en el d\u00eda de menor volumen que no haya superado el cap equitativo
                     let assigned = false;
                     for(let c of daysSortedByVolume) {
-                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                        if (canTakeDayOff(s.name, c)) {
                             if (offCountsPerDay[c] < evenOffCap) {
                                 generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
                                 st.daysOffAssigned++;
@@ -430,7 +430,7 @@ window.generateHorarioSemanal = async function() {
                     // Si todos los d\u00edas est\u00e1n topados, asigna en el de menor volumen igual
                     if (!assigned) {
                         for(let c of daysSortedByVolume) {
-                            if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                            if (canTakeDayOff(s.name, c)) {
                                 generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
                                 st.daysOffAssigned++;
                                 offCountsPerDay[c]++;
@@ -463,7 +463,7 @@ window.generateHorarioSemanal = async function() {
 
                     for(let c of candidateDays) {
                         if (remainingOffs === 0) break;
-                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                        if (canTakeDayOff(s.name, c)) {
                             // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del d\u00eda?
                             let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
                             if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
@@ -499,7 +499,7 @@ window.generateHorarioSemanal = async function() {
 
                     for(let c of candidateDays) {
                         if (remainingOffs === 0) break;
-                        if (!generatedSchedule[s.name][c].isException && !generatedSchedule[s.name][c].isOff) {
+                        if (canTakeDayOff(s.name, c)) {
                             let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
                             if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
                                 generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
@@ -520,7 +520,7 @@ window.generateHorarioSemanal = async function() {
                 while (staffAvailableIfResting > idealStaffRequiredPerDay[d]) {
                     // Solo elegibles aquellos que aún NO han cumplido su meta de descansos (estricto)
                     let eligibleSellers = sellers.filter(s => {
-                        if (generatedSchedule[s.name][d].isException || generatedSchedule[s.name][d].isOff) return false;
+                        if (!canTakeDayOff(s.name, d)) return false;
                         // El máximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
                         // a menos que tengan una regla fija de excepciones que dicte otra cantidad.
                         let maxAllowed = stats[s.name].hasFixedDaysOff ? stats[s.name].daysOffNeeded : 3;

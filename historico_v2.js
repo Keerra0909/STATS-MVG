@@ -484,6 +484,7 @@ window.showHorario = function(type, element) {
                             </select>
                             <select id="excRuleType" onchange="window.onExcRuleChange()" class="js-select-wide" style="flex: 1; min-width: 180px;">
                                 <option value="BLOQUEAR_TURNO">Bloquear un Turno (Por Días)</option>
+                                  <option value="FORZAR_TRABAJO">Forzar Día de Trabajo</option>
                                 <option value="SEPARAR">No juntar con...</option>
                                 <option value="CANTIDAD_DESCANSOS">Fijar Cantidad de Descansos</option>
                                 <option value="FORZAR_RANGO">Forzar Rango de Antigüedad</option>
@@ -1034,7 +1035,10 @@ window.loadExcepciones = function() {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: var(--text-main);">${exc.targetVendor}</strong>`;
             } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
                 lbl = `Fijado a <strong style="color: var(--text-main);">${exc.daysAmount || 1} días</strong> de descanso`;
-            } else if (exc.rule === 'FORZAR_RANGO') {
+            } else if (exc.rule === 'FORZAR_TRABAJO') {
+                  const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                  lbl = Forzar asistencia los días: <strong style="color: #10b981;"></strong>;
+              } else if (exc.rule === 'FORZAR_RANGO') {
                 lbl = `Rango Forzado a: <strong style="color: var(--text-main);">${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</strong>`;
             }
             const isActive = exc.isActive !== false;
@@ -1053,7 +1057,10 @@ window.loadExcepciones = function() {
                 ruleText = `Nunca juntar con <b>${exc.targetVendor}</b>`;
             } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
                 ruleText = `Fijado a <b>${exc.daysAmount || 1} días</b> de descanso`;
-            } else if (exc.rule === 'FORZAR_RANGO') {
+            } else if (exc.rule === 'FORZAR_TRABAJO') {
+                  const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                  lbl = Forzar asistencia los días: <strong style="color: #10b981;"></strong>;
+              } else if (exc.rule === 'FORZAR_RANGO') {
                 ruleText = `Rango Forzado a: <b>${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</b>`;
             }
 
@@ -1131,7 +1138,7 @@ window.addExcepcion = function() {
     if (rule === 'SEPARAR' && vendor === targetVendor) {
         return alert('No puedes separar a la misma persona de sí misma.');
     }
-    if (rule === 'BLOQUEAR_TURNO' && selectedDays.length === 0) {
+    if ((rule === 'BLOQUEAR_TURNO' || rule === 'FORZAR_TRABAJO') && selectedDays.length === 0) {
         return alert('Selecciona al menos un día para bloquear el turno.');
     }
 
@@ -1142,7 +1149,7 @@ window.addExcepcion = function() {
         rule: rule,
         targetVendor: rule === 'SEPARAR' ? targetVendor : '',
         shift: rule === 'BLOQUEAR_TURNO' ? shift : '',
-        days: rule === 'BLOQUEAR_TURNO' ? selectedDays : [],
+        days: (rule === 'BLOQUEAR_TURNO' || rule === 'FORZAR_TRABAJO') ? selectedDays : [],
         daysAmount: rule === 'CANTIDAD_DESCANSOS' ? parseInt(daysAmount) : null,
         rankType: rule === 'FORZAR_RANGO' ? rankType : null,
         timestamp: Date.now()
