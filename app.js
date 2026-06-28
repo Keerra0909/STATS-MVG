@@ -4,7 +4,7 @@ const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
-let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinÃ¡micamente
+let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
 // DOM Elements
@@ -26,10 +26,10 @@ let currentTheme = localStorage.getItem('powerline_theme') || 'light';
 function applyTheme(theme) {
     if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
-        if(themeToggleBtn) themeToggleBtn.textContent = 'ðŸŒ™';
+        if(themeToggleBtn) themeToggleBtn.textContent = '🌙';
     } else {
         document.documentElement.removeAttribute('data-theme');
-        if(themeToggleBtn) themeToggleBtn.textContent = 'â˜€ï¸';
+        if(themeToggleBtn) themeToggleBtn.textContent = '☀️';
     }
 }
 applyTheme(currentTheme);
@@ -42,7 +42,7 @@ if (themeToggleBtn) {
     });
 }
 
-// VARIABLE GLOBAL DE LOBBY â€” set after auth+lobby selection
+// VARIABLE GLOBAL DE LOBBY — set after auth+lobby selection
 let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -63,7 +63,7 @@ if (typeof firebase !== 'undefined' && firebase.apps.length) {
 }
 let windowIsApplyingRemote = false;
 
-// Global Error Logger for Auto-DiagnÃ³stico
+// Global Error Logger for Auto-Diagnóstico
 window.addEventListener('error', function(event) {
     if (db) {
         const errorData = {
@@ -149,9 +149,9 @@ function sanitizeMainData() {
 }
 
 
-// Real-time Firebase sync â€” fires instantly whenever ANY user saves a change
+// Real-time Firebase sync — fires instantly whenever ANY user saves a change
 function _attachFirebaseListeners() {
-    // â”€â”€ Helper: patch one row's DOM from a data object â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Helper: patch one row's DOM from a data object ────────────────────────
     function patchRow(i, row) {
         const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
         if (!tr) return;
@@ -268,7 +268,7 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '0.8';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = 'âœï¸';
+            if (bl) bl.textContent = '✏️';
         } else {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = false;
@@ -278,20 +278,20 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '1';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = 'ðŸ’¾';
+            if (bl) bl.textContent = '💾';
         }
     }
 
-    // â”€â”€ Render the table immediately (fast) then fill with Firebase data â”€â”€â”€â”€â”€â”€â”€
+    // ── Render the table immediately (fast) then fill with Firebase data ───────
     initTables();
     windowIsApplyingRemote = true;
     calculateAll();
     windowIsApplyingRemote = false;
     renderReports();
 
-    if (!dbRef) return; // No Firebase â€” done
+    if (!dbRef) return; // No Firebase — done
 
-    // â”€â”€ Wire bottomStats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Wire bottomStats ───────────────────────────────────────────────────────
     if (db) {
         db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
             if (!snap.exists()) return;
@@ -348,12 +348,12 @@ function _attachFirebaseListeners() {
         });
     }
 
-    // â”€â”€ Main rows listener: fires on load + every time any user makes a change â”€
+    // ── Main rows listener: fires on load + every time any user makes a change ─
     dbRef.on('value', (snapshot) => {
         const data = snapshot.val();
 
         if (!data) {
-            // Firebase is empty â€” seed it and return
+            // Firebase is empty — seed it and return
             const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
             if (saved) { try { mainData = JSON.parse(saved); } catch(e) {} }
             sanitizeMainData();
@@ -418,7 +418,7 @@ function checkAutoLock(idx) {
         row.locked = true;
         row.autoLocked = true;
         
-        // Regla para EXP. C y # habitaciÃ³n
+        // Regla para EXP. C y # habitación
         if (row.exp) {
             const hasSpecialRoom = row.rooms.some(r => {
                 if (r === null || r === undefined) return false;
@@ -426,14 +426,14 @@ function checkAutoLock(idx) {
                 return str.startsWith('0') || str.length === 3;
             });
             if (hasSpecialRoom) {
-                alert('Â¿El HUÃ‰SPED ENTREGÃ“ LLAVE DE CARRITO?');
+                alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
             }
         }
         
         // Actualizar la vista (DOM)
         const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
         if (btnLock) {
-            btnLock.textContent = 'âœï¸';
+            btnLock.textContent = '✏️';
             btnLock.title = 'Editar';
             const tr = btnLock.closest('tr');
             if (tr) {
@@ -459,7 +459,7 @@ function saveRowToFirebase(idx) {
                 : db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx);
                 
             rowRef.set(mainData[idx]).catch(err => {
-                alert("ðŸ”¥ FATAL SYNC ERROR (Row " + (parseInt(idx)+1) + "): " + err.message + "\nPor favor envÃ­ale una foto de este error al desarrollador.");
+                alert("🔥 FATAL SYNC ERROR (Row " + (parseInt(idx)+1) + "): " + err.message + "\nPor favor envíale una foto de este error al desarrollador.");
                 console.error("Firebase Sync Error on Row", idx, err);
             });
             delete saveTimeouts[idx];
@@ -518,7 +518,7 @@ function saveReportsToFirebase() {
 }
 
 window.deleteDiamante = function(index) {
-    if (confirm('Â¿Eliminar este diamante?')) {
+    if (confirm('¿Eliminar este diamante?')) {
         diamantesData.splice(index, 1);
         renderDiamantes(); // Immediate local update
         saveDiamantesToFirebase(); // Sync to Firebase
@@ -582,7 +582,7 @@ function renderDiamantes() {
     if (exportTbody) exportTbody.innerHTML = exportHTML;
 }
 
-// â”€â”€ 10-minute departure reminder (checks every 60 seconds) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── 10-minute departure reminder (checks every 60 seconds) ───────────────────
 setInterval(() => {
     if (!diamantesData || diamantesData.length === 0) return;
     const now = new Date();
@@ -595,7 +595,7 @@ setInterval(() => {
         const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         const diff = diamMins - currentMins;
         if (diff <= 10 && diff > 0) {
-            alert(`Â¡Recordatorio! ðŸ’Ž El diamante de la habitaciÃ³n ${d.room} sale a las ${d.time}.`);
+            alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
             d.reminded = true;
             updated = true;
         }
@@ -603,7 +603,7 @@ setInterval(() => {
     if (updated) saveDiamantesToFirebase();
 }, 60000);
 
-// InicializaciÃ³n de la Tabla Izquierda
+// Inicialización de la Tabla Izquierda
 function updateRoomData(idx, container) {
     const inputs = container.querySelectorAll('.input-room');
     mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
@@ -615,7 +615,7 @@ function buildAgencyOptions(selectedValue) {
         'AGENCIAS': [
             'AGODA', 'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
             'DELTA', 'DESPEGAR', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'INTERVAL', 'MICE', 'PRICE TRAVEL', 
-            'SALIDA DE MAÃ‘ANA', 'SUNWING', 'VACATION EXPRESS', 'WESJET'
+            'SALIDA DE MAÑANA', 'SUNWING', 'VACATION EXPRESS', 'WESJET'
         ],
         'CERTS': ['MVG SALA'],
         'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
@@ -651,7 +651,7 @@ function buildAgencyOptions(selectedValue) {
     return html;
 }
 
-// Helper para registrar quiÃ©n ingresÃ³ un nombre (si es diferente al usuario actual)
+// Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
 function trackEnteredBy(idx, field) {
     const val = mainData[idx][field];
     const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
@@ -662,7 +662,7 @@ function trackEnteredBy(idx, field) {
     }
 }
 
-// â”€â”€ User picker modal â€” opens when rep selects "Otro..." â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── User picker modal — opens when rep selects "Otro..." ──────────────────────
 function openUserPickerModal(rowIdx, field = 'name') {
     const modal   = document.getElementById('userPickerModal');
     const list    = document.getElementById('userPickerList');
@@ -677,7 +677,7 @@ function openUserPickerModal(rowIdx, field = 'name') {
         loading.style.display = 'none';
         const users = snap.val();
         if (!users) {
-            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados aÃºn.</p>';
+            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados aún.</p>';
             return;
         }
 
@@ -761,7 +761,7 @@ function initTables() {
                         ${mainData[i].rooms.length > 0 ? mainData[i].rooms.map(r => `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="${r}">`).join('') : `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="">`}
                     </div>
                     <div class="room-actions">
-                        <button class="btn-add-room" data-index="${i}" title="AÃ±adir cuarto">+</button>
+                        <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
                         <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
                     </div>
                 </div>
@@ -780,7 +780,7 @@ function initTables() {
             </td>
             <td>
                 <div class="arpon-cell">
-                    <button class="btn-arpon" data-index="${i}" title="Arponear Mesa">âš“</button>
+                    <button class="btn-arpon" data-index="${i}" title="Arponear Mesa">⚓</button>
                     <div class="arpon-inputs hidden" data-index="${i}">
                         <select class="input-arpon" data-index="${i}" style="margin-bottom:2px;">
                             ${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].arpon) : '<option value="">-</option>'}
@@ -797,7 +797,7 @@ function initTables() {
                 </div>
             </td>
             <td>
-                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? 'âœï¸' : 'ðŸ’¾'}</button>
+                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '💾'}</button>
             </td>
         `;
         mainTbody.appendChild(tr);
@@ -811,7 +811,7 @@ function initTables() {
             const val = e.target.value;
             
             if (val === '__OTHER__') {
-                // Open Firebase user picker â€” revert the select immediately
+                // Open Firebase user picker — revert the select immediately
                 e.target.value = previousValue;
                 openUserPickerModal(idx, 'name');
                 return;
@@ -917,7 +917,7 @@ function initTables() {
         });
     });
 
-        document.querySelectorAll('.select-arpon-ventas').forEach(select => {
+    document.querySelectorAll('.select-arpon-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
             const val = e.target.value;
@@ -937,7 +937,20 @@ function initTables() {
                 mainData[idx].arpon = '';
                 mainData[idx].arponVentas = 0;
             } else {
-                mainData[idx].arponVentas = parseInt(val);
+                let parsedVal = parseInt(val) || 0;
+                if (parsedVal > 0 && mainData[idx].exp === null) {
+                    e.target.value = mainData[idx].arponVentas === 0 ? "" : mainData[idx].arponVentas;
+                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
+                    if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '¡Falta Express Checkout!',
+                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar ventas de arpón.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    return;
+                }
+                mainData[idx].arponVentas = parsedVal;
             }
             saveRowToFirebase(idx);
             calculateAll();
@@ -954,8 +967,8 @@ function initTables() {
                 if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Â¡Falta Express Checkout!',
-                    text: 'Debes indicar si la venta es Express Checkout (SÃ­/No) marcando la casilla de EXP.C antes de registrar la cantidad.',
+                    title: '¡Falta Express Checkout!',
+                    text: 'Debes indicar si la venta es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar la cantidad.',
                     confirmButtonColor: '#3b82f6'
                 });
                 return;
@@ -1054,7 +1067,7 @@ function initTables() {
             const wasLocked = mainData[idx].locked;
             mainData[idx].locked = !wasLocked;
             
-            // Si lo bloquean, revisar la regla de EXP. C y # de habitaciÃ³n
+            // Si lo bloquean, revisar la regla de EXP. C y # de habitación
             if (!wasLocked && mainData[idx].locked) {
                 if (mainData[idx].exp) {
                     const hasSpecialRoom = mainData[idx].rooms.some(r => {
@@ -1063,18 +1076,18 @@ function initTables() {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('AtenciÃ³n! Has seleccionado EXP. C con un nÃºmero de habitaciÃ³n que comienza con 0 o tiene 3 dÃ­gitos.\n\nPor favor, asegÃºrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitaciÃ³n virtual o del Palace.');
+                        alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
                     }
                 }
 
-                // Regla para SALIDA DE MAÃ‘ANA
-                if (mainData[idx].agency === 'SALIDA DE MAÃ‘ANA') {
+                // Regla para SALIDA DE MAÑANA
+                if (mainData[idx].agency === 'SALIDA DE MAÑANA') {
                     let roomsAdded = 0;
                     mainData[idx].rooms.forEach(r => {
                         if (r && String(r).trim() !== '') {
                             let roomStr = String(r).trim().toUpperCase();
-                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÃ‘ANA')) {
-                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÃ‘ANA' });
+                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
                                 roomsAdded++;
                             }
                         }
@@ -1100,7 +1113,7 @@ function initTables() {
                 input.style.opacity = isLocked ? '0.8' : '1';
             });
             
-            e.target.textContent = isLocked ? 'âœï¸' : 'ðŸ’¾';
+            e.target.textContent = isLocked ? '✏️' : '💾';
             e.target.title = isLocked ? 'Editar' : 'Guardar';
             
             saveRowToFirebase(idx);
@@ -1108,11 +1121,11 @@ function initTables() {
     });
 }
 
-// Variables Globales de ExportaciÃ³n
+// Variables Globales de Exportación
 let GLOBAL_REP_MAP = {};
 let GLOBAL_AGENCY_MAP = {};
 
-// Motor de CÃ¡lculo Principal
+// Motor de Cálculo Principal
 function calculateAll() {
     let topRRows = [];
     let lobbyMap = {}; 
@@ -1171,7 +1184,7 @@ function calculateAll() {
                     warnEl.style.marginBottom = '2px';
                     inp.parentNode.insertBefore(warnEl, inp.nextSibling);
                 }
-                warnEl.textContent = otherInstances.length > 0 ? `âš ï¸ En fila ${otherRowsStr}` : `âš ï¸ Duplicado aquÃ­`;
+                warnEl.textContent = otherInstances.length > 0 ? `⚠️ En fila ${otherRowsStr}` : `⚠️ Duplicado aquí`;
             } else {
                 inp.classList.remove('duplicate-room');
                 inp.style.backgroundColor = '';
@@ -1198,7 +1211,7 @@ function calculateAll() {
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
         const isSalto = (row.agency === 'SALTO');
         const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
-        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÃ‘ANA' || row.agency === 'SALIDA DE MAANA');
+        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA' || row.agency === 'SALIDA DE MAANA');
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
@@ -1329,7 +1342,7 @@ function calculateAll() {
     });
 
     // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
-    const contables = ['COLGADOS', 'EARLIES DE MAÃ‘ANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÃ‘ANA'];
+    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
     noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
@@ -1359,7 +1372,7 @@ function renderTopRightTable(rows) {
         const row = rows[i];
         const tr = document.createElement('tr');
         if (row) {
-            const checkIcon = `<span style="color:var(--primary); font-weight:bold; font-size:0.75rem; line-height:1;">âœ“</span>`;
+            const checkIcon = `<span style="color:var(--primary); font-weight:bold; font-size:0.75rem; line-height:1;">✓</span>`;
             let arponCheck = row.isArpon ? checkIcon : "";
             let linkCheck = row.isLink ? checkIcon : "";
             let adsCheck = row.isAds ? checkIcon : "";
@@ -1500,7 +1513,7 @@ document.getElementById('btnOpenLinkModal').addEventListener('click', () => {
             }
         });
     } catch(e) {
-        // Firebase unavailable â€” leave the dropdown empty
+        // Firebase unavailable — leave the dropdown empty
     }
     inputLinkName.focus();
 });
@@ -1598,7 +1611,7 @@ function renderReports() {
     if (reportsData.length === 0) return;
 
     const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
-    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÃ‘ANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÃ‘ANA'];
+    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
 
         const groups = {};
     [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
@@ -1606,7 +1619,7 @@ function renderReports() {
         reportsData.forEach((rep, idx) => {
         if (!rep) return;
         if (rep.reason && rep.reason.startsWith('EARLIES DE MA')) {
-            rep.reason = 'EARLIES DE MAÃ‘ANA';
+            rep.reason = 'EARLIES DE MAÑANA';
         }
         if (rep.reason === 'EARLIES HOY') {
             rep.reason = 'CHECKED OUT';
@@ -1637,12 +1650,12 @@ function renderReports() {
 
                 let actionCell = '';
 
-                if (reason === 'EARLIES DE MAÃ‘ANA') {
+                if (reason === 'EARLIES DE MAÑANA') {
                     let contactInfo = '';
                     if (rep.contactedBy) {
-                        contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">âœ… ${rep.contactedBy}</span>`;
+                        contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✅ ${rep.contactedBy}</span>`;
                     } else {
-                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">ðŸ§‘ Vendedor</button>`;
+                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">🧑 Vendedor</button>`;
                     }
 
                     actionCell = `
@@ -1653,13 +1666,13 @@ function renderReports() {
                                 ${delBtn}
                             </div>
                             <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
-                                <option value="">- ContestÃ³? -</option>
-                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>SÃ­ contestÃ³</option>
-                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestÃ³</option>
+                                <option value="">- Contestó? -</option>
+                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestó</option>
+                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestó</option>
                             </select>
                             ${rep.respuesta === 'SI' ? `
                                 <div style="display:flex; gap:4px; align-items:center;">
-                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarÃ¡n">
+                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
                                         <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
                                         <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
                                         <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
@@ -1738,7 +1751,7 @@ function renderReports() {
 }
 
 window.deleteReport = function(idx) {
-    if (!confirm("Â¿Eliminar este reporte?")) return;
+    if (!confirm("¿Eliminar este reporte?")) return;
     reportsData.splice(idx, 1);
     saveReportsToFirebase();
     renderReports();
@@ -1748,7 +1761,7 @@ window.deleteReport = function(idx) {
 window.addReportId = function(idx) {
     if (!reportsData[idx]) return;
     const currentId = reportsData[idx].id || '';
-    const newId = prompt("Agregar Folio / ID (8 dÃ­gitos):", currentId);
+    const newId = prompt("Agregar Folio / ID (8 dígitos):", currentId);
     if (newId !== null) {
         reportsData[idx].id = newId.trim();
         saveReportsToFirebase();
@@ -1826,7 +1839,7 @@ window.openUserPickerForReport = function(repIdx) {
         otherBtn.style.backgroundColor = 'rgba(59,130,246,0.1)';
         otherBtn.style.color = '#60a5fa';
         otherBtn.style.fontWeight = 'bold';
-        otherBtn.textContent = 'âž• OTRO VENDEDOR...';
+        otherBtn.textContent = '➕ OTRO VENDEDOR...';
         otherBtn.addEventListener('click', () => {
             const customName = prompt('Nombre del vendedor:');
             if (customName && customName.trim()) {
@@ -1866,7 +1879,7 @@ window.removeLinkUnit = function(name) {
     }
 };
 
-// Listener de ConexiÃ³n de Firebase
+// Listener de Conexión de Firebase
 const connectionStatus = document.getElementById('connectionStatus');
 const connectionText = connectionStatus.querySelector('.status-text');
 
@@ -1878,7 +1891,7 @@ firebase.database().ref('.info/connected').on('value', (snap) => {
     } else {
         connectionStatus.classList.remove('online');
         connectionStatus.classList.add('offline');
-        connectionText.textContent = "Sin ConexiÃ³n (Offline)";
+        connectionText.textContent = "Sin Conexión (Offline)";
     }
 });
 
@@ -1922,7 +1935,7 @@ function initUser() {
     }
 }
 
-// BotÃ³n Panel de Control (Acceso Restringido)
+// Botón Panel de Control (Acceso Restringido)
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
@@ -1940,11 +1953,11 @@ if (btnClosePanelModal) {
 const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
 if (btnSelectSupervisores) {
     btnSelectSupervisores.addEventListener('click', () => {
-        let pin = prompt("ðŸ”’ ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el cÃ³digo de acceso:");
+        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {
-            alert("âŒ CÃ³digo incorrecto. Acceso denegado.");
+            alert("❌ Código incorrecto. Acceso denegado.");
         }
     });
 }
@@ -1956,10 +1969,10 @@ if (btnSelectVendedores) {
     });
 }
 
-// BotÃ³n Empezar Nuevo DÃ­a
+// Botón Empezar Nuevo Día
 const btnNewDay = document.getElementById('btnNewDay');
 
-// BotÃ³n Agregar Fila Manual
+// Botón Agregar Fila Manual
 const btnAddMainRow = document.getElementById('btnAddMainRow');
 if (btnAddMainRow) {
     btnAddMainRow.addEventListener('click', () => {
@@ -1977,7 +1990,7 @@ if (btnAddMainRow) {
         });
         initTables(); // Renderizar y re-adjuntar listeners
         calculateAll(); // Refrescar stats
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automÃ¡tico hacia abajo
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automático hacia abajo
     });
 }
 
@@ -1997,7 +2010,7 @@ if (btnNewDay) {
         
         if (pwd === "DONE") {
             if (isHistoricMode) {
-                alert("âŒ No puedes finalizar un dÃ­a estando en Modo HistÃ³rico.");
+                alert("❌ No puedes finalizar un día estando en Modo Histórico.");
                 return;
             }
 
@@ -2005,7 +2018,7 @@ if (btnNewDay) {
             const currentLobby = GLOBAL_LOBBY;
             
             // La captura se genera AHORA (en vivo), pero el guardado y borrado
-            // solo ocurre si el usuario presiona "Cerrar e Iniciar Nuevo DÃ­a".
+            // solo ocurre si el usuario presiona "Cerrar e Iniciar Nuevo Día".
             
             const wModal = document.getElementById('whatsappModal');
             if(wModal) {
@@ -2048,7 +2061,7 @@ if (btnNewDay) {
                     
                     const exportContainer = document.getElementById('export-container');
                     exportContainer.parentElement.style.opacity = '1';
-                    exportContainer.parentElement.style.zIndex = '9999'; // Traer al frente rÃ¡pido
+                    exportContainer.parentElement.style.zIndex = '9999'; // Traer al frente rápido
                     
                     html2canvas(exportContainer, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
                         exportContainer.parentElement.style.opacity = '0.01';
@@ -2114,7 +2127,7 @@ if (btnNewDay) {
                         }).catch(err => console.error('[Firebase] Error wiping bottomStats:', err));
                     }
                     
-                    alert("âœ… DÃ­a archivado en el HistÃ³rico de Supervisores correctamente. La sesiÃ³n en vivo se ha limpiado.");
+                    alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
                     location.reload();
                 };
 
@@ -2126,12 +2139,12 @@ if (btnNewDay) {
                             inputConfirm.value = '';
                             inputConfirm.style.display = 'none';
                         }
-                        btnNewDay.textContent = 'Finalizar DÃ­a';
+                        btnNewDay.textContent = 'Finalizar Día';
                     };
                 }
             }
         } else {
-            alert("âŒ Debes escribir la palabra DONE en el cuadro de texto junto al botÃ³n para confirmar.");
+            alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al botón para confirmar.");
         }
     });
 }
@@ -2149,7 +2162,7 @@ if (btnGuardarProgreso) {
                 row.locked = true;
                 row.autoLocked = true;
                 
-                // Regla para EXP. C y # de habitaciÃ³n (igual que al auto-bloquear/bloquear manual)
+                // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
                 if (row.exp) {
                     const hasSpecialRoom = row.rooms.some(r => {
                         if (r === null || r === undefined) return false;
@@ -2157,17 +2170,17 @@ if (btnGuardarProgreso) {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('AtenciÃ³n! Se seleccionÃ³ EXP. C en la fila ' + (i+1) + ' con un nÃºmero de habitaciÃ³n que comienza con 0 o tiene 3 dÃ­gitos.\n\nPor favor asegÃºrate de colocarla en la Hoja Diaria Manual ("TO").');
+                        alert('Atención! Se seleccionó EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
                     }
                 }
 
-                // Regla para SALIDA DE MAÃ‘ANA
-                if (row.agency === 'SALIDA DE MAÃ‘ANA') {
+                // Regla para SALIDA DE MAÑANA
+                if (row.agency === 'SALIDA DE MAÑANA') {
                     row.rooms.forEach(r => {
                         if (r && String(r).trim() !== '') {
                             let roomStr = String(r).trim().toUpperCase();
-                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÃ‘ANA')) {
-                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÃ‘ANA' });
+                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
                                 salidaDeMananaCount++;
                             }
                         }
@@ -2184,7 +2197,7 @@ if (btnGuardarProgreso) {
                     });
                     const btnLock = tr.querySelector('.btn-lock');
                     if (btnLock) {
-                        btnLock.textContent = 'âœï¸';
+                        btnLock.textContent = '✏️';
                         btnLock.title = 'Editar';
                     }
                 }
@@ -2193,9 +2206,9 @@ if (btnGuardarProgreso) {
         }
 
         if (lockedCount > 0) {
-            alert(`Â¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
+            alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
         } else {
-            alert('Todo estÃ¡ al dÃ­a. No hay filas pendientes de bloquear.');
+            alert('Todo está al día. No hay filas pendientes de bloquear.');
         }
     });
 }
@@ -2209,7 +2222,7 @@ document.addEventListener('click', (e) => {
         if (!inputConfirm.contains(e.target) && !btnNewDay.contains(e.target)) {
             inputConfirm.style.display = 'none';
             inputConfirm.value = '';
-            btnNewDay.textContent = 'Finalizar DÃA';
+            btnNewDay.textContent = 'Finalizar DÍA';
         }
     }
 });
@@ -2241,4 +2254,3 @@ if (window._authReady) {
 
 
 // ============================================================
-
