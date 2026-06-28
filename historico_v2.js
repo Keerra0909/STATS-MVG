@@ -2709,7 +2709,7 @@ window.updateEstanciaStatus = function(id, newStatus) {
                 var autoPayload = {
                     name: est.name,
                     dates: datesArr,
-                    reason: 'Auto-generado: aprobaci\u00f3n de ' + est.type + ' en ' + (est.hotel || ''),
+                    reason: 'Aprobaci\u00f3n de ' + est.type + ' en ' + (est.hotel || ''),
                     type: reqType,
                     status: 'APROBADA',
                     timestamp: Date.now(),
