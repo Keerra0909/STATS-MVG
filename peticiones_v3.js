@@ -456,11 +456,13 @@ function renderSupervisorPeticiones() {
                         <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-primary" title="Aprobar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #10b981; border: none;" onclick="aproveReq('${req.id}')"><i class="fa-solid fa-check"></i></button>
                         <button class="btn btn-danger" title="Rechazar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="rejectReq('${req.id}')"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="btn btn-danger" title="Borrar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #ef4444; border: none;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 ` : `
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
                         <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
                         <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="btn btn-danger" title="Borrar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #ef4444; border: none;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 `}
             </td>
