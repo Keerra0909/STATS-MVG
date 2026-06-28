@@ -301,7 +301,7 @@ function renderVendedorPeticiones() {
             <td>${reqDate}</td>
             <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
             <td><strong>${req.dates.join(', ')}</strong></td>
-            <td>${req.comment || '-'}</td>
+            <td>${req.reason || req.comment || '-'}</td>
             <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
             <td>
                 ${req.status === 'PENDIENTE' ? `
@@ -401,7 +401,7 @@ function renderSupervisorPeticiones() {
             </td>
             <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
             <td><strong>${formatDates(req.dates)}</strong></td>
-            <td>${req.comment || '-'}</td>
+            <td>${req.reason || req.comment || '-'}</td>
             <td><span style="color:var(--text-muted); font-size: 0.85rem;">${reqDate}</span></td>
             <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
             <td>
