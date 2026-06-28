@@ -2639,7 +2639,7 @@ if (btnExportExcel) {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = Resultados_.xlsx;
+        a.download = `Resultados_${exportDateStr}.xlsx`;
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {
