@@ -414,6 +414,7 @@ function _attachFirebaseListeners() {
                 data[i].bb          = data[i].bb     || false;
                 data[i].editRequested = data[i].editRequested || false;
                 data[i].editRequestedBy = data[i].editRequestedBy || '';
+                data[i].editRequestedLobby = data[i].editRequestedLobby || '';
 
                 // Always merge into mainData
                 // Update the DOM and merge non-focused fields into mainData safely
@@ -1113,11 +1114,12 @@ function initTables() {
             if (wasLocked) {
                 // Soft Lock Mod: request edit instead of unlocking
                 if (!mainData[idx].editRequested) {
-                    // Save who requested the edit
+                    // Save who requested the edit and from which lobby
                     const _reqName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName)
                         ? currentUserData.firstName.toUpperCase() : 'UNKNOWN';
                     mainData[idx].editRequested = true;
                     mainData[idx].editRequestedBy = _reqName;
+                    mainData[idx].editRequestedLobby = GLOBAL_LOBBY;
                     saveRowToFirebase(idx);
                     
                     e.target.textContent = '⏳';
@@ -2332,24 +2334,67 @@ if (window._authReady) {
 
 
 // ============================================================
-// SUPERVISOR SOFT LOCK LOGIC
+// SUPERVISOR SOFT LOCK LOGIC — CROSS-LOBBY
 // ============================================================
 
-function updateSupervisorBell() {
-    if (typeof currentUserData === 'undefined' || !currentUserData) return;
-    const role = currentUserData.role;
-    if (role !== 'supervisor' && role !== 'mod' && role !== 'gerente') return;
+const ALL_LOBBIES = ['THE GRAND', 'SUNRISE', 'NIZUC'];
 
-    let pendingEditsCount = 0;
-    mainData.forEach((row, idx) => {
-        if (row.editRequested) pendingEditsCount++;
+// Stores pending edit requests from ALL lobbies: { lobby, rowIdx, rowData }
+let allPendingEdits = [];
+
+// Firebase listeners per lobby (to avoid duplicates on re-init)
+const _bellLobbyListeners = {};
+
+function _isPrivilegedUser() {
+    if (typeof currentUserData === 'undefined' || !currentUserData) return false;
+    const r = currentUserData.role;
+    return r === 'supervisor' || r === 'mod' || r === 'gerente';
+}
+
+// Called once user is ready — set up cross-lobby listeners for privileged users
+function initSupervisorBellListeners() {
+    if (!_isPrivilegedUser()) return;
+    if (typeof db === 'undefined' || !db) return;
+
+    ALL_LOBBIES.forEach(lobbyName => {
+        if (_bellLobbyListeners[lobbyName]) return; // already listening
+        const ref = db.ref('sessions/' + lobbyName + '/rows');
+        ref.on('value', (snap) => {
+            const data = snap.val();
+            // Remove previous entries for this lobby
+            allPendingEdits = allPendingEdits.filter(e => e.lobby !== lobbyName);
+            if (data) {
+                Object.keys(data).forEach(idx => {
+                    const row = data[idx];
+                    if (row && row.editRequested) {
+                        allPendingEdits.push({
+                            lobby: lobbyName,
+                            rowIdx: parseInt(idx),
+                            rowData: row
+                        });
+                    }
+                });
+            }
+            updateSupervisorBell();
+            // If modal is open, refresh it live
+            const modal = document.getElementById('supervisorEditsModal');
+            if (modal && modal.style.display === 'flex') {
+                renderSupervisorEditsModal();
+            }
+        });
+        _bellLobbyListeners[lobbyName] = ref;
     });
+}
 
+function updateSupervisorBell() {
+    if (!_isPrivilegedUser()) return;
+
+    const count = allPendingEdits.length;
     const badge = document.getElementById('supervisorBellBadge');
     const bellBtn = document.getElementById('btnSupervisorBell');
     if (badge && bellBtn) {
-        if (pendingEditsCount > 0) {
-            badge.textContent = pendingEditsCount;
+        if (count > 0) {
+            badge.textContent = count;
             badge.style.display = 'flex';
             bellBtn.style.animation = 'pulseRed 2s infinite';
             bellBtn.style.color = '#ef4444';
@@ -2361,58 +2406,87 @@ function updateSupervisorBell() {
     }
 }
 
+const LOBBY_COLORS = {
+    'THE GRAND': '#ec4899',
+    'SUNRISE':   '#3b82f6',
+    'NIZUC':     '#8b5cf6'
+};
+
 function renderSupervisorEditsModal() {
     const list = document.getElementById('supervisorEditsList');
     if (!list) return;
 
-    let html = '';
-    mainData.forEach((row, idx) => {
-        if (row.editRequested) {
-            const numHab = (row.rooms && row.rooms[0]) ? row.rooms.join(', ') : '';
-            const agencia = row.agency || '';
-            const rRep = row.name || 'Sin Asignar';
-            
-            html += `
-                <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid #ef4444; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div style="font-size: 0.8rem; color: #9ca3af;">Fila #${idx + 1}</div>
-                        <div style="font-weight: bold; color: white;">Vendedor: ${rRep}</div>
-                        <div style="font-size: 0.9rem; color: #cbd5e1;">Agencia: ${agencia} | Hab: ${numHab}</div>
-                    </div>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button class="btn btn-success" onclick="approveEditRequest(${idx})" title="Aprobar Edición">✅ Aprobar</button>
-                        <button class="btn btn-danger" onclick="rejectEditRequest(${idx})" title="Rechazar Edición">❌ Rechazar</button>
-                    </div>
-                </div>
-            `;
-        }
-    });
-
-    if (html === '') {
-        html = '<div style="color: #9ca3af; text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
+    if (allPendingEdits.length === 0) {
+        list.innerHTML = '<div style="color: #9ca3af; text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
+        return;
     }
+
+    let html = '';
+    allPendingEdits.forEach((entry, i) => {
+        const { lobby, rowIdx, rowData } = entry;
+        const numHab = (rowData.rooms && rowData.rooms.length) ? Object.values(rowData.rooms).join(', ') : '—';
+        const agencia = rowData.agency || '—';
+        const rRep = rowData.name || 'Sin Asignar';
+        const lobbyColor = LOBBY_COLORS[lobby] || '#6b7280';
+
+        html += `
+            <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+                        <span style="background: ${lobbyColor}; color: white; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">📍 LOBBY ${lobby}</span>
+                        <span style="font-size: 0.75rem; color: #9ca3af;">Fila #${rowIdx + 1}</span>
+                    </div>
+                    <div style="font-weight: bold; color: white;">Vendedor: ${rRep}</div>
+                    <div style="font-size: 0.85rem; color: #cbd5e1;">Agencia: ${agencia} | Hab: ${numHab}</div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                    <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
+                    <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ Rechazar</button>
+                </div>
+            </div>
+        `;
+    });
 
     list.innerHTML = html;
 }
 
-window.approveEditRequest = function(idx) {
-    if (confirm('¿Estás seguro de que quieres autorizar la edición de esta fila?')) {
-        mainData[idx].editRequested = false;
-        mainData[idx].locked = false;
-        saveRowToFirebase(idx);
-        renderSupervisorEditsModal();
-        updateSupervisorBell();
-        alert('Edición autorizada.');
+window.approveEditRequest = function(lobby, rowIdx) {
+    if (confirm(`¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
+        if (typeof db !== 'undefined' && db) {
+            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false })
+                .then(() => {
+                    // If it's the current lobby, update mainData too
+                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
+                        mainData[rowIdx].editRequested = false;
+                        mainData[rowIdx].editRequestedBy = '';
+                        mainData[rowIdx].editRequestedLobby = '';
+                        mainData[rowIdx].locked = false;
+                    }
+                    renderSupervisorEditsModal();
+                    updateSupervisorBell();
+                })
+                .catch(err => alert('Error al aprobar: ' + err.message));
+        }
     }
 };
 
-window.rejectEditRequest = function(idx) {
-    if (confirm('¿Estás seguro de rechazar la edición? La fila seguirá bloqueada.')) {
-        mainData[idx].editRequested = false;
-        saveRowToFirebase(idx);
-        renderSupervisorEditsModal();
-        updateSupervisorBell();
-        alert('Edición rechazada.');
+window.rejectEditRequest = function(lobby, rowIdx) {
+    if (confirm(`¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguirá bloqueada.`)) {
+        if (typeof db !== 'undefined' && db) {
+            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
+                .then(() => {
+                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
+                        mainData[rowIdx].editRequested = false;
+                        mainData[rowIdx].editRequestedBy = '';
+                        mainData[rowIdx].editRequestedLobby = '';
+                    }
+                    renderSupervisorEditsModal();
+                    updateSupervisorBell();
+                })
+                .catch(err => alert('Error al rechazar: ' + err.message));
+        }
     }
 };
 
@@ -2433,4 +2507,16 @@ if (btnCloseSupervisorEdits) {
         const modal = document.getElementById('supervisorEditsModal');
         if (modal) modal.style.display = 'none';
     });
+}
+
+// Hook into _onAppReady so listeners start after Firebase is ready
+const _origOnAppReady = window._onAppReady;
+window._onAppReady = function() {
+    if (typeof _origOnAppReady === 'function') _origOnAppReady();
+    // Small delay so db is initialized first
+    setTimeout(initSupervisorBellListeners, 1500);
+};
+// Also fire if app was already ready
+if (window._authReady) {
+    setTimeout(initSupervisorBellListeners, 1500);
 }
