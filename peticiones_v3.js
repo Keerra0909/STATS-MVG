@@ -318,10 +318,13 @@ function renderVendedorPeticiones() {
             const p = d.split('/');
             if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
         }
-        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const engMonths = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        const espMonths = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
         const parts = d.split(' ');
         if (parts.length === 3) {
-            const monthIdx = monthNames.findIndex(m => m.toLowerCase() === parts[1].toLowerCase());
+            const mStr = parts[1].toLowerCase();
+            let monthIdx = engMonths.indexOf(mStr);
+            if (monthIdx === -1) monthIdx = espMonths.indexOf(mStr);
             if (monthIdx !== -1) return `${parts[2]}-${String(monthIdx + 1).padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
         }
         return d;
@@ -423,10 +426,13 @@ function renderSupervisorPeticiones() {
             const p = d.split('/');
             if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
         }
-        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const engMonths = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        const espMonths = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
         const parts = d.split(' ');
         if (parts.length === 3) {
-            const monthIdx = monthNames.findIndex(m => m.toLowerCase() === parts[1].toLowerCase());
+            const mStr = parts[1].toLowerCase();
+            let monthIdx = engMonths.indexOf(mStr);
+            if (monthIdx === -1) monthIdx = espMonths.indexOf(mStr);
             if (monthIdx !== -1) return `${parts[2]}-${String(monthIdx + 1).padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
         }
         return d;
