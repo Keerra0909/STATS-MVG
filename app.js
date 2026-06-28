@@ -2406,15 +2406,10 @@ window.rejectEditRequest = function(idx) {
 const btnSupervisorBell = document.getElementById('btnSupervisorBell');
 if (btnSupervisorBell) {
     btnSupervisorBell.addEventListener('click', () => {
-        const pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
-        if (pin === "2024") {
-            const modal = document.getElementById('supervisorEditsModal');
-            if (modal) {
-                renderSupervisorEditsModal();
-                modal.style.display = 'flex';
-            }
-        } else if (pin !== null) {
-            alert("❌ PIN Incorrecto.");
+        const modal = document.getElementById('supervisorEditsModal');
+        if (modal) {
+            renderSupervisorEditsModal();
+            modal.style.display = 'flex';
         }
     });
 }
