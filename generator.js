@@ -345,6 +345,16 @@ window.generateHorarioSemanal = async function() {
         });
 
         // FASE 2: Balanceo de Descansos (Day Offs) - "LA OPERACI\u00d3N MANDA"
+        const canTakeDayOff = (sName, dateStr) => {
+            let cell = generatedSchedule[sName][dateStr];
+            if (cell.isException || cell.isOff) return false;
+            let todayStr = ['Domingo', 'Lunes', 'Martes', 'MiAcrcoles', 'Jueves', 'Viernes', 'SAbado'][new Date(dateStr + 'T12:00:00').getDay()];
+            for (let r of vendorRules[sName] || []) {
+                if (r.rule === 'FORZAR_TRABAJO' && r.days && (r.days.includes(todayStr) || r.days.includes(todayStr.replace('Acr', 'ér').replace('Ab', 'áb')))) return false;
+            }
+            return true;
+        };
+
         if (limites.policyDaysOffEnabled !== false) {
             let dailyVolume = {};
             weekDates.forEach(d => {
