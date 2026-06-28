@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ï»¿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -35,7 +35,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando hist+¦rico completo de la empresa</p>
+        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando hist+Â¦rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -45,7 +45,7 @@
         <aside class="crm-sidebar">
             <div class="crm-sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="font-size: 1.2rem; margin: 0;">&#x1F4CA; Powerline MVG</h2>
-                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Men+¦">&#8644;</button>
+                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Men+Â¦">&#8644;</button>
             </div>
             
             <div class="crm-nav">
@@ -76,8 +76,8 @@
                         <span>&#x1F4C5;</span> Request <span id="vacArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
                     </div>
                     <div id="vacacionesSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" id="navDescanso" onclick="showVacaciones('D+¡as de descanso', this)">&#x1F3D6;&#xFE0F; D+¡as de Descanso</div>
-                        <div class="crm-nav-sublink" id="navVacacionesSub" onclick="showVacaciones('Vacaciones', this)">&#x2708;&#xFE0F; D+¡as de Vacaciones</div>
+                        <div class="crm-nav-sublink" id="navDescanso" onclick="showVacaciones('D+Â¡as de descanso', this)">&#x1F3D6;&#xFE0F; D+Â¡as de Descanso</div>
+                        <div class="crm-nav-sublink" id="navVacacionesSub" onclick="showVacaciones('Vacaciones', this)">&#x2708;&#xFE0F; D+Â¡as de Vacaciones</div>
                     </div>
                     <div class="crm-nav-link" id="navEstanciaGroup" onclick="toggleEstanciaMenu()">
                         <span>&#x1F3E8;</span> Estancia <span id="estanciaArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
@@ -188,7 +188,7 @@
                                     <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
-                                    <th style="color: #fb7185; padding: 1rem;">ARP+ôN</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARP+Ã´N</th>
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
@@ -199,12 +199,12 @@
                 </div>
 
                 <!-- ========================================== -->
-                <!-- VIEW 3: GESTI+ôN DE VACACIONES              -->
+                <!-- VIEW 3: GESTI+Ã´N DE VACACIONES              -->
                 <!-- ========================================== -->
                 <div id="viewVacaciones" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Gesti+¦n de Vacaciones</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Gesti+Â¦n de Vacaciones</h2>
                             <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Registro y control de periodos vacacionales.</p>
                         </div>
                         <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
@@ -240,7 +240,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gesti+¦n de Noches y Day Pass.</p>
+                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gesti+Â¦n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
                     </div>
@@ -363,7 +363,7 @@
                                 </div>
 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Contrase+¦a (S+¦lo Admin/Mod)</label>
+                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Contrase+Â¦a (S+Â¦lo Admin/Mod)</label>
                                     <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
@@ -459,14 +459,14 @@
                                         <option value="TOP 3">TOP 3</option>
                                         <option value="Otro">Otro (Especificar)</option>
                                     </select>
-                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempe+¦o / Compensaci+¦n" style="display: none; width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempe+Â¦o / Compensaci+Â¦n" style="display: none; width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
                                     <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
                                     <input type="week" id="manualPassWeek" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
-                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medir+í desde la Fecha de Inicio.</small>
+                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medir+Ã­ desde la Fecha de Inicio.</small>
                                 
                                 <div style="display: flex; gap: 1rem; justify-content: flex-end;">
                                     <button onclick="closeManualPassModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
@@ -520,8 +520,8 @@
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="vacType" class="modal-input" disabled>
-                        <option value="D+¡as de descanso">D+¡as de descanso</option>
-                        <option value="Vacaciones">D+¡as de vacaciones</option>
+                        <option value="D+Â¡as de descanso">D+Â¡as de descanso</option>
+                        <option value="Vacaciones">D+Â¡as de vacaciones</option>
                     </select>
                 </div>
                 <div>
@@ -541,7 +541,7 @@
                     </div>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Raz+¦n (Opcional):</label>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Raz+Â¦n (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -587,7 +587,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">M+¬todo de Pago:</label>
+                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">M+Â¬todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -598,12 +598,12 @@
                         <input type="date" id="estWonWeek" class="modal-input">
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">N+¦mero de pax:</label>
+                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">N+Â¦mero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupaci+¦n %:</label>
+                      <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupaci+Â¦n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -617,7 +617,7 @@
     <!-- MODAL DESCUENTOS Y COMENTARIOS -->
     <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
         <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">=ƒÆ¦ Descuentos / Comentarios</h2>
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">=Æ’Ã†Â¦ Descuentos / Comentarios</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
