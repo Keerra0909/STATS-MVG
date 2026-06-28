@@ -280,9 +280,9 @@ window.generateHorarioSemanal = async function() {
             if (finalTierForOffs === 'BOTTOM' && consecutiveBottomCount[s.name] < limitBottomWeeks) {
                 finalTierForOffs = 'REGULAR'; // Salvado por la regla de semanas consecutivas
             }
-            // Por regla general, todos tienen una meta mandatoria de 2 días libres.
-            // El 3er día es flexible y se otorga si hay bajo volumen de afectos (priorizando novatos).
-            let needed = 2;
+            // Por regla general, todos tienen una meta mandatoria de 1 día libre.
+            // El 2do y 3er día son flexibles y se otorgan si hay bajo volumen de afectos (priorizando novatos).
+            let needed = 1;
 
             stats[s.name] = {
                 daysOffNeeded: needed,
@@ -1586,7 +1586,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         
         // Highlight logic
         let nizucColor = counts.nizuc > 1 ? 'color: #f59e0b; font-weight: bold;' : '';
-        let offColor = counts.off !== 2 ? 'color: #ef4444; font-weight: bold;' : '';
+        let offColor = counts.off === 0 ? 'color: #ef4444; font-weight: bold;' : '';
         let grandColor = counts.grand === 0 ? 'color: #64748b;' : '';
         let sunColor = counts.sunrise === 0 ? 'color: #64748b;' : '';
         let r6Color = counts.r6 === 0 ? 'color: #64748b;' : '';

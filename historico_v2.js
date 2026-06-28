@@ -243,11 +243,11 @@ window.showHorario = function(type, element) {
                                 </label>
                             </div>
                             <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem;">
-                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Sistema por Antigüedad Activo</p>
-                                <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Los Tiers por ventas están apagados. Los descansos se asignan en <b>capas</b> por antigüedad:<br><br>
-                                • <b>Veteranos y Regulares (≥ 6 meses):</b> Meta de 2 descansos.<br>
-                                • <b>Novatos (< 6 meses):</b> Meta de 3 descansos.<br><br>
-                                El algoritmo asegurará que todos tengan sus 2 descansos antes de otorgar el 3er descanso al novato.</p>
+                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Sistema por Descanso Dinámico</p>
+                                <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Los descansos se asignan dinámicamente con base en las necesidades de la operación:<br><br>
+                                • <b>Base Obligatoria:</b> Todos tienen mínimo 1 descanso garantizado.<br>
+                                • <b>Descansos Adicionales (2do y 3ero):</b> Se otorgan extra si el volumen de la operación es bajo (plantilla sobrante).<br>
+                                • <b>Prioridad:</b> En la asignación de descansos extra, los <b>Novatos</b> siempre tienen preferencia sobre los veteranos.</p>
                             </div>
                         </div>
 
