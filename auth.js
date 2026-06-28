@@ -165,9 +165,13 @@ if (formLogin) {
                         if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod' || currentUserData.role === 'gerente') {
                             const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+                            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+                            if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
                         } else {
                             const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
+                            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+                            if (btnSupervisorBell) btnSupervisorBell.style.display = 'none';
                         }
                     } else {
                         if (loginError) {

@@ -260,7 +260,21 @@ function _attachFirebaseListeners() {
         // Lock state
         mainData[i].locked = row.locked;
         mainData[i].autoLocked = row.autoLocked;
+        mainData[i].editRequested = row.editRequested;
         
+        let existingBadge = tr.querySelector('.edit-requested-badge');
+        if (existingBadge) existingBadge.remove();
+        
+        if (row.editRequested) {
+            tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
+            const td = tr.querySelector('.btn-lock')?.closest('td');
+            if (td) {
+                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
+            }
+        } else {
+            tr.style.backgroundColor = '';
+        }
+
         if (row.locked) {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = true;
@@ -272,7 +286,7 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '0.8';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = '✏️';
+            if (bl) bl.textContent = row.editRequested ? '⏳' : '✏️';
         } else {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = false;
@@ -390,6 +404,7 @@ function _attachFirebaseListeners() {
                 data[i].locked      = data[i].locked || false;
                 data[i].autoLocked  = data[i].autoLocked || false;
                 data[i].bb          = data[i].bb     || false;
+                data[i].editRequested = data[i].editRequested || false;
 
                 // Always merge into mainData
                 // Update the DOM and merge non-focused fields into mainData safely
@@ -437,8 +452,8 @@ function checkAutoLock(idx) {
         // Actualizar la vista (DOM)
         const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
         if (btnLock) {
-            btnLock.textContent = '✏️';
-            btnLock.title = 'Editar';
+            btnLock.textContent = row.editRequested ? '⏳' : '✏️';
+            btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
             const tr = btnLock.closest('tr');
             if (tr) {
                 tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
@@ -1086,10 +1101,28 @@ function initTables() {
                 }
             }
             
-            mainData[idx].locked = !wasLocked;
+            if (wasLocked) {
+                // Soft Lock Mod: request edit instead of unlocking
+                if (!mainData[idx].editRequested) {
+                    mainData[idx].editRequested = true;
+                    saveRowToFirebase(idx);
+                    
+                    e.target.textContent = '⏳';
+                    e.target.title = 'Edición Solicitada';
+                    const tr = e.target.closest('tr');
+                    tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
+                    const td = e.target.closest('td');
+                    if (!td.querySelector('.edit-requested-badge')) {
+                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
+                    }
+                }
+                return;
+            }
+            
+            mainData[idx].locked = true;
             
             // Si lo bloquean, revisar la regla de EXP. C y # de habitación
-            if (!wasLocked && mainData[idx].locked) {
+            if (mainData[idx].locked) {
                 if (mainData[idx].exp) {
                     const hasSpecialRoom = mainData[idx].rooms.some(r => {
                         if (r === null || r === undefined) return false;
@@ -1121,11 +1154,6 @@ function initTables() {
                 }
             }
 
-            // Si lo desbloquean a mano, le ponemos la bandera para que no se vuelva a auto-bloquear solo
-            if (!mainData[idx].locked) {
-                mainData[idx].autoLocked = true;
-            }
-            
             const isLocked = mainData[idx].locked;
             
             const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
@@ -1134,8 +1162,8 @@ function initTables() {
                 input.style.opacity = isLocked ? '0.8' : '1';
             });
             
-            e.target.textContent = isLocked ? '✏️' : '💾';
-            e.target.title = isLocked ? 'Editar' : 'Guardar';
+            e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '💾';
+            e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
             
             saveRowToFirebase(idx);
         });
@@ -1371,6 +1399,11 @@ function calculateAll() {
     renderLobbyTable(lobbyMap);
     renderStats(totalContactadas, totalVentas);
     saveBottomStatsToFirebase();
+    
+    if (typeof updateSupervisorBell === 'function') {
+        updateSupervisorBell();
+    }
+    
     // Auto-Save a LocalStorage especifico para el lobby
     localStorage.setItem('powerline_current_session_' + GLOBAL_LOBBY, JSON.stringify(mainData));
 }
@@ -2286,3 +2319,110 @@ if (window._authReady) {
 
 
 // ============================================================
+// SUPERVISOR SOFT LOCK LOGIC
+// ============================================================
+
+function updateSupervisorBell() {
+    if (typeof currentUserData === 'undefined' || !currentUserData) return;
+    const role = currentUserData.role;
+    if (role !== 'supervisor' && role !== 'mod' && role !== 'gerente') return;
+
+    let pendingEditsCount = 0;
+    mainData.forEach((row, idx) => {
+        if (row.editRequested) pendingEditsCount++;
+    });
+
+    const badge = document.getElementById('supervisorBellBadge');
+    const bellBtn = document.getElementById('btnSupervisorBell');
+    if (badge && bellBtn) {
+        if (pendingEditsCount > 0) {
+            badge.textContent = pendingEditsCount;
+            badge.style.display = 'flex';
+            bellBtn.style.animation = 'pulseRed 2s infinite';
+            bellBtn.style.color = '#ef4444';
+        } else {
+            badge.style.display = 'none';
+            bellBtn.style.animation = 'none';
+            bellBtn.style.color = 'inherit';
+        }
+    }
+}
+
+function renderSupervisorEditsModal() {
+    const list = document.getElementById('supervisorEditsList');
+    if (!list) return;
+
+    let html = '';
+    mainData.forEach((row, idx) => {
+        if (row.editRequested) {
+            const numHab = (row.rooms && row.rooms[0]) ? row.rooms.join(', ') : '';
+            const agencia = row.agency || '';
+            const rRep = row.name || 'Sin Asignar';
+            
+            html += `
+                <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid #ef4444; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 0.8rem; color: #9ca3af;">Fila #${idx + 1}</div>
+                        <div style="font-weight: bold; color: white;">Vendedor: ${rRep}</div>
+                        <div style="font-size: 0.9rem; color: #cbd5e1;">Agencia: ${agencia} | Hab: ${numHab}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-success" onclick="approveEditRequest(${idx})" title="Aprobar Edición">✅ Aprobar</button>
+                        <button class="btn btn-danger" onclick="rejectEditRequest(${idx})" title="Rechazar Edición">❌ Rechazar</button>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    if (html === '') {
+        html = '<div style="color: #9ca3af; text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
+    }
+
+    list.innerHTML = html;
+}
+
+window.approveEditRequest = function(idx) {
+    if (confirm('¿Estás seguro de que quieres autorizar la edición de esta fila?')) {
+        mainData[idx].editRequested = false;
+        mainData[idx].locked = false;
+        saveRowToFirebase(idx);
+        renderSupervisorEditsModal();
+        updateSupervisorBell();
+        alert('Edición autorizada.');
+    }
+};
+
+window.rejectEditRequest = function(idx) {
+    if (confirm('¿Estás seguro de rechazar la edición? La fila seguirá bloqueada.')) {
+        mainData[idx].editRequested = false;
+        saveRowToFirebase(idx);
+        renderSupervisorEditsModal();
+        updateSupervisorBell();
+        alert('Edición rechazada.');
+    }
+};
+
+const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+if (btnSupervisorBell) {
+    btnSupervisorBell.addEventListener('click', () => {
+        const pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
+        if (pin === "2024") {
+            const modal = document.getElementById('supervisorEditsModal');
+            if (modal) {
+                renderSupervisorEditsModal();
+                modal.style.display = 'flex';
+            }
+        } else if (pin !== null) {
+            alert("❌ PIN Incorrecto.");
+        }
+    });
+}
+
+const btnCloseSupervisorEdits = document.getElementById('btnCloseSupervisorEdits');
+if (btnCloseSupervisorEdits) {
+    btnCloseSupervisorEdits.addEventListener('click', () => {
+        const modal = document.getElementById('supervisorEditsModal');
+        if (modal) modal.style.display = 'none';
+    });
+}
