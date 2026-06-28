@@ -2034,8 +2034,12 @@ function renderVacaciones() {
         req.id = key; // Attach ID for actions
         
         // Si estamos en Vendedores, ocultar las peticiones de los demás
-        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
-            return;
+        if (isVendedoresPage) {
+            if (req.employeeId && window.currentUserUid) {
+                if (req.employeeId !== window.currentUserUid) return;
+            } else if (currentUser && req.name.trim().toUpperCase() !== currentUser) {
+                return;
+            }
         }
 
         // Filtro por tab (Días de descanso vs Vacaciones)
@@ -2785,8 +2789,12 @@ function renderEstancias() {
 
     filteredEstancias.forEach(req => {
         // Si estamos en Vendedores, ocultar las peticiones de los dems
-        if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
-            return;
+        if (isVendedoresPage) {
+            if (req.employeeId && window.currentUserUid) {
+                if (req.employeeId !== window.currentUserUid) return;
+            } else if (currentUser && req.name.trim().toUpperCase() !== currentUser) {
+                return;
+            }
         }
 
         totalReqs++;
@@ -3015,7 +3023,7 @@ window.openEstanciaModal = function() {
                                     earnedDateStr = earnedDateStr.replace(match[0], `${dd}/${mm}/${y}`);
                                 }
                             }
-                            optionsHtml += `<option value="${pid}">Premio ganado: ${earnedDateStr}</option>`;
+                            optionsHtml += '<div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;"><input type="checkbox" id="cb_' + pid + '" name="estWonWeekCheckbox" value="' + pid + '" data-label="' + earnedDateStr + '" onchange="window.updateCheckboxStatus()"> <label for="cb_' + pid + '" style="color: var(--text-main); font-size: 0.9rem; cursor: pointer;">Premio ganado: ' + earnedDateStr + '</label></div>';
                         }
                     });
                 }

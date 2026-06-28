@@ -266,7 +266,17 @@ function renderVendedorPeticiones() {
     const todayStr = new Date().toISOString().split('T')[0];
     
     // Filter for current user
-    let myReqs = peticionesList.filter(r => r.name && window.currentUser && r.name.toUpperCase() === window.currentUser.toUpperCase());
+    let myReqs = peticionesList.filter(r => {
+        if (r.uid && window.currentUserUid) {
+            return r.uid === window.currentUserUid;
+        }
+        if (r.name && window.currentUser) {
+            const rName = r.name.toUpperCase();
+            const cName = window.currentUser.toUpperCase();
+            return rName === cName || rName.startsWith(cName + ' ');
+        }
+        return false;
+    });
     
     // Filter active/archived
     myReqs = myReqs.filter(r => {
