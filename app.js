@@ -1069,6 +1069,23 @@ function initTables() {
         btn.addEventListener('click', (e) => {
             const idx = e.target.getAttribute('data-index');
             const wasLocked = mainData[idx].locked;
+            
+            if (!wasLocked) {
+                const row = mainData[idx];
+                const hasInfo = row.name !== "" || row.agency !== "" || row.rooms.some(r => r && r.trim() !== "") || row.ventas !== "" || row.arponVentas > 0;
+                if (hasInfo && row.exp == null) {
+                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
+                    if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '¡Falta Express Checkout!',
+                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de guardar o bloquear la fila.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    return;
+                }
+            }
+            
             mainData[idx].locked = !wasLocked;
             
             // Si lo bloquean, revisar la regla de EXP. C y # de habitación
@@ -2161,9 +2178,20 @@ if (btnGuardarProgreso) {
         let salidaDeMananaCount = 0;
         for (let i = 0; i < MAIN_ROWS; i++) {
             const row = mainData[i];
-            const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
-            if (isComplete && !row.locked) {
-                row.locked = true;
+              const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
+              if (isComplete && !row.locked) {
+                  if (row.exp == null) {
+                      const td = document.querySelector('input[name="exp_' + i + '"]')?.closest('td');
+                      if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
+                      Swal.fire({
+                          icon: 'warning',
+                          title: '¡Falta Express Checkout!',
+                          text: 'Debes indicar si es Express Checkout (Sí/No) en la fila ' + (i+1) + ' antes de guardar.',
+                          confirmButtonColor: '#3b82f6'
+                      });
+                      return;
+                  }
+                  row.locked = true;
                 row.autoLocked = true;
                 
                 // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
