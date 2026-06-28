@@ -1754,7 +1754,7 @@ if (btnExportPDF) {
 
         doc.autoTable({
             startY: summaryY + 16,
-            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']],
+            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARP&Oacute;N']],
             body: tableRows,
             theme: 'grid',
             styles: {
@@ -1844,7 +1844,7 @@ if (btnExportExcel) {
             ['POWERLINE MVG — RESULTADOS GENERALES'],
             [displayTitle],
             [],
-            ['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']
+            ['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARP&Oacute;N']
         ];
 
         let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;

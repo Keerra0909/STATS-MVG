@@ -1409,7 +1409,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let lData = lobbies[lobbyName];
         
         html += `<tr class="row-${lData.class}">`;
-        html += `<th class="th-lobby" rowspan="5">${lData.display}</th>`;
+        html += `<th class="th-lobby" rowspan="6">${lData.display}</th>`;
         html += `<td class="afectos-row th-shift">AFECTOS ZM</td>`;
         weekDates.forEach(d => {
             let vol = 0;

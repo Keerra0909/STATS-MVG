@@ -304,7 +304,7 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '1';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = '💾';
+            if (bl) bl.textContent = '&#128190;';
         }
     }
 
@@ -826,7 +826,7 @@ function initTables() {
                 </div>
             </td>
             <td>
-                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '💾'}</button>
+                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '&#128190;'}</button>
             </td>
         `;
         mainTbody.appendChild(tr);
@@ -1177,7 +1177,7 @@ function initTables() {
                 input.style.opacity = isLocked ? '0.8' : '1';
             });
             
-            e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '💾';
+            e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '&#128190;';
             e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
             
             saveRowToFirebase(idx);

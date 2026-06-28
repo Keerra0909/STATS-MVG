@@ -2332,7 +2332,7 @@ if (btnExportPDF) {
 
         doc.autoTable({
             startY: summaryY + 16,
-            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']],
+            head: [['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARP&Oacute;N']],
             body: tableRows,
             theme: 'grid',
             styles: {
@@ -2428,7 +2428,7 @@ if (btnExportExcel) {
              ws.addRow(['POWERLINE MVG — RESULTADOS GENERALES']).font = { bold: true };
              ws.addRow([displayTitle]).font = { bold: true };
              ws.addRow([]);
-             ws.addRow(['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']);
+             ws.addRow(['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARP&Oacute;N']);
              let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
              rows.forEach((r, i) => {
                  tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0);

@@ -37,7 +37,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
+        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -47,7 +47,7 @@
         <aside class="crm-sidebar">
             <div class="crm-sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <h2 style="font-size: 1.2rem; margin: 0;">&#x1F4CA; Powerline MVG</h2>
-                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar MenÃº">&#8644;</button>
+                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Menú">&#8644;</button>
             </div>
             
             <div class="crm-nav">
@@ -149,7 +149,7 @@
                           <div class="podium-card" style="width: 100%; max-width: 800px; margin: 0 auto; border: none; background: transparent;">
                               <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
                               <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
-                                  <!-- DinaMiÃ©Ã©Ã©o -->
+                                  <!-- DinaMiéééo -->
                               </div>
                           </div>
                       </div>
@@ -178,7 +178,7 @@
 
                     <!-- DATA TABLE -->
                     <div style="overflow-x: auto; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color);">
-                        <table class="DÃ­ash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
+                        <table class="Díash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
                             <thead>
                                 <tr style="background: rgba(128, 128, 128, 0.05);">
                                     <th id="colNameHeader" style="text-align: left; padding: 1rem;">&#x1F9D1;&#x200D;&#x1F4BC; VENDEDOR</th>
@@ -205,14 +205,14 @@
                         <div class="pet-header">
                             <div>
                                 <h1>Mis Peticiones</h1>
-                                <p>Gestiona tus solicitudes de DÃ­as Libres y Vacaciones de manera rÃ¡pida.</p>
+                                <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
                             </div>
                         </div>
 
                         <div class="dashboard-grid">
                             <!-- Calendar Panel -->
                             <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de SelecciÃ³n</h2>
+                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
                                 
                                 <div class="calendar-header">
                                     <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -222,14 +222,14 @@
                                 
                                 <div class="calendar-grid">
                                     <div class="weekday">Dom</div><div class="weekday">Lun</div><div class="weekday">Mar</div>
-                                    <div class="weekday">MiÃ©</div><div class="weekday">Jue</div><div class="weekday">Vie</div>
-                                    <div class="weekday">SÃ¡b</div>
+                                    <div class="weekday">Mié</div><div class="weekday">Jue</div><div class="weekday">Vie</div>
+                                    <div class="weekday">Sáb</div>
                                 </div>
                                 <div class="calendar-grid" id="calendarDays">
                                     <!-- JS Will populate days -->
                                 </div>
                                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
-                                    * Selecciona uno o varios dÃ­as en el calendario para tu solicitud.
+                                    * Selecciona uno o varios días en el calendario para tu solicitud.
                                 </p>
                             </div>
 
@@ -238,9 +238,9 @@
                                 <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici&oacute;n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de PeticiÃ³n</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
-                                        <option value="dia_libre">DÃ­a Libre</option>
+                                        <option value="dia_libre">Día Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
@@ -252,11 +252,11 @@
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
-                                    <textarea id="reqComment" rows="3" placeholder="AÃ±ade algÃºn detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; resize: vertical;"></textarea>
+                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
                                 <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
-                                    <span>Enviar PeticiÃ³n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -279,7 +279,7 @@
                                             <th>Fechas Solicitadas</th>
                                             <th>Comentario</th>
                                             <th>Estado</th>
-                                            <th>AcciÃ³n</th>
+                                            <th>Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="vendedorPeticionesBody">
@@ -294,7 +294,7 @@
                     <div id="peticionesSupervisorView" style="display: none;">
                         <div class="pet-header">
                             <div>
-                                <h1>GestiÃ³n de Peticiones</h1>
+                                <h1>Gestión de Peticiones</h1>
                                 <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
                             <button class="btn btn-primary" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem;">
@@ -315,7 +315,7 @@
                                 <div class="summary-card-icon blue"><i class="fa-solid fa-mug-hot"></i></div>
                                 <div class="summary-card-info">
                                     <h3 id="statSupDias">0</h3>
-                                    <p>DÃ­as Libres (Mes)</p>
+                                    <p>Días Libres (Mes)</p>
                                 </div>
                             </div>
                             <div class="summary-card">
@@ -348,7 +348,7 @@
                                             <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
                                             <th>Vendedor</th>
                                             <th>Tipo</th>
-                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronolÃ³gicamente"></i></th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronológicamente"></i></th>
                                             <th>Comentario del Vendedor</th>
                                             <th>Enviado el</th>
                                             <th>Estado</th>
@@ -370,7 +370,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
+                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -408,7 +408,7 @@
                         </div>
                     </div>
                     <div id="horarioContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <!-- Contenido din\u00e1MiÃ©Ã©Ã©o -->
+                        <!-- Contenido din\u00e1Miéééo -->
                     </div>
                 </div>
 
@@ -493,7 +493,7 @@
                                 </div>
 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">ContraseÃ±a (SÃ³lo Admin/Mod)</label>
+                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Contraseña (Sólo Admin/Mod)</label>
                                     <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
@@ -504,7 +504,7 @@
                                 
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
                                     <div style="display: none; align-items: center; gap: 0.5rem;" id="userModalDeleteSection">
-                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: #cbd5e1;" title="DeSÃ¡bloquear Borrado">&#x1F512;</button>
+                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: #cbd5e1;" title="DeSábloquear Borrado">&#x1F512;</button>
                                         <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: #64748b; color: #94a3b8; padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: not-allowed; transition: all 0.3s;">Eliminar Usuario</button>
                                     </div>
                                     <div style="display: flex; gap: 1rem; justify-content: flex-end; flex: 1;">
@@ -589,14 +589,14 @@
                                         <option value="TOP 3">TOP 3</option>
                                         <option value="Otro">Otro (Especificar)</option>
                                     </select>
-                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeÃ±o / CompensaciÃ³n" style="display: none; width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeño / Compensación" style="display: none; width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
                                     <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
                                     <input type="week" id="manualPassWeek" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
-                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medirÃ¡ desde la Fecha de Inicio.</small>
+                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medirá desde la Fecha de Inicio.</small>
                                 
                                 <div style="display: flex; gap: 1rem; justify-content: flex-end;">
                                     <button onclick="closeManualPassModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
@@ -650,8 +650,8 @@
                 <div>
                     <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="vacType" class="modal-input" disabled>
-                        <option value="DÃ­as de descanso">DÃ­as de descanso</option>
-                        <option value="Vacaciones">DÃ­as de vacaciones</option>
+                        <option value="Días de descanso">Días de descanso</option>
+                        <option value="Vacaciones">Días de vacaciones</option>
                     </select>
                 </div>
                 <div>
@@ -671,7 +671,7 @@
                     </div>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / RazÃ³n (Opcional):</label>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -793,9 +793,9 @@
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de PeticiÃ³n:</label>
+                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Petición:</label>
                     <select id="manType" class="modal-input">
-                        <option value="dia_libre">DÃ­a Libre</option>
+                        <option value="dia_libre">Día Libre</option>
                         <option value="vacaciones">Vacaciones</option>
                     </select>
                 </div>
@@ -818,7 +818,7 @@
             </div>
             <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
                 <button class="btn-modal btn-cancel" onclick="document.getElementById('manualModal').style.display = 'none'">Cancelar</button>
-                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar PeticiÃ³n</button>
+                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petición</button>
             </div>
         </div>
     </div>
