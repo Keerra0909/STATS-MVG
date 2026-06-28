@@ -1830,8 +1830,8 @@ function renderDashboard() {
     let resultsArray = Object.keys(aggregatedData).map(k => {
         const d = aggregatedData[k];
         let cierre = 0;
-        if (d.shots > 0) cierre = ((d.ventas + d.arpon) / d.shots) * 100;
-        else if ((d.ventas + d.arpon) > 0) cierre = 100;
+        if (d.shots > 0) cierre = ((d.ventas) / d.shots) * 100;
+        else if ((d.ventas) > 0) cierre = 100;
         return { name: k, ...d, cierre: cierre };
     });
 
@@ -1875,7 +1875,7 @@ function renderDashboard() {
             if (b.ventas !== a.ventas) return b.ventas - a.ventas;
             return b.cierre - a.cierre; // Empate: mejor % de cierre
         });
-        let topVentas = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3);
+        let topVentas = sortedArray.filter(r => (r.ventas) > 0).slice(0, 3);
         renderPodium(podiumVentasList, topVentas, false);
     }
 
@@ -1888,7 +1888,7 @@ function renderDashboard() {
 
     let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
     resultsArray.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
-    let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
+    let tCierre = tShots > 0 ? (((tVentas) / tShots) * 100).toFixed(1) : (tVentas > 0 ? 100 : 0).toFixed(1);
 
     const totalsTr = document.createElement('tr');
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
@@ -2206,7 +2206,7 @@ function renderPodium(container, topArray, isCierre) {
 
     const renderBar = (place, data, height, bg, color, textcolor, emoji) => {
         if (!data) return `<div style="width: 30%;"></div>`;
-        const scoreVentas = (data.ventas + data.arpon) + ' Vts';
+        const scoreVentas = (data.ventas) + ' Vts';
         const scoreCierre = data.cierre.toFixed(1) + '%';
         return `
             <div style="display: flex; flex-direction: column; align-items: center; width: 32%; animation: slideUp 0.6s ease-out; position: relative;">
@@ -2297,7 +2297,7 @@ if (btnExportPDF) {
         // Stats summary bar
         let tShots = 0, tVentas = 0, tAds = 0, tArpon = 0, tExp = 0;
         rows.forEach(r => { tShots += r.shots; tVentas += r.ventas; tAds += r.ads; tArpon += r.arpon; tExp += (r.exp || 0); });
-        let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
+        let tCierre = tShots > 0 ? (((tVentas) / tShots) * 100).toFixed(1) : (tVentas > 0 ? 100 : 0).toFixed(1);
 
         const summaryY = 28;
         doc.setFillColor(30, 41, 59);
@@ -2447,7 +2447,7 @@ if (btnExportExcel) {
             'TOTALES',
             tShots,
             tVentas,
-            tShots > 0 ? (tVentas+tArpon) / tShots : 0,
+            tShots > 0 ? (tVentas) / tShots : 0,
             tAds,
             tExp,
             tArpon
@@ -3808,7 +3808,7 @@ window.syncDayPasses = function() {
             return b.cierre - a.cierre; 
         });
         
-        let topVentasNames = sortedArray.filter(r => (r.ventas + r.arpon) > 0).slice(0, 3).map(u => u.name.toUpperCase());
+        let topVentasNames = sortedArray.filter(r => (r.ventas) > 0).slice(0, 3).map(u => u.name.toUpperCase());
         
         if (topVentasNames.length === 0) {
             return alert('No hubo ventas registradas en esa semana. No hay Top 3.');

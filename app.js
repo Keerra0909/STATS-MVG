@@ -1424,7 +1424,7 @@ function renderTopRightTable(rows) {
 
 function renderLobbyTable(lobbyMap) {
     lobbyTableBody.innerHTML = '';
-    const getCierre = (d) => d.shots > 0 ? ((d.ventas + d.arpon) / d.shots) * 100 : ((d.ventas + d.arpon > 0) ? 100 : 0);
+    const getCierre = (d) => d.shots > 0 ? ((d.ventas) / d.shots) * 100 : ((d.ventas > 0) ? 100 : 0);
     const sellers = Object.keys(lobbyMap).sort((a, b) => {
         const dataA = lobbyMap[a];
         const dataB = lobbyMap[b];
