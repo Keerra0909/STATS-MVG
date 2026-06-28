@@ -187,9 +187,13 @@ function _attachFirebaseListeners() {
         const radioYes = tr.querySelector('.input-exp-radio[value="yes"]');
         const radioNo = tr.querySelector('.input-exp-radio[value="no"]');
         if (radioYes && radioNo && active !== radioYes && active !== radioNo) {
-            mainData[i].exp = row.exp;
-            if (row.exp === true) { radioYes.checked = true; radioNo.checked = false; }
-            else if (row.exp === false) { radioNo.checked = true; radioYes.checked = false; }
+            let rowExp = row.exp;
+            if (rowExp === false && (row.ventas === "" || row.ventas == 0) && row.arponVentas == 0) {
+                rowExp = null;
+            }
+            mainData[i].exp = rowExp;
+            if (rowExp === true) { radioYes.checked = true; radioNo.checked = false; }
+            else if (rowExp === false) { radioNo.checked = true; radioYes.checked = false; }
             else { radioYes.checked = false; radioNo.checked = false; }
         }
 
@@ -938,7 +942,7 @@ function initTables() {
                 mainData[idx].arponVentas = 0;
             } else {
                 let parsedVal = parseInt(val) || 0;
-                if (parsedVal > 0 && mainData[idx].exp === null) {
+                if (parsedVal > 0 && mainData[idx].exp == null) {
                     e.target.value = mainData[idx].arponVentas === 0 ? "" : mainData[idx].arponVentas;
                     const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
                     if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
@@ -961,7 +965,7 @@ function initTables() {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
             let val = parseInt(e.target.value) || 0;
-            if (val > 0 && mainData[idx].exp === null) {
+            if (val > 0 && mainData[idx].exp == null) {
                 e.target.value = mainData[idx].ventas === "" ? "" : mainData[idx].ventas;
                 const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
                 if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
