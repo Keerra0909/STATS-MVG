@@ -1322,7 +1322,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     const shifts = [
         { key: '6am', label: '6:00 a.m.' },
         { key: '7am', label: '7:00 a.m.' },
-        { key: '8am', label: '8:00 a.m.' }
+        { key: '8am', label: '8:00 a.m.' },
+        { key: 'Arpon', label: 'Arpón 🔱' }
     ];
 
     let html = `
@@ -1383,6 +1384,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             matrix[l]['6am'][d] = [];
             matrix[l]['7am'][d] = [];
             matrix[l]['8am'][d] = [];
+            matrix[l]['Arpon'][d] = [];
         });
         offMatrix[d] = [];
     });
