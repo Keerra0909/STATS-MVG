@@ -1036,9 +1036,9 @@ window.loadExcepciones = function() {
             } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
                 lbl = `Fijado a <strong style="color: var(--text-main);">${exc.daysAmount || 1} días</strong> de descanso`;
             } else if (exc.rule === 'FORZAR_TRABAJO') {
-                  const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
-                  lbl = Forzar asistencia los días: <strong style="color: #10b981;"></strong>;
-              } else if (exc.rule === 'FORZAR_RANGO') {
+                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                lbl = `Forzar asistencia los días: <strong style="color: #10b981;">${dias}</strong>`;
+            } else if (exc.rule === 'FORZAR_RANGO') {
                 lbl = `Rango Forzado a: <strong style="color: var(--text-main);">${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</strong>`;
             }
             const isActive = exc.isActive !== false;
@@ -1058,9 +1058,9 @@ window.loadExcepciones = function() {
             } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
                 ruleText = `Fijado a <b>${exc.daysAmount || 1} días</b> de descanso`;
             } else if (exc.rule === 'FORZAR_TRABAJO') {
-                  const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
-                  lbl = Forzar asistencia los días: <strong style="color: #10b981;"></strong>;
-              } else if (exc.rule === 'FORZAR_RANGO') {
+                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
+                ruleText = `Forzar asistencia los días: <span style="color: #10b981;">${dias}</span>`;
+            } else if (exc.rule === 'FORZAR_RANGO') {
                 ruleText = `Rango Forzado a: <b>${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</b>`;
             }
 
