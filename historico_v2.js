@@ -1782,7 +1782,8 @@ function renderDashboard() {
                     const isSalto = (row.agency === 'SALTO');
                     const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
                     const hasSale = (row.ventas > 0 || row.arponVentas > 0);
-                    const countsAsShot = (!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale);
+                    const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
+                    const countsAsShot = ((!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale)) && hasRoom;
 
                     if (countsAsShot) {
                         let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
