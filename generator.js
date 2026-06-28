@@ -1346,7 +1346,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
         .matrix-table .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
         .matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
-          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f43f5e; padding-left: 0.6rem; background: rgba(244, 63, 94, 0.05); color: #f43f5e !important; font-weight: bold; }
+          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f97316; padding-left: 0.6rem; background: rgba(249, 115, 22, 0.05); color: #f97316 !important; font-weight: bold; }
         
         .matrix-table .row-grand .th-lobby { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
         .matrix-table .row-grand td { background: rgba(245, 158, 11, 0.02); }
