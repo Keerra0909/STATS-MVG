@@ -261,11 +261,19 @@ function _attachFirebaseListeners() {
         mainData[i].locked = row.locked;
         mainData[i].autoLocked = row.autoLocked;
         mainData[i].editRequested = row.editRequested;
+        mainData[i].editRequestedBy = row.editRequestedBy;
+        
+        // Determine if current user can see the pending edit state
+        const _currentRole = (typeof currentUserData !== 'undefined' && currentUserData) ? currentUserData.role : '';
+        const _currentName = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.firstName || '').toUpperCase() : '';
+        const _isPrivileged = (_currentRole === 'supervisor' || _currentRole === 'mod' || _currentRole === 'gerente');
+        const _isRequester = row.editRequestedBy && _currentName && row.editRequestedBy.toUpperCase() === _currentName;
+        const _canSeeEditRequest = row.editRequested && (_isPrivileged || _isRequester);
         
         let existingBadge = tr.querySelector('.edit-requested-badge');
         if (existingBadge) existingBadge.remove();
         
-        if (row.editRequested) {
+        if (_canSeeEditRequest) {
             tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
             const td = tr.querySelector('.btn-lock')?.closest('td');
             if (td) {
@@ -286,7 +294,7 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '0.8';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = row.editRequested ? '⏳' : '✏️';
+            if (bl) bl.textContent = _canSeeEditRequest ? '⏳' : '✏️';
         } else {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = false;
@@ -405,6 +413,7 @@ function _attachFirebaseListeners() {
                 data[i].autoLocked  = data[i].autoLocked || false;
                 data[i].bb          = data[i].bb     || false;
                 data[i].editRequested = data[i].editRequested || false;
+                data[i].editRequestedBy = data[i].editRequestedBy || '';
 
                 // Always merge into mainData
                 // Update the DOM and merge non-focused fields into mainData safely
@@ -1104,7 +1113,11 @@ function initTables() {
             if (wasLocked) {
                 // Soft Lock Mod: request edit instead of unlocking
                 if (!mainData[idx].editRequested) {
+                    // Save who requested the edit
+                    const _reqName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName)
+                        ? currentUserData.firstName.toUpperCase() : 'UNKNOWN';
                     mainData[idx].editRequested = true;
+                    mainData[idx].editRequestedBy = _reqName;
                     saveRowToFirebase(idx);
                     
                     e.target.textContent = '⏳';
