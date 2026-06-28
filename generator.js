@@ -320,9 +320,18 @@ window.generateHorarioSemanal = async function() {
                 });
                 if (matchedName) {
                     pet.dates.forEach(dStr => {
-                        if (weekDates.includes(dStr)) {
+                        let isoDateStr = dStr;
+                        if (dStr && !dStr.includes('-')) {
+                            let dateObj = new Date(dStr);
+                            if (!isNaN(dateObj)) {
+                                isoDateStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth()+1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+                            }
+                        }
+                        if (weekDates.includes(dStr) || weekDates.includes(isoDateStr)) {
                             let roleStr = pet.type === 'vacaciones' ? 'Vacaciones' : 'Descanso';
-                            generatedSchedule[matchedName][dStr] = { 
+                            // Normalize the key to whatever matched in weekDates
+                            let matchKey = weekDates.includes(dStr) ? dStr : isoDateStr;
+                            generatedSchedule[matchedName][matchKey] = { 
                                 lobby: null, 
                                 role: roleStr,
                                 isOff: true, 
