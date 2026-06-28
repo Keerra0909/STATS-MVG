@@ -2402,6 +2402,7 @@ if (btnExportPDF) {
 const btnExportExcel = document.getElementById('btnExportExcel');
 if (btnExportExcel) {
     btnExportExcel.addEventListener('click', async () => {
+        try {
         if (typeof ExcelJS === 'undefined') {
             alert('ExcelJS no cargó todavía, intenta en unos segundos.');
             return;
@@ -2645,6 +2646,10 @@ if (btnExportExcel) {
             document.body.removeChild(a);
             window.URL.revokeObjectURL(url);
         }, 100);
+        } catch (error) {
+            alert("Error Exportando Excel: " + error.message + "\nLine: " + error.lineNumber + "\nStack: " + error.stack);
+            console.error("EXCEL ERROR:", error);
+        }
     });
 }
 window.showEstancia = function(type, element) {
