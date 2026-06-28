@@ -311,9 +311,25 @@ function renderVendedorPeticiones() {
         return false;
     });
     
+    function parsePetDate(d) {
+        if (!d) return "";
+        if (d.includes('-') && d.split('-')[0].length === 4) return d;
+        if (d.includes('/')) {
+            const p = d.split('/');
+            if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+        }
+        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const parts = d.split(' ');
+        if (parts.length === 3) {
+            const monthIdx = monthNames.findIndex(m => m.toLowerCase() === parts[1].toLowerCase());
+            if (monthIdx !== -1) return `${parts[2]}-${String(monthIdx + 1).padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        }
+        return d;
+    }
+    
     // Filter active/archived
     myReqs = myReqs.filter(r => {
-        const allDatesPast = r.dates.every(d => d < todayStr);
+        const allDatesPast = r.dates.every(d => parsePetDate(d) < todayStr);
         return currentTabVendedor === 'activas' ? !allDatesPast : allDatesPast;
     });
 
@@ -400,8 +416,24 @@ function renderSupervisorPeticiones() {
     
     const todayStr = new Date().toISOString().split('T')[0];
     
+    function parsePetDate(d) {
+        if (!d) return "";
+        if (d.includes('-') && d.split('-')[0].length === 4) return d;
+        if (d.includes('/')) {
+            const p = d.split('/');
+            if (p.length === 3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+        }
+        const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        const parts = d.split(' ');
+        if (parts.length === 3) {
+            const monthIdx = monthNames.findIndex(m => m.toLowerCase() === parts[1].toLowerCase());
+            if (monthIdx !== -1) return `${parts[2]}-${String(monthIdx + 1).padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        }
+        return d;
+    }
+    
     let reqs = peticionesList.filter(r => {
-        const allDatesPast = r.dates.every(d => d < todayStr);
+        const allDatesPast = r.dates.every(d => parsePetDate(d) < todayStr);
         if (currentTabSupervisor === 'activas') {
             return !allDatesPast;
         } else {
