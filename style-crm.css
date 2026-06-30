@@ -887,10 +887,16 @@ input[type="checkbox"]:checked::before {
 input[type="checkbox"]:disabled {
     cursor: default;
     opacity: 1; 
+    border-color: #94a3b8;
+    background-color: #f8fafc;
 }
 input[type="checkbox"]:checked:disabled {
     background-color: var(--primary);
     border-color: var(--primary);
+}
+[data-theme="dark"] input[type="checkbox"]:disabled {
+    border-color: #3B82F6;
+    background-color: rgba(59,130,246,0.1);
 }
 [data-theme="dark"] input[type="checkbox"]:checked:disabled {
     background-color: #3B82F6;
