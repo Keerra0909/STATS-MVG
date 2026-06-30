@@ -4,6 +4,7 @@
 
 let generatedSchedule = null; // Stores the draft schedule
 let currentGeneratorWeekStr = null;
+const db = firebase.database();
 
 document.addEventListener('DOMContentLoaded', () => {
     const btnGen = document.getElementById('btnGenerarHorario');
