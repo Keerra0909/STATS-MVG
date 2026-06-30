@@ -4,7 +4,6 @@
 
 let generatedSchedule = null; // Stores the draft schedule
 let currentGeneratorWeekStr = null;
-const db = firebase.database();
 
 document.addEventListener('DOMContentLoaded', () => {
     const btnGen = document.getElementById('btnGenerarHorario');
@@ -33,7 +32,7 @@ window.loadPublishedHorario = function() {
         }
         let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
         let sellers = sellersList.map(name => ({ name: name, tier: '' }));
-        db.ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
+        firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
             const afectos = snapAfectos.val() || {};
             renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
         });
@@ -44,7 +43,7 @@ window.loadPublishedHorario = function() {
     // If there's a week picker (supervisor panel), load that specific week
     if (weekInput) {
         const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
-        db.ref('horarios_publicados/' + weekId).once('value').then(snap => {
+        firebase.database().ref('horarios_publicados/' + weekId).once('value').then(snap => {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             if (snap.exists() && snap.val().published) {
                 renderPublishedSnap(snap.val(), weekId);
@@ -58,7 +57,7 @@ window.loadPublishedHorario = function() {
         });
     } else {
         // No picker — vendor panel: auto-load the most recently published schedule
-        db.ref('horarios_publicados').orderByChild('updatedAt').limitToLast(1).once('value').then(snap => {
+        firebase.database().ref('horarios_publicados').orderByChild('updatedAt').limitToLast(1).once('value').then(snap => {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             if (snap.exists()) {
                 let weekId = null;
@@ -114,13 +113,13 @@ window.generateHorarioSemanal = async function() {
     try {
         // 1. Fetch Data
         const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso, snapVacaciones] = await Promise.all([
-            db.ref('users').once('value'),
-            db.ref('horario_settings/limites').once('value'),
-            db.ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
-            db.ref('horario_settings/excepciones').once('value'),
-            db.ref('historico').once('value'),
-            db.ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
-            db.ref('peticiones').once('value')
+            firebase.database().ref('users').once('value'),
+            firebase.database().ref('horario_settings/limites').once('value'),
+            firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
+            firebase.database().ref('horario_settings/excepciones').once('value'),
+            firebase.database().ref('historico').once('value'),
+            firebase.database().ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
+            firebase.database().ref('peticiones').once('value')
         ]);
 
         const usersData = snapUsers.val() || {};
@@ -1875,19 +1874,25 @@ window.saveAndPublishHorario = function() {
     if (confirm('¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.')) {
         const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
         const overlay = document.getElementById('loadingOverlay');
-        if (overlay) overlay.style.display = 'flex';
-        db.ref('horarios_publicados/' + weekId).set({
-            published: true,
-            updatedAt: new Date().getTime(),
-            grid: generatedSchedule
-        }).then(() => {
+        try {
+            if (overlay) overlay.style.display = 'flex';
+            firebase.database().ref('horarios_publicados/' + weekId).set({
+                published: true,
+                updatedAt: new Date().getTime(),
+                grid: JSON.parse(JSON.stringify(generatedSchedule))
+            }).then(() => {
+                if (overlay) overlay.style.display = 'none';
+                alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
+            }).catch(err => {
+                if (overlay) overlay.style.display = 'none';
+                console.error(err);
+                alert('Error al publicar: ' + err.message);
+            });
+        } catch (syncErr) {
             if (overlay) overlay.style.display = 'none';
-            alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
-        }).catch(err => {
-            if (overlay) overlay.style.display = 'none';
-            console.error(err);
-            alert('Error al publicar: ' + err.message);
-        });
+            console.error(syncErr);
+            alert('Error al preparar publicación: ' + syncErr.message);
+        }
     }
 };
 
@@ -1904,37 +1909,46 @@ function getDateOfISOWeek(w, y) {
 
 // ── GUARDAR BORRADOR ────────────────────────────────────────────
 window.saveDraftHorario = function() {
-    if (!generatedSchedule || !currentGeneratorWeekStr) {
-        alert('Primero genera el horario antes de guardarlo.');
-        return;
-    }
-    const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.style.display = 'flex';
-    db.ref('horarios_borradores/' + weekId).set({
-        published: false,
-        savedAt: new Date().getTime(),
-        weekStr: currentGeneratorWeekStr,
-        grid: generatedSchedule
-    }).then(() => {
-        if (overlay) overlay.style.display = 'none';
-        const btn = document.getElementById('btnGuardarBorrador');
-        if (btn) {
-            const original = btn.innerHTML;
-            btn.innerHTML = '\u2705 Guardado';
-            btn.style.background = '#059669';
-            setTimeout(() => { btn.innerHTML = original; btn.style.background = '#10b981'; }, 2500);
+    try {
+        if (!generatedSchedule || !currentGeneratorWeekStr) {
+            alert('Primero genera el horario antes de guardarlo.');
+            return;
         }
-    }).catch(err => {
+        const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
+        const overlay = document.getElementById('loadingOverlay');
+        
+        if (overlay) overlay.style.display = 'flex';
+        firebase.database().ref('horarios_borradores/' + weekId).set({
+            published: false,
+            savedAt: new Date().getTime(),
+            weekStr: currentGeneratorWeekStr,
+            grid: JSON.parse(JSON.stringify(generatedSchedule))
+        }).then(() => {
+            if (overlay) overlay.style.display = 'none';
+            const btn = document.getElementById('btnGuardarBorrador');
+            if (btn) {
+                const original = btn.innerHTML;
+                btn.innerHTML = '✅ Guardado';
+                btn.style.background = '#059669';
+                setTimeout(() => { btn.innerHTML = original; btn.style.background = '#10b981'; }, 2500);
+            }
+        }).catch(err => {
+            if (overlay) overlay.style.display = 'none';
+            console.error(err);
+            alert('Error al guardar borrador (Firebase): ' + err.message);
+        });
+    } catch (syncErr) {
+        const overlay = document.getElementById('loadingOverlay');
         if (overlay) overlay.style.display = 'none';
-        alert('Error al guardar borrador: ' + err.message);
-    });
+        console.error(syncErr);
+        alert('Error al preparar borrador: ' + syncErr.message);
+    }
 };
 
 window.loadDraftHorario = function(weekId, weekStr) {
     const overlay = document.getElementById('loadingOverlay');
     if (overlay) overlay.style.display = 'flex';
-    return db.ref('horarios_borradores/' + weekId).once('value').then(snap => {
+    return firebase.database().ref('horarios_borradores/' + weekId).once('value').then(snap => {
         if (overlay) overlay.style.display = 'none';
         if (snap.exists() && snap.val().grid) {
             const data = snap.val();
@@ -1944,7 +1958,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
             if (sellersList.length === 0) return false;
             const weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
             const sellers = sellersList.map(name => ({ name, tier: '' }));
-            return db.ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
+            return firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
                 renderHorarioGrid(weekDates, sellers, snapAf.val() || {}, false);
                 ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {
                     const el = document.getElementById(id);
@@ -1960,3 +1974,5 @@ window.loadDraftHorario = function(weekId, weekStr) {
         return false;
     });
 };
+
+
