@@ -1434,7 +1434,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let dt = new Date(d + 'T12:00:00');
         let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
         let totalShots = (parseInt(dVol.nizuc)||0) + (parseInt(dVol.sunrise)||0) + (parseInt(dVol.grand)||0);
-        html += `<th><div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+        let shotsHtml = isReadonly ? '' : `<div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>`;
+        html += `<th>${shotsHtml}${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
