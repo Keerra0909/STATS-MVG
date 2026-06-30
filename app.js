@@ -541,7 +541,7 @@ function saveReportsToFirebase() {
 }
 
 window.deleteDiamante = function(index) {
-    if (confirm('¿Eliminar este diamante?')) {
+    if (confirm('¿¿Eliminar este diamante?')) {
         diamantesData.splice(index, 1);
         renderDiamantes(); // Immediate local update
         saveDiamantesToFirebase(); // Sync to Firebase
@@ -1255,7 +1255,7 @@ function calculateAll() {
         const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
         const isSalto = (row.agency === 'SALTO');
         const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
-        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA' || row.agency === 'SALIDA DE MAANA');
+        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA' || row.agency === 'SALIDA DE MAÑANA');
         
         const isArpon = (row.arpon !== '' || row.arponVentas > 0);
         const hasSale = (row.ventas > 0 || row.arponVentas > 0);
@@ -1694,7 +1694,7 @@ function renderReports() {
 
             items.forEach(rep => {
                 const tr = document.createElement('tr');
-                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
+                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="¿Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
                 const editBtn = '';
 
                 let actionCell = '';
@@ -1800,7 +1800,7 @@ function renderReports() {
 }
 
 window.deleteReport = function(idx) {
-    if (!confirm("¿Eliminar este reporte?")) return;
+    if (!confirm("¿¿Eliminar este reporte?")) return;
     reportsData.splice(idx, 1);
     saveReportsToFirebase();
     renderReports();
@@ -2421,7 +2421,7 @@ function renderSupervisorEditsModal() {
                 </div>
                 <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
                     <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
-                    <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ Rechazar</button>
+                    <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ ¿Rechazar</button>
                 </div>
             </div>
         `;
@@ -2431,7 +2431,7 @@ function renderSupervisorEditsModal() {
 }
 
 window.approveEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
+    if (confirm(`¿¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
         if (typeof db !== 'undefined' && db) {
             const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
             // autoLocked: true prevents checkAutoLock from immediately re-locking the row
@@ -2454,7 +2454,7 @@ window.approveEditRequest = function(lobby, rowIdx) {
 };
 
 window.rejectEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguirá bloqueada.`)) {
+    if (confirm(`¿¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguiráá bloqueada.`)) {
         if (typeof db !== 'undefined' && db) {
             const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
             ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
