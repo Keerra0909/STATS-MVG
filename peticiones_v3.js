@@ -181,11 +181,28 @@ window.submitReq = function() {
             alert('Error: ' + err.message);
         });
     } else {
-        db.ref('peticiones').push(payload).then(() => {
+        const isAdminPanel = !(typeof isVendedoresPage !== 'undefined' && isVendedoresPage);
+        db.ref('peticiones').push(payload).then((ref) => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
             document.getElementById('reqComment').value = '';
             document.getElementById('reqDateStart').value = '';
             document.getElementById('reqDateEnd').value = '';
+            // Auto-approve for supervisor / mod / gerente (admin panel)
+            if (isAdminPanel) {
+                datesArr.forEach(dateStr => {
+                    db.ref('horario_settings/excepciones').push().set({
+                        vendorName: window.currentUser,
+                        type: `Aprobado: ${type === 'dia_libre' ? 'Día Libre' : 'Vacaciones'}`,
+                        rule: 'BLOQUEAR_DIA',
+                        duration: 'temporal',
+                        date: dateStr,
+                        isActive: true
+                    });
+                });
+                alert('✅ Petición guardada y aprobada automáticamente.');
+            } else {
+                alert('Petición enviada correctamente.');
+            }
         }).catch(err => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
             alert('Error: ' + err.message);
