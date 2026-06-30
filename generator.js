@@ -145,7 +145,31 @@ window.generateHorarioSemanal = async function() {
         const snapDraft = await firebase.database().ref('horarios_borradores/' + weekId).once('value');
         if (snapDraft.exists() && snapDraft.val().grid) {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
-            const cargarBorrador = confirm('Existe un borrador guardado para esta semana.\n\n[OK] Cargar el borrador\n[Cancelar] Generar un horario nuevo desde cero');
+            
+            const cargarBorrador = await new Promise((resolve) => {
+                const modalHtml = `
+                <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
+                    <div class="modal-content" style="max-width: 400px; text-align: center;">
+                        <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
+                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <button id="btnLoadDraft" class="btn-modal btn-primary" style="padding: 1rem;">Cargar Borrador</button>
+                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; background-color: #374151; color: white; border: none;">Generar Horario Nuevo</button>
+                        </div>
+                    </div>
+                </div>`;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                
+                document.getElementById('btnLoadDraft').onclick = () => {
+                    document.getElementById('draftConfirmModal').remove();
+                    resolve(true);
+                };
+                document.getElementById('btnNewDraft').onclick = () => {
+                    document.getElementById('draftConfirmModal').remove();
+                    resolve(false);
+                };
+            });
+            
             if (cargarBorrador) {
                 window.loadDraftHorario(weekId, weekInput);
                 return;
@@ -1584,6 +1608,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             if (!w.role) return true;
             let rLower = w.role.toLowerCase();
             return rLower === 'descanso' || rLower === 'normal' || rLower.includes('descanso');
+        });
+        
+        regularOffs.sort((a, b) => {
+            let aReq = a.isRequest ? 1 : 0;
+            let bReq = b.isRequest ? 1 : 0;
+            if (aReq !== bReq) return aReq - bReq;
+            return a.name.localeCompare(b.name);
         });
         
         if (regularOffs.length > 0) {
