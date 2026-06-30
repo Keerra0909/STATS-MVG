@@ -5,6 +5,26 @@
 let generatedSchedule = null; // Stores the draft schedule
 let currentGeneratorWeekStr = null;
 
+function sanitizeForFirebase(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    const clean = {};
+    for (const key in obj) {
+        const safeKey = key.replace(/\./g, '_DOT_').replace(/\#/g, '_HASH_').replace(/\$/g, '_DOLLAR_').replace(/\[/g, '_LBRACK_').replace(/\]/g, '_RBRACK_').replace(/\//g, '_SLASH_');
+        clean[safeKey] = obj[key];
+    }
+    return JSON.parse(JSON.stringify(clean));
+}
+
+function desanitizeFromFirebase(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    const original = {};
+    for (const safeKey in obj) {
+        const key = safeKey.replace(/_DOT_/g, '.').replace(/_HASH_/g, '#').replace(/_DOLLAR_/g, '$').replace(/_LBRACK_/g, '[').replace(/_RBRACK_/g, ']').replace(/_SLASH_/g, '/');
+        original[key] = obj[safeKey];
+    }
+    return original;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const btnGen = document.getElementById('btnGenerarHorario');
     if (btnGen) {
@@ -24,7 +44,7 @@ window.loadPublishedHorario = function() {
 
     // Helper to render a published snapshot
     function renderPublishedSnap(snapVal, weekIdForAfectos) {
-        generatedSchedule = snapVal.grid;
+        generatedSchedule = desanitizeFromFirebase(snapVal.grid);
         let sellersList = Object.keys(generatedSchedule);
         if (sellersList.length === 0) {
             container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
@@ -1879,7 +1899,7 @@ window.saveAndPublishHorario = function() {
             firebase.database().ref('horarios_publicados/' + weekId).set({
                 published: true,
                 updatedAt: new Date().getTime(),
-                grid: JSON.parse(JSON.stringify(generatedSchedule))
+                grid: sanitizeForFirebase(generatedSchedule)
             }).then(() => {
                 if (overlay) overlay.style.display = 'none';
                 alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
@@ -1922,7 +1942,7 @@ window.saveDraftHorario = function() {
             published: false,
             savedAt: new Date().getTime(),
             weekStr: currentGeneratorWeekStr,
-            grid: JSON.parse(JSON.stringify(generatedSchedule))
+            grid: sanitizeForFirebase(generatedSchedule)
         }).then(() => {
             if (overlay) overlay.style.display = 'none';
             const btn = document.getElementById('btnGuardarBorrador');
@@ -1952,7 +1972,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
         if (overlay) overlay.style.display = 'none';
         if (snap.exists() && snap.val().grid) {
             const data = snap.val();
-            generatedSchedule = data.grid;
+            generatedSchedule = desanitizeFromFirebase(data.grid);
             currentGeneratorWeekStr = weekStr;
             const sellersList = Object.keys(generatedSchedule);
             if (sellersList.length === 0) return false;
