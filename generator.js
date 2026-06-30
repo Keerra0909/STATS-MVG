@@ -38,27 +38,27 @@ window.loadPublishedHorario = function() {
         });
     }
 
-    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'flex'; }
 
     // If there's a week picker (supervisor panel), load that specific week
     if (weekInput) {
         const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
         db.ref('horarios_publicados/' + weekId).once('value').then(snap => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             if (snap.exists() && snap.val().published) {
                 renderPublishedSnap(snap.val(), weekId);
             } else {
                 container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
             }
         }).catch(err => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             console.error(err);
             container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
         });
     } else {
         // No picker — vendor panel: auto-load the most recently published schedule
         db.ref('horarios_publicados').orderByChild('updatedAt').limitToLast(1).once('value').then(snap => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             if (snap.exists()) {
                 let weekId = null;
                 let data = null;
@@ -84,7 +84,7 @@ window.loadPublishedHorario = function() {
                 container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
             }
         }).catch(err => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             console.error(err);
             container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
         });
@@ -108,7 +108,7 @@ window.generateHorarioSemanal = async function() {
     currentGeneratorWeekStr = weekInput; // ej: "2026-W24"
     const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
     
-    if (loadingOverlay) loadingOverlay.style.display = 'flex';
+    { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'flex'; }
     
     try {
         // 1. Fetch Data
@@ -1333,10 +1333,10 @@ window.generateHorarioSemanal = async function() {
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
 
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
 
     } catch (e) {
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
+        { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
         console.error(e);
         alert('Error al generar el horario: ' + e.message);
     }
@@ -1863,19 +1863,23 @@ function exportarHorarioImagen() {
 }
 
 window.saveAndPublishHorario = function() {
-    if (!generatedSchedule || !currentGeneratorWeekStr) return;
-    if (confirm('¿Deseas guardar y publicar este horario? Será visible para los vendedores.')) {
+    if (!generatedSchedule || !currentGeneratorWeekStr) {
+        alert('Primero genera el horario antes de publicarlo.');
+        return;
+    }
+    if (confirm('¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.')) {
         const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
-        if (loadingOverlay) loadingOverlay.style.display = 'flex';
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.style.display = 'flex';
         db.ref('horarios_publicados/' + weekId).set({
             published: true,
             updatedAt: new Date().getTime(),
             grid: generatedSchedule
         }).then(() => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
-            alert('¡Horario guardado y publicado exitosamente!');
+            if (overlay) overlay.style.display = 'none';
+            alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
         }).catch(err => {
-            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            if (overlay) overlay.style.display = 'none';
             console.error(err);
             alert('Error al publicar: ' + err.message);
         });
