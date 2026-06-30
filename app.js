@@ -376,7 +376,7 @@ function _attachFirebaseListeners() {
             const authorSpan = document.getElementById('quoteAuthorDisplay');
             if (authorSpan) {
                 if (author) {
-                    authorSpan.textContent = '- Añadido por ' + author;
+                    authorSpan.textContent = '(' + author + ')';
                 } else {
                     authorSpan.textContent = '';
                 }
