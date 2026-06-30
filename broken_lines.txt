@@ -1,0 +1,44 @@
+11: <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+17: <!-- MODAL DE AUTENTICACIÃ“N -->
+21: <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
+31: <label style="color: #cbd5e1; font-size: 0.9rem;">Número de Empleado</label>
+35: <label style="color: #cbd5e1; font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
+39: <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
+57: <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
+62: <!-- MODAL DE SELECCIÃ“N DE PANEL -->
+66: <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
+82: <h2 style="font-size: 2rem; color: white; margin-bottom: 0.5rem;">Ã‚Â¿En qué lobby vas a operar hoy?</h2>
+83: <p style="color: #9ca3af; margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
+93: <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: white;">Ã°Å¸â€œâ€š Ir a Paneles</button>
+118: <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
+130: <!-- BARRA DE ACCIÃ“N SUPERIOR -->
+147: <!-- POWERLINE MVG como título de sección -->
+179: <!-- ESTADISTICAS (Movido aquí) -->
+207: <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+264: <th>ACCIÃ“N</th>
+281: <th>ACCIÃ“N</th>
+298: <th>ACCIÃ“N</th>
+313: <h3 style="color:var(--primary); margin-top:0;">Ã°Å¸â€â€” Agregar Venta Link</h3>
+359: <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitación</h3>
+361: <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+366: <option value="EARLIES DE MAÃ‘ANA">EARLIES DE MAÃ‘ANA</option>
+390: Ã°Å¸â€™Å½ Agregar Diamante
+394: <label style="color: #9ca3af; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">NO. HABITACIÃ“N</label>
+448: <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: #9333ea;">Guardar Ã°Å¸â€™Å½</button>
+456: <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;">Ã°Å¸â€˜Â¥ Seleccionar Vendedor</h3>
+457: <p id="userPickerLoading" style="color:#9ca3af;text-align:center;display:none;">Cargando... Ã¢ÂÂ³</p>
+465: <!-- MODAL DE ADMINISTRACIÃ“N DE NOMBRES -->
+468: <h3 style="color:var(--primary); margin-top:0;">Ã¢Å“ÂÃ¯Â¸Â Administrar Nombres</h3>
+472: <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
+488: <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
+489: <p style="color: #9ca3af; margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
+493: <div id="loadingCapture" style="color: white; font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... &#x1F4F8;</div>
+497: <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
+554: Generado automáticamente por Powerline MVG
+583: <span>Ã¢Å¡Â Ã¯Â¸Â MODO LECTURA: ESTÃƒÂS VISUALIZANDO LA HOJA DIARIA DEL DÃƒÂA: ${date}</span>
+586: <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Ã¢Â¬â€¦Ã¯Â¸Â Volver</button>
+593: <span>Ã¢Å¡Â Ã¯Â¸Â ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
+598: <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: white; border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Ã¢Â¬â€¦Ã¯Â¸Â Volver al Dashboard</button>
+599: <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
+607: if(confirm('Ã‚Â¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+619: <h2 style="font-size: 1.2rem; margin: 0; color: white;">&#x1F514; Peticiones de Edición</h2>
