@@ -21,42 +21,74 @@ window.loadPublishedHorario = function() {
     const weekInput = picker ? picker.value : '';
     const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
     if (!container) return;
-    
-    if (!weekInput) {
-        container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Selecciona una semana en la parte superior.</h3>';
-        return;
+
+    // Helper to render a published snapshot
+    function renderPublishedSnap(snapVal, weekIdForAfectos) {
+        generatedSchedule = snapVal.grid;
+        let sellersList = Object.keys(generatedSchedule);
+        if (sellersList.length === 0) {
+            container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+            return;
+        }
+        let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
+        let sellers = sellersList.map(name => ({ name: name, tier: '' }));
+        db.ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
+            const afectos = snapAfectos.val() || {};
+            renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
+        });
     }
 
-    const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
-    
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
-    db.ref('horarios_publicados/' + weekId).once('value').then(snap => {
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
-        if (snap.exists() && snap.val().published) {
-            const data = snap.val();
-            generatedSchedule = data.grid;
-            
-            // Extract dates from the grid to render
-            let sellersList = Object.keys(generatedSchedule);
-            if(sellersList.length === 0) return;
-            let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
-            
-            // Re-create sellers array with pseudo-tiers if needed, or just alphabetical
-            let sellers = sellersList.map(name => ({name: name, tier: ''}));
-            
-            // Fetch afectos for rendering the header
-            db.ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAfectos => {
-                const afectos = snapAfectos.val() || {};
-                renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
-            });
-        } else {
-            container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
-        }
-    }).catch(err => {
-        if (loadingOverlay) loadingOverlay.style.display = 'none';
-        console.error(err);
-        container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
-    });
+
+    // If there's a week picker (supervisor panel), load that specific week
+    if (weekInput) {
+        const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
+        db.ref('horarios_publicados/' + weekId).once('value').then(snap => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            if (snap.exists() && snap.val().published) {
+                renderPublishedSnap(snap.val(), weekId);
+            } else {
+                container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
+            }
+        }).catch(err => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            console.error(err);
+            container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
+        });
+    } else {
+        // No picker — vendor panel: auto-load the most recently published schedule
+        db.ref('horarios_publicados').orderByChild('updatedAt').limitToLast(1).once('value').then(snap => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            if (snap.exists()) {
+                let weekId = null;
+                let data = null;
+                snap.forEach(child => {
+                    weekId = child.key;
+                    data = child.val();
+                });
+                if (data && data.published) {
+                    // Show the week label to the vendor
+                    const titleEl = document.getElementById('horarioTitle');
+                    const subtitleEl = document.getElementById('horarioSubtitle');
+                    if (titleEl) {
+                        // Convert sem_26_2026 → "Semana 26, 2026"
+                        const parts = weekId.replace('sem_', '').split('_');
+                        titleEl.innerHTML = `&#x1F4C5; Horario Semanal &mdash; Semana ${parts[0]}, ${parts[1]}`;
+                    }
+                    if (subtitleEl) subtitleEl.innerHTML = 'Horario grupal publicado.';
+                    renderPublishedSnap(data, weekId);
+                } else {
+                    container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+                }
+            } else {
+                container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+            }
+        }).catch(err => {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            console.error(err);
+            container.innerHTML = '<h3 style="color: #ef4444; text-align: center; margin-top: 3rem;">Error al cargar el horario.</h3>';
+        });
+    }
 };
 
 // Shared day name map used throughout the generator
