@@ -124,23 +124,26 @@ window.showHorario = function(type, element) {
     const titleEl = document.getElementById('horarioTitle');
     const subEl = document.getElementById('horarioSubtitle');
     const contentEl = document.getElementById('horarioContent');
-    const btnGen = document.getElementById('btnGenerarHorario');
-    const btnPub = document.getElementById('btnPublicarHorario');
-    const btnDesc = document.getElementById('btnDescargarHorario');
+    const btnGen   = document.getElementById('btnGenerarHorario');
+    const btnPub   = document.getElementById('btnPublicarHorario');
+    const btnDesc  = document.getElementById('btnDescargarHorario');
+    const btnDraft = document.getElementById('btnGuardarBorrador');
 
     if (type === 'Generador') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Generador Semanal';
         if(subEl) subEl.innerHTML = 'Crea y publica el horario de la pr\u00f3xima semana.';
-        if(btnGen) btnGen.style.display = 'block';
-        if(btnPub) btnPub.style.display = 'block';
-        if(btnDesc) btnDesc.style.display = 'block';
+        if(btnGen)   btnGen.style.display   = 'block';
+        if(btnPub)   btnPub.style.display   = 'block';
+        if(btnDesc)  btnDesc.style.display  = 'block';
+        if(btnDraft) btnDraft.style.display = 'none'; // shown after schedule generates
         if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Grilla del Horario (Pr\u00f3ximamente)</h3>';
     } else if (type === 'Variables') {
         if(titleEl) titleEl.innerHTML = '&#x2699;&#xFE0F; Reglas y Variables';
         if(subEl) subEl.innerHTML = 'Ingresa las proyecciones de Afectos (Salidas) para la pr\u00f3xima semana.';
-        if(btnGen) btnGen.style.display = 'none';
-        if(btnPub) btnPub.style.display = 'none';
-        if(btnDesc) btnDesc.style.display = 'none';
+        if(btnGen)   btnGen.style.display   = 'none';
+        if(btnPub)   btnPub.style.display   = 'none';
+        if(btnDesc)  btnDesc.style.display  = 'none';
+        if(btnDraft) btnDraft.style.display = 'none';
         if(contentEl) {
             contentEl.innerHTML = `
                 <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
@@ -427,9 +430,10 @@ window.showHorario = function(type, element) {
     } else if (type === 'Semanal') {
         if(titleEl) titleEl.innerHTML = '&#x1F4C5; Horario Semanal';
         if(subEl) subEl.innerHTML = 'Consulta el horario grupal publicado.';
-        if(btnGen) btnGen.style.display = 'none';
-        if(btnPub) btnPub.style.display = 'none';
-        if(btnDesc) btnDesc.style.display = 'block';
+        if(btnGen)   btnGen.style.display   = 'none';
+        if(btnPub)   btnPub.style.display   = 'none';
+        if(btnDesc)  btnDesc.style.display  = 'block';
+        if(btnDraft) btnDraft.style.display = 'none';
         if (typeof window.loadPublishedHorario === 'function') {
             window.loadPublishedHorario();
         } else {

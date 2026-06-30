@@ -1333,6 +1333,10 @@ window.generateHorarioSemanal = async function() {
         // FASE 6: Renderizar UI
         renderHorarioGrid(weekDates, sellers, afectos, false);
 
+        // Show Save Draft button now that a schedule exists in memory
+        const _btnDraft = document.getElementById('btnGuardarBorrador');
+        if (_btnDraft) _btnDraft.style.display = 'block';
+
         { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
 
     } catch (e) {
@@ -1896,3 +1900,62 @@ function getDateOfISOWeek(w, y) {
     return ISOweekStart;
 }
 
+
+// ── GUARDAR BORRADOR ────────────────────────────────────────────
+window.saveDraftHorario = function() {
+    if (!generatedSchedule || !currentGeneratorWeekStr) {
+        alert('Primero genera el horario antes de guardarlo.');
+        return;
+    }
+    const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.style.display = 'flex';
+    db.ref('horarios_borradores/' + weekId).set({
+        published: false,
+        savedAt: new Date().getTime(),
+        weekStr: currentGeneratorWeekStr,
+        grid: generatedSchedule
+    }).then(() => {
+        if (overlay) overlay.style.display = 'none';
+        const btn = document.getElementById('btnGuardarBorrador');
+        if (btn) {
+            const original = btn.innerHTML;
+            btn.innerHTML = '\u2705 Guardado';
+            btn.style.background = '#059669';
+            setTimeout(() => { btn.innerHTML = original; btn.style.background = '#10b981'; }, 2500);
+        }
+    }).catch(err => {
+        if (overlay) overlay.style.display = 'none';
+        alert('Error al guardar borrador: ' + err.message);
+    });
+};
+
+window.loadDraftHorario = function(weekId, weekStr) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.style.display = 'flex';
+    return db.ref('horarios_borradores/' + weekId).once('value').then(snap => {
+        if (overlay) overlay.style.display = 'none';
+        if (snap.exists() && snap.val().grid) {
+            const data = snap.val();
+            generatedSchedule = data.grid;
+            currentGeneratorWeekStr = weekStr;
+            const sellersList = Object.keys(generatedSchedule);
+            if (sellersList.length === 0) return false;
+            const weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
+            const sellers = sellersList.map(name => ({ name, tier: '' }));
+            return db.ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
+                renderHorarioGrid(weekDates, sellers, snapAf.val() || {}, false);
+                ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.display = 'block';
+                });
+                return true;
+            });
+        }
+        return false;
+    }).catch(err => {
+        if (overlay) overlay.style.display = 'none';
+        console.error('Error cargando borrador:', err);
+        return false;
+    });
+};

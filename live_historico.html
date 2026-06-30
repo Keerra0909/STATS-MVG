@@ -401,9 +401,10 @@
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
                             <p style="color: #9ca3af; margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuracin y generacin del horario semanal.</p>
                         </div>
-                        <div style="display: flex; gap: 1rem;">
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: #38bdf8; color: #0f172a; font-weight: bold; display: none;">&#x1F4F8; Exportar a WhatsApp</button>
                             <button id="btnGenerarHorario" class="btn btn-primary" style="display: none;">&#x26A1; Generar Horario</button>
+                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: #10b981; color: #fff; font-weight: bold; display: none;">&#x1F4BE; Guardar Borrador</button>
                             <button id="btnPublicarHorario" class="btn btn-primary" onclick="saveAndPublishHorario()" style="background: #3b82f6; display: none;">&#x1F4E2; Publicar Horario</button>
                         </div>
                     </div>
@@ -1095,7 +1096,7 @@
 </script>
 <script src="peticiones_v3.js?v=1782779709149"></script>
 <script src="historico_v2.js?v=639181912070988393"></script>
-    <script src="generator.js?v=1782779874708"></script>
+    <script src="generator.js?v=1782780173556"></script>
 </body>
 </html>
 
