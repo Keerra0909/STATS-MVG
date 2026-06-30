@@ -1485,10 +1485,10 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     Object.keys(lobbies).forEach(lobbyName => {
         let lData = lobbies[lobbyName];
-        let rowspan = isReadonly ? 5 : 6;
+        
         
         html += `<tr class="row-${lData.class}">`;
-        html += `<th class="th-lobby" rowspan="${rowspan}">${lData.display}</th>`;
+        html += `<th class="th-lobby" rowspan="6">${lData.display}</th>`;
         html += `<td class="afectos-row th-shift">AFECTOS ZM</td>`;
         weekDates.forEach(d => {
             let vol = 0;
@@ -1497,18 +1497,16 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         });
         html += `</tr>`;
         
-        if (!isReadonly) {
-            html += `<tr class="row-${lData.class}">`;
-            html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
-            weekDates.forEach(d => {
-                let totalWorkers = 0;
-                shifts.forEach(shiftObj => {
-                    totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
-                });
-                html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
+        html += `<tr class="row-${lData.class}">`;
+        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
+        weekDates.forEach(d => {
+            let totalWorkers = 0;
+            shifts.forEach(shiftObj => {
+                totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
             });
-            html += `</tr>`;
-        }
+            html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
+        });
+        html += `</tr>`;
         
         shifts.forEach(shiftObj => {
             html += `<tr class="row-${lData.class} shift-${shiftObj.key}">`;
@@ -2022,6 +2020,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
         return false;
     });
 };
+
 
 
 
