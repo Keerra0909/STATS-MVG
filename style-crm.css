@@ -885,22 +885,22 @@ input[type="checkbox"]:checked::before {
 
 /* Evitar que se pongan grises/borrosas cuando estan 'disabled' */
 input[type="checkbox"]:disabled {
-    cursor: default;
-    opacity: 1; 
-    border-color: #94a3b8;
-    background-color: #f8fafc;
+    cursor: default !important;
+    opacity: 0.8 !important; 
+    border: 0.15em solid #64748b !important;
+    background-color: #e2e8f0 !important;
 }
 input[type="checkbox"]:checked:disabled {
-    background-color: var(--primary);
-    border-color: var(--primary);
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
 }
 [data-theme="dark"] input[type="checkbox"]:disabled {
-    border-color: #3B82F6;
-    background-color: rgba(59,130,246,0.1);
+    border: 0.15em solid #3B82F6 !important;
+    background-color: rgba(59,130,246,0.1) !important;
 }
 [data-theme="dark"] input[type="checkbox"]:checked:disabled {
-    background-color: #3B82F6;
-    border-color: #3B82F6;
+    background-color: #3B82F6 !important;
+    border-color: #3B82F6 !important;
 }
 
 /* Ocultar flechas en los inputs de tipo number */
