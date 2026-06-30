@@ -184,17 +184,11 @@ function _attachFirebaseListeners() {
             selVentas.value = row.ventas;
         }
 
-        const radioYes = tr.querySelector('.input-exp-radio[value="yes"]');
-        const radioNo = tr.querySelector('.input-exp-radio[value="no"]');
-        if (radioYes && radioNo && active !== radioYes && active !== radioNo) {
-            let rowExp = row.exp;
-            if (rowExp === false && (row.ventas === "" || row.ventas == 0) && row.arponVentas == 0) {
-                rowExp = null;
-            }
-            mainData[i].exp = rowExp;
-            if (rowExp === true) { radioYes.checked = true; radioNo.checked = false; }
-            else if (rowExp === false) { radioNo.checked = true; radioYes.checked = false; }
-            else { radioYes.checked = false; radioNo.checked = false; }
+        // Sync EXP.C checkbox from Firebase
+        const chkExp = tr.querySelector('.input-exp');
+        if (chkExp && active !== chkExp) {
+            mainData[i].exp = row.exp === true ? true : (row.exp === false ? false : null);
+            chkExp.checked = (row.exp === true);
         }
 
         const chkBb = tr.querySelector('.input-bb');
@@ -991,6 +985,15 @@ function initTables() {
         });
     });
 
+    document.querySelectorAll('.input-exp').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            const idx = e.target.getAttribute('data-index');
+            mainData[idx].exp = e.target.checked ? true : false;
+            saveRowToFirebase(idx);
+            calculateAll();
+        });
+    });
+
     document.querySelectorAll('.input-bb').forEach(chk => {
         chk.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
@@ -1069,18 +1072,9 @@ function initTables() {
             
             if (!wasLocked) {
                 const row = mainData[idx];
-                const hasInfo = row.name !== "" || row.agency !== "" || row.rooms.some(r => r && r.trim() !== "") || row.ventas !== "" || row.arponVentas > 0;
-                if (hasInfo && row.exp == null) {
-                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
-                    if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '¡Falta Express Checkout!',
-                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de guardar o bloquear la fila.',
-                        confirmButtonColor: '#3b82f6'
-                    });
-                    return;
-                }
+                // Sync checkbox state to mainData in case it wasn't captured
+                const expCheckbox = document.querySelector('.input-exp[data-index="' + idx + '"]');
+                if (expCheckbox) mainData[idx].exp = expCheckbox.checked ? true : false;
             }
             
             if (wasLocked) {
