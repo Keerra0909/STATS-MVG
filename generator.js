@@ -52,7 +52,7 @@ window.loadPublishedHorario = function() {
         }
         let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
         let sellers = sellersList.map(name => ({ name: name, tier: '' }));
-        firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
+        firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos.split("_")[2]}-W${weekIdForAfectos.split("_")[1]}`).once('value').then(snapAfectos => {
             const afectos = snapAfectos.val() || {};
             renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
         });
@@ -135,7 +135,7 @@ window.generateHorarioSemanal = async function() {
         const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso, snapVacaciones] = await Promise.all([
             firebase.database().ref('users').once('value'),
             firebase.database().ref('horario_settings/limites').once('value'),
-            firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
+            firebase.database().ref(`horario_settings/afectos_semana/${currentGeneratorWeekStr}`).once('value'),
             firebase.database().ref('horario_settings/excepciones').once('value'),
             firebase.database().ref('historico').once('value'),
             firebase.database().ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
@@ -1434,7 +1434,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let dt = new Date(d + 'T12:00:00');
         let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
         let totalShots = (parseInt(dVol.nizuc)||0) + (parseInt(dVol.sunrise)||0) + (parseInt(dVol.grand)||0);
-        let shotsHtml = isReadonly ? '' : `<div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>`;
+        let shotsHtml = `<div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>`;
         html += `<th>${shotsHtml}${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
@@ -1474,9 +1474,10 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     Object.keys(lobbies).forEach(lobbyName => {
         let lData = lobbies[lobbyName];
+        let rowspan = isReadonly ? 5 : 6;
         
         html += `<tr class="row-${lData.class}">`;
-        html += `<th class="th-lobby" rowspan="6">${lData.display}</th>`;
+        html += `<th class="th-lobby" rowspan="${rowspan}">${lData.display}</th>`;
         html += `<td class="afectos-row th-shift">AFECTOS ZM</td>`;
         weekDates.forEach(d => {
             let vol = 0;
@@ -1485,16 +1486,18 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         });
         html += `</tr>`;
         
-        html += `<tr class="row-${lData.class}">`;
-        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
-        weekDates.forEach(d => {
-            let totalWorkers = 0;
-            shifts.forEach(shiftObj => {
-                totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
+        if (!isReadonly) {
+            html += `<tr class="row-${lData.class}">`;
+            html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
+            weekDates.forEach(d => {
+                let totalWorkers = 0;
+                shifts.forEach(shiftObj => {
+                    totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
+                });
+                html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
             });
-            html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
-        });
-        html += `</tr>`;
+            html += `</tr>`;
+        }
         
         shifts.forEach(shiftObj => {
             html += `<tr class="row-${lData.class} shift-${shiftObj.key}">`;
@@ -1979,7 +1982,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
             if (sellersList.length === 0) return false;
             const weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
             const sellers = sellersList.map(name => ({ name, tier: '' }));
-            return firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
+            return firebase.database().ref(`horario_settings/afectos_semana/${currentGeneratorWeekStr}`).once('value').then(snapAf => {
                 renderHorarioGrid(weekDates, sellers, snapAf.val() || {}, false);
                 ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {
                     const el = document.getElementById(id);
@@ -1995,5 +1998,6 @@ window.loadDraftHorario = function(weekId, weekStr) {
         return false;
     });
 };
+
 
 
