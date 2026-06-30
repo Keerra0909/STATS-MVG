@@ -3,631 +3,1136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Powerline MVG | Prototipo Interactivo</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <title>Powerline MVG | dashboard de Supervisores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-crm.css?v=1782854566892">
-    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <link rel="stylesheet" href="peticiones.css?v=1782854566892">
+    <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- jsPDF + AutoTable (free, open source) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS (free community edition) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); }
+        .hidden { display: none !important; }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .spinner { border: 4px solid rgba(128, 128, 128, 0.1); border-top: 4px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+    <!-- ExcelJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="html2canvas.min.js"></script>
+<script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
 </head>
 <body>
-    <!-- MODAL DE AUTENTICACIÓN -->
-    <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
-            <div style="display: flex; border-bottom: 1px solid #374151;">
-                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
-                <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
-            </div>
-            
-            <div style="padding: 2rem;">
-                <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; text-align: center;">Bienvenido a MVG</h2>
-                
-                <!-- LOGIN FORM -->
-                <form id="formLogin" style="display: flex; flex-direction: column; gap: 1rem;">
-                    <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;">Número de Empleado</label>
-                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
-                    </div>
-                    <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
-                        <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
-                    <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
-                </form>
 
-                <!-- REGISTER FORM -->
-                <form id="formRegister" style="display: none; flex-direction: column; gap: 1rem;">
-                    <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;">Nombre Completo</label>
-                        <input type="text" id="regFullName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
-                    </div>
-                    <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
-                        <input type="text" id="regName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
-                    </div>
-                    <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;"># Empleado (Tu Identificador)</label>
-                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
-                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- MODAL DE SELECCIÓN DE PANEL -->
-    <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2rem; text-align: center;">
-            <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; margin-top: 0;">&#128194; Selecciona un Panel</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
-            
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
-                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">&#129489;&#8205;&#128188; Panel de Vendedores</button>
-            </div>
-            
-            <div style="margin-top: 2rem;">
-                <button id="btnClosePanelModal" class="btn-modal btn-cancel" style="width: auto; padding: 0.5rem 2rem;">Cerrar</button>
-            </div>
-        </div>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
     </div>
 
-    <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
-    <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
-        <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px;">
-            <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;"> En qué lobby vas a operar hoy?</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
-            
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY THE GRAND</button>
-                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY SUNRISE</button>
-                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY NIZUC</button>
-            </div>
-            
-            <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
-                <button id="btnCancelLobby" class="btn btn-secondary" style="display: none; padding: 1rem; border-color: #4b5563; color: var(--text-main);">Cancelar</button>
-                <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: var(--text-main);"> Ir a Paneles</button>
-            </div>
-        </div>
-    </div>
-
-    <header class="app-header" style="flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem;">
-        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
-            <h1 style="font-size: 1rem; margin: 0; white-space: nowrap;">MOON VACATION GETAWAY</h1>
-            <div style="display: flex; align-items: center; gap: 0.4rem;">
-                <button id="lobbyBadge" class="btn" style="display: none; font-size: 0.8rem; padding: 0.3rem 0.6rem; border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); align-items: center; gap: 0.3rem; transition: 0.2s;" onmouseover="this.style.borderColor='white'" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)'">
-                    <span>&#x1F4CD; LOBBY</span>
-                    <span style="font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 4px;">Cambiar</span>
-                </button>
-                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexi&#xF3;n" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; color: #fff;">
-                    <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
-                    <span class="status-text">Offline</span>
-                </div>
-            </div>
-            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #374151; padding-left: 0.8rem;"></span>
-            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #374151; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-            <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
-            <button id="btnSettings" class="btn btn-secondary" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2699;&#xFE0F;</button>
-            <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444; border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F6AA; Salir</button>
-            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
-                &#x1F514;
-                <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: var(--text-main); border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
-            </button>
-            <button id="btnAdminPanel" class="btn btn-secondary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F4C2; Paneles</button>
-            <button id="btnGuardarProgreso" class="btn btn-primary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Guardar</button>
-            <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="display: none; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; width: 100px; font-weight: bold; font-size: 0.8rem;">
-            <button id="btnNewDay" class="btn btn-danger" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Finalizar D&#xED;a</button>
-        </div>
-    </header>
-    <main class="dashboard">
+    <!-- MAIN CRM LAYOUT -->
+    <div class="crm-layout">
         
-        <!-- BARRA DE ACCIÓN SUPERIOR -->
-        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
-            <!-- QUOTE OF THE DAY a la izquierda -->
-            <div style="flex: 1; min-width: 180px;">
-                <span style="color:#fcd34d; font-size: 0.85rem; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:0.2rem;">
-                    &#x1F4A1; QUOTE OF THE DAY
-                    <span id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.6rem; font-weight: normal; margin-left: 0.5rem; text-transform: none;"></span>
-                </span>
-                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:0.9rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
-            </div>
-            <!-- Botones de accion a la derecha -->
-            <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
-                <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
-                <button id="btnOpenReportModal" class="btn-action btn-report">&#x1F6A9; Reportar Habitaci&#xF3;n</button>
-                <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: var(--text-main); border: none;">&#x1F48E; Diamantes</button>
-            </div>
-        </div>
-        <!-- POWERLINE MVG como título de sección -->
-        <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
-            <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
-        </div>
-
-        <!-- STATS BOARD -->
-        <section class="left-col">
-            <!-- Tabla Principal -->
-            <div class="main-table-container">
-                <table class="data-table" id="mainTable">
-                    <thead>
-                        <tr>
-                            <th>EXP.C</th>
-                            <th>BB</th>
-                            <th>#</th>
-                            <th>NOMBRE</th>
-                            <th>ROOM</th>
-                            <th>AGENCY</th>
-                            <th>VTS</th>
-                            <th>ARP&Oacute;N</th>
-                            <th>&#128274;</th>
-                        </tr>
-                    </thead>
-                    <tbody id="mainTableBody">
-                        <!-- Filas generadas por JS -->
-                    </tbody>
-                </table>
-                <div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
-                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">&#10133; Agregar Fila Manual</button>
-                </div>
-            </div>
-
-            <!-- ESTADISTICAS (Movido aquí) -->
-            <div class="stats-card horizontal-stats">
-                <div class="stat-item">
-                    <span class="stat-label">PAREJAS AFECTAS</span>
-                    <input type="number" id="inputAfectas" class="stat-input" value="0" min="0">
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">CONTACTADAS</span>
-                    <span id="statContactadas" class="stat-value">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">NO CONTABLES</span>
-                    <span id="statNoContables" class="stat-value">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">VENTAS</span>
-                    <span id="statVentas" class="stat-value">0</span>
-                </div>
-                <div class="stat-item highlight">
-                    <span class="stat-label">% CIERRE</span>
-                    <span id="statCierre" class="stat-value">0.00%</span>
-                </div>
-            </div>
-        </section>
-
-                  <!-- LADO DERECHO -->
-          <section class="side-tables-container" style="display:flex; flex-direction:column;">
-              
-              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
-            <div class="card-wrapper">
-                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
-                <div class="top-right-table-container">
-                    <table class="data-table small-table" id="topRightTable">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>NOMBRE</th>
-                                <th>ADS</th>
-                                <th>LINK</th>
-                                <th>EXP.C</th>
-                                <th>ARP.</th>
-                            </tr>
-                        </thead>
-                        <tbody id="topRightTableBody">
-                            <!-- Filas auto-generadas -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- TABLA LOBBY (BOTTOM RIGHT) -->
-            <div class="card-wrapper lobby-card">
-                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS / STATS</h3>
-                <div class="lobby-table-container">
-                    <table class="data-table small-table" id="lobbyTable">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>NOMBRE</th>
-                                <th>SHOTS</th>
-                                <th>VENTAS</th>
-                                <th>ADS</th>
-                                <th>ARP&Oacute;N</th>
-                                <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
-                            </tr>
-                        </thead>
-                        <tbody id="lobbyTableBody">
-                            <!-- Filas auto-generadas -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- TABLA INFERIOR DE REPORTES -->
-        <div class="reports-section" style="display: flex; gap: 1rem; justify-content: center; width: 100%; max-width: 1400px; margin: 0 auto; margin-top: 2rem; flex-wrap: wrap;">
-            <!-- NO CONTABLES -->
-            <div style="flex: 1; min-width: 280px;">
-                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128203; NO CONTABLES</h3>
-                <table class="data-table" style="width: 100%; margin: 0 auto;">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>HAB / ID</th>
-                            <th>MOTIVO</th>
-                            <th>ACCIÓN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportsTableLeft">
-                        <!-- Llenado por JS -->
-                    </tbody>
-                </table>
-            </div>
-            <!-- REPORTADAS -->
-            <div style="flex: 1; min-width: 280px;">
-                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
-                <table class="data-table" style="width: 100%; margin: 0 auto;">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>HAB / ID</th>
-                            <th>MOTIVO</th>
-                            <th>ACCIÓN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportsTableRight">
-                        <!-- Llenado por JS -->
-                    </tbody>
-                </table>
-            </div>
-            <!-- DIAMANTES -->
-            <div style="flex: 1; min-width: 280px;">
-                <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">&#128142; DIAMANTES</h3>
-                <table class="data-table" style="width: 100%; margin: 0 auto;">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>ROOM</th>
-                            <th>SALIDA</th>
-                            <th>ACCIÓN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="diamantesTable">
-                        <!-- Llenado por JS -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- MODALES -->
-    <div id="linkModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3 style="color:var(--primary); margin-top:0;"> Agregar Venta Link</h3>
-            <div class="modal-body">
-                <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
-                    <option value="">-- Selecciona vendedor --</option>
-                </select>
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem;">
-                    <span style="color: var(--text-main); font-size: 0.9rem;">Cantidad de Links:</span>
-                    <select id="valLinkQty" class="stat-input" style="width:100px; font-size:1.1rem; font-weight:bold; text-align:center; cursor:pointer;">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                        <option value="13">13</option>
-                        <option value="14">14</option>
-                        <option value="15">15</option>
-                        <option value="16">16</option>
-                        <option value="17">17</option>
-                        <option value="18">18</option>
-                        <option value="19">19</option>
-                        <option value="20">20</option>
-                    </select>
-                </div>
+        <!-- SIDEBAR -->
+        <aside class="crm-sidebar">
+            <div class="crm-sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 1.2rem; margin: 0;">&#x1F4CA; Powerline MVG</h2>
+                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Menú">&#8644;</button>
             </div>
             
-            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #374151; padding-top: 1rem; display: none;">
-                <h4 style="color: var(--text-muted); margin-top:0; margin-bottom: 0.5rem; font-size: 0.85rem;">LINKS AGREGADOS</h4>
-                <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto;"></div>
+            <div class="crm-nav">
+                <div class="crm-nav-section">
+                    <div class="crm-nav-title">Vistas dashboard</div>
+                    <div class="crm-nav-link active" id="navPodio" onclick="togglePodioMenu()">
+                        <span>&#x1F3C6;</span> El Podio <span id="podioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="podioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink active" onclick="setCombinedFilter('podio', 'daily', this)">Diario</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'weekly', this)">Semanal</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'monthly', this)">Mensual</div>
+                    </div>
+
+                    <div class="crm-nav-link" id="navResultados" onclick="toggleResultadosMenu()">
+                        <span>&#x1F4CA;</span> Resultados Generales <span id="resultadosArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="resultadosSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'daily', this)">Diario</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'weekly', this)">Semanal</div>
+                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'monthly', this)">Mensual</div>
+                    </div>
+                </div>
+
+                <div class="crm-nav-section">
+                    <div class="crm-nav-title">Recursos Humanos</div>
+                    <div class="crm-nav-link" id="navPeticionesMain" onclick="showView('peticiones')">
+                        <span>&#x1F4C5;</span> Peticiones
+                    </div>
+                    <div class="crm-nav-link" id="navEstanciaGroup" onclick="toggleEstanciaMenu()">
+                        <span>&#x1F3E8;</span> Estancia <span id="estanciaArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="estanciaSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink" onclick="showEstancia('Day Pass', this)">&#x1F3DE;&#xFE0F; Day Pass</div>
+                        <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
+                    </div>
+
+                    <div class="crm-nav-link" id="navHorarioGroup" onclick="toggleHorarioMenu()">
+                        <span>&#x23F0;</span> Horario <span id="horarioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
+                    </div>
+                    <div id="horarioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
+                        <div class="crm-nav-sublink" id="navHorarioGen" onclick="showHorario('Generador', this)">&#x1F4C5; Generador Semanal</div>
+                        <div class="crm-nav-sublink" id="navHorarioVar" onclick="showHorario('Variables', this)">&#x2699;&#xFE0F; Reglas y Variables</div>
+                    </div>
+                    
+                    <div class="crm-nav-link" id="navUsuariosMain" onclick="showUsuarios(this)">
+                        <span>&#x1F465;</span> Gesti&oacute;n de Usuarios
+                    </div>
+                    
+                    <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
+                        <span>&#x1F3C6;</span> Gesti&oacute;n de Premios
+                    </div>
+                </div>
             </div>
 
-            <div class="modal-footer" style="margin-top:1.5rem;">
-                <button id="btnCancelLink" class="btn-modal btn-cancel">Cerrar</button>
-                <button id="btnSaveLink" class="btn-modal btn-primary">Guardar / Agregar</button>
+            <div class="crm-sidebar-footer">
+                <div class="crm-nav-link" id="btnToggleTheme" style="padding: 0;">
+                    <span>&#x2600;&#xFE0F;</span> <span id="themeText">Modo Claro</span>
+                </div>
+                <div class="crm-user-profile" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="crm-avatar" id="sidebarAvatar">S</div>
+                        <div class="crm-user-info">
+                            <span class="crm-user-name" id="sidebarUserName">Supervisor</span>
+                            <span class="crm-user-role" id="sidebarUserRole">ADMIN</span>
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='index.html'" title="Volver al Panel Principal" style="background: transparent; border: none; cursor: pointer; font-size: 1.5rem; color: var(--text-main); transition: 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">&#x1F3E0;</button>
+                </div>
             </div>
-        </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="crm-main-content">
+            
+            <div class="crm-content-area" id="mainContentArea">
+                
+                <!-- ========================================== -->
+                <!-- COMMON FILTERS (LOBBYS & DATE)             -->
+                <!-- ========================================== -->
+                <div id="commonFilters" style="margin-bottom: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button class="filter-btn active" data-lobby="ALL" style="background: var(--primary); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F310; TODOS</button>
+                            <button class="filter-btn" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; NIZUC</button>
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; SUNRISE</button>
+                            <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; THE GRAND</button>
+                        </div>
+                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 1: EL PODIO                           -->
+                <!-- ========================================== -->
+                <div id="viewPodio">
+                      <div class="podium-section" style="margin-top: 0;">
+                          <h3 class="podium-title" id="podioTitleDisplay">&#x1F3C6; EL PODIO</h3>
+                          <div class="podium-card" style="width: 100%; max-width: 800px; margin: 0 auto; border: none; background: transparent;">
+                              <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
+                              <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                                  <!-- DinaMiéééo -->
+                              </div>
+                          </div>
+                      </div>
+                </div>
+
+                  <!-- ========================================== -->
+                  <!-- VIEW 2: RESULTADOS GENERALES (TABLA)       -->
+                <!-- ========================================== -->
+                <div id="viewResultados" class="hidden">
+                    <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
+                        <button class="filter-btn active" data-view="vendedores" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F9D1;&#x200D;&#x1F4BC; POR VENDEDORES</button>
+                        <button class="filter-btn" data-view="agencias" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F3E2; POR AGENCIAS</button>
+                        <button class="filter-btn" data-view="lobbies" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F4CD; POR LOBBIES</button>
+                    </div>
+
+                    <!-- TABLE HEADER & SEARCH -->
+                    <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                        <h2 id="resultsTitle" class="results-title" style="color: var(--text-main); font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
+                        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                            <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">&#x270F;&#xFE0F; Abrir Hoja Diaria</button>
+                            <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
+                            <button id="btnExportPDF" class="btn btn-action" style="background: linear-gradient(135deg,#dc2626,#b91c1c); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4C4; PDF</button>
+                            <button id="btnExportExcel" class="btn btn-action" style="background: linear-gradient(135deg,#16a34a,#15803d); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4CA; Excel</button>
+                        </div>
+                    </div>
+
+                    <!-- DATA TABLE -->
+                    <div style="overflow-x: auto; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color);">
+                        <table class="Díash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(128, 128, 128, 0.05);">
+                                    <th id="colNameHeader" style="text-align: left; padding: 1rem;">&#x1F9D1;&#x200D;&#x1F4BC; VENDEDOR</th>
+                                    <th style="padding: 1rem;">SHOTS</th>
+                                    <th style="padding: 1rem;">VENTAS</th>
+                                    <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
+                                    <th style="color: #f59e0b; padding: 1rem;">ADS</th>
+                                    <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARP&Oacute;N</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashTbody">
+                                <tr><td colspan="6" style="padding: 3rem; color: var(--text-muted); text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>                <!-- ========================================== -->
+                <!-- VIEW 3: GESTION DE PETICIONES              -->
+                <!-- ========================================== -->
+                <div id="viewPeticiones" class="hidden" style="width: 100%;">
+                    
+                    <!-- ========== VENDEDOR VIEW ========== -->
+                    <div id="peticionesVendedorView" style="display: none;">
+                        <div class="pet-header">
+                            <div>
+                                <h1>Mis Peticiones</h1>
+                                <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <!-- Calendar Panel -->
+                            <div class="glass-panel">
+                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
+                                
+                                <div class="calendar-header">
+                                    <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <h3 id="currentMonthYear">Agosto 2026</h3>
+                                    <button class="calendar-btn" onclick="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                                
+                                <div class="calendar-grid">
+                                    <div class="weekday">Dom</div><div class="weekday">Lun</div><div class="weekday">Mar</div>
+                                    <div class="weekday">Mié</div><div class="weekday">Jue</div><div class="weekday">Vie</div>
+                                    <div class="weekday">Sáb</div>
+                                </div>
+                                <div class="calendar-grid" id="calendarDays">
+                                    <!-- JS Will populate days -->
+                                </div>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
+                                    * Selecciona uno o varios días en el calendario para tu solicitud.
+                                </p>
+                            </div>
+
+                            <!-- Request Form Panel -->
+                            <div class="glass-panel">
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici&oacute;n</h2>
+                                
+                                <div class="form-group" style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
+                                    <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
+                                        <option value="dia_libre">Día Libre</option>
+                                        <option value="vacaciones">Vacaciones</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fechas Seleccionadas</label>
+                                    <input type="text" id="selectedDates" placeholder="Selecciona en el calendario..." readonly style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
+                                </div>
+                                
+                                <div class="form-group" style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
+                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
+                                </div>
+                                
+                                <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- History Panel Vendedor -->
+                        <div class="glass-panel">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h2 class="panel-title" style="margin: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Peticiones</h2>
+                                <div class="pet-tabs">
+                                    <button class="pet-tab active" onclick="switchTabVendedor('activas')">Activas</button>
+                                    <button class="pet-tab" onclick="switchTabVendedor('archivadas')">Archivadas</button>
+                                </div>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha de Solicitud</th>
+                                            <th>Tipo</th>
+                                            <th>Fechas Solicitadas</th>
+                                            <th>Comentario</th>
+                                            <th>Estado</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vendedorPeticionesBody">
+                                        <!-- Generado por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== SUPERVISOR VIEW ========== -->
+                    <div id="peticionesSupervisorView" style="display: none;">
+                        <div class="pet-header">
+                            <div>
+                                <h1>Gestión de Peticiones</h1>
+                                <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
+                            </div>
+                            <button class="btn btn-primary" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem;">
+                                <i class="fa-solid fa-plus"></i> Nueva Petici&oacute;n Manual
+                            </button>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div class="summary-cards">
+                            <div class="summary-card">
+                                <div class="summary-card-icon warning"><i class="fa-solid fa-bell"></i></div>
+                                <div class="summary-card-info">
+                                    <h3 id="statSupPendientes">0</h3>
+                                    <p>Nuevas Pendientes</p>
+                                </div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-icon blue"><i class="fa-solid fa-mug-hot"></i></div>
+                                <div class="summary-card-info">
+                                    <h3 id="statSupDias">0</h3>
+                                    <p>Días Libres (Mes)</p>
+                                </div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-card-icon success"><i class="fa-solid fa-umbrella-beach"></i></div>
+                                <div class="summary-card-info">
+                                    <h3 id="statSupVac">0</h3>
+                                    <p>Vacaciones Aprobadas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Table Panel Supervisor -->
+                        <div class="glass-panel" style="max-height: 85vh; display: flex; flex-direction: column;">
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-shrink: 0;">
+                                <div class="pet-tabs" style="margin-bottom: 0;">
+                                    <button class="pet-tab active" onclick="switchTabSupervisor('activas')">Activas</button>
+                                    <button class="pet-tab" onclick="switchTabSupervisor('archivadas')">Archivadas</button>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button class="btn" style="background: var(--success); color: var(--text-main);" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
+                                    <button class="btn" style="background: var(--danger); color: var(--text-main);" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
+                                </div>
+                            </div>
+
+                            <div style="overflow-y: auto; flex-grow: 1;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
+                                            <th>Vendedor</th>
+                                            <th>Tipo</th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronológicamente"></i></th>
+                                            <th>Comentario del Vendedor</th>
+                                            <th>Enviado el</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="supervisorPeticionesBody">
+                                        <!-- Generado por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 4: ESTANCIAS                          -->
+                <!-- ========================================== -->
+                <div id="viewEstancias" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
+                        </div>
+                        <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="vacation-stats">
+                        <div class="stat-card">
+                            <h4>Solicitudes Totales</h4>
+                            <p class="stat-value" id="statTotalEstancias">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Pendientes</h4>
+                            <p class="stat-value" id="statPendingEstancias" style="color: #f59e0b;">0</p>
+                        </div>
+                    </div>
+
+                    <!-- List Grid -->
+                    <div class="year-grid" id="estanciasGrid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+
+                <!-- VIEW 5: HORARIOS (Generador Semanal) -->
+                <!-- ========================================== -->
+                <div id="viewHorario" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuracin y generacin del horario semanal.</p>
+                        </div>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: #38bdf8; color: #0f172a; font-weight: bold; display: none;">&#x1F4F8; Exportar a WhatsApp</button>
+                            <button id="btnGenerarHorario" class="btn btn-primary" style="display: none;">&#x26A1; Generar Horario</button>
+                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: #10b981; color: #fff; font-weight: bold; display: none;">&#x1F4BE; Guardar Borrador</button>
+                            <button id="btnPublicarHorario" class="btn btn-primary" onclick="saveAndPublishHorario()" style="background: #3b82f6; display: none;">&#x1F4E2; Publicar Horario</button>
+                        </div>
+                    </div>
+                    <div id="horarioContent" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Contenido din\u00e1Miéééo -->
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW 6: GESTION DE USUARIOS                -->
+                <!-- ========================================== -->
+                <div id="viewUsuarios" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gesti&oacute;n de Usuarios</h2>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
+                        </div>
+                    </div>
+                    <div id="usuariosContent" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    &#x1F4CB; Base de Datos
+                                </h3>
+                                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                                    <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
+                                    <button onclick="openUserModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Nuevo Usuario</button>
+                                </div>
+                            </div>
+                            
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid #374151;">
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">#</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Nombre Completo</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Antigüedad</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="userModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                                <h3 id="userModalTitle" style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Agregar Usuario</h3>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Nombre Completo</label>
+                                    <input type="text" id="userModalFullName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
+                                    <input type="text" id="userModalName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;"># Empleado (Identificador)</label>
+                                    <input type="text" id="userModalEmp" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Rol</label>
+                                    <select id="userModalRole" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                        <option value="gerente">Gerente</option>
+                                        <option value="supervisor">Supervisor</option>
+                                        <option value="mod">Moderador</option>
+                                        <option value="user">Vendedor</option>
+                                        <option value="nuevo_ingreso">Nuevo Ingreso</option>
+                                    </select>
+                                </div>
+
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Estado</label>
+                                    <select id="userModalStatus" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                        <option value="true">Activo</option>
+                                        <option value="false">Inactivo</option>
+                                    </select>
+                                </div>
+
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Contraseña (Sólo Admin/Mod)</label>
+                                    <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+
+                                <div style="margin-bottom: 1.5rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Antigüedad (Meses)</label>
+                                    <input type="number" id="userModalAntiguedad" min="0" placeholder="Ej. 12" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+                                
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                                    <div style="display: none; align-items: center; gap: 0.5rem;" id="userModalDeleteSection">
+                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: var(--text-muted);" title="DeSábloquear Borrado">&#x1F512;</button>
+                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: #64748b; color: var(--text-muted); padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: not-allowed; transition: all 0.3s;">Eliminar Usuario</button>
+                                    </div>
+                                    <div style="display: flex; gap: 1rem; justify-content: flex-end; flex: 1;">
+                                        <button onclick="closeUserModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
+                                        <button onclick="saveUserModal()" class="btn btn-primary" style="background: #3b82f6; padding: 0.6rem 1.2rem; border-radius: 6px;">Guardar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- ========================================== -->
+                <!-- VIEW 7: GESTION DE PREMIOS                 -->
+                <!-- ========================================== -->
+                <div id="viewPremios" class="hidden">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gesti&oacute;n de Premios (Day Passes)</h2>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
+                        </div>
+                    </div>
+                    <div id="premiosContent" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    &#x1F3DE;&#xFE0F; Sincronizar Premios Semanales
+                                </h3>
+                            </div>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
+                                    <label style="color: var(--text-muted); font-size: 0.9rem;">Elige una semana cerrada:</label>
+                                    <input type="week" id="premiosWeekInput" style="background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
+                                </div>
+                                <div style="display: flex; align-items: flex-end; flex: 1;">
+                                    <button onclick="syncDayPasses()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto;">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
+                                </div>
+                            </div>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscar&aacute; los datos hist&oacute;ricos de la semana seleccionada, encontrar&aacute; al Top 3, y les asignar&aacute; autom&aacute;ticamente 1 Day Pass a cada uno (retirando premios si el ranking cambi&oacute;).</p>
+                        </div>
+
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    &#x1F4CB; Billeteras de Vendedores
+                                </h3>
+                                <button onclick="openManualPassModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Regalar Day Pass Manual</button>
+                            </div>
+                            
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid #374151;">
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Vendedor</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Disponibles</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Usados</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Expirados</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="walletTableBody">
+                                        <tr><td colspan="5" style="text-align: center; padding: 2rem; color: #64748b;">Cargando billeteras...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Manual Award Modal -->
+                        <div id="manualPassModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                                <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Otorgar Day Pass Manual</h3>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Vendedor</label>
+                                    <select id="manualPassVendor" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                        <option value="">Cargando vendedores...</option>
+                                    </select>
+                                </div>
+                                
+                                                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Motivo / Semanas</label>
+                                    <select id="manualPassReasonSelect" onchange="window.toggleManualReason()" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box; margin-bottom: 0.5rem;">
+                                        <option value="TOP 3">TOP 3</option>
+                                        <option value="Otro">Otro (Especificar)</option>
+                                    </select>
+                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeño / Compensación" style="display: none; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+
+                                <div style="margin-bottom: 1.5rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
+                                    <input type="week" id="manualPassWeek" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                </div>
+                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medirá desde la Fecha de Inicio.</small>
+                                
+                                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                    <button onclick="closeManualPassModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
+                                    <button onclick="saveManualPass()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">Otorgar Premio</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Edit Wallet Modal -->
+                        <div id="editWalletModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-start; justify-content: center; padding: 2rem; overflow-y: auto;">
+                            <div style="background: var(--bg-elevated); width: 100%; max-width: 700px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                    <h3 style="color: var(--text-main); margin: 0;">Detalle de Billetera</h3>
+                                    <button onclick="closeEditWalletModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">&times;</button>
+                                </div>
+                                <h4 id="editWalletUserName" style="color: #60a5fa; margin-top: 0; margin-bottom: 1rem;">Nombre del Vendedor</h4>
+                                
+                                <div style="overflow-x: auto;">
+                                    <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
+                                        <thead>
+                                            <tr style="border-bottom: 2px solid #374151;">
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Fecha / Motivo</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Expira</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Estado</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right; font-size: 0.8rem;">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="editWalletTableBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem; text-align: right;">
+                                    <button onclick="closeEditWalletModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cerrar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
 
-    <div id="reportModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitación</h3>
-            <div class="modal-body">
-                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
-                <select id="selectReportReason" class="stat-input" style="width:100%;">
-
-                    <option value="">Selecciona el motivo...</option>
-                    <option value="COLGADOS">COLGADOS</option>
-                    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
-                    <option value="CHECKED OUT">CHECKED OUT</option>
-                    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
-                    <option disabled>----------</option>
-                    <optgroup label="NO CONTABLES">
-                        <option value="BENEFICIARIO">BENEFICIARIO</option>
-                        <option value="EXTENSIONS">EXTENSIONS</option>
-                        <option value="NEW MEMBER">NEW MEMBER</option>
-                        <option value="REPETIDA">REPETIDA</option>
-                        <option value="SOCIO">SOCIO</option>
-                    </optgroup>
-                </select>
-            </div>
-            <div class="modal-footer">
-                <button id="btnCancelReport" class="btn-modal btn-cancel">Cancelar</button>
-                <button id="btnSaveReport" class="btn-modal btn-save">Guardar</button>
-            </div>
-        </div>
-    </div>
-
-        <!-- MODAL DIAMANTES -->
-    <div id="diamanteModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 400px;">
-            <h3 style="color: #a855f7; margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem;"> Agregar Diamante
-            </h3>
-            <div class="modal-body">
-                <div style="margin-bottom: 1rem;">
-                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">NO. HABITACIÓN</label>
-                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="diamanteRoom" class="stat-input"
-                        placeholder="Ej. 1204..." style="width: 100%;">
+    <!-- MODAL SOLICITAR -->
+    <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <select id="vacType" class="modal-input" disabled>
+                        <option value="Días de descanso">Días de descanso</option>
+                        <option value="Vacaciones">Días de vacaciones</option>
+                    </select>
                 </div>
                 <div>
-                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">HORARIO DE SALIDA</label>
-                    <select id="diamanteTime" class="stat-input" style="width: 100%; cursor: pointer;">
-                        <option value="">Selecciona el horario...</option>
-                        <option value="07:00">07:00 AM</option>
-                        <option value="07:15">07:15 AM</option>
-                        <option value="07:30">07:30 AM</option>
-                        <option value="07:45">07:45 AM</option>
-                        <option value="08:00">08:00 AM</option>
-                        <option value="08:15">08:15 AM</option>
-                        <option value="08:30">08:30 AM</option>
-                        <option value="08:45">08:45 AM</option>
-                        <option value="09:00">09:00 AM</option>
-                        <option value="09:15">09:15 AM</option>
-                        <option value="09:30">09:30 AM</option>
-                        <option value="09:45">09:45 AM</option>
-                        <option value="10:00">10:00 AM</option>
-                        <option value="10:15">10:15 AM</option>
-                        <option value="10:30">10:30 AM</option>
-                        <option value="10:45">10:45 AM</option>
-                        <option value="11:00">11:00 AM</option>
-                        <option value="11:15">11:15 AM</option>
-                        <option value="11:30">11:30 AM</option>
-                        <option value="11:45">11:45 AM</option>
-                        <option value="12:00">12:00 PM</option>
-                        <option value="12:15">12:15 PM</option>
-                        <option value="12:30">12:30 PM</option>
-                        <option value="12:45">12:45 PM</option>
-                        <option value="13:00">01:00 PM</option>
-                        <option value="13:15">01:15 PM</option>
-                        <option value="13:30">01:30 PM</option>
-                        <option value="13:45">01:45 PM</option>
-                        <option value="14:00">02:00 PM</option>
-                        <option value="14:15">02:15 PM</option>
-                        <option value="14:30">02:30 PM</option>
-                        <option value="14:45">02:45 PM</option>
-                        <option value="15:00">03:00 PM</option>
-                        <option value="15:15">03:15 PM</option>
-                        <option value="15:30">03:30 PM</option>
-                        <option value="15:45">03:45 PM</option>
-                        <option value="16:00">04:00 PM</option>
-                        <option value="16:15">04:15 PM</option>
-                        <option value="16:30">04:30 PM</option>
-                        <option value="16:45">04:45 PM</option>
-                        <option value="17:00">05:00 PM</option>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
+                    <select id="vacName" class="modal-input">
+                        <option value="">Cargando nombres...</option>
                     </select>
                 </div>
-            </div>
-            <div class="modal-footer" style="margin-top: 1.5rem;">
-                <button id="btnCancelDiamante" class="btn-modal btn-cancel">Cancelar</button>
-                <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: #9333ea;">Guardar 💾</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
-    <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
-        <div class="modal-content" style="max-width:300px;">
-            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;"> Seleccionar Vendedor</h3>
-            <p id="userPickerLoading" style="color: var(--text-muted);text-align:center;display:none;">Cargando... ⏳</p>
-            <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
-            <div class="modal-footer" style="margin-top:1rem;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL DE ADMINISTRACIÓN DE NOMBRES -->
-    <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
-        <div class="modal-content" style="max-width: 400px; padding: 2rem;">
-            <h3 style="color:var(--primary); margin-top:0;"> Administrar Nombres</h3>
-            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
-                <!-- Editar mi nombre -->
-                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
-                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
-                        <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
+                        <input type="date" id="vacStart" class="modal-input">
+                    </div>
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
+                        <input type="date" id="vacEnd" class="modal-input">
                     </div>
                 </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
+                    <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
+                </div>
             </div>
-            <div class="modal-footer" style="margin-top: 1.5rem;">
-                <button id="btnCloseManageNames" class="btn-modal btn-cancel">Cerrar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
-    <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
-        <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color);">
-            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
-            
-            <!-- Vista Previa de la Imagen Generada -->
-            <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 400px; object-fit: contain; border: 2px solid white; margin-bottom: 1.5rem; display: none;">
-            <div id="loadingCapture" style="color: var(--text-main); font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... &#x1F4F8;</div>
-            
-            <div style="display: flex; gap: 1rem; justify-content: center;">
-                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">&#x1F4E5;</span> Descargar Foto (PNG)</button>
-                <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
-                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('vacationModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveVacation" class="btn-modal btn-primary">Enviar Solicitud</button>
             </div>
         </div>
     </div>
 
-    <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
-    <div style="position: absolute; top: 0; left: 0; z-index: -100; opacity: 0.01; pointer-events: none;">
-        <div id="export-container" style="background: var(--bg-main); color: var(--text-main); width: 800px; padding: 2rem; box-sizing: border-box; font-family: 'Inter', sans-serif;">
-            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
-                <h1 id="export-lobby-title" style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase; justify-content: center;">LOBBY</h1>
-                <h2 style="color: var(--text-muted); margin: 0.5rem 0 0 0; font-size: 1.2rem;" id="export-date">FECHA</h2>
-                
-            </div>
-            
-                          <div style="display: flex; flex-direction: column; gap: 2rem;">
-                  <!-- RESUMEN ESTADISTICAS -->
-                  <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); display: flex; justify-content: space-around; text-align: center;">
-                      <div>
-                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">PAREJAS AFECTAS</div>
-                          <div id="export-afectas" style="color: var(--text-main); font-size: 1.5rem; font-weight: bold;">0</div>
-                      </div>
-                      <div>
-                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">CONTACTADAS</div>
-                          <div id="export-contactadas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
-                      </div>
-                      <div>
-                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">NO CONTABLES</div>
-                          <div id="export-nocontables" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
-                      </div>
-                      <div>
-                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">VENTAS</div>
-                          <div id="export-ventas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
-                      </div>
-                      <div>
-                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">% CIERRE</div>
-                          <div id="export-cierre" style="color: #10b981; font-size: 1.5rem; font-weight: bold;">0.00%</div>
-                      </div>
+    
+
+    
+
+    <!-- MODAL SOLICITAR ESTANCIA -->
+    <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <select id="estType" class="modal-input" disabled onchange="window.updateEstanciaCost()">
+                        <option value="Noches">Noches</option>
+                        <option value="Day Pass">Day Pass</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
+                    <select id="estName" class="modal-input" style="background: var(--bg-main); width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Hotel:</label>
+                    <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">
+                        <option value="NIZUC">NIZUC</option>
+                        <option value="THE GRAND">THE GRAND</option>
+                        <option value="SUNRISE">SUNRISE</option>
+                        <option value="BEACH PALACE">BEACH PALACE</option>
+                        <option value="SUN PALACE">SUN PALACE</option>
+                        <option value="LEBLANC">LEBLANC</option>
+                        <option value="COZUMEL">COZUMEL</option>
+                        <option value="PLAYACAR">PLAYACAR</option>
+                    </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
+                        <label id="estDateStartLabel" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Llegada:</label>
+                        <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">
+                    </div>
+                    <div style="width: 100%;" id="estDateEndContainer">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Salida:</label>
+                        <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
+                        <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
+                            <option value="Premio">Usar Premio Ganado</option>
+                            <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
+                        </select>
+                    </div>
+                    <div id="estWonWeekContainer" style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
+                        <select id="estWonWeek" class="modal-input">
+                            <option value="">Selecciona un premio disponible...</option>
+                        </select>
+                    </div>
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
+                        <input type="number" id="estPax" class="modal-input" placeholder="0">
+                    </div>
+                </div>
+                  <div>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
+                      <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
-
-                  
-
-                <!-- LOBBY STATS -->
-                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
-                    <h3 style="color: var(--text-main); margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS / STATS</h3>
-                    <div id="export-lobby-stats"></div>
-                </div>
-
-                <!-- REPORTADAS -->
-                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
-                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
-                    <div id="export-reportadas"></div>
-                </div>
             </div>
-            
-
-            <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
-                Generado automáticamente por Powerline MVG
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('estanciaModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveEstancia" class="btn-modal btn-primary">Enviar Solicitud</button>
             </div>
         </div>
     </div>
 
-    <script>
-        const qs = new URLSearchParams(window.location.search);
-        const isReadonly = qs.get('readonly') === 'true';
-        if (qs.has('date') || isReadonly) {
-            const date = qs.get('date') || new Date().toISOString().split('T')[0];
-            const h = document.createElement('div');
-            h.style.background = isReadonly ? '#f59e0b' : '#dc2626';
-            h.style.color = 'white';
-            h.style.textAlign = 'center';
-            h.style.padding = '10px 20px';
-            h.style.fontWeight = 'bold';
-            h.style.fontSize = '1.1rem';
-            h.style.display = 'flex';
-            h.style.justifyContent = 'space-between';
-            h.style.alignItems = 'center';
-            h.style.flexWrap = 'wrap';
-            h.style.gap = '10px';
-            h.style.position = 'sticky';
-            h.style.top = '0';
-            h.style.zIndex = '99999';
-            
-            if (isReadonly) {
-                h.innerHTML = `
-                    <div style="display:flex; align-items:center; gap: 10px;">
-                        <span> MODO LECTURA: ESTÁS VISUALIZANDO LA HOJA DIARIA DEL DÍA: ${date}</span>
-                    </div>
-                    <div style="display:flex; gap: 10px;">
-                        <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver</button>
-                    </div>
-                `;
-                document.body.prepend(h);
-            } else {
-                h.innerHTML = `
-                    <div style="display:flex; align-items:center; gap: 10px;">
-                        <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
-                        <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
-                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
-                    </div>
-                    <div style="display:flex; gap: 10px;">
-                        <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
-                    </div>
-                `;
-                document.body.prepend(h);
-
-                // Bind top save button to existing save logic, but add confirmation
-                setTimeout(() => {
-                    document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        if(confirm('Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
-                            document.getElementById('btnGuardarProgreso').click();
-                        }
-                    });
-                }, 500);
-            }
-        }
-    </script>
-    <!-- Modal Supervisor Edits (global, outside any hidden container) -->
-    <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
-        <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
-                <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+    <!-- MODAL DESCUENTOS Y COMENTARIOS -->
+    <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;"> Descuentos / Comentarios</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
+                    <input type="text" id="descAdulto" class="modal-input" placeholder="Ej. 50% ESPOSO">
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Menor (Parentesco):</label>
+                    <input type="text" id="descMenor" class="modal-input" placeholder="Ej. 50% HIJO">
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios:</label>
+                    <textarea id="comentariosEstancia" class="modal-input" rows="3" style="resize: vertical;" placeholder="Ingresa un comentario..."></textarea>
+                </div>
             </div>
-            <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto;">
-                <!-- JS injected list here -->
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('descuentosModal').style.display = 'none'">Cancelar</button>
+                <button id="btnSaveDescuentos" class="btn-modal btn-primary">Guardar</button>
             </div>
         </div>
     </div>
+    
+    <!-- Manual Request Modal -->
+    <div id="manualModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+            <h2 id="manualModalTitle" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F4DD; Crear Peticiï¿½n Manual</h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Seleccionar Vendedor:</label>
+                    <select id="manVendedor" class="modal-input" style="background: var(--bg-main); width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+                        <option value="">Cargando vendedores...</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Petición:</label>
+                    <select id="manType" class="modal-input">
+                        <option value="dia_libre">Día Libre</option>
+                        <option value="vacaciones">Vacaciones</option>
+                    </select>
+                </div>
 
-    <script src="auth.js?v=1782854566892"></script>
-    <script src="app.js?v=1782854566892"></script>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha Inicial:</label>
+                        <input type="date" id="manDateStart" class="modal-input">
+                    </div>
+                    <div style="width: 100%;">
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha Final (Opcional, para rangos):</label>
+                        <input type="date" id="manDateEnd" class="modal-input">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Motivo (Opcional):</label>
+                    <textarea id="manReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
+                </div>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('manualModal').style.display = 'none'">Cancelar</button>
+                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petición</button>
+            </div>
+        </div>
+    </div>  
+ >           < ! - -   M O D A L   S O L I C I T A R   E S T A N C I A   - - > 
+ 
+             < d i v   i d = " e s t a n c i a M o d a l "   c l a s s = " m o d a l "   s t y l e = " d i s p l a y :   n o n e ;   p o s i t i o n :   f i x e d ;   t o p :   0 ;   l e f t :   0 ;   w i d t h :   1 0 0 % ;   
+ 
+ h e i g h t :   1 0 0 % ;   j u s t i f y - c o n t e n t :   c e n t e r ;   a l i g n - i t e m s :   f l e x - s t a r t ;   p a d d i n g :   1 r e m ;   b a c k g r o u n d :   r g b a ( 0 ,   0 ,   0 ,   0 . 9 5 ) ;   
+ 
+ z - i n d e x :   1 0 0 0 0 0 ;   o v e r f l o w - y :   a u t o ;   b o x - s i z i n g :   b o r d e r - b o x ; " > 
+ 
+                     < d i v   c l a s s = " m o d a l - c o n t e n t "   s t y l e = " m a x - w i d t h :   5 0 0 p x ;   w i d t h :   1 0 0 % ;   b a c k g r o u n d :   v a r ( - - b g - m a i n ) ;   b o r d e r :   1 p x   
+ 
+ s o l i d   # 3 7 4 1 5 1 ;   b o r d e r - r a d i u s :   1 2 p x ;   p a d d i n g :   1 . 5 r e m ;   m a r g i n :   a u t o ;   d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ; " > 
+ 
+                             < h 2   s t y l e = " f o n t - s i z e :   1 . 5 r e m ;   c o l o r :   v a r ( - - t e x t - m a i n ) ;   m a r g i n - t o p :   0 ; " > & # x 1 F 3 E 8 ;   N u e v a   S o l i c i t u d   
+ 
+ E s t a n c i a < / h 2 > 
+ 
+                             < d i v   s t y l e = " d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   g a p :   1 r e m ;   m a r g i n - t o p :   1 . 5 r e m ; " > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > T i p o   d e   S o l i c i t u d : < / l a b e l > 
+ 
+                                             < s e l e c t   i d = " e s t T y p e "   c l a s s = " m o d a l - i n p u t "   d i s a b l e d   o n c h a n g e = " w i n d o w . u p d a t e E s t a n c i a C o s t ( ) " > 
+ 
+                                                     < o p t i o n   v a l u e = " N o c h e s " > N o c h e s < / o p t i o n > 
+ 
+                                                     < o p t i o n   v a l u e = " D a y   P a s s " > D a y   P a s s < / o p t i o n > 
+ 
+                                             < / s e l e c t > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > N o m b r e   d e l   
+ 
+ c o l a b o r a d o r : < / l a b e l > 
+ 
+                                             < s e l e c t   i d = " e s t N a m e "   c l a s s = " m o d a l - i n p u t "   s t y l e = " b a c k g r o u n d :   # 0 f 1 7 2 a ;   w i d t h :   1 0 0 % ;   p a d d i n g :   
+ 
+ 0 . 5 r e m ;   b o r d e r :   1 p x   s o l i d   v a r ( - - b o r d e r ) ;   c o l o r :   v a r ( - - t e x t - m a i n ) ;   b o r d e r - r a d i u s :   4 p x ; " > 
+ 
+                                                     < o p t i o n   v a l u e = " " > C a r g a n d o   v e n d e d o r e s . . . < / o p t i o n > 
+ 
+                                             < / s e l e c t > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > H o t e l : < / l a b e l > 
+ 
+                                             < s e l e c t   i d = " e s t H o t e l "   c l a s s = " m o d a l - i n p u t "   o n c h a n g e = " w i n d o w . u p d a t e E s t a n c i a C o s t ( ) " > > 
+ 
+                                                     < o p t i o n   v a l u e = " N I Z U C " > N I Z U C < / o p t i o n > < o p t i o n   v a l u e = " T H E   G R A N D " > T H E   G R A N D < / o p t i o n > < o p t i o n   
+ 
+ v a l u e = " S U N R I S E " > S U N R I S E < / o p t i o n > < o p t i o n   v a l u e = " B E A C H   P A L A C E " > B E A C H   P A L A C E < / o p t i o n > < o p t i o n   v a l u e = " S U N   P A L A C E " > S U N   
+ 
+ P A L A C E < / o p t i o n > < o p t i o n   v a l u e = " L E B L A N C " > L E B L A N C < / o p t i o n > < o p t i o n   v a l u e = " C O Z U M E L " > C O Z U M E L < / o p t i o n > < o p t i o n   
+ 
+ v a l u e = " P L A Y A C A R " > P L A Y A C A R < / o p t i o n > < / s e l e c t > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v   s t y l e = " d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   g a p :   0 . 7 5 r e m ;   w i d t h :   1 0 0 % ; " > 
+ 
+                                             < d i v   s t y l e = " w i d t h :   1 0 0 % ; " > 
+ 
+                                                     < l a b e l   i d = " e s t D a t e S t a r t L a b e l "   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   
+ 
+ 6 0 0 ; " > L l e g a d a : < / l a b e l > 
+ 
+                                                     < i n p u t   t y p e = " d a t e "   i d = " e s t D a t e S t a r t "   c l a s s = " m o d a l - i n p u t "   
+ 
+ o n c h a n g e = " w i n d o w . u p d a t e E s t a n c i a C o s t ( ) " > > 
+ 
+                                             < / d i v > 
+ 
+                                             < d i v   s t y l e = " w i d t h :   1 0 0 % ; "   i d = " e s t D a t e E n d C o n t a i n e r " > 
+ 
+                                                     < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > S a l i d a : < / l a b e l > 
+ 
+                                                     < i n p u t   t y p e = " d a t e "   i d = " e s t D a t e E n d "   c l a s s = " m o d a l - i n p u t "   
+ 
+ o n c h a n g e = " w i n d o w . u p d a t e E s t a n c i a C o s t ( ) " > > 
+ 
+                                             < / d i v > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v   s t y l e = " d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   g a p :   0 . 7 5 r e m ;   w i d t h :   1 0 0 % ; " > 
+ 
+                                             < d i v   s t y l e = " w i d t h :   1 0 0 % ; " > 
+ 
+                                                     < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > M ï¿½ ï¿½ t o d o   d e   P a g o : < / l a b e l > 
+ 
+                                                     < s e l e c t   i d = " e s t P a y m e n t M e t h o d "   c l a s s = " m o d a l - i n p u t "   o n c h a n g e = " w i n d o w . t o g g l e P a y m e n t M e t h o d ( ) " > 
+ 
+                                                             < o p t i o n   v a l u e = " P r e m i o " > U s a r   P r e m i o   G a n a d o < / o p t i o n > 
+ 
+                                                             < o p t i o n   v a l u e = " T a r i f a " > T a r i f a   d e   C o l a b o r a d o r   ( D e s c u e n t o ) < / o p t i o n > 
+ 
+                                                     < / s e l e c t > 
+ 
+                                             < / d i v > 
+ 
+                                             < d i v   i d = " e s t W o n W e e k C o n t a i n e r "   s t y l e = " w i d t h :   1 0 0 % ; " > 
+ 
+                                                     < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > S e m a n a   g a n a d a : < / l a b e l > 
+ 
+                                                     < i n p u t   t y p e = " d a t e "   i d = " e s t W o n W e e k "   c l a s s = " m o d a l - i n p u t " > 
+ 
+                                             < / d i v > 
+ 
+                                             < d i v   s t y l e = " w i d t h :   1 0 0 % ; " > 
+ 
+                                                     < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > N ï¿½ ï¿½ m e r o   d e   p a x : < / l a b e l > 
+ 
+                                                     < i n p u t   t y p e = " n u m b e r "   i d = " e s t P a x "   c l a s s = " m o d a l - i n p u t "   p l a c e h o l d e r = " 0 " > 
+ 
+                                             < / d i v > 
+ 
+                                     < / d i v > 
+ 
+                                         < d i v > 
+ 
+                                                 < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > O c u p a c i ï¿½ ï¿½ n   % : < / l a b e l > 
+ 
+                                                 < i n p u t   t y p e = " n u m b e r "   i d = " e s t O c c u p a n c y "   c l a s s = " m o d a l - i n p u t "   p l a c e h o l d e r = " E j .   1 0 0 " > 
+ 
+                                         < / d i v > 
+ 
+                             < / d i v > 
+ 
+                             < d i v   s t y l e = " m a r g i n - t o p :   2 r e m ;   d i s p l a y :   f l e x ;   g a p :   1 r e m ;   j u s t i f y - c o n t e n t :   f l e x - e n d ; " > 
+ 
+                                     < b u t t o n   c l a s s = " b t n - m o d a l   b t n - c a n c e l "   o n c l i c k = " d o c u m e n t . g e t E l e m e n t B y I d ( ' e s t a n c i a M o d a l ' ) . s t y l e . d i s p l a y   
+ 
+ =   ' n o n e ' " > C a n c e l a r < / b u t t o n > 
+ 
+                                     < b u t t o n   i d = " b t n S a v e E s t a n c i a "   c l a s s = " b t n - m o d a l   b t n - p r i m a r y " > E n v i a r   S o l i c i t u d < / b u t t o n > 
+ 
+                             < / d i v > 
+ 
+                     < / d i v > 
+ 
+             < / d i v > 
+ 
+     
+ 
+             < ! - -   M O D A L   D E S C U E N T O S   Y   C O M E N T A R I O S   - - > 
+ 
+             < d i v   i d = " d e s c u e n t o s M o d a l "   c l a s s = " m o d a l "   s t y l e = " d i s p l a y :   n o n e ;   p o s i t i o n :   f i x e d ;   t o p :   0 ;   l e f t :   0 ;   w i d t h :   1 0 0 % ;   
+ 
+ h e i g h t :   1 0 0 % ;   j u s t i f y - c o n t e n t :   c e n t e r ;   a l i g n - i t e m s :   f l e x - s t a r t ;   p a d d i n g :   1 r e m ;   b a c k g r o u n d :   r g b a ( 0 ,   0 ,   0 ,   0 . 9 5 ) ;   
+ 
+ z - i n d e x :   1 0 0 0 0 0 ;   o v e r f l o w - y :   a u t o ;   b o x - s i z i n g :   b o r d e r - b o x ; " > 
+ 
+                     < d i v   c l a s s = " m o d a l - c o n t e n t "   s t y l e = " m a x - w i d t h :   5 0 0 p x ;   w i d t h :   1 0 0 % ;   b a c k g r o u n d :   v a r ( - - b g - m a i n ) ;   b o r d e r :   1 p x   
+ 
+ s o l i d   # 3 7 4 1 5 1 ;   b o r d e r - r a d i u s :   1 2 p x ;   p a d d i n g :   1 . 5 r e m ;   m a r g i n :   a u t o ;   d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ; " > 
+ 
+                             < h 2   s t y l e = " f o n t - s i z e :   1 . 5 r e m ;   c o l o r :   v a r ( - - t e x t - m a i n ) ;   m a r g i n - t o p :   0 ; " > ï¿½ x ï¿½   D e s c u e n t o s   /   C o m e n t a r i o s < / h 2 > 
+ 
+                             < d i v   s t y l e = " d i s p l a y :   f l e x ;   f l e x - d i r e c t i o n :   c o l u m n ;   g a p :   1 r e m ;   m a r g i n - t o p :   1 . 5 r e m ; " > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > D e s c u e n t o   C o l a b o r a d o r   A d u l t o   
+ 
+ ( P a r e n t e s c o ) : < / l a b e l > 
+ 
+                                             < i n p u t   t y p e = " t e x t "   i d = " d e s c A d u l t o "   c l a s s = " m o d a l - i n p u t "   p l a c e h o l d e r = " E j .   5 0 %   E S P O S O " > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > D e s c u e n t o   C o l a b o r a d o r   M e n o r   
+ 
+ ( P a r e n t e s c o ) : < / l a b e l > 
+ 
+                                             < i n p u t   t y p e = " t e x t "   i d = " d e s c M e n o r "   c l a s s = " m o d a l - i n p u t "   p l a c e h o l d e r = " E j .   5 0 %   H I J O " > 
+ 
+                                     < / d i v > 
+ 
+                                     < d i v > 
+ 
+                                             < l a b e l   s t y l e = " c o l o r :   # 9 c a 3 a f ;   f o n t - s i z e :   0 . 9 r e m ;   f o n t - w e i g h t :   6 0 0 ; " > C o m e n t a r i o s : < / l a b e l > 
+ 
+                                             < t e x t a r e a   i d = " c o m e n t a r i o s E s t a n c i a "   c l a s s = " m o d a l - i n p u t "   r o w s = " 3 "   s t y l e = " r e s i z e :   v e r t i c a l ; "   
+ 
+ p l a c e h o l d e r = " I n g r e s a   u n   c o m e n t a r i o . . . " > < / t e x t a r e a > 
+ 
+                                     < / d i v > 
+ 
+                             < / d i v > 
+ 
+                             < d i v   s t y l e = " m a r g i n - t o p :   2 r e m ;   d i s p l a y :   f l e x ;   g a p :   1 r e m ;   j u s t i f y - c o n t e n t :   f l e x - e n d ; " > 
+ 
+                                     < b u t t o n   c l a s s = " b t n - m o d a l   b t n - c a n c e l "   
+ 
+ o n c l i c k = " d o c u m e n t . g e t E l e m e n t B y I d ( ' d e s c u e n t o s M o d a l ' ) . s t y l e . d i s p l a y   =   ' n o n e ' " > C a n c e l a r < / b u t t o n > 
+ 
+                                     < b u t t o n   i d = " b t n S a v e D e s c u e n t o s "   c l a s s = " b t n - m o d a l   b t n - p r i m a r y " > G u a r d a r < / b u t t o n > 
+ 
+                             < / d i v > 
+ 
+                     < / d i v > 
+ 
+             < / d i v > 
+ 
+                                                     < s c r i p t   s r c = " h i s t o r i c o . j s ? v = 3 2 0 " > < / s c r i p t > 
+ 
+             < s c r i p t   s r c = " g e n e r a t o r . j s ? v = 3 2 0 " > < / s c r i p t > 
+ 
+     < / b o d y > 
+ 
+     < / h t m l > 
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+     
+ 
+ 
+ 
+ 
+ 
+ 
+<script>
+  const firebaseConfig = {
+      apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
+      authDomain: "powerline-mvg.firebaseapp.com",
+      projectId: "powerline-mvg",
+      storageBucket: "powerline-mvg.firebasestorage.app",
+      messagingSenderId: "198261500020",
+      appId: "1:198261500020:web:3d4086db3c54bf7fbc0921",
+      databaseURL: "https://powerline-mvg-default-rtdb.firebaseio.com"
+  };
+  if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+  }
+</script>
+<script src="peticiones_v3.js?v=1782854566892"></script>
+<script src="historico_v2.js?v=1782854566892"></script>
+    <script src="generator.js?v=1782854566892"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
