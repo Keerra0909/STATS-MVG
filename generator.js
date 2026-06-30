@@ -140,6 +140,22 @@ window.generateHorarioSemanal = async function() {
     const weekId = `sem_${weekInput.substring(6)}_${weekInput.substring(0,4)}`;
     
     { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'flex'; }
+    // Check for draft
+    try {
+        const snapDraft = await firebase.database().ref('horarios_borradores/' + weekId).once('value');
+        if (snapDraft.exists() && snapDraft.val().grid) {
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
+            const cargarBorrador = confirm('Existe un borrador guardado para esta semana.\n\n[OK] Cargar el borrador\n[Cancelar] Generar un horario nuevo desde cero');
+            if (cargarBorrador) {
+                window.loadDraftHorario(weekId, weekInput);
+                return;
+            }
+            { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'flex'; }
+        }
+    } catch (e) {
+        console.error("Error checking for draft:", e);
+    }
+
     
     try {
         // 1. Fetch Data
