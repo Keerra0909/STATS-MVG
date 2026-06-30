@@ -1,2530 +1,636 @@
-// Parametros de solo lectura
-const readonlyUrlParams = new URLSearchParams(window.location.search);
-const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
-if (isReadOnly) document.body.classList.add('readonly-mode');
-
-// Constantes
-let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
-const EARLY_ROWS = 5;
-
-// DOM Elements
-const mainTbody = document.getElementById('mainTableBody');
-const topRTableBody = document.getElementById('topRightTableBody');
-const lobbyTableBody = document.getElementById('lobbyTableBody');
-
-const inputAfectas = document.getElementById('inputAfectas');
-const statContactadas = document.getElementById('statContactadas');
-const statNoContables = document.getElementById('statNoContables');
-const statVentas = document.getElementById('statVentas');
-const statCierre = document.getElementById('statCierre');
-const inputQuote = document.getElementById('inputQuote');
-
-// THEME LOGIC
-const themeToggleBtn = document.getElementById('themeToggleBtn');
-let currentTheme = localStorage.getItem('powerline_theme') || 'light';
-
-function applyTheme(theme) {
-    if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        if(themeToggleBtn) themeToggleBtn.textContent = '🌙';
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-        if(themeToggleBtn) themeToggleBtn.textContent = '☀️';
-    }
-}
-applyTheme(currentTheme);
-
-if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-        localStorage.setItem('powerline_theme', currentTheme);
-        applyTheme(currentTheme);
-    });
-}
-
-// VARIABLE GLOBAL DE LOBBY — set after auth+lobby selection
-let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
-
-const urlParams = new URLSearchParams(window.location.search);
-const historicDate = urlParams.get('date');
-const isHistoricMode = !!historicDate;
-
-let db = null;
-let dbRef = null;
-
-// Firebase was already initialized by auth.js; we just grab the instance.
-if (typeof firebase !== 'undefined' && firebase.apps.length) {
-    db = firebase.database();
-    if (isHistoricMode) {
-        dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
-    } else {
-        dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
-    }
-}
-let windowIsApplyingRemote = false;
-
-// Global Error Logger for Auto-Diagnóstico
-window.addEventListener('error', function(event) {
-    if (db) {
-        const errorData = {
-            message: event.message || "Unknown error",
-            source: event.filename || "Unknown file",
-            lineno: event.lineno || 0,
-            colno: event.colno || 0,
-            stack: event.error && event.error.stack ? event.error.stack : "No stack trace",
-            timestamp: new Date().toISOString(),
-            lobby: GLOBAL_LOBBY,
-            userAgent: navigator.userAgent
-        };
-        db.ref('logs/errors').push(errorData).catch(err => console.error("Could not save log to Firebase:", err));
-    }
-});
-
-window.addEventListener('unhandledrejection', function(event) {
-    if (db) {
-        const errorData = {
-            message: event.reason ? (event.reason.message || event.reason.toString()) : "Unhandled Promise Rejection",
-            stack: event.reason && event.reason.stack ? event.reason.stack : "No stack trace",
-            timestamp: new Date().toISOString(),
-            lobby: GLOBAL_LOBBY,
-            userAgent: navigator.userAgent
-        };
-        db.ref('logs/errors').push(errorData).catch(err => console.error("Could not save log to Firebase:", err));
-    }
-});
-
-// Create empty array
-function createEmptyRow() {
-    return {
-        name: '',
-        nameEnteredBy: '',
-        rooms: [''],
-        agency: '',
-        arpon: '',
-        arponEnteredBy: '',
-        arponVentas: 0,
-        ventas: "",
-        exp: null,
-        locked: false,
-        bb: false
-    };
-}
-
-let mainData = Array(MAIN_ROWS).fill(null).map(() => createEmptyRow());
-
-function sanitizeMainData() {
-    if (!Array.isArray(mainData)) {
-        let oldData = mainData;
-        mainData = [];
-        if (typeof oldData === 'object' && oldData !== null) {
-            for (let k in oldData) {
-                if (!isNaN(k)) mainData[parseInt(k)] = oldData[k];
-            }
-        }
-    }
-    for (let i = 0; i < MAIN_ROWS; i++) {
-        if (!mainData[i]) {
-            mainData[i] = createEmptyRow();
-        } else {
-            mainData[i].name = mainData[i].name || '';
-            mainData[i].nameEnteredBy = mainData[i].nameEnteredBy || '';
-            if (!Array.isArray(mainData[i].rooms)) {
-                if (typeof mainData[i].rooms === 'object' && mainData[i].rooms !== null) {
-                    mainData[i].rooms = Object.values(mainData[i].rooms);
-                } else {
-                    mainData[i].rooms = [''];
-                }
-            }
-            if (mainData[i].rooms.length === 0) mainData[i].rooms = [''];
-            mainData[i].agency = mainData[i].agency || '';
-            mainData[i].arpon = mainData[i].arpon || '';
-            mainData[i].arponEnteredBy = mainData[i].arponEnteredBy || '';
-            mainData[i].arponVentas = mainData[i].arponVentas || 0;
-            mainData[i].ventas = mainData[i].ventas !== undefined ? mainData[i].ventas : "";
-            mainData[i].exp = mainData[i].exp || false;
-            mainData[i].locked = mainData[i].locked || false;
-            mainData[i].bb = mainData[i].bb || false;
-        }
-    }
-}
-
-
-// Real-time Firebase sync — fires instantly whenever ANY user saves a change
-function _attachFirebaseListeners() {
-    // ── Helper: patch one row's DOM from a data object ────────────────────────
-    function patchRow(i, row) {
-        const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
-        if (!tr) return;
-        const active = document.activeElement;
-
-        // NOMBRE: always rebuild options so ANY name (ISA, NANCY, etc.) has a matching option
-        const selName = tr.querySelector('.input-name');
-        if (selName && active !== selName) {
-            mainData[i].name = row.name;
-            mainData[i].nameEnteredBy = row.nameEnteredBy;
-            if (typeof buildNameOptions === 'function') {
-                selName.innerHTML = buildNameOptions(row.name);
-                selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
-            }
-        }
-        const lblName = tr.querySelector('.entered-by-label-name');
-        if (lblName) {
-            lblName.textContent = row.nameEnteredBy ? `(por ${row.nameEnteredBy})` : '';
-        }
-
-        const selAgency = tr.querySelector('.input-agency');
-        if (selAgency && active !== selAgency) {
-            mainData[i].agency = row.agency;
-            selAgency.innerHTML = buildAgencyOptions(row.agency);
-        }
-
-        const selVentas = tr.querySelector('.input-ventas');
-        if (selVentas && active !== selVentas) {
-            mainData[i].ventas = row.ventas;
-            selVentas.value = row.ventas;
-        }
-
-        // Sync EXP.C checkbox from Firebase
-        const chkExp = tr.querySelector('.input-exp');
-        if (chkExp && active !== chkExp) {
-            mainData[i].exp = row.exp === true ? true : (row.exp === false ? false : null);
-            chkExp.checked = (row.exp === true);
-        }
-
-        const chkBb = tr.querySelector('.input-bb');
-        if (chkBb && active !== chkBb) {
-            mainData[i].bb = row.bb;
-            chkBb.checked = row.bb;
-        }
-
-        const inpArpon = tr.querySelector('.input-arpon');
-        if (inpArpon && active !== inpArpon) {
-            mainData[i].arpon = row.arpon;
-            mainData[i].arponEnteredBy = row.arponEnteredBy;
-            if (typeof buildNameOptions === 'function') {
-                inpArpon.innerHTML = buildNameOptions(row.arpon);
-                inpArpon.title = row.arponEnteredBy ? `Capturado por: ${row.arponEnteredBy}` : '';
-            }
-        }
-        const lblArpon = tr.querySelector('.entered-by-label-arpon');
-        if (lblArpon) {
-            lblArpon.textContent = row.arponEnteredBy ? `(por ${row.arponEnteredBy})` : '';
-        }
-
-        const selArponVentas = tr.querySelector('.select-arpon-ventas');
-        if (selArponVentas && active !== selArponVentas) {
-            mainData[i].arponVentas = row.arponVentas;
-            selArponVentas.value = row.arponVentas;
-        }
-
-        const btnArpon    = tr.querySelector('.btn-arpon');
-        const arponInputs = tr.querySelector('.arpon-inputs');
-        if (row.arponVentas > 0 || row.arpon !== '') {
-            if (btnArpon)    btnArpon.classList.add('hidden');
-            if (arponInputs) arponInputs.classList.remove('hidden');
-        } else {
-            if (btnArpon)    btnArpon.classList.remove('hidden');
-            if (arponInputs) arponInputs.classList.add('hidden');
-        }
-
-        const roomBox = tr.querySelector('.room-inputs-container');
-        if (roomBox) {
-            let roomFocused = false;
-            roomBox.querySelectorAll('.input-room').forEach(r => { if (active === r) roomFocused = true; });
-            if (!roomFocused) {
-                const rooms = (row.rooms && row.rooms.length) ? row.rooms : [''];
-                mainData[i].rooms = rooms;
-                roomBox.innerHTML = rooms.map(r =>
-                    "<input type='text' inputmode='numeric' pattern='[0-9]*' class='input-room' data-index='" + i + "' value='" + r + "'>"
-                ).join('');
-                roomBox.querySelectorAll('.input-room').forEach(inp => {
-                    const fn = e => {
-                        const idx = e.target.getAttribute('data-index');
-                        updateRoomData(idx, e.target.closest('.room-inputs-container'));
-                        saveRowToFirebase(idx);
-                        calculateAll();
-                    };
-                    inp.addEventListener('input', fn);
-                    inp.addEventListener('change', fn);
-                    inp.addEventListener('blur', fn);
-                });
-            }
-        }
-
-        // Lock state
-        mainData[i].locked = row.locked;
-        mainData[i].autoLocked = row.autoLocked;
-        mainData[i].editRequested = row.editRequested;
-        mainData[i].editRequestedBy = row.editRequestedBy;
-        
-        // Determine if current user can see the pending edit state
-        const _currentRole = (typeof currentUserData !== 'undefined' && currentUserData) ? currentUserData.role : '';
-        const _currentName = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.firstName || '').toUpperCase() : '';
-        const _isPrivileged = (_currentRole === 'supervisor' || _currentRole === 'mod' || _currentRole === 'gerente');
-        const _isRequester = row.editRequestedBy && _currentName && row.editRequestedBy.toUpperCase() === _currentName;
-        const _canSeeEditRequest = row.editRequested && (_isPrivileged || _isRequester);
-        
-        let existingBadge = tr.querySelector('.edit-requested-badge');
-        if (existingBadge) existingBadge.remove();
-        
-        if (_canSeeEditRequest) {
-            tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
-            const td = tr.querySelector('.btn-lock')?.closest('td');
-            if (td) {
-                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
-            }
-        } else {
-            tr.style.backgroundColor = '';
-        }
-
-        if (row.locked) {
-            tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                el.disabled = true;
-                if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
-                    el.style.background = 'var(--bg-elevated)';
-                    el.style.border     = '1px solid transparent';
-                    el.style.color      = '#9ca3af';
-                }
-            });
-            tr.style.opacity = '0.8';
-            const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = _canSeeEditRequest ? '⏳' : '✏️';
-        } else {
-            tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                el.disabled = false;
-                el.style.background = '';
-                el.style.border     = '';
-                el.style.color      = '';
-            });
-            tr.style.opacity = '1';
-            const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = '\uD83D\uDCBE';
-        }
-    }
-
-    // ── Render the table immediately (fast) then fill with Firebase data ───────
-    initTables();
-    windowIsApplyingRemote = true;
-    calculateAll();
-    windowIsApplyingRemote = false;
-    renderReports();
-
-    if (!dbRef) return; // No Firebase — done
-
-    // ── Wire bottomStats ───────────────────────────────────────────────────────
-    if (db) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
-            if (!snap.exists()) return;
-            const s = snap.val();
-            if (s.noContables !== undefined) {
-                noContables = s.noContables;
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerline MVG | Prototipo Interactivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-crm.css?v=1782854566892">
+    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- MODAL DE AUTENTICACIÓN -->
+    <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+            <div style="display: flex; border-bottom: 1px solid #374151;">
+                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
+                <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
+            </div>
+            
+            <div style="padding: 2rem;">
+                <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; text-align: center;">Bienvenido a MVG</h2>
                 
-            }
-            if (s.parejasAfectasManual !== undefined && document.activeElement !== inputAfectas) {
-                parejasAfectasManual = s.parejasAfectasManual;
-                if (inputAfectas) inputAfectas.value = parejasAfectasManual || '';
-            }
-            windowIsApplyingRemote = true;
-            calculateAll();
-            windowIsApplyingRemote = false;
-        });
-        
-        db.ref('sessions/' + GLOBAL_LOBBY + '/links').on('value', (snap) => {
-            // Normalize: Firebase can return object or array, always flatten to array
-            let arr = snap.val() || [];
-            if (!Array.isArray(arr)) arr = Object.values(arr);
-            linksData = arr.filter(l => l !== null && l !== undefined);
-            windowIsApplyingRemote = true;
-            calculateAll();
-            windowIsApplyingRemote = false;
-            if (typeof renderLinkList === 'function') renderLinkList();
-        });
-        
-        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').on('value', (snap) => {
-            // Normalize: Firebase can return object or array, always flatten to array
-            let arr = snap.val() || [];
-            if (!Array.isArray(arr)) arr = Object.values(arr);
-            reportsData = arr.filter(r => r !== null && r !== undefined);
-            renderReports();
-            windowIsApplyingRemote = true;
-            calculateAll();
-            windowIsApplyingRemote = false;
-        });
-
-        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').on('value', (snap) => {
-            if (windowIsApplyingRemote) return; // skip if we triggered this ourselves
-            // Normalize: Firebase can return object or array, always flatten to array
-            let arr = snap.val() || [];
-            if (!Array.isArray(arr)) arr = Object.values(arr);
-            diamantesData = arr.filter(d => d !== null && d !== undefined);
-            renderDiamantes();
-        });
-        
-        db.ref('sessions/' + GLOBAL_LOBBY + '/quote').on('value', (snap) => {
-            const val = snap.val();
-            let q = '';
-            let author = '';
-            if (typeof val === 'string') {
-                q = val;
-            } else if (val && typeof val === 'object') {
-                q = val.text || '';
-                author = val.author || '';
-            }
-            if (inputQuote && document.activeElement !== inputQuote) {
-                inputQuote.value = q;
-            }
-            const authorSpan = document.getElementById('quoteAuthorDisplay');
-            if (authorSpan) {
-                if (author) {
-                    authorSpan.textContent = '(' + author + ')';
-                } else {
-                    authorSpan.textContent = '';
-                }
-            }
-        });
-    }
-
-    // ── Main rows listener: fires on load + every time any user makes a change ─
-    dbRef.on('value', (snapshot) => {
-        const data = snapshot.val();
-
-        if (!data) {
-            // Firebase is empty — seed it and return
-            const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-            if (saved) { try { mainData = JSON.parse(saved); } catch(e) {} }
-            sanitizeMainData();
-            dbRef.set(mainData);
-            return;
-        }
-
-        // Merge incoming data and patch any changed rows
-        windowIsApplyingRemote = true;
-        try {
-            for (let i = 0; i < MAIN_ROWS; i++) {
-                if (!data[i]) continue;
-                // Sanitize
-                data[i].name        = data[i].name        || '';
-                data[i].nameEnteredBy = data[i].nameEnteredBy || '';
-                if (Array.isArray(data[i].rooms)) {
-                    // It's already an array
-                } else if (typeof data[i].rooms === 'object' && data[i].rooms !== null) {
-                    data[i].rooms = Object.values(data[i].rooms);
-                } else {
-                    data[i].rooms = [''];
-                }
-                if (data[i].rooms.length === 0) data[i].rooms = [''];
-                data[i].agency      = data[i].agency      || '';
-                data[i].arpon       = data[i].arpon       || '';
-                data[i].arponEnteredBy = data[i].arponEnteredBy || '';
-                data[i].arponVentas = data[i].arponVentas || 0;
-                data[i].ventas      = data[i].ventas      !== undefined ? data[i].ventas : '';
-                data[i].exp         = data[i].exp    || false;
-                data[i].locked      = data[i].locked || false;
-                data[i].autoLocked  = data[i].autoLocked || false;
-                data[i].bb          = data[i].bb     || false;
-                data[i].editRequested = data[i].editRequested || false;
-                data[i].editRequestedBy = data[i].editRequestedBy || '';
-                data[i].editRequestedLobby = data[i].editRequestedLobby || '';
-
-                // Always merge into mainData
-                // Update the DOM and merge non-focused fields into mainData safely
-
-                // Patch this row's DOM
-                patchRow(i, data[i]);
-            }
-            calculateAll();
-        } catch (err) {
-            console.error('Firebase sync error:', err);
-        } finally {
-            windowIsApplyingRemote = false;
-        }
-    });
-}
-
-
-
-
-let saveTimeouts = {};
-
-
-function checkAutoLock(idx) {
-    const row = mainData[idx];
-    const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
-    
-    if (!isComplete) {
-        row.autoLocked = false;
-    } else if (!row.autoLocked && !row.locked) {
-        row.locked = true;
-        row.autoLocked = true;
-        
-        // Regla para EXP. C y # habitación
-        if (row.exp) {
-            const hasSpecialRoom = row.rooms.some(r => {
-                if (r === null || r === undefined) return false;
-                const str = String(r).trim();
-                return str.startsWith('0') || str.length === 3;
-            });
-            if (hasSpecialRoom) {
-                alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
-            }
-        }
-        
-        // Actualizar la vista (DOM)
-        const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
-        if (btnLock) {
-            btnLock.textContent = row.editRequested ? '⏳' : '✏️';
-            btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
-            const tr = btnLock.closest('tr');
-            if (tr) {
-                tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                    el.disabled = true;
-                    el.style.opacity = '0.8';
-                });
-            }
-        }
-    }
-}
-
-function saveRowToFirebase(idx) {
-    if (windowIsApplyingRemote) return;
-    
-    checkAutoLock(idx);
-    
-    if (db) {
-        if (saveTimeouts[idx]) clearTimeout(saveTimeouts[idx]);
-        saveTimeouts[idx] = setTimeout(() => {
-            const rowRef = isHistoricMode 
-                ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
-                : db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx);
-                
-            rowRef.set(mainData[idx]).catch(err => {
-                alert("🔥 FATAL SYNC ERROR (Row " + (parseInt(idx)+1) + "): " + err.message + "\nPor favor envíale una foto de este error al desarrollador.");
-                console.error("Firebase Sync Error on Row", idx, err);
-            });
-            delete saveTimeouts[idx];
-        }, 300);
-    }
-}
-
-let noContables = 0;
-let parejasAfectasManual = 0;
-let linksData = [];
-let reportsData = [];
-let diamantesData = [];
-
-function saveBottomStatsToFirebase() {
-    if (windowIsApplyingRemote) return;
-    if (db) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').set({
-            noContables: noContables,
-            parejasAfectasManual: parejasAfectasManual
-        }).catch(err => {
-            console.error("Firebase Sync Error on bottomStats", err);
-        });
-    }
-}
-
-// noContables is AUTO-CALCULATED from reportsData (see calculateAll)
-
-if (typeof inputAfectas !== 'undefined' && inputAfectas) {
-    inputAfectas.addEventListener('input', (e) => {
-        parejasAfectasManual = parseInt(e.target.value) || 0;
-        saveBottomStatsToFirebase();
-        calculateAll();
-    });
-}
-
-if (typeof inputQuote !== 'undefined' && inputQuote) {
-    inputQuote.addEventListener('change', (e) => {
-        if (db) {
-            let authorName = 'Administrador';
-            if (typeof window.currentUser !== 'undefined' && window.currentUser) {
-                authorName = window.currentUser;
-            } else if (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) {
-                authorName = currentUserData.firstName;
-            }
-            db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set({
-                text: e.target.value,
-                author: authorName
-            });
-        }
-    });
-}
-
-function saveLinksToFirebase() {
-    if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData)
-            .catch(err => console.error('[Firebase] Error saving links:', err));
-    }
-}
-
-function saveReportsToFirebase() {
-    if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').set(reportsData)
-            .catch(err => console.error('[Firebase] Error saving reports:', err));
-    }
-}
-
-window.deleteDiamante = function(index) {
-    if (confirm('¿¿Eliminar este diamante?')) {
-        diamantesData.splice(index, 1);
-        renderDiamantes(); // Immediate local update
-        saveDiamantesToFirebase(); // Sync to Firebase
-    }
-};
-
-function saveDiamantesToFirebase() {
-    if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData)
-            .catch(err => console.error('[Firebase] Error saving diamantes:', err));
-    }
-}
-
-function renderDiamantes() {
-    const tbody = document.getElementById('diamantesTable');
-    const exportTbody = document.getElementById('export-diamantes');
-
-    if (!tbody) return;
-
-    tbody.innerHTML = '';
-
-    // Sort by departure time (HH:MM) chronologically
-    const sorted = [...diamantesData].sort((a, b) => {
-        const toMins = t => { const p = (t||'').split(':'); return parseInt(p[0]||0)*60+parseInt(p[1]||0); };
-        return toMins(a.time) - toMins(b.time);
-    });
-
-    let exportHTML = `<table style="width:100%;border-collapse:collapse;color: var(--text-main);font-size:0.85rem;">
-        <thead>
-            <tr>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">#</th>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">ROOM</th>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">SALIDA</th>
-            </tr>
-        </thead><tbody>`;
-
-    if (diamantesData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color: var(--text-muted);padding:1rem;">Sin diamantes registrados</td></tr>';
-        exportHTML += `<tr><td colspan="3" style="text-align:center;color: var(--text-muted);padding:0.5rem;">-</td></tr>`;
-    } else {
-        sorted.forEach((d, displayIndex) => {
-            const originalIndex = diamantesData.indexOf(d);
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${displayIndex + 1}</td>
-                <td style="font-weight:bold;color:#a855f7;">${d.room}</td>
-                <td style="color:#e5e7eb;">${d.time}</td>
-                <td><button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:0.85rem;padding:0.2rem 0.4rem;color:#fb7185;">&#x2715;</button></td>
-            `;
-            tbody.appendChild(tr);
-
-            exportHTML += `<tr style="border-top:1px solid #374151;">
-                <td style="padding:0.4rem 0.5rem;">${displayIndex + 1}</td>
-                <td style="font-weight:bold;color:#a855f7;padding:0.4rem 0.5rem;">${d.room}</td>
-                <td style="color:#e5e7eb;padding:0.4rem 0.5rem;">${d.time}</td>
-            </tr>`;
-        });
-    }
-
-    exportHTML += `</tbody></table>`;
-    if (exportTbody) exportTbody.innerHTML = exportHTML;
-}
-
-// ── 10-minute departure reminder (checks every 60 seconds) ───────────────────
-setInterval(() => {
-    if (!diamantesData || diamantesData.length === 0) return;
-    const now = new Date();
-    const currentMins = now.getHours() * 60 + now.getMinutes();
-    let updated = false;
-    diamantesData.forEach((d) => {
-        if (!d.time || d.reminded) return;
-        const parts = d.time.split(':');
-        if (parts.length !== 2) return;
-        const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
-        const diff = diamMins - currentMins;
-        if (diff <= 10 && diff > 0) {
-            alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
-            d.reminded = true;
-            updated = true;
-        }
-    });
-    if (updated) saveDiamantesToFirebase();
-}, 60000);
-
-// Inicialización de la Tabla Izquierda
-function updateRoomData(idx, container) {
-    const inputs = container.querySelectorAll('.input-room');
-    mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
-    if (mainData[idx].rooms.length === 0) mainData[idx].rooms = [''];
-}
-
-function buildAgencyOptions(selectedValue) {
-    const groups = {
-        'AGENCIAS': [
-            'AGODA', 'AIR TRANSAT', 'BODA', 'BOOKING', 'CLASSIC VACATION', 'COSTCO', 
-            'DELTA', 'DESPEGAR', 'EXPEDIA', 'GRUPO', 'HOTELBEDS', 'INTERVAL', 'MICE', 'PRICE TRAVEL', 
-            'SALIDA DE MAÑANA', 'SUNWING', 'VACATION EXPRESS', 'WESJET'
-        ],
-        'CERTS': ['MVG SALA'],
-        'HOTEL': ['CALLCENTER', 'RESERVHOTEL', 'WEB', 'WEB EUROPE'],
-        'INVITADOS': ['GODM', 'GOM', 'GORM', 'GOVM', 'PALACE PREMIER'],
-        'OPERADORAS': ['AZABACHE', 'CORONADO'],
-        'NO CONTABLES': ['USO CASA', 'SDM (PITCHADA)', 'EARLYS', 'FREE SHOT', 'TO EU', 'SALTO', 'BENEFICIARIO']
-    };
-
-    // Collect all standard agencies to check for custom ones
-    let allStandard = [];
-    Object.values(groups).forEach(g => allStandard.push(...g));
-
-    let html = `<option value="" ${selectedValue === '' ? 'selected' : ''}>-</option>`;
-    
-    // Sort and build each group
-    for (const [groupName, agencies] of Object.entries(groups)) {
-        html += `<optgroup label="${groupName}">`;
-        // Sort alphabetically within the group
-        agencies.sort((a, b) => a.localeCompare(b)).forEach(ag => {
-            html += `<option value="${ag}" ${selectedValue === ag ? 'selected' : ''}>${ag}</option>`;
-        });
-        html += `</optgroup>`;
-    }
-
-
-    // Custom agency injected if not in defaults
-    if (selectedValue && selectedValue !== 'OTHER' && !allStandard.includes(selectedValue)) {
-        html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
-    }
-
-    html += `<option value="OTHER" ${selectedValue === 'OTHER' ? 'selected' : ''}>OTHER ...</option>`;
-
-    return html;
-}
-
-// Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
-function trackEnteredBy(idx, field) {
-    const val = mainData[idx][field];
-    const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
-    if (val && val !== '' && val !== myName) {
-        mainData[idx][field + 'EnteredBy'] = myName;
-    } else {
-        mainData[idx][field + 'EnteredBy'] = '';
-    }
-}
-
-// ── User picker modal — opens when rep selects "Otro..." ──────────────────────
-function openUserPickerModal(rowIdx, field = 'name') {
-    const modal   = document.getElementById('userPickerModal');
-    const list    = document.getElementById('userPickerList');
-    const loading = document.getElementById('userPickerLoading');
-
-    if (!modal) return;
-    list.innerHTML = '';
-    loading.style.display = 'block';
-    modal.classList.remove('hidden');
-
-    firebase.database().ref('users').once('value').then(snap => {
-        loading.style.display = 'none';
-        const users = snap.val();
-        if (!users) {
-            list.innerHTML = '<p style="color: var(--text-muted);text-align:center;">No hay usuarios registrados aún.</p>';
-            return;
-        }
-
-        Object.values(users)
-            .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
-            .forEach(u => {
-                const name = (u.firstName || '').toUpperCase();
-                if (!name) return;
-                const btn = document.createElement('button');
-                btn.className = 'user-picker-btn';
-                btn.textContent = name;
-                btn.addEventListener('click', () => {
-                    // CERRAR EL MODAL INMEDIATAMENTE
-                    modal.classList.add('hidden');
-
-                    mainData[rowIdx][field] = name;
-                    trackEnteredBy(rowIdx, field);
-                    
-                    // Manually update the DOM to reflect the new selection immediately
-                    const tbody = document.getElementById('mainTableBody');
-                    if (tbody && tbody.children[rowIdx]) {
-                        const tr = tbody.children[rowIdx];
-                        const sel = tr.querySelector(field === 'name' ? '.input-name' : '.input-arpon');
-                        if (sel && typeof buildNameOptions === 'function') {
-                            sel.innerHTML = buildNameOptions(name);
-                            sel.value = name;
-                            sel.blur(); // Quitar foco para no interferir con patchRow
-                            
-                            const lblClass = field === 'name' ? '.entered-by-label-name' : '.entered-by-label-arpon';
-                            const lbl = tr.querySelector(lblClass);
-                            if (lbl) {
-                                lbl.textContent = mainData[rowIdx][field + 'EnteredBy'] ? `(por ${mainData[rowIdx][field + 'EnteredBy']})` : '';
-                            }
-                        }
-                    }
-
-                    try {
-                        saveRowToFirebase(rowIdx);
-                        calculateAll();
-                        if (field === 'name' && typeof renderNameSelects === 'function') renderNameSelects();
-                    } catch (err) {
-                        console.error('Error actualizando variables tras seleccionar usuario:', err);
-                    }
-                });
-                list.appendChild(btn);
-            });
-    }).catch(() => {
-        loading.style.display = 'none';
-        list.innerHTML = '<p style="color:#ef4444;text-align:center;">Error cargando usuarios.</p>';
-    });
-
-    // Close on backdrop click (assign via onclick to avoid duplicates)
-    modal.onclick = (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-    };
-}
-
-function initTables() {
-    mainTbody.innerHTML = ''; // Limpiar la tabla antes de renderizar para evitar duplicados
-    // Main Table
-    for(let i = 0; i < MAIN_ROWS; i++) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>
-                <input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? 'checked' : ''}>
-            </td>
-            <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
-            <td class="row-index">${i + 1}</td>
-            <td>
-                <select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
-                <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
-                    ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
-                </div>
-            </td>
-            <td>
-                <div class="room-cell">
-                    <div class="room-inputs-container">
-                        ${mainData[i].rooms.length > 0 ? mainData[i].rooms.map(r => `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="${r}">`).join('') : `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="">`}
+                <!-- LOGIN FORM -->
+                <form id="formLogin" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Número de Empleado</label>
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
-                    <div class="room-actions">
-                        <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
-                        <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
+                        <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
-                </div>
-            </td>
-            <td>
-                <select class="input-agency" data-index="${i}">
-                    ${buildAgencyOptions(mainData[i].agency)}
-                </select>
-            </td>
-            <td>
-                <select class="input-ventas" data-index="${i}">
-                    <option value="" ${mainData[i].ventas === "" ? 'selected' : ''}>-</option>
-                    <option value="0" ${mainData[i].ventas == 0 && mainData[i].ventas !== "" ? 'selected' : ''}>0</option>
-                    ${Array.from({length: 30}, (_, k) => `<option value="${k+1}" ${mainData[i].ventas == (k+1) ? 'selected' : ''}>${k+1}</option>`).join('')}
-                </select>
-            </td>
-            <td>
-                <div class="arpon-cell">
-                    <button class="btn-arpon" data-index="${i}" title="Arponear Mesa">⚓</button>
-                    <div class="arpon-inputs hidden" data-index="${i}">
-                        <select class="input-arpon" data-index="${i}" style="margin-bottom:2px;">
-                            ${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].arpon) : '<option value="">-</option>'}
-                        </select>
-                        <select class="select-arpon-ventas" data-index="${i}" title="Ventas del Arponero" ${mainData[i].locked ? 'disabled' : ''}>
-                            <option value="">-</option>
-                            ${Array.from({length: 19}, (_, k) => `<option value="${k}" ${mainData[i].arponVentas === k ? 'selected' : ''}>${k}</option>`).join('')}
-                        </select>
-                        
-                        <div class="entered-by-label-arpon" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; width:100%;">
-                            ${mainData[i].arponEnteredBy ? `(por ${mainData[i].arponEnteredBy})` : ''}
-                        </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
+                    <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="formRegister" style="display: none; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Nombre Completo</label>
+                        <input type="text" id="regFullName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
-                </div>
-            </td>
-            <td>
-                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '✏️' : '\uD83D\uDCBE'}</button>
-            </td>
-        `;
-        mainTbody.appendChild(tr);
-    }
-
-    // Event Listeners
-    document.querySelectorAll('.input-name').forEach(select => {
-        let previousValue = select.value;
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
-            
-            if (val === '__OTHER__') {
-                // Open Firebase user picker — revert the select immediately
-                e.target.value = previousValue;
-                openUserPickerModal(idx, 'name');
-                return;
-            } else {
-                mainData[idx].name = val;
-                trackEnteredBy(idx, 'name');
-            }
-            
-            const cell = e.target.closest('td');
-            if (cell) {
-                const lbl = cell.querySelector('.entered-by-label-name');
-                if (lbl) {
-                    lbl.textContent = mainData[idx].nameEnteredBy ? `(por ${mainData[idx].nameEnteredBy})` : '';
-                }
-            }
-            
-            previousValue = mainData[idx].name;
-            saveRowToFirebase(idx);
-            calculateAll();
-            if (typeof renderNameSelects === 'function') renderNameSelects();
-        });
-    });
-
-    document.querySelectorAll('.input-room').forEach(input => {
-        const updateRoom = (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const container = e.target.closest('.room-inputs-container');
-            updateRoomData(idx, container);
-            saveRowToFirebase(idx);
-            calculateAll();
-        };
-        input.addEventListener('input', updateRoom);
-        input.addEventListener('change', updateRoom);
-        input.addEventListener('blur', updateRoom);
-    });
-
-    document.querySelectorAll('.btn-add-room').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const cell = e.target.closest('.room-cell');
-            const container = cell.querySelector('.room-inputs-container');
-            
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.inputMode = 'numeric';
-            input.pattern = '[0-9]*';
-            input.className = 'input-room';
-            input.setAttribute('data-index', idx);
-            
-            const updateRoom = () => {
-                updateRoomData(idx, container);
-                saveRowToFirebase(idx);
-                calculateAll();
-            };
-            input.addEventListener('input', updateRoom);
-            input.addEventListener('change', updateRoom);
-            input.addEventListener('blur', updateRoom);
-            
-            container.appendChild(input);
-            updateRoomData(idx, container);
-            saveRowToFirebase(idx);
-            input.focus();
-        });
-    });
-
-    document.querySelectorAll('.btn-remove-room').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const cell = e.target.closest('.room-cell');
-            const container = cell.querySelector('.room-inputs-container');
-            const inputs = container.querySelectorAll('.input-room');
-            
-            if (inputs.length > 1) {
-                container.removeChild(inputs[inputs.length - 1]);
-                updateRoomData(idx, container);
-            saveRowToFirebase(idx);
-            calculateAll();
-            }
-        });
-    });
-
-    document.querySelectorAll('.input-agency').forEach(select => {
-        let previousAgencyValue = select.value;
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
-            if (val === 'OTHER') {
-                const customAgency = prompt('Escribe el nombre de la agencia:');
-                if (customAgency && customAgency.trim() !== '') {
-                    mainData[idx].agency = customAgency.trim().toUpperCase();
-                } else {
-                    mainData[idx].agency = previousAgencyValue;
-                    e.target.value = previousAgencyValue;
-                    return;
-                }
-            } else {
-                mainData[idx].agency = val;
-            }
-            previousAgencyValue = mainData[idx].agency;
-            saveRowToFirebase(idx);
-            calculateAll();
-            e.target.innerHTML = buildAgencyOptions(mainData[idx].agency);
-        });
-    });
-
-    document.querySelectorAll('.select-arpon-ventas').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
-            
-            if (val === "") {
-                const cell = e.target.closest('.arpon-cell');
-                const inputsContainer = cell.querySelector('.arpon-inputs');
-                const arponBtn = cell.querySelector('.btn-arpon');
-                const nameInput = inputsContainer.querySelector('.input-arpon');
-                
-                inputsContainer.classList.add('hidden');
-                arponBtn.classList.remove('hidden');
-                
-                nameInput.value = '';
-                e.target.value = '';
-                
-                mainData[idx].arpon = '';
-                mainData[idx].arponVentas = 0;
-            } else {
-                let parsedVal = parseInt(val) || 0;
-                mainData[idx].arponVentas = parsedVal;
-            }
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.input-ventas').forEach(select => {
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            mainData[idx].ventas = e.target.value === "" ? "" : parseInt(e.target.value);
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.input-exp-radio').forEach(radio => {
-        radio.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            mainData[idx].exp = (e.target.value === 'yes');
-            const td = e.target.closest('td');
-            if (td) { td.style.border = '1px solid #334155'; td.style.animation = 'none'; }
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.input-exp').forEach(chk => {
-        chk.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            mainData[idx].exp = e.target.checked ? true : false;
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.input-bb').forEach(chk => {
-        chk.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            mainData[idx].bb = e.target.checked;
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    document.querySelectorAll('.btn-arpon').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const cell = e.target.closest('.arpon-cell');
-            const inputsContainer = cell.querySelector('.arpon-inputs');
-            
-            e.target.classList.add('hidden');
-            inputsContainer.classList.remove('hidden');
-            
-            inputsContainer.querySelector('.input-arpon').focus();
-            
-            mainData[idx].arponVentas = 1;
-            inputsContainer.querySelector('.select-arpon-ventas').value = "1";
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-        document.querySelectorAll('.input-arpon').forEach(select => {
-        let previousValue = select.value;
-        select.addEventListener('change', (e) => {
-            const idx = e.target.closest('.arpon-inputs').getAttribute('data-index');
-            const val = e.target.value;
-            
-            if (val === '__OTHER__') {
-                e.target.value = previousValue;
-                openUserPickerModal(idx, 'arpon');
-                return;
-            } else if (val === "") {
-                const cell = e.target.closest('.arpon-cell');
-                const inputsContainer = cell.querySelector('.arpon-inputs');
-                const arponBtn = cell.querySelector('.btn-arpon');
-                const selectVentas = inputsContainer.querySelector('.select-arpon-ventas');
-                
-                inputsContainer.classList.add('hidden');
-                arponBtn.classList.remove('hidden');
-                
-                e.target.value = '';
-                if (selectVentas) selectVentas.value = '';
-                
-                mainData[idx].arpon = '';
-                mainData[idx].arponVentas = 0;
-            } else {
-                mainData[idx].arpon = val;
-                trackEnteredBy(idx, 'arpon');
-            }
-            
-            const inputsContainer = e.target.closest('.arpon-inputs');
-            if (inputsContainer) {
-                const lbl = inputsContainer.querySelector('.entered-by-label-arpon');
-                if (lbl) {
-                    lbl.textContent = mainData[idx].arponEnteredBy ? `(por ${mainData[idx].arponEnteredBy})` : '';
-                }
-            }
-            
-            saveRowToFirebase(idx);
-            calculateAll();
-        });
-    });
-
-    
-
-    document.querySelectorAll('.btn-lock').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const wasLocked = mainData[idx].locked;
-            
-            if (!wasLocked) {
-                const row = mainData[idx];
-                // Sync checkbox state to mainData in case it wasn't captured
-                const expCheckbox = document.querySelector('.input-exp[data-index="' + idx + '"]');
-                if (expCheckbox) mainData[idx].exp = expCheckbox.checked ? true : false;
-            }
-            
-            if (wasLocked) {
-                // Soft Lock Mod: request edit instead of unlocking
-                if (!mainData[idx].editRequested) {
-                    // Save who requested the edit and from which lobby
-                    const _reqName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName)
-                        ? currentUserData.firstName.toUpperCase() : 'UNKNOWN';
-                    mainData[idx].editRequested = true;
-                    mainData[idx].editRequestedBy = _reqName;
-                    mainData[idx].editRequestedLobby = GLOBAL_LOBBY;
-                    saveRowToFirebase(idx);
-                    
-                    e.target.textContent = '⏳';
-                    e.target.title = 'Edición Solicitada (clic para cancelar)';
-                    const tr = e.target.closest('tr');
-                    tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
-                    const td = e.target.closest('td');
-                    if (!td.querySelector('.edit-requested-badge')) {
-                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
-                    }
-                } else {
-                    // Cancel the edit request
-                    mainData[idx].editRequested = false;
-                    mainData[idx].editRequestedBy = '';
-                    mainData[idx].editRequestedLobby = '';
-                    saveRowToFirebase(idx);
-
-                    e.target.textContent = '✏️';
-                    e.target.title = 'Editar';
-                    const tr = e.target.closest('tr');
-                    tr.style.backgroundColor = '';
-                    const td = e.target.closest('td');
-                    const badge = td.querySelector('.edit-requested-badge');
-                    if (badge) badge.remove();
-                }
-                return;
-            }
-            
-            mainData[idx].locked = true;
-            
-            // Si lo bloquean, revisar la regla de EXP. C y # de habitación
-            if (mainData[idx].locked) {
-                if (mainData[idx].exp) {
-                    const hasSpecialRoom = mainData[idx].rooms.some(r => {
-                        if (r === null || r === undefined) return false;
-                        const str = String(r).trim();
-                        return str.startsWith('0') || str.length === 3;
-                    });
-                    if (hasSpecialRoom) {
-                        alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
-                    }
-                }
-
-                // Regla para SALIDA DE MAÑANA
-                if (mainData[idx].agency === 'SALIDA DE MAÑANA') {
-                    let roomsAdded = 0;
-                    mainData[idx].rooms.forEach(r => {
-                        if (r && String(r).trim() !== '') {
-                            let roomStr = String(r).trim().toUpperCase();
-                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
-                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
-                                roomsAdded++;
-                            }
-                        }
-                    });
-                    if (roomsAdded > 0) {
-                        saveReportsToFirebase();
-                        renderReports();
-                        alert('Recuerda mandar aviso en grupo Whatsapp');
-                    }
-                }
-            }
-
-            const isLocked = mainData[idx].locked;
-            
-            const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
-            rowInputs.forEach(input => {
-                input.disabled = isLocked;
-                input.style.opacity = isLocked ? '0.8' : '1';
-            });
-            
-            e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '\uD83D\uDCBE';
-            e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
-            
-            saveRowToFirebase(idx);
-        });
-    });
-}
-
-// Variables Globales de Exportación
-let GLOBAL_REP_MAP = {};
-let GLOBAL_AGENCY_MAP = {};
-
-// Motor de Cálculo Principal
-function calculateAll() {
-    let topRRows = [];
-    let lobbyMap = {}; 
-    let agencyMap = {}; 
-    let totalContactadas = 0;
-    let totalVentas = 0;
-
-    const roomLocations = {}; // room -> array of {rowIdx, inputIndex}
-    mainData.forEach((row, idx) => {
-        if (row.rooms && row.rooms.length > 0) {
-            row.rooms.forEach((r, rIdx) => {
-                const val = r !== undefined && r !== null ? String(r).trim() : '';
-                if (val) {
-                    if (!roomLocations[val]) roomLocations[val] = [];
-                    roomLocations[val].push({ row: idx + 1, pos: rIdx });
-                }
-            });
-        }
-    });
-
-    mainData.forEach((row, idx) => {
-        const tr = mainTbody.children[idx];
-        const rowIndexCell = tr.querySelector('.row-index');
-        const nameInput = tr.querySelector('.input-name');
-        const roomInputs = tr.querySelectorAll('.input-room');
-
-        if (row.bb) {
-            nameInput.classList.add('highlight-bb');
-            roomInputs.forEach(inp => inp.classList.add('highlight-bb'));
-        } else {
-            nameInput.classList.remove('highlight-bb');
-            roomInputs.forEach(inp => inp.classList.remove('highlight-bb'));
-        }
-
-        roomInputs.forEach(inp => {
-            const val = inp.value.trim();
-            if (val && roomLocations[val] && roomLocations[val].length > 1) {
-                inp.classList.add('duplicate-room');
-                // Force inline styles to bypass any lock background overrides
-                inp.style.backgroundColor = '#fca5a5';
-                inp.style.color = '#991b1b';
-                inp.style.border = '2px solid #ef4444';
-                
-                // Get other rows, avoiding showing the exact same row/pos
-                const otherInstances = roomLocations[val].filter(loc => loc.row !== (idx + 1));
-                const otherRowsStr = otherInstances.map(loc => loc.row).join(', ');
-                
-                let warnEl = inp.nextElementSibling;
-                if (!warnEl || !warnEl.classList.contains('dup-warning')) {
-                    warnEl = document.createElement('div');
-                    warnEl.className = 'dup-warning';
-                    warnEl.style.color = '#ef4444';
-                    warnEl.style.fontSize = '0.75rem';
-                    warnEl.style.fontWeight = 'bold';
-                    warnEl.style.marginTop = '-2px';
-                    warnEl.style.marginBottom = '2px';
-                    inp.parentNode.insertBefore(warnEl, inp.nextSibling);
-                }
-                warnEl.textContent = otherInstances.length > 0 ? `⚠️ En fila ${otherRowsStr}` : `⚠️ Duplicado aquí`;
-            } else {
-                inp.classList.remove('duplicate-room');
-                inp.style.backgroundColor = '';
-                inp.style.color = '';
-                inp.style.border = '';
-                const warnEl = inp.nextElementSibling;
-                if (warnEl && warnEl.classList.contains('dup-warning')) {
-                    warnEl.remove();
-                }
-            }
-        });
-
-        if (!row.name) {
-            rowIndexCell.textContent = idx + 1;
-            return;
-        }
-
-        const name = row.name;
-        const agency = row.agency || 'S/A';
-        
-        if (!lobbyMap[name]) lobbyMap[name] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
-        if (!agencyMap[agency]) agencyMap[agency] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0 };
-
-        const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU' || row.agency === 'USO CASA');
-        const isSalto = (row.agency === 'SALTO');
-        const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
-        const isSalidaDeManana = (row.agency === 'SALIDA DE MAÑANA' || row.agency === 'SALIDA DE MAÑANA');
-        
-        const isArpon = (row.arpon !== '' || row.arponVentas > 0);
-        const hasSale = (row.ventas > 0 || row.arponVentas > 0);
-        const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
-
-        const countsAsShot = ((!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale)) && hasRoom;
-
-        if (isSalto) {
-            tr.classList.add('salto-row');
-        } else {
-            tr.classList.remove('salto-row');
-        }
-
-        if (countsAsShot) {
-            rowIndexCell.textContent = idx + 1;
-            let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
-            lobbyMap[name].shots += multiplier;
-            agencyMap[agency].shots += multiplier;
-            totalContactadas += multiplier;
-        } else {
-            const shouldShowX = isSalto || isSalidaDeManana || (isFreeShot && !hasSale);
-            if (shouldShowX) {
-                rowIndexCell.innerHTML = `${idx + 1} <span style="color:red; font-size: 0.8rem">&#x2715;</span>`;
-            } else {
-                rowIndexCell.textContent = idx + 1;
-            }
-        }
-
-        if (hasRoom && row.ventas > 0) {
-            totalVentas += row.ventas;
-            lobbyMap[name].ventas += row.ventas;
-            agencyMap[agency].ventas += row.ventas;
-
-            if (row.exp) {
-                lobbyMap[name].exp += row.ventas;
-                agencyMap[agency].exp += row.ventas;
-            }
-            
-            if (row.ventas > 1) {
-                lobbyMap[name].ads += (row.ventas - 1);
-                agencyMap[agency].ads += (row.ventas - 1);
-            }
-
-            if (row.bb) {
-                lobbyMap[name].bb += row.ventas;
-                agencyMap[agency].bb += row.ventas;
-            }
-
-            for (let v = 0; v < row.ventas; v++) {
-                const isAds = (v > 0);
-                topRRows.push({
-                    name: name,
-                    isAds: isAds,
-                    isArpon: false,
-                    exp: row.exp,
-                    enteredBy: row.nameEnteredBy || ''
-                });
-            }
-        }
-
-        if (hasRoom && isArpon && row.arponVentas > 0) {
-            totalVentas += row.arponVentas;
-            const arponName = row.arpon || "PENDIENTE...";
-
-            if (!lobbyMap[arponName]) {
-                lobbyMap[arponName] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0, isArpon: true };
-            }
-
-            lobbyMap[arponName].ventas += row.arponVentas;
-            lobbyMap[arponName].arpon += row.arponVentas; 
-            
-            agencyMap[agency].ventas += row.arponVentas;
-            agencyMap[agency].arpon += row.arponVentas;
-
-            if (row.exp) {
-                lobbyMap[arponName].exp += row.arponVentas;
-                agencyMap[agency].exp += row.arponVentas;
-            }
-            
-            if (row.arponVentas > 1) {
-                lobbyMap[arponName].ads += (row.arponVentas - 1);
-                agencyMap[agency].ads += (row.arponVentas - 1);
-            }
-
-            if (row.bb) {
-                lobbyMap[arponName].bb += row.arponVentas;
-                agencyMap[agency].bb += row.arponVentas;
-            }
-
-            lobbyMap[arponName].isArpon = true;
-
-            for (let v = 0; v < row.arponVentas; v++) {
-                const isAds = (v > 0);
-                topRRows.push({
-                    name: arponName,
-                    isAds: isAds,
-                    isArpon: true,
-                    exp: row.exp,
-                    enteredBy: row.arponEnteredBy || '',
-                    arponeado: name
-                });
-            }
-        }
-    });
-
-    linksData.forEach(link => {
-        totalVentas += link.amount;
-        
-        if (!lobbyMap[link.name]) {
-            lobbyMap[link.name] = { shots: 0, ventas: 0, ads: 0, isArpon: false };
-        }
-
-        lobbyMap[link.name].ventas += link.amount;
-        if (link.amount > 1) {
-            lobbyMap[link.name].ads += (link.amount - 1);
-        }
-
-        for (let v = 0; v < link.amount; v++) {
-            const isAds = (v > 0);
-            topRRows.push({
-                name: link.name,
-                isAds: isAds,
-                isArpon: false,
-                exp: null,
-                isLink: true
-            });
-        }
-    });
-
-    // AUTO-CALCULATE noContables = count of reports with reason that are NOT COLGADOS, EARLIES, or LATE CHECKOUT
-    const contables = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
-    noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
-    if (statNoContables) statNoContables.textContent = noContables || '0';
-
-    renderTopRightTable(topRRows);
-    renderLobbyTable(lobbyMap);
-    renderStats(totalContactadas, totalVentas);
-    saveBottomStatsToFirebase();
-    
-    if (typeof updateSupervisorBell === 'function') {
-        updateSupervisorBell();
-    }
-    
-    // Auto-Save a LocalStorage especifico para el lobby
-    localStorage.setItem('powerline_current_session_' + GLOBAL_LOBBY, JSON.stringify(mainData));
-}
-
-function removeLinkUnit(name) {
-    const idx = linksData.findIndex(l => l.name === name);
-    if (idx !== -1) {
-        linksData[idx].amount--;
-        if (linksData[idx].amount <= 0) linksData.splice(idx, 1);
-        saveLinksToFirebase();
-        calculateAll();
-        renderLinkList();
-    }
-}
-
-function renderTopRightTable(rows) {
-    topRTableBody.innerHTML = '';
-    const maxRows = Math.max(1, rows.length);
-    for (let i = 0; i < maxRows; i++) {
-        const row = rows[i];
-        const tr = document.createElement('tr');
-        if (row) {
-            const checkIcon = `<span style="color:var(--primary); font-weight:bold; font-size:0.75rem; line-height:1;">✓</span>`;
-            let arponCheck = row.isArpon ? checkIcon : "";
-            let linkCheck = row.isLink ? checkIcon : "";
-            let adsCheck = row.isAds ? checkIcon : "";
-            let expCheck = row.exp ? checkIcon : "";
-            
-            let displayName = row.name;
-            if (row.isArpon && row.arponeado) {
-                displayName = `${row.name} <span style="font-size:0.45rem; font-weight:400; color: var(--text-muted); margin-left:4px;">(${row.arponeado})</span>`;
-            }
-
-            tr.innerHTML = `
-                <td class="row-index">${i + 1}</td>
-                <td style="font-weight:600; color:var(--primary); line-height:1.2;">${displayName}</td>
-                <td>${adsCheck}</td>
-                <td>${linkCheck}</td>
-                <td>${expCheck}</td>
-                <td>${arponCheck}</td>
-            `;
-        } else {
-            tr.innerHTML = `
-                <td class="row-index">${i + 1}</td>
-                <td></td><td></td><td></td><td></td><td></td>
-            `;
-        }
-        topRTableBody.appendChild(tr);
-    }
-}
-
-function renderLobbyTable(lobbyMap) {
-    lobbyTableBody.innerHTML = '';
-    const getCierre = (d) => d.shots > 0 ? ((d.ventas) / d.shots) * 100 : ((d.ventas > 0) ? 100 : 0);
-    const sellers = Object.keys(lobbyMap).sort((a, b) => {
-        const dataA = lobbyMap[a];
-        const dataB = lobbyMap[b];
-        if (dataB.ventas !== dataA.ventas) return dataB.ventas - dataA.ventas;
-        return getCierre(dataB) - getCierre(dataA);
-    });
-    const maxRows = Math.max(1, sellers.length);
-    
-    for (let i = 0; i < maxRows; i++) {
-        const sellerName = sellers[i];
-        const tr = document.createElement('tr');
-        
-        if (sellerName) {
-            const data = lobbyMap[sellerName];
-            const arponCount = data.arpon || 0;
-            tr.innerHTML = `
-                <td class="row-index">${i + 1}</td>
-                <td style="font-weight:bold">${sellerName}</td>
-                <td>${data.shots}</td>
-                <td>${data.ventas}</td>
-                <td>${data.ads}</td>
-                <td style="font-weight:bold; color:${arponCount > 0 ? 'var(--primary)' : 'inherit'}">${arponCount > 0 ? arponCount : '-'}</td>
-                <td style="border-left: 2px double var(--border-color); font-weight:bold; color:#a78bfa;">${data.exp > 0 ? data.exp : '-'}</td>
-            `;
-        } else {
-            tr.innerHTML = `
-                <td class="row-index">${i + 1}</td>
-                <td></td><td></td><td></td><td></td><td></td>
-                <td style="border-left: 2px double var(--border-color);">-</td>
-            `;
-        }
-        lobbyTableBody.appendChild(tr);
-    }
-}
-
-function renderStats(totalContactadas, totalVentas) {
-    statContactadas.textContent = totalContactadas;
-    statVentas.textContent = totalVentas;
-
-    let cierre = 0;
-    if (totalContactadas > 0) {
-        cierre = (totalVentas / totalContactadas) * 100;
-    }
-    
-    statCierre.textContent = cierre.toFixed(2) + '%';
-}
-
-const linkModal = document.getElementById('linkModal');
-const valLinkQty = document.getElementById('valLinkQty');
-const inputLinkName = document.getElementById('inputLinkName');
-
-function renderLinkList() {
-    const list = document.getElementById('linkList');
-    const container = document.getElementById('linkListContainer');
-    if (!list || !container) return;
-    
-    if (!linksData || linksData.length === 0) {
-        container.style.display = 'none';
-        return;
-    }
-    
-    container.style.display = 'block';
-    list.innerHTML = '';
-    
-    linksData.forEach((l) => {
-        const item = document.createElement('div');
-        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--bg-elevated); padding:0.4rem 0.6rem; border-radius:6px;';
-        item.innerHTML = `
-            <span style="color:var(--primary); font-weight:bold;">${l.name} <span style="color:#fff;">(x${l.amount})</span></span>
-        `;
-        const btnDelete = document.createElement('button');
-        btnDelete.className = 'btn btn-danger';
-        btnDelete.style.padding = '0.2rem 0.5rem';
-        btnDelete.style.fontSize = '0.8rem';
-        btnDelete.textContent = 'Borrar 1';
-        btnDelete.onclick = (e) => {
-            e.preventDefault();
-            removeLinkUnit(l.name);
-        };
-        item.appendChild(btnDelete);
-        list.appendChild(item);
-    });
-}
-
-document.getElementById('btnOpenLinkModal').addEventListener('click', () => {
-    valLinkQty.value = '1';
-    inputLinkName.value = '';
-    renderLinkList();
-    linkModal.classList.remove('hidden');
-
-    // Populate name dropdown from Firebase registered users
-    inputLinkName.innerHTML = '<option value="">-- Selecciona vendedor --</option>';
-    try {
-        firebase.database().ref('users').once('value').then(snap => {
-            const users = snap.val();
-            if (users) {
-                Object.values(users)
-                    .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
-                    .forEach(u => {
-                        const name = (u.firstName || '').toUpperCase();
-                        if (!name) return;
-                        const opt = document.createElement('option');
-                        opt.value = name;
-                        opt.textContent = name;
-                        inputLinkName.appendChild(opt);
-                    });
-            }
-        });
-    } catch(e) {
-        // Firebase unavailable — leave the dropdown empty
-    }
-    inputLinkName.focus();
-});
-
-document.getElementById('btnCancelLink').addEventListener('click', () => linkModal.classList.add('hidden'));
-
-document.getElementById('btnSaveLink').addEventListener('click', () => {
-    let name = (inputLinkName.value || '').trim().toUpperCase();
-    const qty = parseInt(valLinkQty.value) || 1;
-    if (name) {
-        const existingIdx = linksData.findIndex(l => l.name === name);
-        if (existingIdx !== -1) {
-            linksData[existingIdx].amount += qty;
-        } else {
-            linksData.push({ name: name, amount: qty });
-        }
-        saveLinksToFirebase();
-        calculateAll();
-        renderLinkList();
-        
-        // Reset inputs
-        inputLinkName.value = '';
-        valLinkQty.value = '1';
-    }
-});
-
-const reportModal = document.getElementById('reportModal');
-const inputReportRoom = document.getElementById('inputReportRoom');
-const selectReportReason = document.getElementById('selectReportReason');
-
-const inputReportId = document.getElementById('inputReportId');
-
-document.getElementById('btnOpenReportModal').addEventListener('click', () => {
-    inputReportRoom.value = '';
-    if (inputReportId) inputReportId.value = '';
-    selectReportReason.value = '';
-    reportModal.classList.remove('hidden');
-    inputReportRoom.focus();
-});
-
-document.getElementById('btnCancelReport').addEventListener('click', () => reportModal.classList.add('hidden'));
-
-document.getElementById('btnSaveReport').addEventListener('click', () => {
-    let room = inputReportRoom.value.trim().toUpperCase();
-    let repId = inputReportId ? inputReportId.value.trim() : '';
-    let reason = selectReportReason.value;
-    
-    if ((room || repId) && reason) {
-        reportsData.push({ room: room, id: repId, reason: reason });
-        saveReportsToFirebase();
-        reportModal.classList.add('hidden');
-        renderReports();
-        calculateAll(); // update NO CONTABLES immediately
-    }
-});
-
-// DIAMANTE MODAL LOGIC
-const diamanteModal = document.getElementById('diamanteModal');
-const diamanteRoom = document.getElementById('diamanteRoom');
-const diamanteTime = document.getElementById('diamanteTime');
-
-document.getElementById('btnOpenDiamanteModal').addEventListener('click', () => {
-    diamanteRoom.value = '';
-    diamanteTime.value = '';
-    diamanteModal.classList.remove('hidden');
-    diamanteRoom.focus();
-});
-
-document.getElementById('btnCancelDiamante').addEventListener('click', () => diamanteModal.classList.add('hidden'));
-
-document.getElementById('btnSaveDiamante').addEventListener('click', () => {
-    let room = diamanteRoom.value.trim();
-    let time = diamanteTime.value;
-    if (room && time) {
-        diamantesData.push({ room: room, time: time, reminded: false });
-        renderDiamantes(); // Render immediately for instant local feedback
-        saveDiamantesToFirebase(); // Persist to Firebase (all other clients update via listener)
-        diamanteModal.classList.add('hidden');
-    }
-});
-
-
-function renderReports() {
-    const tbodyLeft = document.getElementById('reportsTableLeft');
-    const tbodyRight = document.getElementById('reportsTableRight');
-    
-    if (!tbodyLeft || !tbodyRight) {
-        // Fallback or missing tables
-        return;
-    }
-
-    tbodyLeft.innerHTML = '';
-    tbodyRight.innerHTML = '';
-
-    if (reportsData.length === 0) return;
-
-    const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
-    const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
-
-        const groups = {};
-    [...LEFT_ORDER, ...RIGHT_ORDER].forEach(r => groups[r] = []);
-
-        reportsData.forEach((rep, idx) => {
-        if (!rep) return;
-        if (rep.reason && rep.reason.startsWith('EARLIES DE MA')) {
-            rep.reason = 'EARLIES DE MAÑANA';
-        }
-        if (rep.reason === 'EARLIES HOY') {
-            rep.reason = 'CHECKED OUT';
-        }
-        let key = rep.reason;
-        if (!groups[key]) {
-            groups[key] = [];
-            LEFT_ORDER.push(key);
-        }
-        groups[key].push({ ...rep, originalIdx: idx });
-    });
-
-    const renderTable = (orderArr, tbody) => {
-        let rowNum = 1;
-        orderArr.forEach(reason => {
-            const items = groups[reason];
-            if (!items || items.length === 0) return;
-
-            // Group header
-            const headerTr = document.createElement('tr');
-            headerTr.innerHTML = `<td colspan="4" style="background:rgba(59,130,246,0.12); color:var(--primary); font-weight:bold; font-size:0.75rem; letter-spacing:1px; padding:0.3rem 0.5rem; border-top:1px solid rgba(59,130,246,0.3);">${reason} (${items.length})</td>`;
-            tbody.appendChild(headerTr);
-
-            items.forEach(rep => {
-                const tr = document.createElement('tr');
-                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="¿Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
-                const editBtn = '';
-
-                let actionCell = '';
-
-                if (reason === 'EARLIES DE MAÑANA') {
-                    let contactInfo = '';
-                    if (rep.contactedBy) {
-                        contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✅ ${rep.contactedBy}</span>`;
-                    } else {
-                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor"> Vendedor</button>`;
-                    }
-
-                    actionCell = `
-                        <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                ${contactInfo}
-                                ${editBtn}
-                                ${delBtn}
-                            </div>
-                            <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
-                                <option value="">- Contestó? -</option>
-                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestó</option>
-                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestó</option>
-                            </select>
-                            ${rep.respuesta === 'SI' ? `
-                                <div style="display:flex; gap:4px; align-items:center;">
-                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
-                                        <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
-                                        <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
-                                        <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
-                                        <option value="8:00 AM" ${rep.horaBajar === '8:00 AM' ? 'selected' : ''}>8:00 AM</option>
-                                        <option value="8:30 AM" ${rep.horaBajar === '8:30 AM' ? 'selected' : ''}>8:30 AM</option>
-                                        <option value="9:00 AM" ${rep.horaBajar === '9:00 AM' ? 'selected' : ''}>9:00 AM</option>
-                                        <option value="9:30 AM" ${rep.horaBajar === '9:30 AM' ? 'selected' : ''}>9:30 AM</option>
-                                        <option value="10:00 AM" ${rep.horaBajar === '10:00 AM' ? 'selected' : ''}>10:00 AM</option>
-                                        <option value="10:30 AM" ${rep.horaBajar === '10:30 AM' ? 'selected' : ''}>10:30 AM</option>
-                                        <option value="11:00 AM" ${rep.horaBajar === '11:00 AM' ? 'selected' : ''}>11:00 AM</option>
-                                        <option value="11:30 AM" ${rep.horaBajar === '11:30 AM' ? 'selected' : ''}>11:30 AM</option>
-                                        <option value="12:00 PM" ${rep.horaBajar === '12:00 PM' ? 'selected' : ''}>12:00 PM</option>
-                                        <option value="12:30 PM" ${rep.horaBajar === '12:30 PM' ? 'selected' : ''}>12:30 PM</option>
-                                        <option value="1:00 PM" ${rep.horaBajar === '1:00 PM' ? 'selected' : ''}>1:00 PM</option>
-                                        <option value="1:30 PM" ${rep.horaBajar === '1:30 PM' ? 'selected' : ''}>1:30 PM</option>
-                                        <option value="2:00 PM" ${rep.horaBajar === '2:00 PM' ? 'selected' : ''}>2:00 PM</option>
-                                    </select>
-                                    <label style="font-size: 0.85rem; display:flex; align-items:center; gap:2px; color: var(--text-muted); cursor:pointer;" title="Bajaron y fueron Pitchadas">
-                                        <input type="checkbox" ${rep.pitchada ? 'checked' : ''} onchange="updateReportField(${rep.originalIdx}, 'pitchada', this.checked)"> Pitch
-                                    </label>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                } else if (reason === 'LATE CHECKOUT') {
-                    const timeVal = rep.checkoutTime || '';
-                    actionCell = `
-                        <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
-                            <select onchange="saveCheckoutTime(${rep.originalIdx}, this.value)"
-                                style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
-                                title="Hora de salida del cliente">
-                                <option value="" ${timeVal === '' ? 'selected' : ''}>-</option>
-                                <option value="1:00 PM" ${timeVal === '1:00 PM' ? 'selected' : ''}>1:00 PM</option>
-                                <option value="1:30 PM" ${timeVal === '1:30 PM' ? 'selected' : ''}>1:30 PM</option>
-                                <option value="2:00 PM" ${timeVal === '2:00 PM' ? 'selected' : ''}>2:00 PM</option>
-                                <option value="2:30 PM" ${timeVal === '2:30 PM' ? 'selected' : ''}>2:30 PM</option>
-                                <option value="3:00 PM" ${timeVal === '3:00 PM' ? 'selected' : ''}>3:00 PM</option>
-                                <option value="3:30 PM" ${timeVal === '3:30 PM' ? 'selected' : ''}>3:30 PM</option>
-                                <option value="4:00 PM" ${timeVal === '4:00 PM' ? 'selected' : ''}>4:00 PM</option>
-                                <option value="4:30 PM" ${timeVal === '4:30 PM' ? 'selected' : ''}>4:30 PM</option>
-                                <option value="5:00 PM" ${timeVal === '5:00 PM' ? 'selected' : ''}>5:00 PM</option>
-                                <option value="5:30 PM" ${timeVal === '5:30 PM' ? 'selected' : ''}>5:30 PM</option>
-                                <option value="6:00 PM" ${timeVal === '6:00 PM' ? 'selected' : ''}>6:00 PM</option>
-                                <option value="6:30 PM" ${timeVal === '6:30 PM' ? 'selected' : ''}>6:30 PM</option>
-                                <option value="7:00 PM" ${timeVal === '7:00 PM' ? 'selected' : ''}>7:00 PM</option>
-                                <option value="7:30 PM" ${timeVal === '7:30 PM' ? 'selected' : ''}>7:30 PM</option>
-                                <option value="8:00 PM" ${timeVal === '8:00 PM' ? 'selected' : ''}>8:00 PM</option>
-                            </select>
-                            ${editBtn}
-                            ${delBtn}
-                        </div>`;
-                } else {
-                    actionCell = `<div style="display:flex;align-items:center;gap:4px;justify-content:center;">${editBtn}${delBtn}</div>`;
-                }
-
-                let displayStr = rep.room || '';
-                if (rep.id) {
-                    displayStr = displayStr ? `<span style="font-size:0.75rem; color: var(--text-muted);">${displayStr}</span><br><span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>` : `<span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>`;
-                } else if (displayStr) {
-                    displayStr = `<span style="font-weight:bold; color:var(--primary)">${displayStr}</span>`;
-                }
-
-                tr.innerHTML = `
-                    <td class="row-index">${rowNum++}</td>
-                    <td style="text-align:center;">${displayStr}</td>
-                    <td>${rep.reason}</td>
-                    <td>${actionCell}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        });
-    };
-
-    renderTable(LEFT_ORDER, tbodyLeft);
-    renderTable(RIGHT_ORDER, tbodyRight);
-}
-
-window.deleteReport = function(idx) {
-    if (!confirm("¿¿Eliminar este reporte?")) return;
-    reportsData.splice(idx, 1);
-    saveReportsToFirebase();
-    renderReports();
-    calculateAll();
-};
-
-window.addReportId = function(idx) {
-    if (!reportsData[idx]) return;
-    const currentId = reportsData[idx].id || '';
-    const newId = prompt("Agregar Folio / ID (8 dígitos):", currentId);
-    if (newId !== null) {
-        reportsData[idx].id = newId.trim();
-        saveReportsToFirebase();
-        renderReports();
-        calculateAll();
-    }
-};
-
-window.updateReportField = function(idx, field, value) {
-    if (reportsData[idx]) {
-        reportsData[idx][field] = value;
-        saveReportsToFirebase();
-        renderReports();
-        calculateAll();
-    }
-};
-
-// Opens the shared user picker modal but wired to confirm an EARLIES report contact
-window.openUserPickerForReport = function(repIdx) {
-    const modal   = document.getElementById('userPickerModal');
-    const list    = document.getElementById('userPickerList');
-    const loading = document.getElementById('userPickerLoading');
-    if (!modal) return;
-
-    list.innerHTML = '';
-    loading.style.display = 'block';
-    modal.classList.remove('hidden');
-
-    Promise.all([
-        firebase.database().ref('users').once('value'),
-        firebase.database().ref('appSettings/exceptions').once('value')
-    ]).then(([usersSnap, excSnap]) => {
-        loading.style.display = 'none';
-        
-        let allNames = new Set();
-        
-        const users = usersSnap.val();
-        if (users) {
-            Object.values(users).forEach(u => {
-                const name = (u.firstName || '').toUpperCase();
-                if (name) allNames.add(name);
-            });
-        }
-
-        const excs = excSnap.val();
-        if (excs) {
-            Object.values(excs).forEach(exc => {
-                if (exc.rule === 'FORZAR_RANGO' && exc.rankType === 'NOVATO' && exc.sellerName) {
-                    allNames.add(exc.sellerName.toUpperCase());
-                }
-            });
-        }
-        
-        if (allNames.size === 0) {
-            list.innerHTML = '<p style="color: var(--text-muted);text-align:center;">No hay usuarios registrados.</p>';
-        } else {
-            Array.from(allNames).sort().forEach(name => {
-                const btn = document.createElement('button');
-                btn.className = 'user-picker-btn';
-                btn.textContent = name;
-                btn.addEventListener('click', () => {
-                    reportsData[repIdx].contactedBy = name;
-                    saveReportsToFirebase();
-                    modal.classList.add('hidden');
-                    renderReports();
-                    calculateAll();
-                });
-                list.appendChild(btn);
-            });
-        }
-
-        // Add "Otro" button at the end
-        const otherBtn = document.createElement('button');
-        otherBtn.className = 'user-picker-btn';
-        otherBtn.style.backgroundColor = 'rgba(59,130,246,0.1)';
-        otherBtn.style.color = '#60a5fa';
-        otherBtn.style.fontWeight = 'bold';
-        otherBtn.textContent = '➕ OTRO VENDEDOR...';
-        otherBtn.addEventListener('click', () => {
-            const customName = prompt('Nombre del vendedor:');
-            if (customName && customName.trim()) {
-                reportsData[repIdx].contactedBy = customName.trim().toUpperCase();
-                saveReportsToFirebase();
-                modal.classList.add('hidden');
-                renderReports();
-                calculateAll();
-            }
-        });
-        list.appendChild(otherBtn);
-
-    }).catch((err) => {
-        loading.style.display = 'none';
-        list.innerHTML = '<p style="color:#ef4444;text-align:center;">Error cargando usuarios.</p>';
-        console.error("Error loading user picker:", err);
-    });
-
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
-};
-
-window.saveCheckoutTime = function(repIdx, time) {
-    reportsData[repIdx].checkoutTime = time;
-    saveReportsToFirebase();
-    renderReports();
-};
-
-window.removeLinkUnit = function(name) {
-    let linkIdx = linksData.findIndex(l => l.name === name);
-    if (linkIdx > -1) {
-        linksData[linkIdx].amount--;
-        if (linksData[linkIdx].amount <= 0) {
-            linksData.splice(linkIdx, 1);
-        }
-        saveLinksToFirebase();
-        calculateAll();
-    }
-};
-
-// Listener de Conexión de Firebase
-const connectionStatus = document.getElementById('connectionStatus');
-const connectionText = connectionStatus.querySelector('.status-text');
-
-firebase.database().ref('.info/connected').on('value', (snap) => {
-    if (snap.val() === true) {
-        connectionStatus.classList.remove('offline');
-        connectionStatus.classList.add('online');
-        connectionText.textContent = "Conectado";
-    } else {
-        connectionStatus.classList.remove('online');
-        connectionStatus.classList.add('offline');
-        connectionText.textContent = "Sin Conexión (Offline)";
-    }
-});
-
-function initDate() {
-    const dateDisplay = document.getElementById('currentDateDisplay');
-    if(dateDisplay) {
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        if (isHistoricMode && historicDate) {
-            // Show the date being edited, not today
-            const parts = historicDate.split('-');
-            const editDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-            let dateString = editDate.toLocaleDateString('es-MX', options);
-            dateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
-            dateDisplay.innerHTML = `<span style="color:#f59e0b; font-weight:700;">&#x1F4C5; Editando: ${dateString}</span>`;
-        } else {
-            const today = new Date();
-            let dateString = today.toLocaleDateString('es-MX', options);
-            dateString = dateString.charAt(0).toUpperCase() + dateString.slice(1);
-            dateDisplay.textContent = dateString;
-        }
-    }
-}
-
-function initUser() {
-    const userDisplay = document.getElementById('currentUserDisplay');
-    const userNameSpan = document.getElementById('currentUserName');
-    if(userDisplay && userNameSpan) {
-        try {
-            let userData = JSON.parse(localStorage.getItem('powerline_current_user'));
-            if(userData && userData.firstName) {
-                userNameSpan.textContent = userData.firstName.split(' ')[0]; // first name
-            } else {
-                userNameSpan.textContent = 'Vendedor';
-            }
-        } catch(e) {
-            userNameSpan.textContent = 'Vendedor';
-        }
-        
-        userDisplay.style.cursor = 'default';
-        userDisplay.title = 'Usuario actual';
-    }
-}
-
-// Botón Panel de Control (Acceso Restringido)
-const btnAdminPanel = document.getElementById('btnAdminPanel');
-if (btnAdminPanel) {
-    btnAdminPanel.addEventListener('click', () => {
-        document.getElementById('panelSelectionModal').style.display = 'flex';
-    });
-}
-
-const btnClosePanelModal = document.getElementById('btnClosePanelModal');
-if (btnClosePanelModal) {
-    btnClosePanelModal.addEventListener('click', () => {
-        document.getElementById('panelSelectionModal').style.display = 'none';
-    });
-}
-
-const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
-if (btnSelectSupervisores) {
-    btnSelectSupervisores.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
-        if (pin === "1234") {
-            window.location.href = "historico.html";
-        } else if (pin !== null) {
-            alert("❌ Código incorrecto. Acceso denegado.");
-        }
-    });
-}
-
-const btnSelectVendedores = document.getElementById('btnSelectVendedores');
-if (btnSelectVendedores) {
-    btnSelectVendedores.addEventListener('click', () => {
-        window.location.href = "vendedores.html";
-    });
-}
-
-// Botón Empezar Nuevo Día
-const btnNewDay = document.getElementById('btnNewDay');
-
-// Botón Agregar Fila Manual
-const btnAddMainRow = document.getElementById('btnAddMainRow');
-if (btnAddMainRow) {
-    btnAddMainRow.addEventListener('click', () => {
-        MAIN_ROWS++;
-        mainData.push({
-            name: '',
-            rooms: [''],
-            agency: '',
-            arpon: '',
-            arponVentas: 0,
-            ventas: "",
-            exp: null,
-            locked: false,
-            bb: false
-        });
-        initTables(); // Renderizar y re-adjuntar listeners
-        calculateAll(); // Refrescar stats
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automático hacia abajo
-    });
-}
-
-if (btnNewDay) {
-    btnNewDay.addEventListener('click', () => {
-        let inputConfirm = document.getElementById('inputConfirmDone');
-        
-        // Two-step verification logic: reveal input first
-        if (inputConfirm && inputConfirm.style.display === 'none') {
-            inputConfirm.style.display = 'inline-block';
-            inputConfirm.focus();
-            btnNewDay.textContent = 'Confirmar Borrado';
-            return; // Esperar al segundo click
-        }
-
-        let pwd = inputConfirm ? inputConfirm.value.trim().toUpperCase() : '';
-        
-        if (pwd === "DONE") {
-            if (isHistoricMode) {
-                alert("❌ No puedes finalizar un día estando en Modo Histórico.");
-                return;
-            }
-
-            const todayStr = new Date().toISOString().split('T')[0];
-            const currentLobby = GLOBAL_LOBBY;
-            
-            // La captura se genera AHORA (en vivo), pero el guardado y borrado
-            // solo ocurre si el usuario presiona "Cerrar e Iniciar Nuevo Día".
-            
-            const wModal = document.getElementById('whatsappModal');
-            if(wModal) {
-                wModal.style.display = 'flex';
-                document.getElementById('loadingCapture').style.display = 'block';
-                document.getElementById('whatsappPreviewImg').style.display = 'none';
-                document.getElementById('btnDownloadImage').style.display = 'none';
-
-                setTimeout(() => {
-                    // Populate the export container
-                    document.getElementById('export-lobby-title').textContent = GLOBAL_LOBBY;
-                    document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-                                        
-                    
-                    if (document.getElementById('export-afectas')) document.getElementById('export-afectas').textContent = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : '0';
-                    if (document.getElementById('export-contactadas')) document.getElementById('export-contactadas').textContent = document.getElementById('statContactadas') ? document.getElementById('statContactadas').textContent : '0';
-                    if (document.getElementById('export-nocontables')) document.getElementById('export-nocontables').textContent = document.getElementById('statNoContables') ? document.getElementById('statNoContables').textContent : '0';
-                    if (document.getElementById('export-ventas')) document.getElementById('export-ventas').textContent = document.getElementById('statVentas') ? document.getElementById('statVentas').textContent : '0';
-                    if (document.getElementById('export-cierre')) document.getElementById('export-cierre').textContent = document.getElementById('statCierre') ? document.getElementById('statCierre').textContent : '0.00%';
-                    
-                    // Clone tables
-                    
-                    document.getElementById('export-lobby-stats').innerHTML = '';
-                    const lTable = document.getElementById('lobbyTable');
-                    if (lTable) document.getElementById('export-lobby-stats').appendChild(lTable.cloneNode(true));
-                    
-                    document.getElementById('export-reportadas').innerHTML = '';
-                    const rTable = document.querySelector('.reports-section table');
-                    if (rTable) {
-                        const clonedRTable = rTable.cloneNode(true);
-                        const ths = clonedRTable.querySelectorAll('th');
-                        if (ths.length > 0) ths[ths.length - 1].remove();
-                        const trs = clonedRTable.querySelectorAll('tbody tr');
-                        trs.forEach(tr => {
-                            const tds = tr.querySelectorAll('td');
-                            if (tds.length > 0) tds[tds.length - 1].remove();
-                        });
-                        document.getElementById('export-reportadas').appendChild(clonedRTable);
-                    }
-                    
-                    const exportContainer = document.getElementById('export-container');
-                    exportContainer.parentElement.style.opacity = '1';
-                    exportContainer.parentElement.style.zIndex = '9999'; // Traer al frente rápido
-                    
-                    html2canvas(exportContainer, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
-                        exportContainer.parentElement.style.opacity = '0.01';
-                        exportContainer.parentElement.style.zIndex = '-100';
-                        
-                        let imgData = canvas.toDataURL("image/png");
-                        document.getElementById('whatsappPreviewImg').src = imgData;
-                        document.getElementById('whatsappPreviewImg').style.display = 'block';
-                        document.getElementById('loadingCapture').style.display = 'none';
-                        document.getElementById('btnDownloadImage').style.display = 'flex';
-
-                        document.getElementById('btnDownloadImage').onclick = () => {
-                            let a = document.createElement('a');
-                            a.href = imgData;
-                            a.download = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
-                            a.click();
-                        };
-                    });
-                }, 500);
-
-                                document.getElementById('btnCloseWhatsapp').onclick = () => {
-                    // SAVE TO FIREBASE HISTORY AND WIPE LIVE
-                    if (typeof firebase !== 'undefined' && db) {
-                        // --- ARCHIVE everything to historico ---
-                        db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData)
-                            .catch(err => console.error('[Firebase] Error archiving mainData:', err));
-                        db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData)
-                            .catch(err => console.error('[Firebase] Error archiving links:', err));
-                        db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData)
-                            .catch(err => console.error('[Firebase] Error archiving reports:', err));
-                        db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData)
-                            .catch(err => console.error('[Firebase] Error archiving diamantes:', err));
-                        db.ref('historico_stats/' + currentLobby + '/' + todayStr).set({
-                            noContables: noContables,
-                            parejasAfectasManual: parejasAfectasManual
-                        }).catch(err => console.error('[Firebase] Error archiving stats:', err));
-                        
-                        // --- WIPE live session ---
-                        let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
-                            name: '',
-                            rooms: [''],
-                            agency: '',
-                            arpon: '',
-                            arponVentas: 0,
-                            ventas: "",
-                            exp: null,
-                            locked: false,
-                            bb: false
-                        }));
-                        db.ref('sessions/' + currentLobby + '/rows').set(emptyData)
-                            .catch(err => console.error('[Firebase] Error wiping rows:', err));
-                        db.ref('sessions/' + currentLobby + '/links').remove()
-                            .catch(err => console.error('[Firebase] Error wiping links:', err));
-                        db.ref('sessions/' + currentLobby + '/reports').remove()
-                            .catch(err => console.error('[Firebase] Error wiping reports:', err));
-                        db.ref('sessions/' + currentLobby + '/diamantes').remove()
-                            .catch(err => console.error('[Firebase] Error wiping diamantes:', err));
-                        db.ref('sessions/' + currentLobby + '/quote').remove()
-                            .catch(err => console.error('[Firebase] Error wiping quote:', err));
-                        db.ref('sessions/' + currentLobby + '/bottomStats').set({
-                            noContables: 0,
-                            parejasAfectasManual: 0
-                        }).catch(err => console.error('[Firebase] Error wiping bottomStats:', err));
-                    }
-                    
-                    alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
-                    location.reload();
-                };
-
-                const btnCancelWhatsapp = document.getElementById('btnCancelWhatsapp');
-                if (btnCancelWhatsapp) {
-                    btnCancelWhatsapp.onclick = () => {
-                        wModal.style.display = 'none';
-                        if (inputConfirm) {
-                            inputConfirm.value = '';
-                            inputConfirm.style.display = 'none';
-                        }
-                        btnNewDay.textContent = 'Finalizar Día';
-                    };
-                }
-            }
-        } else {
-            alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al botón para confirmar.");
-        }
-    });
-}
-
-// GUARDAR PROGRESO
-const btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
-if (btnGuardarProgreso) {
-    btnGuardarProgreso.addEventListener('click', () => {
-        let lockedCount = 0;
-        let salidaDeMananaCount = 0;
-        for (let i = 0; i < MAIN_ROWS; i++) {
-            const row = mainData[i];
-              const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
-              if (isComplete && !row.locked) {
-                  if (row.exp == null) {
-                      const td = document.querySelector('input[name="exp_' + i + '"]')?.closest('td');
-                      if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
-                      Swal.fire({
-                          icon: 'warning',
-                          title: '¡Falta Express Checkout!',
-                          text: 'Debes indicar si es Express Checkout (Sí/No) en la fila ' + (i+1) + ' antes de guardar.',
-                          confirmButtonColor: '#3b82f6'
-                      });
-                      return;
-                  }
-                  row.locked = true;
-                row.autoLocked = true;
-                
-                // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
-                if (row.exp) {
-                    const hasSpecialRoom = row.rooms.some(r => {
-                        if (r === null || r === undefined) return false;
-                        const str = String(r).trim();
-                        return str.startsWith('0') || str.length === 3;
-                    });
-                    if (hasSpecialRoom) {
-                        alert('Atención! Se seleccionó EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
-                    }
-                }
-
-                // Regla para SALIDA DE MAÑANA
-                if (row.agency === 'SALIDA DE MAÑANA') {
-                    row.rooms.forEach(r => {
-                        if (r && String(r).trim() !== '') {
-                            let roomStr = String(r).trim().toUpperCase();
-                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
-                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
-                                salidaDeMananaCount++;
-                            }
-                        }
-                    });
-                }
-
-                saveRowToFirebase(i);
-                
-                const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
-                if (tr) {
-                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                        el.disabled = true;
-                        el.style.opacity = '0.8';
-                    });
-                    const btnLock = tr.querySelector('.btn-lock');
-                    if (btnLock) {
-                        btnLock.textContent = '✏️';
-                        btnLock.title = 'Editar';
-                    }
-                }
-                lockedCount++;
-            }
-        }
-
-        if (lockedCount > 0) {
-            alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
-        } else {
-            alert('Todo está al día. No hay filas pendientes de bloquear.');
-        }
-    });
-}
-
-
-// Hide inputConfirmDone if clicking outside of it and btnNewDay
-document.addEventListener('click', (e) => {
-    const inputConfirm = document.getElementById('inputConfirmDone');
-    const btnNewDay = document.getElementById('btnNewDay');
-    if (inputConfirm && btnNewDay && inputConfirm.style.display !== 'none') {
-        if (!inputConfirm.contains(e.target) && !btnNewDay.contains(e.target)) {
-            inputConfirm.style.display = 'none';
-            inputConfirm.value = '';
-            btnNewDay.textContent = 'Finalizar DÍA';
-        }
-    }
-});
-
-// INITIALIZE APP LOGIC
-window._onAppReady = function() {
-    GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
-
-    initDate();
-    initUser();
-
-    if (typeof firebase !== 'undefined' && firebase.apps.length) {
-        db = firebase.database();
-        if (isHistoricMode) {
-            dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
-        } else {
-            dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
-        }
-    }
-
-    // Renders table immediately, then overlays Firebase data as soon as it arrives
-    _attachFirebaseListeners();
-};
-
-// If auth.js already finished (user was already logged in + had lobby), fire immediately.
-if (window._authReady) {
-    window._onAppReady();
-}
-
-
-// ============================================================
-// SUPERVISOR SOFT LOCK LOGIC — CROSS-LOBBY
-// ============================================================
-
-const ALL_LOBBIES = ['THE GRAND', 'SUNRISE', 'NIZUC'];
-
-// Stores pending edit requests from ALL lobbies: { lobby, rowIdx, rowData }
-let allPendingEdits = [];
-
-// Firebase listeners per lobby (to avoid duplicates on re-init)
-const _bellLobbyListeners = {};
-
-function _isPrivilegedUser() {
-    if (typeof currentUserData === 'undefined' || !currentUserData) return false;
-    const r = currentUserData.role;
-    return r === 'supervisor' || r === 'mod' || r === 'gerente';
-}
-
-// Called once user is ready — set up cross-lobby listeners for privileged users
-function initSupervisorBellListeners() {
-    if (!_isPrivilegedUser()) return;
-    if (typeof db === 'undefined' || !db) return;
-
-    ALL_LOBBIES.forEach(lobbyName => {
-        if (_bellLobbyListeners[lobbyName]) return; // already listening
-        const ref = db.ref('sessions/' + lobbyName + '/rows');
-        ref.on('value', (snap) => {
-            const data = snap.val();
-            // Remove previous entries for this lobby
-            allPendingEdits = allPendingEdits.filter(e => e.lobby !== lobbyName);
-            if (data) {
-                Object.keys(data).forEach(idx => {
-                    const row = data[idx];
-                    if (row && row.editRequested) {
-                        allPendingEdits.push({
-                            lobby: lobbyName,
-                            rowIdx: parseInt(idx),
-                            rowData: row
-                        });
-                    }
-                });
-            }
-            updateSupervisorBell();
-            // If modal is open, refresh it live
-            const modal = document.getElementById('supervisorEditsModal');
-            if (modal && modal.style.display === 'flex') {
-                renderSupervisorEditsModal();
-            }
-        });
-        _bellLobbyListeners[lobbyName] = ref;
-    });
-}
-
-function updateSupervisorBell() {
-    if (!_isPrivilegedUser()) return;
-
-    const count = allPendingEdits.length;
-    const badge = document.getElementById('supervisorBellBadge');
-    const bellBtn = document.getElementById('btnSupervisorBell');
-    if (badge && bellBtn) {
-        if (count > 0) {
-            badge.textContent = count;
-            badge.style.display = 'flex';
-            bellBtn.style.animation = 'pulseRed 2s infinite';
-            bellBtn.style.color = '#ef4444';
-        } else {
-            badge.style.display = 'none';
-            bellBtn.style.animation = 'none';
-            bellBtn.style.color = 'inherit';
-        }
-    }
-}
-
-const LOBBY_COLORS = {
-    'THE GRAND': '#ec4899',
-    'SUNRISE':   '#3b82f6',
-    'NIZUC':     '#8b5cf6'
-};
-
-function renderSupervisorEditsModal() {
-    const list = document.getElementById('supervisorEditsList');
-    if (!list) return;
-
-    if (allPendingEdits.length === 0) {
-        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
-        return;
-    }
-
-    let html = '';
-    allPendingEdits.forEach((entry, i) => {
-        const { lobby, rowIdx, rowData } = entry;
-        const numHab = (rowData.rooms && rowData.rooms.length) ? Object.values(rowData.rooms).join(', ') : '—';
-        const agencia = rowData.agency || '—';
-        const rRep = rowData.name || 'Sin Asignar';
-        const lobbyColor = LOBBY_COLORS[lobby] || '#6b7280';
-
-        html += `
-            <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
-                        <span style="background: ${lobbyColor}; color: var(--text-main); font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;"> LOBBY ${lobby}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-muted);">Fila #${rowIdx + 1}</span>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
+                        <input type="text" id="regName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
-                    <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${rRep}</div>
-                    <div style="font-size: 0.85rem; color: var(--text-muted);">Agencia: ${agencia} | Hab: ${numHab}</div>
-                </div>
-                <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
-                    <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
-                    <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ ¿Rechazar</button>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;"># Empleado (Tu Identificador)</label>
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
+                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL DE SELECCIÓN DE PANEL -->
+    <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2rem; text-align: center;">
+            <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; margin-top: 0;">&#128194; Selecciona un Panel</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
+                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">&#129489;&#8205;&#128188; Panel de Vendedores</button>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button id="btnClosePanelModal" class="btn-modal btn-cancel" style="width: auto; padding: 0.5rem 2rem;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
+    <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+        <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px;">
+            <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;"> En qué lobby vas a operar hoy?</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY THE GRAND</button>
+                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY SUNRISE</button>
+                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY NIZUC</button>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
+                <button id="btnCancelLobby" class="btn btn-secondary" style="display: none; padding: 1rem; border-color: #4b5563; color: var(--text-main);">Cancelar</button>
+                <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: var(--text-main);"> Ir a Paneles</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="app-header" style="flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+            <h1 style="font-size: 1rem; margin: 0; white-space: nowrap;">MOON VACATION GETAWAY</h1>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <button id="lobbyBadge" class="btn" style="display: none; font-size: 0.8rem; padding: 0.3rem 0.6rem; border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); align-items: center; gap: 0.3rem; transition: 0.2s;" onmouseover="this.style.borderColor='white'" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)'">
+                    <span>&#x1F4CD; LOBBY</span>
+                    <span style="font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 4px;">Cambiar</span>
+                </button>
+                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexi&#xF3;n" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; color: #fff;">
+                    <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
+                    <span class="status-text">Offline</span>
                 </div>
             </div>
-        `;
-    });
+            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #374151; padding-left: 0.8rem;"></span>
+            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #374151; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
+            <button id="btnSettings" class="btn btn-secondary" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2699;&#xFE0F;</button>
+            <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444; border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F6AA; Salir</button>
+            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
+                &#x1F514;
+                <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: var(--text-main); border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
+            </button>
+            <button id="btnAdminPanel" class="btn btn-secondary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F4C2; Paneles</button>
+            <button id="btnGuardarProgreso" class="btn btn-primary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Guardar</button>
+            <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="display: none; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; width: 100px; font-weight: bold; font-size: 0.8rem;">
+            <button id="btnNewDay" class="btn btn-danger" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Finalizar D&#xED;a</button>
+        </div>
+    </header>
+    <main class="dashboard">
+        
+        <!-- BARRA DE ACCIÓN SUPERIOR -->
+        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
+            <!-- QUOTE OF THE DAY a la izquierda -->
+            <div style="flex: 1; min-width: 180px;">
+                <span style="color:#fcd34d; font-size: 0.85rem; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:0.2rem;">
+                    &#x1F4A1; QUOTE OF THE DAY
+                    <span id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.6rem; font-weight: normal; margin-left: 0.5rem; text-transform: none;"></span>
+                </span>
+                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:0.9rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+            </div>
+            <!-- Botones de accion a la derecha -->
+            <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
+                <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
+                <button id="btnOpenReportModal" class="btn-action btn-report">&#x1F6A9; Reportar Habitaci&#xF3;n</button>
+                <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: var(--text-main); border: none;">&#x1F48E; Diamantes</button>
+            </div>
+        </div>
+        <!-- POWERLINE MVG como título de sección -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
+            <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
+        </div>
 
-    list.innerHTML = html;
-}
+        <!-- STATS BOARD -->
+        <section class="left-col">
+            <!-- Tabla Principal -->
+            <div class="main-table-container">
+                <table class="data-table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>EXP.C</th>
+                            <th>BB</th>
+                            <th>#</th>
+                            <th>NOMBRE</th>
+                            <th>ROOM</th>
+                            <th>AGENCY</th>
+                            <th>VTS</th>
+                            <th>ARP&Oacute;N</th>
+                            <th>&#128274;</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainTableBody">
+                        <!-- Filas generadas por JS -->
+                    </tbody>
+                </table>
+                <div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
+                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">&#10133; Agregar Fila Manual</button>
+                </div>
+            </div>
 
-window.approveEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
-        if (typeof db !== 'undefined' && db) {
-            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
-            // autoLocked: true prevents checkAutoLock from immediately re-locking the row
-            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false, autoLocked: true })
-                .then(() => {
-                    // If it's the current lobby, update mainData too
-                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
-                        mainData[rowIdx].editRequested = false;
-                        mainData[rowIdx].editRequestedBy = '';
-                        mainData[rowIdx].editRequestedLobby = '';
-                        mainData[rowIdx].locked = false;
-                        mainData[rowIdx].autoLocked = true;
-                    }
-                    renderSupervisorEditsModal();
-                    updateSupervisorBell();
-                })
-                .catch(err => alert('Error al aprobar: ' + err.message));
+            <!-- ESTADISTICAS (Movido aquí) -->
+            <div class="stats-card horizontal-stats">
+                <div class="stat-item">
+                    <span class="stat-label">PAREJAS AFECTAS</span>
+                    <input type="number" id="inputAfectas" class="stat-input" value="0" min="0">
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">CONTACTADAS</span>
+                    <span id="statContactadas" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">NO CONTABLES</span>
+                    <span id="statNoContables" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">VENTAS</span>
+                    <span id="statVentas" class="stat-value">0</span>
+                </div>
+                <div class="stat-item highlight">
+                    <span class="stat-label">% CIERRE</span>
+                    <span id="statCierre" class="stat-value">0.00%</span>
+                </div>
+            </div>
+        </section>
+
+                  <!-- LADO DERECHO -->
+          <section class="side-tables-container" style="display:flex; flex-direction:column;">
+              
+              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+            <div class="card-wrapper">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
+                <div class="top-right-table-container">
+                    <table class="data-table small-table" id="topRightTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>ADS</th>
+                                <th>LINK</th>
+                                <th>EXP.C</th>
+                                <th>ARP.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topRightTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLA LOBBY (BOTTOM RIGHT) -->
+            <div class="card-wrapper lobby-card">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS / STATS</h3>
+                <div class="lobby-table-container">
+                    <table class="data-table small-table" id="lobbyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>SHOTS</th>
+                                <th>VENTAS</th>
+                                <th>ADS</th>
+                                <th>ARP&Oacute;N</th>
+                                <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lobbyTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA INFERIOR DE REPORTES -->
+        <div class="reports-section" style="display: flex; gap: 1rem; justify-content: center; width: 100%; max-width: 1400px; margin: 0 auto; margin-top: 2rem; flex-wrap: wrap;">
+            <!-- NO CONTABLES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128203; NO CONTABLES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>HAB / ID</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableLeft">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- REPORTADAS -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>HAB / ID</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableRight">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- DIAMANTES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">&#128142; DIAMANTES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ROOM</th>
+                            <th>SALIDA</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="diamantesTable">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALES -->
+    <div id="linkModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="color:var(--primary); margin-top:0;"> Agregar Venta Link</h3>
+            <div class="modal-body">
+                <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
+                    <option value="">-- Selecciona vendedor --</option>
+                </select>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem;">
+                    <span style="color: var(--text-main); font-size: 0.9rem;">Cantidad de Links:</span>
+                    <select id="valLinkQty" class="stat-input" style="width:100px; font-size:1.1rem; font-weight:bold; text-align:center; cursor:pointer;">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #374151; padding-top: 1rem; display: none;">
+                <h4 style="color: var(--text-muted); margin-top:0; margin-bottom: 0.5rem; font-size: 0.85rem;">LINKS AGREGADOS</h4>
+                <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="modal-footer" style="margin-top:1.5rem;">
+                <button id="btnCancelLink" class="btn-modal btn-cancel">Cerrar</button>
+                <button id="btnSaveLink" class="btn-modal btn-primary">Guardar / Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitación</h3>
+            <div class="modal-body">
+                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+                <select id="selectReportReason" class="stat-input" style="width:100%;">
+
+                    <option value="">Selecciona el motivo...</option>
+                    <option value="COLGADOS">COLGADOS</option>
+                    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+                    <option value="CHECKED OUT">CHECKED OUT</option>
+                    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
+                    <option disabled>----------</option>
+                    <optgroup label="NO CONTABLES">
+                        <option value="BENEFICIARIO">BENEFICIARIO</option>
+                        <option value="EXTENSIONS">EXTENSIONS</option>
+                        <option value="NEW MEMBER">NEW MEMBER</option>
+                        <option value="REPETIDA">REPETIDA</option>
+                        <option value="SOCIO">SOCIO</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button id="btnCancelReport" class="btn-modal btn-cancel">Cancelar</button>
+                <button id="btnSaveReport" class="btn-modal btn-save">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- MODAL DIAMANTES -->
+    <div id="diamanteModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="color: #a855f7; margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem;"> Agregar Diamante
+            </h3>
+            <div class="modal-body">
+                <div style="margin-bottom: 1rem;">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">NO. HABITACIÓN</label>
+                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="diamanteRoom" class="stat-input"
+                        placeholder="Ej. 1204..." style="width: 100%;">
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">HORARIO DE SALIDA</label>
+                    <select id="diamanteTime" class="stat-input" style="width: 100%; cursor: pointer;">
+                        <option value="">Selecciona el horario...</option>
+                        <option value="07:00">07:00 AM</option>
+                        <option value="07:15">07:15 AM</option>
+                        <option value="07:30">07:30 AM</option>
+                        <option value="07:45">07:45 AM</option>
+                        <option value="08:00">08:00 AM</option>
+                        <option value="08:15">08:15 AM</option>
+                        <option value="08:30">08:30 AM</option>
+                        <option value="08:45">08:45 AM</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="09:15">09:15 AM</option>
+                        <option value="09:30">09:30 AM</option>
+                        <option value="09:45">09:45 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="10:15">10:15 AM</option>
+                        <option value="10:30">10:30 AM</option>
+                        <option value="10:45">10:45 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="11:15">11:15 AM</option>
+                        <option value="11:30">11:30 AM</option>
+                        <option value="11:45">11:45 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="12:15">12:15 PM</option>
+                        <option value="12:30">12:30 PM</option>
+                        <option value="12:45">12:45 PM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="13:15">01:15 PM</option>
+                        <option value="13:30">01:30 PM</option>
+                        <option value="13:45">01:45 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="14:15">02:15 PM</option>
+                        <option value="14:30">02:30 PM</option>
+                        <option value="14:45">02:45 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="15:15">03:15 PM</option>
+                        <option value="15:30">03:30 PM</option>
+                        <option value="15:45">03:45 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="16:15">04:15 PM</option>
+                        <option value="16:30">04:30 PM</option>
+                        <option value="16:45">04:45 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button id="btnCancelDiamante" class="btn-modal btn-cancel">Cancelar</button>
+                <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: #9333ea;">Guardar 💾</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
+    <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
+        <div class="modal-content" style="max-width:300px;">
+            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;"> Seleccionar Vendedor</h3>
+            <p id="userPickerLoading" style="color: var(--text-muted);text-align:center;display:none;">Cargando... ⏳</p>
+            <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
+            <div class="modal-footer" style="margin-top:1rem;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ADMINISTRACIÓN DE NOMBRES -->
+    <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
+        <div class="modal-content" style="max-width: 400px; padding: 2rem;">
+            <h3 style="color:var(--primary); margin-top:0;"> Administrar Nombres</h3>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Editar mi nombre -->
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
+                        <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button id="btnCloseManageNames" class="btn-modal btn-cancel">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
+    <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+        <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color);">
+            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
+            
+            <!-- Vista Previa de la Imagen Generada -->
+            <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 400px; object-fit: contain; border: 2px solid white; margin-bottom: 1.5rem; display: none;">
+            <div id="loadingCapture" style="color: var(--text-main); font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... &#x1F4F8;</div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">&#x1F4E5;</span> Descargar Foto (PNG)</button>
+                <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
+    <div style="position: absolute; top: 0; left: 0; z-index: -100; opacity: 0.01; pointer-events: none;">
+        <div id="export-container" style="background: var(--bg-main); color: var(--text-main); width: 800px; padding: 2rem; box-sizing: border-box; font-family: 'Inter', sans-serif;">
+            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
+                <h1 id="export-lobby-title" style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase; justify-content: center;">LOBBY</h1>
+                <h2 style="color: var(--text-muted); margin: 0.5rem 0 0 0; font-size: 1.2rem;" id="export-date">FECHA</h2>
+                
+            </div>
+            
+                          <div style="display: flex; flex-direction: column; gap: 2rem;">
+                  <!-- RESUMEN ESTADISTICAS -->
+                  <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); display: flex; justify-content: space-around; text-align: center;">
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">PAREJAS AFECTAS</div>
+                          <div id="export-afectas" style="color: var(--text-main); font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">CONTACTADAS</div>
+                          <div id="export-contactadas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">NO CONTABLES</div>
+                          <div id="export-nocontables" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">VENTAS</div>
+                          <div id="export-ventas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">% CIERRE</div>
+                          <div id="export-cierre" style="color: #10b981; font-size: 1.5rem; font-weight: bold;">0.00%</div>
+                      </div>
+                  </div>
+
+                  
+
+                <!-- LOBBY STATS -->
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--text-main); margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS / STATS</h3>
+                    <div id="export-lobby-stats"></div>
+                </div>
+
+                <!-- REPORTADAS -->
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
+                    <div id="export-reportadas"></div>
+                </div>
+            </div>
+            
+
+            <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                Generado automáticamente por Powerline MVG
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const qs = new URLSearchParams(window.location.search);
+        const isReadonly = qs.get('readonly') === 'true';
+        if (qs.has('date') || isReadonly) {
+            const date = qs.get('date') || new Date().toISOString().split('T')[0];
+            const h = document.createElement('div');
+            h.style.background = isReadonly ? '#f59e0b' : '#dc2626';
+            h.style.color = 'white';
+            h.style.textAlign = 'center';
+            h.style.padding = '10px 20px';
+            h.style.fontWeight = 'bold';
+            h.style.fontSize = '1.1rem';
+            h.style.display = 'flex';
+            h.style.justifyContent = 'space-between';
+            h.style.alignItems = 'center';
+            h.style.flexWrap = 'wrap';
+            h.style.gap = '10px';
+            h.style.position = 'sticky';
+            h.style.top = '0';
+            h.style.zIndex = '99999';
+            
+            if (isReadonly) {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> MODO LECTURA: ESTÁS VISUALIZANDO LA HOJA DIARIA DEL DÍA: ${date}</span>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+            } else {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
+                        <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+
+                // Bind top save button to existing save logic, but add confirmation
+                setTimeout(() => {
+                    document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
+                        if(confirm('Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+                            document.getElementById('btnGuardarProgreso').click();
+                        }
+                    });
+                }, 500);
+            }
         }
-    }
-};
+    </script>
+    <!-- Modal Supervisor Edits (global, outside any hidden container) -->
+    <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
+        <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
+                <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto;">
+                <!-- JS injected list here -->
+            </div>
+        </div>
+    </div>
 
-window.rejectEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguiráá bloqueada.`)) {
-        if (typeof db !== 'undefined' && db) {
-            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
-            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
-                .then(() => {
-                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
-                        mainData[rowIdx].editRequested = false;
-                        mainData[rowIdx].editRequestedBy = '';
-                        mainData[rowIdx].editRequestedLobby = '';
-                    }
-                    renderSupervisorEditsModal();
-                    updateSupervisorBell();
-                })
-                .catch(err => alert('Error al rechazar: ' + err.message));
-        }
-    }
-};
+    <script src="auth.js?v=1782854566892"></script>
+    <script src="app.js?v=1782854566892"></script>
+</body>
+</html>
 
-const btnSupervisorBell = document.getElementById('btnSupervisorBell');
-if (btnSupervisorBell) {
-    btnSupervisorBell.addEventListener('click', () => {
-        const modal = document.getElementById('supervisorEditsModal');
-        if (modal) {
-            renderSupervisorEditsModal();
-            modal.style.display = 'flex';
-        }
-    });
-}
 
-const btnCloseSupervisorEdits = document.getElementById('btnCloseSupervisorEdits');
-if (btnCloseSupervisorEdits) {
-    btnCloseSupervisorEdits.addEventListener('click', () => {
-        const modal = document.getElementById('supervisorEditsModal');
-        if (modal) modal.style.display = 'none';
-    });
-}
 
-// Hook into _onAppReady so listeners start after Firebase is ready
-const _origOnAppReady = window._onAppReady;
-window._onAppReady = function() {
-    if (typeof _origOnAppReady === 'function') _origOnAppReady();
-    // Small delay so db is initialized first
-    setTimeout(initSupervisorBellListeners, 1500);
-};
-// Also fire if app was already ready
-if (window._authReady) {
-    setTimeout(initSupervisorBellListeners, 1500);
-}
+
+
 

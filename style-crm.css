@@ -1,2033 +1,636 @@
-:root {
-    /* MODO CLARO PREMIUM */
-    --bg-main: #F3F4F6;
-    --bg-card: #FFFFFF;
-    --bg-elevated: #F9FAFB;   /* Para inputs y campos dentro de cards */
-    --text-main: #111827;
-    --text-muted: #6B7280;    /* SubtÃ­tulos, labels, texto secundario */
-    --border-color: #E5E7EB;
-    --primary: #1D4ED8;       /* Azul vibrante legible en claro y oscuro */
-    --primary-hover: #1E40AF;
-    --secondary: #E5E7EB;
-    --secondary-text: #374151; /* Texto sobre fondos secundarios */
-    --highlight: #FEF3C7;
-    --accent: #059669;
-    --header-bg: #FFFFFF;
-    --header-text: #111827;
-    --modal-bg: #FFFFFF;
-    --modal-input: #F3F4F6;
-    --modal-input-border: #D1D5DB;
-    --input-text: #111827;
-    --btn-cancel-bg: #6B7280;
-    --btn-secondary-bg: #6B7280;
-    --nav-sublink-color: var(--text-muted);
-    --nav-sublink-hover: var(--primary);
-    --nav-sublink-active: var(--primary);
-    --stat-label-color: #6B7280;
-    --table-row-border: #E5E7EB;
-}
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerline MVG | Prototipo Interactivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-crm.css?v=1782854566892">
+    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- MODAL DE AUTENTICACIÓN -->
+    <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+            <div style="display: flex; border-bottom: 1px solid #374151;">
+                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
+                <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
+            </div>
+            
+            <div style="padding: 2rem;">
+                <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; text-align: center;">Bienvenido a MVG</h2>
+                
+                <!-- LOGIN FORM -->
+                <form id="formLogin" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Número de Empleado</label>
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
+                        <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
+                    <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="formRegister" style="display: none; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Nombre Completo</label>
+                        <input type="text" id="regFullName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
+                        <input type="text" id="regName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <div>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;"># Empleado (Tu Identificador)</label>
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
+                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL DE SELECCIÓN DE PANEL -->
+    <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2rem; text-align: center;">
+            <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; margin-top: 0;">&#128194; Selecciona un Panel</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
+                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">&#129489;&#8205;&#128188; Panel de Vendedores</button>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button id="btnClosePanelModal" class="btn-modal btn-cancel" style="width: auto; padding: 0.5rem 2rem;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
+    <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+        <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px;">
+            <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;"> En qué lobby vas a operar hoy?</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY THE GRAND</button>
+                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY SUNRISE</button>
+                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY NIZUC</button>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
+                <button id="btnCancelLobby" class="btn btn-secondary" style="display: none; padding: 1rem; border-color: #4b5563; color: var(--text-main);">Cancelar</button>
+                <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="padding: 1rem; border-color: #4b5563; color: var(--text-main);"> Ir a Paneles</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="app-header" style="flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+            <h1 style="font-size: 1rem; margin: 0; white-space: nowrap;">MOON VACATION GETAWAY</h1>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <button id="lobbyBadge" class="btn" style="display: none; font-size: 0.8rem; padding: 0.3rem 0.6rem; border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); align-items: center; gap: 0.3rem; transition: 0.2s;" onmouseover="this.style.borderColor='white'" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)'">
+                    <span>&#x1F4CD; LOBBY</span>
+                    <span style="font-size: 0.85rem; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 4px;">Cambiar</span>
+                </button>
+                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexi&#xF3;n" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; color: #fff;">
+                    <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
+                    <span class="status-text">Offline</span>
+                </div>
+            </div>
+            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #374151; padding-left: 0.8rem;"></span>
+            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #374151; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
+            <button id="btnSettings" class="btn btn-secondary" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2699;&#xFE0F;</button>
+            <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444; border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F6AA; Salir</button>
+            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
+                &#x1F514;
+                <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: var(--text-main); border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
+            </button>
+            <button id="btnAdminPanel" class="btn btn-secondary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F4C2; Paneles</button>
+            <button id="btnGuardarProgreso" class="btn btn-primary" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Guardar</button>
+            <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="display: none; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; width: 100px; font-weight: bold; font-size: 0.8rem;">
+            <button id="btnNewDay" class="btn btn-danger" style="border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.7rem;">Finalizar D&#xED;a</button>
+        </div>
+    </header>
+    <main class="dashboard">
+        
+        <!-- BARRA DE ACCIÓN SUPERIOR -->
+        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
+            <!-- QUOTE OF THE DAY a la izquierda -->
+            <div style="flex: 1; min-width: 180px;">
+                <span style="color:#fcd34d; font-size: 0.85rem; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:0.2rem;">
+                    &#x1F4A1; QUOTE OF THE DAY
+                    <span id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.6rem; font-weight: normal; margin-left: 0.5rem; text-transform: none;"></span>
+                </span>
+                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:0.9rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+            </div>
+            <!-- Botones de accion a la derecha -->
+            <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
+                <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
+                <button id="btnOpenReportModal" class="btn-action btn-report">&#x1F6A9; Reportar Habitaci&#xF3;n</button>
+                <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: var(--text-main); border: none;">&#x1F48E; Diamantes</button>
+            </div>
+        </div>
+        <!-- POWERLINE MVG como título de sección -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
+            <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
+        </div>
+
+        <!-- STATS BOARD -->
+        <section class="left-col">
+            <!-- Tabla Principal -->
+            <div class="main-table-container">
+                <table class="data-table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>EXP.C</th>
+                            <th>BB</th>
+                            <th>#</th>
+                            <th>NOMBRE</th>
+                            <th>ROOM</th>
+                            <th>AGENCY</th>
+                            <th>VTS</th>
+                            <th>ARP&Oacute;N</th>
+                            <th>&#128274;</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainTableBody">
+                        <!-- Filas generadas por JS -->
+                    </tbody>
+                </table>
+                <div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
+                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">&#10133; Agregar Fila Manual</button>
+                </div>
+            </div>
+
+            <!-- ESTADISTICAS (Movido aquí) -->
+            <div class="stats-card horizontal-stats">
+                <div class="stat-item">
+                    <span class="stat-label">PAREJAS AFECTAS</span>
+                    <input type="number" id="inputAfectas" class="stat-input" value="0" min="0">
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">CONTACTADAS</span>
+                    <span id="statContactadas" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">NO CONTABLES</span>
+                    <span id="statNoContables" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">VENTAS</span>
+                    <span id="statVentas" class="stat-value">0</span>
+                </div>
+                <div class="stat-item highlight">
+                    <span class="stat-label">% CIERRE</span>
+                    <span id="statCierre" class="stat-value">0.00%</span>
+                </div>
+            </div>
+        </section>
+
+                  <!-- LADO DERECHO -->
+          <section class="side-tables-container" style="display:flex; flex-direction:column;">
+              
+              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+            <div class="card-wrapper">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
+                <div class="top-right-table-container">
+                    <table class="data-table small-table" id="topRightTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>ADS</th>
+                                <th>LINK</th>
+                                <th>EXP.C</th>
+                                <th>ARP.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topRightTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLA LOBBY (BOTTOM RIGHT) -->
+            <div class="card-wrapper lobby-card">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS / STATS</h3>
+                <div class="lobby-table-container">
+                    <table class="data-table small-table" id="lobbyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>SHOTS</th>
+                                <th>VENTAS</th>
+                                <th>ADS</th>
+                                <th>ARP&Oacute;N</th>
+                                <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lobbyTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA INFERIOR DE REPORTES -->
+        <div class="reports-section" style="display: flex; gap: 1rem; justify-content: center; width: 100%; max-width: 1400px; margin: 0 auto; margin-top: 2rem; flex-wrap: wrap;">
+            <!-- NO CONTABLES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128203; NO CONTABLES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>HAB / ID</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableLeft">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- REPORTADAS -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>HAB / ID</th>
+                            <th>MOTIVO</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableRight">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- DIAMANTES -->
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="color: #9333ea; text-align: center; margin-bottom: 1rem;">&#128142; DIAMANTES</h3>
+                <table class="data-table" style="width: 100%; margin: 0 auto;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ROOM</th>
+                            <th>SALIDA</th>
+                            <th>ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="diamantesTable">
+                        <!-- Llenado por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALES -->
+    <div id="linkModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="color:var(--primary); margin-top:0;"> Agregar Venta Link</h3>
+            <div class="modal-body">
+                <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
+                    <option value="">-- Selecciona vendedor --</option>
+                </select>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem;">
+                    <span style="color: var(--text-main); font-size: 0.9rem;">Cantidad de Links:</span>
+                    <select id="valLinkQty" class="stat-input" style="width:100px; font-size:1.1rem; font-weight:bold; text-align:center; cursor:pointer;">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #374151; padding-top: 1rem; display: none;">
+                <h4 style="color: var(--text-muted); margin-top:0; margin-bottom: 0.5rem; font-size: 0.85rem;">LINKS AGREGADOS</h4>
+                <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="modal-footer" style="margin-top:1.5rem;">
+                <button id="btnCancelLink" class="btn-modal btn-cancel">Cerrar</button>
+                <button id="btnSaveLink" class="btn-modal btn-primary">Guardar / Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitación</h3>
+            <div class="modal-body">
+                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+                <select id="selectReportReason" class="stat-input" style="width:100%;">
+
+                    <option value="">Selecciona el motivo...</option>
+                    <option value="COLGADOS">COLGADOS</option>
+                    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+                    <option value="CHECKED OUT">CHECKED OUT</option>
+                    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
+                    <option disabled>----------</option>
+                    <optgroup label="NO CONTABLES">
+                        <option value="BENEFICIARIO">BENEFICIARIO</option>
+                        <option value="EXTENSIONS">EXTENSIONS</option>
+                        <option value="NEW MEMBER">NEW MEMBER</option>
+                        <option value="REPETIDA">REPETIDA</option>
+                        <option value="SOCIO">SOCIO</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button id="btnCancelReport" class="btn-modal btn-cancel">Cancelar</button>
+                <button id="btnSaveReport" class="btn-modal btn-save">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- MODAL DIAMANTES -->
+    <div id="diamanteModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 style="color: #a855f7; margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem;"> Agregar Diamante
+            </h3>
+            <div class="modal-body">
+                <div style="margin-bottom: 1rem;">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">NO. HABITACIÓN</label>
+                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="diamanteRoom" class="stat-input"
+                        placeholder="Ej. 1204..." style="width: 100%;">
+                </div>
+                <div>
+                    <label style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">HORARIO DE SALIDA</label>
+                    <select id="diamanteTime" class="stat-input" style="width: 100%; cursor: pointer;">
+                        <option value="">Selecciona el horario...</option>
+                        <option value="07:00">07:00 AM</option>
+                        <option value="07:15">07:15 AM</option>
+                        <option value="07:30">07:30 AM</option>
+                        <option value="07:45">07:45 AM</option>
+                        <option value="08:00">08:00 AM</option>
+                        <option value="08:15">08:15 AM</option>
+                        <option value="08:30">08:30 AM</option>
+                        <option value="08:45">08:45 AM</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="09:15">09:15 AM</option>
+                        <option value="09:30">09:30 AM</option>
+                        <option value="09:45">09:45 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="10:15">10:15 AM</option>
+                        <option value="10:30">10:30 AM</option>
+                        <option value="10:45">10:45 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="11:15">11:15 AM</option>
+                        <option value="11:30">11:30 AM</option>
+                        <option value="11:45">11:45 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="12:15">12:15 PM</option>
+                        <option value="12:30">12:30 PM</option>
+                        <option value="12:45">12:45 PM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="13:15">01:15 PM</option>
+                        <option value="13:30">01:30 PM</option>
+                        <option value="13:45">01:45 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="14:15">02:15 PM</option>
+                        <option value="14:30">02:30 PM</option>
+                        <option value="14:45">02:45 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="15:15">03:15 PM</option>
+                        <option value="15:30">03:30 PM</option>
+                        <option value="15:45">03:45 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="16:15">04:15 PM</option>
+                        <option value="16:30">04:30 PM</option>
+                        <option value="16:45">04:45 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button id="btnCancelDiamante" class="btn-modal btn-cancel">Cancelar</button>
+                <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: #9333ea;">Guardar 💾</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
+    <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
+        <div class="modal-content" style="max-width:300px;">
+            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;"> Seleccionar Vendedor</h3>
+            <p id="userPickerLoading" style="color: var(--text-muted);text-align:center;display:none;">Cargando... ⏳</p>
+            <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
+            <div class="modal-footer" style="margin-top:1rem;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ADMINISTRACIÓN DE NOMBRES -->
+    <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
+        <div class="modal-content" style="max-width: 400px; padding: 2rem;">
+            <h3 style="color:var(--primary); margin-top:0;"> Administrar Nombres</h3>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Editar mi nombre -->
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
+                        <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button id="btnCloseManageNames" class="btn-modal btn-cancel">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
+    <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+        <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color);">
+            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
+            
+            <!-- Vista Previa de la Imagen Generada -->
+            <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 400px; object-fit: contain; border: 2px solid white; margin-bottom: 1.5rem; display: none;">
+            <div id="loadingCapture" style="color: var(--text-main); font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... &#x1F4F8;</div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">&#x1F4E5;</span> Descargar Foto (PNG)</button>
+                <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
+    <div style="position: absolute; top: 0; left: 0; z-index: -100; opacity: 0.01; pointer-events: none;">
+        <div id="export-container" style="background: var(--bg-main); color: var(--text-main); width: 800px; padding: 2rem; box-sizing: border-box; font-family: 'Inter', sans-serif;">
+            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
+                <h1 id="export-lobby-title" style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase; justify-content: center;">LOBBY</h1>
+                <h2 style="color: var(--text-muted); margin: 0.5rem 0 0 0; font-size: 1.2rem;" id="export-date">FECHA</h2>
+                
+            </div>
+            
+                          <div style="display: flex; flex-direction: column; gap: 2rem;">
+                  <!-- RESUMEN ESTADISTICAS -->
+                  <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color); display: flex; justify-content: space-around; text-align: center;">
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">PAREJAS AFECTAS</div>
+                          <div id="export-afectas" style="color: var(--text-main); font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">CONTACTADAS</div>
+                          <div id="export-contactadas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">NO CONTABLES</div>
+                          <div id="export-nocontables" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">VENTAS</div>
+                          <div id="export-ventas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                      </div>
+                      <div>
+                          <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">% CIERRE</div>
+                          <div id="export-cierre" style="color: #10b981; font-size: 1.5rem; font-weight: bold;">0.00%</div>
+                      </div>
+                  </div>
+
+                  
+
+                <!-- LOBBY STATS -->
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--text-main); margin-top: 0; text-align: center; font-size: 1.3rem;">VENTAS / STATS</h3>
+                    <div id="export-lobby-stats"></div>
+                </div>
+
+                <!-- REPORTADAS -->
+                <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 1rem;">&#128221; REPORTADAS</h3>
+                    <div id="export-reportadas"></div>
+                </div>
+            </div>
+            
+
+            <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                Generado automáticamente por Powerline MVG
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const qs = new URLSearchParams(window.location.search);
+        const isReadonly = qs.get('readonly') === 'true';
+        if (qs.has('date') || isReadonly) {
+            const date = qs.get('date') || new Date().toISOString().split('T')[0];
+            const h = document.createElement('div');
+            h.style.background = isReadonly ? '#f59e0b' : '#dc2626';
+            h.style.color = 'white';
+            h.style.textAlign = 'center';
+            h.style.padding = '10px 20px';
+            h.style.fontWeight = 'bold';
+            h.style.fontSize = '1.1rem';
+            h.style.display = 'flex';
+            h.style.justifyContent = 'space-between';
+            h.style.alignItems = 'center';
+            h.style.flexWrap = 'wrap';
+            h.style.gap = '10px';
+            h.style.position = 'sticky';
+            h.style.top = '0';
+            h.style.zIndex = '99999';
+            
+            if (isReadonly) {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> MODO LECTURA: ESTÁS VISUALIZANDO LA HOJA DIARIA DEL DÍA: ${date}</span>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+            } else {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
+                        <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+
+                // Bind top save button to existing save logic, but add confirmation
+                setTimeout(() => {
+                    document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
+                        if(confirm('Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+                            document.getElementById('btnGuardarProgreso').click();
+                        }
+                    });
+                }, 500);
+            }
+        }
+    </script>
+    <!-- Modal Supervisor Edits (global, outside any hidden container) -->
+    <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
+        <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
+                <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto;">
+                <!-- JS injected list here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js?v=1782854566892"></script>
+    <script src="app.js?v=1782854566892"></script>
+</body>
+</html>
 
-[data-theme="dark"] {
-    /* MODO OSCURO PREMIUM (High Contrast) */
-    --bg-main: #0A0A0A;
-    --bg-card: #121212;
-    --bg-elevated: #1E1E1E;
-    --text-main: #EFEFEF;
-    --text-muted: #9CA3AF;
-    --border-color: #2D2D2D;
-    --primary: #3B82F6;
-    --primary-hover: #60A5FA;
-    --secondary: #252525;
-    --secondary-text: #E0E0E0;
-    --highlight: #92400E;
-    --accent: #10B981;
-    --header-bg: #000000;
-    --header-text: #F9FAFB;
-    --modal-bg: #1A1A1A;
-    --modal-input: #121212;
-    --modal-input-border: #2D2D2D;
-    --input-text: #F9FAFB;
-    --btn-cancel-bg: #374151;
-    --btn-secondary-bg: #475569;
-    --nav-sublink-color: var(--text-muted);
-    --nav-sublink-hover: var(--primary);
-    --nav-sublink-active: var(--primary);
-    --stat-label-color: #9CA3AF;
-    --table-row-border: #374151;
-    color-scheme: dark;
-}
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-}
 
-/* Custom Scrollbar Premium */
-::-webkit-scrollbar {
-    width: 14px;
-    height: 14px;
-}
-::-webkit-scrollbar-track {
-    background: var(--bg-main); 
-    border-radius: 8px;
-}
-::-webkit-scrollbar-thumb {
-    background: var(--border-color); 
-    border-radius: 8px;
-    border: 3px solid var(--bg-main);
-}
-::-webkit-scrollbar-thumb:hover {
-    background: var(--primary); 
-}
 
-body {
-    background-color: var(--bg-main);
-    color: var(--text-main);
-    overflow-x: hidden;
-}
 
-.app-header {
-    background: var(--header-bg);
-    color: var(--header-text);
-    padding: 0.5rem 1rem; /* Compact header */
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-h1 {
-    font-size: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.badge {
-    background: var(--accent);
-    color: white;
-    padding: 0.2rem 0.6rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-/* DASHBOARD GRID LAYOUT */
-.dashboard {
-    display: grid;
-    grid-template-columns: 1fr 350px;
-    gap: 0.8rem;
-    padding: 0.8rem 1rem;
-    max-width: 1600px;
-    margin: 0 auto;
-}
-
-.left-col {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.side-tables-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-}
-
-.main-table-container, .top-right-table-container, .lobby-table-container {
-    background: var(--bg-card);
-    border-radius: 8px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    overflow: auto;
-    border: 1px solid var(--border-color);
-}
-
-.main-table-container {
-    max-height: calc(100vh - 180px); /* Increased table view area */
-}
-
-.top-right-table-container, .lobby-table-container {
-    max-height: calc((100vh - 180px) / 2);
-}
-
-.card-wrapper {
-    background: var(--bg-card);
-    border-radius: 8px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    padding: 1rem;
-    border: 1px solid var(--border-color);
-}
-
-.btn-lock {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 1.2rem;
-    padding: 0.2rem;
-    border-radius: 4px;
-    transition: 0.2s;
-}
-.btn-lock:hover {
-    background: var(--secondary);
-}
-
-.controls-section {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-card);
-    padding: 1rem 2rem;
-    margin-bottom: 1rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.view-toggles {
-    display: flex;
-    gap: 1rem;
-}
-
-.toggle-btn {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border-color);
-    background: var(--bg-card);
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--text-main);
-}
-
-.toggle-btn.active {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-}
-
-.btn-confirm {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-.btn-confirm:hover {
-    background: #059669;
-}
-.input-confirm {
-    padding: 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    width: 80px;
-    text-transform: uppercase;
-    background: var(--bg-elevated);
-    color: var(--text-main);
-}
-
-.section-title {
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
-    color: var(--text-main);
-    border-bottom: 2px solid var(--secondary);
-    padding-bottom: 0.5rem;
-}
-
-.section-title.text-center { text-align: center; }
-
-/* Tablas */
-.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8rem; /* Smaller font for table */
-}
-
-.data-table th, .data-table td {
-    border: 1px solid var(--border-color);
-    padding: 0.15rem 0.2rem; /* Much tighter padding */
-    text-align: center;
-}
-
-.data-table th {
-    background: var(--secondary);
-    font-weight: 600;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-
-/* Restaurar distribucion proporcional del navegador (Todo en pixeles fijos) */
-.data-table th:nth-child(1), .data-table td:nth-child(1) { width: 35px; }
-.data-table th:nth-child(2), .data-table td:nth-child(2) { width: 35px; }
-.data-table th:nth-child(3), .data-table td:nth-child(3) { width: 30px; }
-.data-table th:nth-child(4), .data-table td:nth-child(4) { width: 90px; } /* NOMBRE */
-.data-table th:nth-child(5), .data-table td:nth-child(5) { width: 85px; } /* ROOM */
-.data-table th:nth-child(6), .data-table td:nth-child(6) { width: 100px; } /* AGENCY */
-.data-table th:nth-child(7), .data-table td:nth-child(7) { width: 50px; } /* VTS */
-.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÃƒâ€œN */
-.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* Ã°Å¸â€â€™ */
-.data-table th:nth-child(10), .data-table td:nth-child(10) { width: 30px; }
-
-/* VENTAS DETALLE (TOP RIGHT) Widths */
-#topRightTable th:nth-child(1), #topRightTable td:nth-child(1) { width: 25px; } /* # */
-#topRightTable th:nth-child(2), #topRightTable td:nth-child(2) { width: auto; } /* NOMBRE (Crece) */
-#topRightTable th:nth-child(3), #topRightTable td:nth-child(3) { width: 35px; } /* ADS */
-#topRightTable th:nth-child(4), #topRightTable td:nth-child(4) { width: 35px; } /* LINK */
-#topRightTable th:nth-child(5), #topRightTable td:nth-child(5) { width: 40px; } /* EXP.C */
-#topRightTable th:nth-child(6), #topRightTable td:nth-child(6) { width: 35px; } /* ARP. */
-
-/* VENTAS / STATS (BOTTOM RIGHT) Widths */
-#lobbyTable th:nth-child(1), #lobbyTable td:nth-child(1) { width: 25px; } /* # */
-#lobbyTable th:nth-child(2), #lobbyTable td:nth-child(2) { width: auto; } /* NOMBRE (Crece) */
-#lobbyTable th:nth-child(3), #lobbyTable td:nth-child(3) { width: 35px; } /* SHOTS */
-#lobbyTable th:nth-child(4), #lobbyTable td:nth-child(4) { width: 35px; } /* VENTAS */
-#lobbyTable th:nth-child(5), #lobbyTable td:nth-child(5) { width: 35px; } /* ADS */
-#lobbyTable th:nth-child(6), #lobbyTable td:nth-child(6) { width: 35px; } /* ARPÃƒâ€œN */
-
-.small-table th, .small-table td {
-    padding: 0.15rem;
-    font-size: 0.7rem;
-}
-
-.data-table input[type="text"], 
-.data-table select {
-    width: 100%;
-    padding: 0.15rem; /* Tighter inputs */
-    border: 1px solid transparent;
-    background: transparent;
-    font-size: 0.8rem;
-    color: var(--primary); /* Azul consistente en toda la tabla */
-    font-weight: 600;      /* Letras gruesas para resaltar */
-}
-
-/* Evitar que las opciones desplegables del sistema se vean blancas en modo oscuro */
-.data-table select option {
-    background-color: var(--bg-card);
-    color: var(--primary);
-    font-weight: 600;
-}
-
-/* Reduccion drastica a la caja de seleccion de ventas */
-.input-ventas {
-    width: 25px !important; /* Muy estrecho */
-    min-width: 25px !important;
-    padding: 0 !important; /* Sin padding interno */
-    text-align: center;
-    -webkit-appearance: none; /* Quita la flechita nativa para ahorrar espacio */
-    appearance: none; 
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.data-table input[type="text"]:focus,
-.data-table select:focus {
-    border-bottom: 2px solid var(--primary);
-    outline: none;
-}
-
-.highlight-bb {
-    background-color: rgba(251, 191, 36, 0.15) !important;
-    color: #fbbf24 !important;
-    border: 1px solid rgba(251, 191, 36, 0.4) !important;
-    font-weight: 600;
-    box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.1);
-}
-
-.input-room.duplicate-room {
-    background-color: #fca5a5 !important;
-    color: #991b1b !important;
-    border: 2px solid #ef4444 !important;
-    font-weight: bold;
-}
-
-.room-cell {
-    display: flex;
-    align-items: center; /* Alineacion perfecta vertical */
-    justify-content: center;
-    gap: 2px; /* Pegadisimo */
-}
-.room-inputs-container {
-    display: grid;
-    grid-template-columns: repeat(2, 38px); /* De vuelta a 38px, como lo pediste */
-    gap: 2px;
-    align-items: center;
-}
-.room-actions {
-    display: flex;
-    flex-direction: column; /* Apilados ahorran espacio horizontal */
-    align-items: center;
-    gap: 2px;
-}
-.input-room {
-    width: 38px !important;
-    padding: 0 !important;
-    font-size: 0.8rem !important;
-    font-weight: 600;
-    letter-spacing: -0.5px; 
-    color: var(--primary); 
-    text-align: center;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 1px solid rgba(59,130,246,0.3) !important;
-    border-radius: 0;
-}
-.input-name {
-    width: 120px !important;
-    font-size: 0.95rem !important;
-    font-weight: bold;
-    color: var(--primary);
-}
-.btn-add-room, .btn-remove-room {
-    background: transparent;
-    color: #94a3b8;
-    border: 1px solid #475569;
-    border-radius: 4px;
-    width: 16px; /* AÃƒÂºn mas chicos */
-    height: 16px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.2s;
-}
-.btn-add-room:hover:not(:disabled) { 
-    background: rgba(37, 99, 235, 0.15);
-    color: var(--primary);
-    border-color: var(--primary);
-}
-
-.btn-remove-room:hover:not(:disabled) { 
-    background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
-    border-color: #ef4444;
-}
-
-.btn-add-room:disabled, .btn-remove-room:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    border-color: #334155;
-}
-
-.arpon-cell {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.btn-arpon {
-    background: transparent;
-    border: 1px solid #475569;
-    border-radius: 4px;
-    color: #94a3b8;
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    transition: all 0.2s ease;
-}
-
-.btn-secondary:hover {
-    background: var(--primary-hover);
-    border-color: var(--border-color);
-    color: white;
-}
-
-/* User picker modal buttons */
-.user-picker-btn {
-    width: 100%;
-    padding: 0.6rem 1rem;
-    background: rgba(59,130,246,0.08);
-    border: 1px solid rgba(59,130,246,0.2);
-    border-radius: 6px;
-    color: var(--primary);
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.15s, border-color 0.15s;
-    letter-spacing: 0.5px;
-}
-.user-picker-btn:hover {
-    background: rgba(59,130,246,0.22);
-    border-color: var(--primary);
-}
-
-.status-indicator {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: 600;
-    transition: 0.3s;
-}
-.status-indicator.online .status-dot {
-    background: #10b981 !important;
-    box-shadow: 0 0 8px #10b981;
-}
-.status-indicator.offline .status-dot {
-    background: #ef4444 !important;
-    box-shadow: 0 0 8px #ef4444;
-}
-.status-indicator.online .status-text {
-    color: #10b981;
-}
-.status-indicator.offline .status-text {
-    color: #ef4444;
-}
-.btn-arpon:hover {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: var(--accent);
-}
-.arpon-inputs {
-    display: flex;
-    align-items: center;
-    gap: 0.2rem;
-}
-.btn-cancel-arpon {
-    background: transparent;
-    color: #ef4444;
-    border: none;
-    cursor: pointer;
-    font-size: 1.2rem;
-    padding: 0 0.1rem;
-    line-height: 1;
-    font-weight: bold;
-}
-.btn-cancel-arpon:hover {
-    color: #dc2626;
-}
-.input-arpon {
-    width: 85px !important;
-    font-size: 0.95rem !important;
-    font-weight: bold;
-    color: var(--primary);
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid rgba(59,130,246,0.3);
-}
-.select-arpon-ventas {
-    width: 42px !important; /* Espacio para el nÃƒÂºmero y la flecha nativa */
-    padding: 0 !important;
-    text-align: center;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--primary);
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 0.8rem;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* BUTTONS */
-.btn {
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 600;
-}
-.btn-primary { background: var(--primary); color: white; }
-.btn-secondary { background: var(--btn-secondary-bg); color: white; border: 1px solid var(--border-color); }
-.btn-danger { background: #ef4444; color: white; }
-
-.header-actions {
-    display: flex;
-    gap: 0.5rem;
-}
-
-/* ACTION BAR */
-.action-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-card);
-    padding: 0.6rem 1.5rem; /* Tighter */
-    border-radius: 8px;
-    margin-bottom: 0.8rem; /* Tighter */
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-.action-buttons {
-    display: flex;
-    gap: 1rem;
-}
-.btn-action {
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 4px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-    color: white;
-}
-.btn-link {
-    background: var(--primary);
-}
-.btn-link:hover {
-    background: #2563eb;
-}
-.btn-report {
-    background: #ef4444;
-}
-.btn-report:hover {
-    background: #dc2626;
-}
-
-/* REPORTS SECTION */
-.reports-section {
-    grid-column: 1 / -1;
-    background: var(--bg-card);
-    padding: 1.5rem;
-    border-radius: 8px;
-    margin-top: 1rem;
-}
-
-/* MODALS */
-.modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    backdrop-filter: blur(4px);
-}
-.modal-overlay.hidden {
-    display: none !important;
-}
-.modal-content {
-    background: var(--bg-card);
-    padding: 2rem;
-    border-radius: 8px;
-    width: 90%;
-    max-width: 400px;
-    border: 1px solid var(--border-color);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-}
-.modal-body {
-    margin-bottom: 1.5rem;
-}
-.modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-}
-.btn-modal {
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 4px;
-    font-weight: bold;
-    cursor: pointer;
-}
-.btn-cancel {
-    background: var(--btn-cancel-bg);
-    color: white;
-    border: none;
-}
-.btn-cancel:hover {
-    background: var(--btn-secondary-bg);
-}
-.btn-save {
-    background: var(--accent);
-    color: white;
-}
-.btn-save:hover {
-    background: #059669;
-}
-
-tr.salto-row input[type="text"],
-tr.salto-row select {
-    text-decoration: line-through;
-    color: #64748b !important;
-}
-
-.data-table input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-}
-
-.row-index {
-    font-weight: 600;
-    color: #64748b;
-}
-
-/* Estadisticas Horizontales (Bottom Left) */
-.horizontal-stats {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bg-card);
-    border-radius: 8px;
-    padding: 0.8rem 1.5rem; /* Tighter padding */
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-    border: 2px solid var(--border-color);
-}
-
-.stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.stat-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--stat-label-color);
-    letter-spacing: 0.5px;
-}
-
-.stat-value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--primary);
-}
-
-.stat-item.highlight .stat-value {
-    color: var(--accent);
-    font-size: 1.75rem;
-}
-
-.stat-input {
-    width: 70px;
-    text-align: center;
-    font-size: 1.25rem;
-    font-weight: 700;
-    padding: 0.25rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    background: var(--modal-input);
-    color: var(--text-main);
-}
-
-.modal-input {
-    width: 100%;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 0.8rem 1rem;
-    font-size: 1rem;
-    color: var(--text-main);
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    margin-top: 0.4rem;
-    transition: all 0.2s ease-in-out;
-}
-.modal-input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
-
-/* PAPER EXPORT STYLES */
-.paper-sheet {
-    background: white;
-    width: 900px;
-    min-height: 1100px;
-    padding: 20px;
-    position: relative;
-    color: black;
-    box-sizing: border-box;
-    font-family: 'Courier Prime', monospace;
-    line-height: 1.2;
-}
-.paper-header {
-    background: black;
-    color: white;
-    text-align: center;
-    padding: 5px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin-bottom: 5px;
-}
-.paper-top-info {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    font-size: 0.9rem;
-    font-weight: bold;
-}
-.paper-main-grid {
-    display: grid;
-    grid-template-columns: 1fr 350px;
-    gap: 15px;
-}
-.paper-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8rem;
-}
-.paper-table th, .paper-table td {
-    border: 1px solid black;
-    padding: 3px 5px;
-    text-align: left;
-    background: transparent;
-    color: black;
-}
-.paper-table th {
-    background: #d1d5db;
-    font-size: 0.7rem;
-    text-align: center;
-    font-weight: bold;
-}
-.paper-right-boxes {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-.paper-box-header {
-    background: black;
-    color: white;
-    text-align: center;
-    font-weight: bold;
-    font-size: 0.8rem;
-    padding: 3px;
-}
-.paper-handwritten {
-    color: #1d4ed8;
-    font-weight: bold;
-}
-.paper-handwritten-red {
-    color: #dc2626;
-    font-weight: bold;
-}
-
-/* =========================================================
-   RESPONSIVE DESIGN (IPAD PORTRAIT & MOBILE)
-   ========================================================= */
-@media screen and (max-width: 1100px) {
-    /* Mover el panel derecho debajo de la tabla principal para que la tabla principal ocupe el 100% del ancho */
-    .dashboard {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-    
-    /* Mantener las alturas fijas con scroll para que no se alargue la captura al infinito */
-    .main-table-container {
-        max-height: 60vh; 
-        overflow-y: auto;
-    }
-    
-    .top-right-table-container, 
-    .lobby-table-container {
-        max-height: 45vh;
-        overflow-y: auto;
-    }
-    
-    /* En iPad, los botones de arriba a veces no caben, dejar que hagan salto de linea */
-    .controls-section {
-        flex-wrap: wrap;
-        gap: 1rem;
-        justify-content: center;
-    }
-}
-
-/* Custom Checkboxes Premium */
-input[type="checkbox"] {
-    appearance: none;
-    background-color: var(--bg-main);
-    margin: 0 auto;
-    font: inherit;
-    color: currentColor;
-    width: 1.25em;
-    height: 1.25em;
-    border: 2px solid var(--primary);
-    border-radius: 0.2em;
-    display: grid;
-    place-content: center;
-    cursor: pointer;
-    transition: 0.2s all ease-in-out;
-}
-
-input[type="checkbox"]::before {
-    content: "";
-    width: 0.65em;
-    height: 0.65em;
-    transform: scale(0);
-    transition: 120ms transform ease-in-out;
-    box-shadow: inset 1em 1em white;
-    background-color: white;
-    transform-origin: center;
-    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-
-input[type="checkbox"]:checked {
-    background-color: var(--primary);
-}
-
-input[type="checkbox"]:checked::before {
-    transform: scale(1);
-}
-
-/* Permitir que los checkboxes con colores dinámicos (accent-color) usen el renderizado nativo del navegador para asegurar contraste en modo claro */
-input[type="checkbox"][style*="accent-color"] {
-    appearance: auto !important;
-    border: none !important;
-    background-color: initial !important;
-    width: 1.15em !important;
-    height: 1.15em !important;
-    margin: 0 auto;
-}
-input[type="checkbox"][style*="accent-color"]::before {
-    display: none !important;
-}
-
-[data-theme="dark"] input[type="checkbox"] {
-    border-color: #3B82F6;
-    background-color: rgba(59,130,246,0.15);
-}
-
-[data-theme="dark"] input[type="checkbox"]:checked {
-    background-color: #3B82F6;
-}
-
-/* Evitar que se pongan grises/borrosas cuando estan 'disabled' */
-input[type="checkbox"]:disabled {
-    cursor: default !important;
-    opacity: 0.8 !important; 
-    border: 0.15em solid #64748b !important;
-    background-color: #e2e8f0 !important;
-}
-input[type="checkbox"]:checked:disabled {
-    background-color: var(--primary) !important;
-    border-color: var(--primary) !important;
-}
-[data-theme="dark"] input[type="checkbox"]:disabled {
-    border: 0.15em solid #3B82F6 !important;
-    background-color: rgba(59,130,246,0.1) !important;
-}
-[data-theme="dark"] input[type="checkbox"]:checked:disabled {
-    background-color: #3B82F6 !important;
-    border-color: #3B82F6 !important;
-}
-
-/* Ocultar flechas en los inputs de tipo number */
-input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button { 
-    -webkit-appearance: none; 
-    margin: 0; 
-}
-input[type=number] {
-    -moz-appearance: textfield;
-}
-
-/* ====================================================
-   CRM LAYOUT (Sidebar + Main Content)
-==================================================== */
-.crm-layout {
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
-    background: var(--bg-main);
-}
-
-.crm-sidebar {
-    width: 260px;
-    background: var(--bg-card);
-    border-right: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    transition: all 0.3s;
-    z-index: 100;
-}
-
-.crm-sidebar-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.crm-sidebar-header h2 {
-    font-size: 1.2rem;
-    color: var(--primary);
-    margin: 0;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-}
-
-.crm-nav {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem 0;
-}
-
-.crm-nav-section {
-    margin-bottom: 1.5rem;
-}
-
-.crm-nav-title {
-    padding: 0 1.5rem;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.5px;
-}
-
-.crm-nav-link {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 0.8rem 1.5rem;
-    color: var(--text-main);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    border-left: 3px solid transparent;
-}
-
-.crm-nav-link:hover {
-    background: rgba(128, 128, 128, 0.03);
-    color: var(--primary);
-}
-
-.crm-nav-link.active {
-    background: rgba(59, 130, 246, 0.1);
-    color: var(--primary);
-    border-left-color: var(--primary);
-}
-
-.crm-nav-sublink {
-    display: flex;
-    align-items: center;
-    padding: 0.6rem 1.5rem 0.6rem 3.5rem;
-    color: var(--nav-sublink-color);
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: 0.2s;
-    border-left: 3px solid transparent;
-}
-
-.crm-nav-sublink:hover {
-    color: var(--nav-sublink-hover);
-}
-
-.crm-nav-sublink.active {
-    color: var(--nav-sublink-active);
-    font-weight: bold;
-    background: rgba(128, 128, 128, 0.05);
-}
-
-.crm-sidebar-footer {
-    padding: 1.5rem;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.crm-user-profile {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.crm-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
-    font-size: 1.2rem;
-}
-
-.crm-user-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.crm-user-name {
-    font-weight: 700;
-    color: var(--text-main);
-    font-size: 0.95rem;
-}
-
-.crm-user-role {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    font-weight: bold;
-}
-
-.crm-main-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    background: var(--bg-main);
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.crm-header {
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 2rem;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--bg-card);
-}
-
-.crm-content-area {
-    padding: 1.25rem;
-    flex: 1;
-    overflow-x: hidden;
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-/* ====================================================
-   VACATION MODULE (CALENDARIO ANUAL)
-==================================================== */
-.vacation-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.stat-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 1.5rem;
-    text-align: center;
-}
-
-.stat-card h4 {
-    margin: 0 0 0.5rem 0;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
-
-.stat-card .stat-value {
-    font-size: 2rem;
-    font-weight: 800;
-    margin: 0;
-    color: var(--text-main);
-}
-
-.year-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
-    gap: 1rem;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.month-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    min-height: 180px;
-    overflow: hidden;
-    width: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-.month-card-header {
-    padding: 1rem;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(128, 128, 128, 0.02);
-}
-
-.month-card-title {
-    font-weight: 800;
-    font-size: 1rem;
-    color: var(--text-main);
-    text-transform: uppercase;
-    margin: 0;
-}
-
-.month-badge {
-    background: var(--primary);
-    color: white;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: bold;
-}
-
-.month-card-body {
-    padding: 1rem;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-}
-
-.vacation-request {
-    padding: 0.8rem;
-    border-radius: 8px;
-    background: rgba(128, 128, 128, 0.03);
-    border-left: 3px solid #10b981;
-}
-
-.vacation-request.pending {
-    border-left-color: #f59e0b;
-}
-
-.vacation-request.rejected {
-    border-left-color: #ef4444;
-}
-
-.vr-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.3rem;
-}
-
-.vr-name {
-    font-weight: 700;
-    color: var(--text-main);
-    font-size: 0.95rem;
-}
-
-.vr-status {
-    font-size: 0.7rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 10px;
-    font-weight: bold;
-    text-transform: uppercase;
-    border: 1px solid currentColor;
-}
-
-.vr-status.aprobada { color: #10b981; }
-.vr-status.pendiente { color: #f59e0b; }
-.vr-status.rechazada { color: #ef4444; }
-
-.vr-dates {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-
-.filter-btn {
-    transition: all 0.2s ease;
-}
-.filter-btn.active {
-    border-color: #ffffff !important;
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-}
-
-
-.month-card-body {
-    max-height: 250px;
-    overflow-y: auto;
-}
-.month-card-body::-webkit-scrollbar {
-    width: 6px;
-}
-.month-card-body::-webkit-scrollbar-track {
-    background: transparent;
-}
-.month-card-body::-webkit-scrollbar-thumb {
-    background: #4b5563;
-    border-radius: 4px;
-}
-
-
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
-}
-
-
-
-/* Table Row Borders */
-.dash-table tbody tr {
-    border-bottom: 1px solid rgba(128, 128, 128, 0.06);
-    transition: background 0.2s;
-}
-.dash-table tbody tr:hover {
-    background: rgba(128, 128, 128, 0.03);
-}
-.dash-table tbody tr:last-child {
-    border-bottom: none;
-}
-
-/* Table Cell Spacing */
-.dash-table td {
-    padding: 0.8rem 1rem;
-}
-
-.data-table tbody tr { border-bottom: 1px solid var(--table-row-border); }
-/* MODO LECTURA */
-.readonly-mode input, 
-.readonly-mode select, 
-.readonly-mode textarea {
-    pointer-events: none !important;
-}
-
-.readonly-mode .btn-lock,
-.readonly-mode #btnGuardarProgreso,
-.readonly-mode #btnNewDay,
-.readonly-mode #btnAddMainRow,
-.readonly-mode .btn-action,
-.readonly-mode #btnSaveMyName,
-.readonly-mode #btnCloseManageNames,
-.readonly-mode #btnAdminPanelWelcome {
-    display: none !important;
-}
-
-.readonly-mode #btnAdminPanel {
-    display: none !important;
-}
-
-/* ====================================================
-   THEME CONSISTENCY â€” SURGICAL FIXES ONLY
-   Auth modals (#authModal, #panelSelectionModal,
-   #welcomeModal) are intentionally always dark and
-   are NOT touched here.
-==================================================== */
-
-/* â”€â”€ Nav title labels â”€â”€ */
-.crm-nav-title {
-    color: var(--text-muted);
-}
-
-/* â”€â”€ Sidebar footer theme toggle text â”€â”€ */
-#btnToggleTheme {
-    color: var(--text-main);
-}
-
-/* â”€â”€ CRM user role badge â”€â”€ */
-.crm-user-role {
-    color: var(--text-muted);
-}
-
-/* â”€â”€ Row index numbers in main table â”€â”€ */
-.row-index {
-    color: var(--text-muted);
-}
-
-/* â”€â”€ Vacation request date range text â”€â”€ */
-.vr-dates {
-    color: var(--text-muted);
-}
-
-/* â”€â”€ Podium title â”€â”€ */
-.podium-title {
-    color: var(--text-main);
-}
-
-/* â”€â”€ Dash table (Resultados Generales) â”€â”€ */
-.dash-table th {
-    color: var(--text-muted);
-    background: var(--secondary);
-    padding: 1rem;
-    font-weight: 700;
-    font-size: 0.85rem;
-}
-.dash-table td {
-    color: var(--text-main);
-}
-table thead tr {
-    border-bottom-color: var(--border-color) !important;
-}
-
-/* â”€â”€ Action bar border â”€â”€ */
-.action-bar {
-    border: 1px solid var(--border-color);
-}
-
-/* â”€â”€ CRM Header â”€â”€ */
-.crm-header {
-    background: var(--bg-card);
-    color: var(--text-main);
-}
-
-/* â”€â”€ Filter buttons always white text (colored backgrounds) â”€â”€ */
-.filter-btn {
-    color: white !important;
-}
-/* View sub-filter buttons (POR VENDEDORES / AGENCIAS / LOBBIES) */
-#viewFilters .filter-btn {
-    color: var(--text-main) !important;
-    background: var(--secondary) !important;
-}
-#viewFilters .filter-btn.active {
-    border-color: var(--primary) !important;
-}
-
-/* â”€â”€ CRM search / date inputs (inside the CRM views, NOT auth) â”€â”€ */
-#userSearchInput,
-#searchInput {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    border-radius: 6px;
-}
-#datePicker {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    border-radius: 8px;
-}
-
-/* â”€â”€ Modal inputs inside CRM modals (NOT #authModal) â”€â”€ */
-/* modal-overlay .modal-content targets linkModal, reportModal, etc. */
-.modal-overlay .modal-content {
-    background: var(--modal-bg);
-    border-color: var(--border-color);
-}
-.modal-overlay .modal-content input,
-.modal-overlay .modal-content select,
-.modal-overlay .modal-content textarea {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* â”€â”€ stat-input (modal dropdowns, Afectas input) â”€â”€ */
-.stat-input {
-    background: var(--modal-input);
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-}
-
-/* â”€â”€ Historico inline modals â”€â”€ */
-#userModal > div,
-#manualPassModal > div,
-#editWalletModal > div {
-    background: var(--modal-bg) !important;
-    border-color: var(--border-color) !important;
-}
-#userModal input,
-#userModal select,
-#manualPassModal input,
-#manualPassModal select,
-#editWalletModal input,
-#editWalletModal select {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* Labels inside historico modals */
-#userModal label,
-#manualPassModal label {
-    color: var(--text-muted) !important;
-}
-
-/* â”€â”€ premios / usuarios container borders â”€â”€ */
-#usuariosContent > div,
-#premiosContent > div {
-    border-color: var(--border-color) !important;
-}
-
-/* â”€â”€ Premios week input â”€â”€ */
-#premiosWeekInput {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* â”€â”€ Vacation / estancia modal inputs (use .modal-input class) â”€â”€ */
-#vacationModal .modal-content,
-#estanciaModal .modal-content,
-#descuentosModal .modal-content {
-    background: var(--modal-bg) !important;
-    border-color: var(--border-color) !important;
-}
-.modal-input {
-    background: var(--modal-input);
-    color: var(--text-main);
-    border: 1px solid var(--modal-input-border);
-}
-
-/* â”€â”€ estancia name select hardcoded bg â”€â”€ */
-#estName {
-    background: var(--modal-input) !important;
-    color: var(--text-main) !important;
-}
-
-/* â”€â”€ Quote of the day input â€” amber, visible both themes â”€â”€ */
-#inputQuote {
-    color: #b45309 !important;
-}
-[data-theme="dark"] #inputQuote {
-    color: #fbbf24 !important;
-}
-
-/* â”€â”€ Confirm / done input in header â”€â”€ */
-#inputConfirmDone {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* â”€â”€ Header date text and user display â”€â”€ */
-#currentDateDisplay {
-    color: var(--text-muted) !important;
-    border-left-color: var(--border-color) !important;
-}
-
-/* â”€â”€ Placeholder text â”€â”€ */
-::placeholder {
-    color: var(--text-muted);
-    opacity: 0.8;
-}
-
-/* â”€â”€ Select options â”€â”€ */
-option {
-    background: var(--modal-input);
-    color: var(--text-main);
-}
-
-/* â”€â”€ month-card-body scrollbar â”€â”€ */
-.month-card-body::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
-}
-
-/* â”€â”€ Inline cancel buttons in historico modals â”€â”€ */
-#userModal .btn:not(.btn-primary),
-#manualPassModal .btn:not(.btn-primary),
-#editWalletModal .btn:not(.btn-primary) {
-    background: var(--btn-cancel-bg);
-    color: white;
-}
-
-/* â”€â”€ Focus ring consistent everywhere â”€â”€ */
-input:focus,
-select:focus,
-textarea:focus {
-    outline: none;
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
-/* â”€â”€ Loading overlay always dark â”€â”€ */
-.loading-overlay {
-    background: rgba(0, 0, 0, 0.85) !important;
-}
-
-/* â”€â”€ .date-picker class â”€â”€ */
-.date-picker {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* ====================================================
-   DYNAMIC / JS-GENERATED ELEMENT CLASSES
-   These classes are used by historico.js innerHTML
-   so hardcoded dark hex values aren't needed.
-==================================================== */
-
-/* Group header rows (GERENCIA, SUPERVISIÓN, etc.) */
-.js-group-header-row {
-    background: var(--secondary) !important;
-}
-.js-group-header-row td {
-    padding: 1rem;
-    font-weight: bold;
-    text-align: center;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-/* Individual user data rows */
-.js-user-row {
-    background: var(--bg-card) !important;
-    border-bottom: 1px solid var(--border-color) !important;
-}
-.js-user-row:hover {
-    background: var(--bg-elevated) !important;
-}
-.js-user-row td {
-    padding: 0.8rem;
-    color: var(--text-main);
-}
-.js-user-row .td-muted {
-    color: var(--text-muted);
-}
-.js-user-row .td-antiguedad {
-    color: var(--text-main);
-}
-
-/* Horario / Schedule cards */
-.js-horario-lobby-card {
-    background: var(--bg-elevated) !important;
-    border-radius: 8px;
-    padding: 0.8rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-}
-
-/* Afectos / vars form cards */
-.js-vars-card {
-    background: var(--bg-card) !important;
-    padding: 1rem;
-    border-radius: 8px;
-}
-
-/* Exclusion / rules form cards */
-.js-rules-card {
-    background: var(--bg-card) !important;
-    padding: 1.5rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    margin-top: 1.5rem;
-}
-.js-rules-card-alt {
-    background: var(--bg-elevated) !important;
-    padding: 1rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    margin-top: 1.5rem;
-}
-
-/* Inline form inputs inside JS-generated HTML */
-.js-input {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    border-radius: 4px;
-    padding: 4px 8px;
-}
-.js-select {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    border-radius: 6px;
-    padding: 0.3rem 0.5rem;
-    font-size: 0.85rem;
-}
-.js-select-wide {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    border-radius: 6px;
-    padding: 0.6rem;
-}
-
-/* Shift option container */
-.js-shift-container {
-    background: var(--bg-elevated) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-}
-
-/* Podium bars background */
-.js-podium-bar-bg {
-    background: var(--secondary) !important;
-}
-
-/* Estancia card */
-.js-estancia-card {
-    background: var(--bg-elevated) !important;
-}
-
-/* Inline label muted color */
-.js-label-muted {
-    color: var(--text-muted) !important;
-    font-size: 0.75rem;
-}
-.js-label {
-    color: var(--text-main) !important;
-}
-
-/* Week input inside horario generador */
-#horarioWeekInput,
-#horarioVariablesWeek,
-#premiosWeekInput,
-#manualPassWeek {
-    background: var(--modal-input) !important;
-    border: 1px solid var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-/* ====================================================
-   SCOPED OVERRIDE — CRM CONTENT AREAS
-   Forces theme-aware colors on ALL inputs/selects/divs
-   inside CRM view containers. Inline styles have lower
-   priority than !important. Auth modals NOT affected.
-==================================================== */
-
-/* The main CRM content area wraps all views */
-#horarioContent input,
-#horarioContent select,
-#horarioContent textarea,
-.crm-main input[type="number"],
-.crm-main input[type="week"],
-.crm-main input[type="text"],
-.crm-main input[type="date"],
-.crm-main select {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* Scoped container cards generated by JS in horario/reglas views */
-#horarioContent > div,
-#reglasAlgoritmoGrid > div,
-#afectosFormsContainer > div,
-#supDescansoContainer > div,
-#excepcionesListContainer > div {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* Reglas algorithm cards inner containers */
-#reglasAlgoritmoGrid div[style*="#0f172a"],
-#reglasAlgoritmoGrid div[style*="#1e293b"],
-#afectosFormsContainer div[style*="#0f172a"],
-#afectosFormsContainer div[style*="#1e293b"],
-#horarioContent div[style*="#0f172a"],
-#horarioContent div[style*="#1e293b"],
-#horarioContent div[style*="#374151"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* Week picker inside generador semanal */
-#horarioWeekPicker,
-#horarioVariablesWeek {
-    background: var(--modal-input) !important;
-    border-color: var(--modal-input-border) !important;
-    color: var(--text-main) !important;
-}
-
-/* Week header bar (has #0f172a bg + #3b82f6 border) */
-#horarioContent div[style*="border: 1px solid #3b82f6"],
-#horarioContent div[style*="border:1px solid #3b82f6"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--primary) !important;
-}
-
-/* All labels inside horario content */
-#horarioContent label {
-    color: var(--text-main) !important;
-}
-
-/* Muted spans inside horario */
-#horarioContent span[style*="#9ca3af"],
-#horarioContent span[style*="#64748b"],
-#horarioContent p[style*="#9ca3af"],
-#horarioContent p[style*="#64748b"] {
-    color: var(--text-muted) !important;
-}
-
-/* h4 headings inside reglas cards */
-#reglasAlgoritmoGrid h4 {
-    color: var(--text-main) !important;
-}
-
-/* Borders inside reglas cards */
-#reglasAlgoritmoGrid div[style*="border-top"],
-#reglasAlgoritmoGrid div[style*="border-bottom"] {
-    border-color: var(--border-color) !important;
-}
-
-/* HR inside reglas cards */
-#horarioContent hr {
-    border-color: var(--border-color) !important;
-}
-
-/* Estancia cards generated at runtime */
-#estanciasContent .js-estancia-card,
-#estanciasContent div[style*="#1e293b"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* Estancias toggle button inactive state */
-#toggleArchivedBtn button[style*="#374151"] {
-    background: var(--btn-cancel-bg) !important;
-    color: white !important;
-}
-
-/* viewHorario card */
-#viewHorario > div[style*="#0f172a"],
-#viewHorario > div[style*="#1e293b"] {
-    background: var(--bg-card) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* viewResultados filter toolbar */
-#viewResultados div[style*="#0f172a"],
-#viewResultados div[style*="#1e293b"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* viewPodio dark containers */
-#viewPodio div[style*="#0f172a"],
-#viewPodio div[style*="#1e293b"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* usuariosContent - search bar container */
-#usuariosContent div[style*="#0f172a"],
-#usuariosContent div[style*="#1e293b"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* premiosContent containers */
-#premiosContent div[style*="#0f172a"],
-#premiosContent div[style*="#1e293b"],
-#premiosContent div[style*="#374151"] {
-    background: var(--bg-elevated) !important;
-    border-color: var(--border-color) !important;
-}
-
-/* Modal label colors for premios/usuarios modals */
-#userModal label,
-#manualPassModal label,
-#editWalletModal label {
-    color: var(--text-muted) !important;
-}
-
-
-
-
-
-
-
-/* Sidebar Collapse Styles */
-.crm-sidebar.collapsed {
-    width: 70px !important;
-}
-.crm-sidebar.collapsed .crm-sidebar-header h2,
-.crm-sidebar.collapsed .crm-nav-title,
-.crm-sidebar.collapsed .crm-nav-link span:not(:first-child),
-.crm-sidebar.collapsed .crm-nav-sublink,
-.crm-sidebar.collapsed .crm-user-info,
-.crm-sidebar.collapsed #themeText {
-    display: none !important;
-}
-.crm-sidebar.collapsed .crm-sidebar-header {
-    justify-content: center !important;
-    padding: 1.5rem 0;
-}
-.crm-sidebar.collapsed .crm-nav-link {
-    justify-content: center !important;
-    padding: 1rem 0;
-    font-size: 0 !important;
-}
-.crm-sidebar.collapsed .crm-nav-link span:first-child {
-    margin: 0 !important;
-    font-size: 1.5rem !important;
-}
-.crm-sidebar.collapsed .crm-user-profile {
-    justify-content: center !important;
-}
-.crm-sidebar.collapsed .crm-sidebar-footer button {
-    display: none;
-}
-.crm-sidebar.collapsed .crm-avatar {
-    margin: 0;
-}
-/* Calendar Styles for Peticiones */
-.calendar-container {
-    background: var(--bg-main);
-    border: 1px solid #1e293b;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-}
-.calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-.calendar-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
-.calendar-nav {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 4px;
-    transition: all 0.2s;
-}
-.calendar-nav:hover {
-    background: rgba(255,255,255,0.1);
-    color: var(--text-main);
-}
-.calendar-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #64748b;
-    margin-bottom: 0.5rem;
-}
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-}
-.calendar-day {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-elevated);
-    color: var(--text-main);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-    user-select: none;
-}
-.calendar-day:hover:not(.empty) {
-    background: #334155;
-}
-.calendar-day.empty {
-    background: transparent;
-    cursor: default;
-}
-.calendar-day.selected {
-    background: #3b82f6;
-    color: white;
-    font-weight: bold;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
-}
-
-.calendar-day.disabled { opacity: 0.3; cursor: not-allowed; background: transparent !important; color: #64748b; }
-.calendar-day.disabled:hover { background: transparent !important; }
-
-/* Pet Tabs Styling */
-.pet-tabs {
-    display: inline-flex;
-    background: rgba(0,0,0,0.2);
-    border-radius: 8px;
-    padding: 0.25rem;
-    gap: 0.25rem;
-    border: 1px solid rgba(255,255,255,0.05);
-}
-.pet-tab {
-    background: transparent;
-    color: #94a3b8;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: all 0.2s;
-    font-family: inherit;
-}
-.pet-tab:hover {
-    color: white;
-    background: rgba(255,255,255,0.05);
-}
-.pet-tab.active {
-    background: #3b82f6;
-    color: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-@keyframes pulseRed {
-    0% { background-color: rgba(239, 68, 68, 0.1); }
-    50% { background-color: rgba(239, 68, 68, 0.3); }
-    100% { background-color: rgba(239, 68, 68, 0.1); }
-}
-
-/* Mobile Responsiveness for App Header */
-@media (max-width: 768px) {
-    .app-header {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 0.8rem;
-        gap: 0.8rem;
-    }
-    
-    .app-header > div:first-child {
-        justify-content: center;
-        width: 100%;
-        gap: 0.6rem;
-    }
-
-    .app-header h1 {
-        display: block;
-        width: 100%;
-        margin-bottom: 0.2rem;
-        font-size: 1.1rem !important;
-    }
-    
-    #currentDateDisplay {
-        border-left: none !important;
-        padding-left: 0 !important;
-        width: 100%;
-        text-align: center;
-    }
-    
-    #currentUserDisplay {
-        border-left: none !important;
-        padding-left: 0 !important;
-        justify-content: center;
-        width: 100%;
-    }
-
-    .app-header > div:last-child {
-        justify-content: center;
-        width: 100%;
-        margin-top: 0.2rem;
-    }
-}
 
