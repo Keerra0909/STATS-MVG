@@ -964,18 +964,6 @@ function initTables() {
                 mainData[idx].arponVentas = 0;
             } else {
                 let parsedVal = parseInt(val) || 0;
-                if (parsedVal > 0 && mainData[idx].exp == null) {
-                    e.target.value = mainData[idx].arponVentas === 0 ? "" : mainData[idx].arponVentas;
-                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
-                    if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
-                    Swal.fire({
-                        icon: 'warning',
-                        title: '¡Falta Express Checkout!',
-                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar ventas de arpón.',
-                        confirmButtonColor: '#3b82f6'
-                    });
-                    return;
-                }
                 mainData[idx].arponVentas = parsedVal;
             }
             saveRowToFirebase(idx);
@@ -986,19 +974,6 @@ function initTables() {
     document.querySelectorAll('.input-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
-            let val = parseInt(e.target.value) || 0;
-            if (val > 0 && mainData[idx].exp == null) {
-                e.target.value = mainData[idx].ventas === "" ? "" : mainData[idx].ventas;
-                const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
-                if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
-                Swal.fire({
-                    icon: 'warning',
-                    title: '¡Falta Express Checkout!',
-                    text: 'Debes indicar si la venta es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar la cantidad.',
-                    confirmButtonColor: '#3b82f6'
-                });
-                return;
-            }
             mainData[idx].ventas = e.target.value === "" ? "" : parseInt(e.target.value);
             saveRowToFirebase(idx);
             calculateAll();
