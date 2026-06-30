@@ -771,7 +771,7 @@ function initTables() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>
-                <input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? \'checked\' : \'\'}>
+                <input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? 'checked' : ''}>
             </td>
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
             <td class="row-index">${i + 1}</td>
@@ -2519,3 +2519,4 @@ window._onAppReady = function() {
 if (window._authReady) {
     setTimeout(initSupervisorBellListeners, 1500);
 }
+
