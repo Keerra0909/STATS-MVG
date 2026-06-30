@@ -398,7 +398,8 @@ window.generateHorarioSemanal = async function() {
                                 lobby: null, 
                                 role: roleStr,
                                 isOff: true, 
-                                isException: true 
+                                isException: true,
+                                isRequest: true 
                             };
                             stats[matchedName].daysOffAssigned++;
                         }
@@ -1471,7 +1472,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell.isOff) {
-                offMatrix[d].push({ name: s.name, isRequest: cell.isException, role: cell.role });
+                offMatrix[d].push({ name: s.name, isRequest: cell.isRequest || false, role: cell.role });
             } else if (cell.lobby && matrix[cell.lobby]) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
@@ -1787,7 +1788,7 @@ function editCell(sellerName, date) {
     // Show warning if it's an authorized request
     const warningDiv = document.getElementById('editModalWarning');
     if (warningDiv) {
-        warningDiv.style.display = (cell.isOff && cell.isException) ? 'flex' : 'none';
+        warningDiv.style.display = (cell.isOff && cell.isRequest) ? 'flex' : 'none';
     }
     
     if (cell.isOff) {
