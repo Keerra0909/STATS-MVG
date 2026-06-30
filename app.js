@@ -1095,13 +1095,27 @@ function initTables() {
                     saveRowToFirebase(idx);
                     
                     e.target.textContent = '⏳';
-                    e.target.title = 'Edición Solicitada';
+                    e.target.title = 'Edición Solicitada (clic para cancelar)';
                     const tr = e.target.closest('tr');
                     tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
                     const td = e.target.closest('td');
                     if (!td.querySelector('.edit-requested-badge')) {
                         td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
                     }
+                } else {
+                    // Cancel the edit request
+                    mainData[idx].editRequested = false;
+                    mainData[idx].editRequestedBy = '';
+                    mainData[idx].editRequestedLobby = '';
+                    saveRowToFirebase(idx);
+
+                    e.target.textContent = '✏️';
+                    e.target.title = 'Editar';
+                    const tr = e.target.closest('tr');
+                    tr.style.backgroundColor = '';
+                    const td = e.target.closest('td');
+                    const badge = td.querySelector('.edit-requested-badge');
+                    if (badge) badge.remove();
                 }
                 return;
             }
