@@ -153,7 +153,7 @@ window.submitReq = function() {
         timestamp: Date.now(),
         name: window.currentUser,
         uid: window.currentUserUid,
-        status: 'PENDIENTE'
+        status: (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'PENDIENTE' : 'APROBADA'
     };
 
     if (window.loadingOverlay) window.loadingOverlay.style.display = 'flex';

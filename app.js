@@ -771,10 +771,7 @@ function initTables() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>
-                <div class="radio-group" style="display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding-left:2px;">
-                    <label style="font-size:0.75rem; color:#cbd5e1; cursor:pointer;"><input type="radio" class="input-exp-radio" name="exp_${i}" value="yes" data-index="${i}" ${mainData[i].exp === true ? 'checked' : ''}> S&iacute;</label>
-                    <label style="font-size:0.75rem; color:#cbd5e1; cursor:pointer;"><input type="radio" class="input-exp-radio" name="exp_${i}" value="no" data-index="${i}" ${mainData[i].exp === false ? 'checked' : ''}> No</label>
-                </div>
+                <input type="checkbox" class="input-exp" data-index="${i}" ${mainData[i].exp ? \'checked\' : \'\'}>
             </td>
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
             <td class="row-index">${i + 1}</td>
