@@ -938,29 +938,57 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.input-agency').forEach(select => {
-        let previousAgencyValue = select.value;
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
+    if (typeof jQuery !== 'undefined' && $.fn.select2) {
+        $('.input-agency').select2({
+            width: '140px',
+            dropdownAutoWidth: true
+        });
+        $('.input-agency').off('change.agencySync').on('change.agencySync', function(e) {
+            const idx = $(this).attr('data-index');
+            const val = $(this).val();
+            let previousAgencyValue = mainData[idx].agency;
+            
             if (val === 'OTHER') {
                 const customAgency = prompt('Escribe el nombre de la agencia:');
                 if (customAgency && customAgency.trim() !== '') {
                     mainData[idx].agency = customAgency.trim().toUpperCase();
                 } else {
                     mainData[idx].agency = previousAgencyValue;
-                    e.target.value = previousAgencyValue;
+                    $(this).val(previousAgencyValue).trigger('change.select2');
                     return;
                 }
             } else {
                 mainData[idx].agency = val;
             }
-            previousAgencyValue = mainData[idx].agency;
             saveRowToFirebase(idx);
             calculateAll();
-            e.target.innerHTML = buildAgencyOptions(mainData[idx].agency);
+            $(this).html(buildAgencyOptions(mainData[idx].agency)).trigger('change.select2');
         });
-    });
+    } else {
+        document.querySelectorAll('.input-agency').forEach(select => {
+            let previousAgencyValue = select.value;
+            select.addEventListener('change', (e) => {
+                const idx = e.target.getAttribute('data-index');
+                const val = e.target.value;
+                if (val === 'OTHER') {
+                    const customAgency = prompt('Escribe el nombre de la agencia:');
+                    if (customAgency && customAgency.trim() !== '') {
+                        mainData[idx].agency = customAgency.trim().toUpperCase();
+                    } else {
+                        mainData[idx].agency = previousAgencyValue;
+                        e.target.value = previousAgencyValue;
+                        return;
+                    }
+                } else {
+                    mainData[idx].agency = val;
+                }
+                previousAgencyValue = mainData[idx].agency;
+                saveRowToFirebase(idx);
+                calculateAll();
+                e.target.innerHTML = buildAgencyOptions(mainData[idx].agency);
+            });
+        });
+    }
 
     document.querySelectorAll('.select-arpon-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
