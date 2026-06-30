@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=1782785519609">
-    <link rel="stylesheet" href="peticiones.css?v=1">
+    <link rel="stylesheet" href="style-crm.css?v=1782854566892">
+    <link rel="stylesheet" href="peticiones.css?v=1782854566892">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -37,7 +37,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -136,7 +136,7 @@
                             <button class="filter-btn" data-lobby="SUNRISE" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; SUNRISE</button>
                             <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; THE GRAND</button>
                         </div>
-                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #374151; background: var(--bg-main); color: var(--text-main);">
+                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@
                         <h2 id="resultsTitle" class="results-title" style="color: var(--text-main); font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                             <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">&#x270F;&#xFE0F; Abrir Hoja Diaria</button>
-                            <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: var(--bg-main); color: var(--text-main);">
+                            <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
                             <button id="btnExportPDF" class="btn btn-action" style="background: linear-gradient(135deg,#dc2626,#b91c1c); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4C4; PDF</button>
                             <button id="btnExportExcel" class="btn btn-action" style="background: linear-gradient(135deg,#16a34a,#15803d); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4CA; Excel</button>
                         </div>
@@ -178,7 +178,7 @@
 
                     <!-- DATA TABLE -->
                     <div style="overflow-x: auto; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color);">
-                        <table class="D?ash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
+                        <table class="Díash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
                             <thead>
                                 <tr style="background: rgba(128, 128, 128, 0.05);">
                                     <th id="colNameHeader" style="text-align: left; padding: 1rem;">&#x1F9D1;&#x200D;&#x1F4BC; VENDEDOR</th>
@@ -191,7 +191,7 @@
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
-                                <tr><td colspan="6" style="padding: 3rem; color: #9ca3af; text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
+                                <tr><td colspan="6" style="padding: 3rem; color: var(--text-muted); text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -205,14 +205,14 @@
                         <div class="pet-header">
                             <div>
                                 <h1>Mis Peticiones</h1>
-                                <p>Gestiona tus solicitudes de D?as Libres y Vacaciones de manera r?pida.</p>
+                                <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
                             </div>
                         </div>
 
                         <div class="dashboard-grid">
                             <!-- Calendar Panel -->
                             <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selecci?n</h2>
+                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
                                 
                                 <div class="calendar-header">
                                     <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -238,25 +238,25 @@
                                 <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici&oacute;n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petici?n</label>
-                                    <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
-                                        <option value="dia_libre">D?a Libre</option>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
+                                    <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
+                                        <option value="dia_libre">Día Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fechas Seleccionadas</label>
-                                    <input type="text" id="selectedDates" placeholder="Selecciona en el calendario..." readonly style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
+                                    <input type="text" id="selectedDates" placeholder="Selecciona en el calendario..." readonly style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
                                 </div>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
-                                    <textarea id="reqComment" rows="3" placeholder="A?ade alg?n detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; resize: vertical;"></textarea>
+                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
                                 <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
-                                    <span>Enviar Petici?n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -279,7 +279,7 @@
                                             <th>Fechas Solicitadas</th>
                                             <th>Comentario</th>
                                             <th>Estado</th>
-                                            <th>Acci?n</th>
+                                            <th>Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="vendedorPeticionesBody">
@@ -294,7 +294,7 @@
                     <div id="peticionesSupervisorView" style="display: none;">
                         <div class="pet-header">
                             <div>
-                                <h1>Gesti?n de Peticiones</h1>
+                                <h1>Gestión de Peticiones</h1>
                                 <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
                             <button class="btn btn-primary" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem;">
@@ -315,7 +315,7 @@
                                 <div class="summary-card-icon blue"><i class="fa-solid fa-mug-hot"></i></div>
                                 <div class="summary-card-info">
                                     <h3 id="statSupDias">0</h3>
-                                    <p>D?as Libres (Mes)</p>
+                                    <p>Días Libres (Mes)</p>
                                 </div>
                             </div>
                             <div class="summary-card">
@@ -336,8 +336,8 @@
                                     <button class="pet-tab" onclick="switchTabSupervisor('archivadas')">Archivadas</button>
                                 </div>
                                 <div style="display: flex; gap: 0.5rem;">
-                                    <button class="btn" style="background: var(--success); color: white;" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
-                                    <button class="btn" style="background: var(--danger); color: white;" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
+                                    <button class="btn" style="background: var(--success); color: var(--text-main);" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
+                                    <button class="btn" style="background: var(--danger); color: var(--text-main);" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
                                 </div>
                             </div>
 
@@ -348,7 +348,7 @@
                                             <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
                                             <th>Vendedor</th>
                                             <th>Tipo</th>
-                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronol?gicamente"></i></th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronológicamente"></i></th>
                                             <th>Comentario del Vendedor</th>
                                             <th>Enviado el</th>
                                             <th>Estado</th>
@@ -370,7 +370,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gesti?n de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -399,7 +399,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuracin y generacin del horario semanal.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuracin y generacin del horario semanal.</p>
                         </div>
                         <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: #38bdf8; color: #0f172a; font-weight: bold; display: none;">&#x1F4F8; Exportar a WhatsApp</button>
@@ -420,17 +420,17 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gesti&oacute;n de Usuarios</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
                         </div>
                     </div>
                     <div id="usuariosContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                                 <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                                     &#x1F4CB; Base de Datos
                                 </h3>
                                 <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                                    <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
+                                    <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
                                     <button onclick="openUserModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Nuevo Usuario</button>
                                 </div>
                             </div>
@@ -439,13 +439,13 @@
                                 <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
                                     <thead>
                                         <tr style="border-bottom: 2px solid #374151;">
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">#</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Nombre Completo</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Usuario</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;"># Empleado</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Rol</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Antigüedad</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: right;">Acciones</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">#</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Nombre Completo</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Antigüedad</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody id="usersTableBody">
@@ -456,27 +456,27 @@
                         </div>
 
                         <div id="userModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
-                            <div style="background: #1e293b; width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid #374151;">
+                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
                                 <h3 id="userModalTitle" style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Agregar Usuario</h3>
                                 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Nombre Completo</label>
-                                    <input type="text" id="userModalFullName" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Nombre Completo</label>
+                                    <input type="text" id="userModalFullName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
-                                    <input type="text" id="userModalName" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
+                                    <input type="text" id="userModalName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;"># Empleado (Identificador)</label>
-                                    <input type="text" id="userModalEmp" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;"># Empleado (Identificador)</label>
+                                    <input type="text" id="userModalEmp" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Rol</label>
-                                    <select id="userModalRole" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Rol</label>
+                                    <select id="userModalRole" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                         <option value="gerente">Gerente</option>
                                         <option value="supervisor">Supervisor</option>
                                         <option value="mod">Moderador</option>
@@ -486,27 +486,27 @@
                                 </div>
 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Estado</label>
-                                    <select id="userModalStatus" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Estado</label>
+                                    <select id="userModalStatus" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                         <option value="true">Activo</option>
                                         <option value="false">Inactivo</option>
                                     </select>
                                 </div>
 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Contrase?a (S?lo Admin/Mod)</label>
-                                    <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Contraseña (Sólo Admin/Mod)</label>
+                                    <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Antigüedad (Meses)</label>
-                                    <input type="number" id="userModalAntiguedad" min="0" placeholder="Ej. 12" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Antigüedad (Meses)</label>
+                                    <input type="number" id="userModalAntiguedad" min="0" placeholder="Ej. 12" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
                                     <div style="display: none; align-items: center; gap: 0.5rem;" id="userModalDeleteSection">
-                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: #cbd5e1;" title="DeS?bloquear Borrado">&#x1F512;</button>
-                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: #64748b; color: #94a3b8; padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: not-allowed; transition: all 0.3s;">Eliminar Usuario</button>
+                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: var(--text-muted);" title="DeS?bloquear Borrado">&#x1F512;</button>
+                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: #64748b; color: var(--text-muted); padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: not-allowed; transition: all 0.3s;">Eliminar Usuario</button>
                                     </div>
                                     <div style="display: flex; gap: 1rem; justify-content: flex-end; flex: 1;">
                                         <button onclick="closeUserModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
@@ -524,11 +524,11 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gesti&oacute;n de Premios (Day Passes)</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
                         </div>
                     </div>
                     <div id="premiosContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                                 <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                                     &#x1F3DE;&#xFE0F; Sincronizar Premios Semanales
@@ -536,8 +536,8 @@
                             </div>
                             <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                                 <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
-                                    <label style="color: #cbd5e1; font-size: 0.9rem;">Elige una semana cerrada:</label>
-                                    <input type="week" id="premiosWeekInput" style="background: #1e293b; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
+                                    <label style="color: var(--text-muted); font-size: 0.9rem;">Elige una semana cerrada:</label>
+                                    <input type="week" id="premiosWeekInput" style="background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
                                 </div>
                                 <div style="display: flex; align-items: flex-end; flex: 1;">
                                     <button onclick="syncDayPasses()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto;">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
@@ -546,7 +546,7 @@
                             <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscar&aacute; los datos hist&oacute;ricos de la semana seleccionada, encontrar&aacute; al Top 3, y les asignar&aacute; autom&aacute;ticamente 1 Day Pass a cada uno (retirando premios si el ranking cambi&oacute;).</p>
                         </div>
 
-                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                                 <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                                     &#x1F4CB; Billeteras de Vendedores
@@ -558,11 +558,11 @@
                                 <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
                                     <thead>
                                         <tr style="border-bottom: 2px solid #374151;">
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Vendedor</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: center;">Disponibles</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: center;">Usados</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: center;">Expirados</th>
-                                            <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: right;">Acciones</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Vendedor</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Disponibles</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Usados</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Expirados</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody id="walletTableBody">
@@ -574,28 +574,28 @@
 
                         <!-- Manual Award Modal -->
                         <div id="manualPassModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
-                            <div style="background: #1e293b; width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid #374151;">
+                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
                                 <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Otorgar Day Pass Manual</h3>
                                 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Vendedor</label>
-                                    <select id="manualPassVendor" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Vendedor</label>
+                                    <select id="manualPassVendor" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                         <option value="">Cargando vendedores...</option>
                                     </select>
                                 </div>
                                 
                                                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Motivo / Semanas</label>
-                                    <select id="manualPassReasonSelect" onchange="window.toggleManualReason()" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box; margin-bottom: 0.5rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Motivo / Semanas</label>
+                                    <select id="manualPassReasonSelect" onchange="window.toggleManualReason()" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box; margin-bottom: 0.5rem;">
                                         <option value="TOP 3">TOP 3</option>
                                         <option value="Otro">Otro (Especificar)</option>
                                     </select>
-                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempe?o / Compensaci?n" style="display: none; width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeño / Compensación" style="display: none; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
-                                    <input type="week" id="manualPassWeek" style="width: 100%; background: #0f172a; border: 1px solid #374151; color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
+                                    <input type="week" id="manualPassWeek" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medir? desde la Fecha de Inicio.</small>
                                 
@@ -608,10 +608,10 @@
 
                         <!-- Edit Wallet Modal -->
                         <div id="editWalletModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-start; justify-content: center; padding: 2rem; overflow-y: auto;">
-                            <div style="background: #1e293b; width: 100%; max-width: 700px; padding: 2rem; border-radius: 12px; border: 1px solid #374151;">
+                            <div style="background: var(--bg-elevated); width: 100%; max-width: 700px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                                     <h3 style="color: var(--text-main); margin: 0;">Detalle de Billetera</h3>
-                                    <button onclick="closeEditWalletModal()" style="background: transparent; border: none; color: #9ca3af; font-size: 1.2rem; cursor: pointer;">&times;</button>
+                                    <button onclick="closeEditWalletModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">&times;</button>
                                 </div>
                                 <h4 id="editWalletUserName" style="color: #60a5fa; margin-top: 0; margin-bottom: 1rem;">Nombre del Vendedor</h4>
                                 
@@ -619,10 +619,10 @@
                                     <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
                                         <thead>
                                             <tr style="border-bottom: 2px solid #374151;">
-                                                <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; font-size: 0.8rem;">Fecha / Motivo</th>
-                                                <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; font-size: 0.8rem;">Expira</th>
-                                                <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; font-size: 0.8rem;">Estado</th>
-                                                <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: right; font-size: 0.8rem;">Acciones</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Fecha / Motivo</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Expira</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Estado</th>
+                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right; font-size: 0.8rem;">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody id="editWalletTableBody">
@@ -645,34 +645,34 @@
 
     <!-- MODAL SOLICITAR -->
     <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="vacType" class="modal-input" disabled>
-                        <option value="D?as de descanso">D?as de descanso</option>
-                        <option value="Vacaciones">D?as de vacaciones</option>
+                        <option value="Días de descanso">Días de descanso</option>
+                        <option value="Vacaciones">Días de vacaciones</option>
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
                     <select id="vacName" class="modal-input">
                         <option value="">Cargando nombres...</option>
                     </select>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
                         <input type="date" id="vacStart" class="modal-input">
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
                         <input type="date" id="vacEnd" class="modal-input">
                     </div>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Raz?n (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -689,22 +689,22 @@
 
     <!-- MODAL SOLICITAR ESTANCIA -->
     <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="estType" class="modal-input" disabled onchange="window.updateEstanciaCost()">
                         <option value="Noches">Noches</option>
                         <option value="Day Pass">Day Pass</option>
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
-                    <select id="estName" class="modal-input" style="background: #0f172a; width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
+                    <select id="estName" class="modal-input" style="background: var(--bg-main); width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Hotel:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Hotel:</label>
                     <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">
                         <option value="NIZUC">NIZUC</option>
                         <option value="THE GRAND">THE GRAND</option>
@@ -718,35 +718,35 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label id="estDateStartLabel" style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Llegada:</label>
+                        <label id="estDateStartLabel" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Llegada:</label>
                         <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">
                     </div>
                     <div style="width: 100%;" id="estDateEndContainer">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Salida:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Salida:</label>
                         <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
                         </select>
                     </div>
                     <div id="estWonWeekContainer" style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
                         <select id="estWonWeek" class="modal-input">
                             <option value="">Selecciona un premio disponible...</option>
                         </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -759,19 +759,19 @@
 
     <!-- MODAL DESCUENTOS Y COMENTARIOS -->
     <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">?? Descuentos / Comentarios</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
                     <input type="text" id="descAdulto" class="modal-input" placeholder="Ej. 50% ESPOSO">
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Menor (Parentesco):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Menor (Parentesco):</label>
                     <input type="text" id="descMenor" class="modal-input" placeholder="Ej. 50% HIJO">
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios:</label>
                     <textarea id="comentariosEstancia" class="modal-input" rows="3" style="resize: vertical;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -784,42 +784,42 @@
     
     <!-- Manual Request Modal -->
     <div id="manualModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 id="manualModalTitle" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F4DD; Crear Petici?n Manual</h2>
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+            <h2 id="manualModalTitle" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F4DD; Crear Petición Manual</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Seleccionar Vendedor:</label>
-                    <select id="manVendedor" class="modal-input" style="background: #0f172a; width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Seleccionar Vendedor:</label>
+                    <select id="manVendedor" class="modal-input" style="background: var(--bg-main); width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 4px;">
                         <option value="">Cargando vendedores...</option>
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Petici?n:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Petición:</label>
                     <select id="manType" class="modal-input">
-                        <option value="dia_libre">D?a Libre</option>
+                        <option value="dia_libre">Día Libre</option>
                         <option value="vacaciones">Vacaciones</option>
                     </select>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha Inicial:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha Inicial:</label>
                         <input type="date" id="manDateStart" class="modal-input">
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha Final (Opcional, para rangos):</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha Final (Opcional, para rangos):</label>
                         <input type="date" id="manDateEnd" class="modal-input">
                     </div>
                 </div>
 
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Motivo (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Motivo (Opcional):</label>
                     <textarea id="manReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
             <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
                 <button class="btn-modal btn-cancel" onclick="document.getElementById('manualModal').style.display = 'none'">Cancelar</button>
-                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petici?n</button>
+                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petición</button>
             </div>
         </div>
     </div>
@@ -839,12 +839,11 @@
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1782779709149"></script>
-<script src="historico_v2.js?v=639181912070988393"></script>
-    <script src="generator.js?v=1782858118363"></script>
+<script src="peticiones_v3.js?v=1782854566892"></script>
+<script src="historico_v2.js?v=1782854566892"></script>
+    <script src="generator.js?v=1782854566892"></script>
 </body>
 </html>
-
 
 
 

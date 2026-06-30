@@ -47,7 +47,7 @@ window.loadPublishedHorario = function() {
         generatedSchedule = desanitizeFromFirebase(snapVal.grid);
         let sellersList = Object.keys(generatedSchedule);
         if (sellersList.length === 0) {
-            container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+            container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
             return;
         }
         let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
@@ -79,7 +79,7 @@ window.loadPublishedHorario = function() {
             if (snap.exists() && snap.val().published) {
                 renderPublishedSnap(snap.val(), weekId);
             } else {
-                container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
+                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
             }
         }).catch(err => {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
@@ -109,10 +109,10 @@ window.loadPublishedHorario = function() {
                     if (subtitleEl) subtitleEl.innerHTML = 'Horario grupal publicado.';
                     renderPublishedSnap(data, weekId);
                 } else {
-                    container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+                    container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
                 }
             } else {
-                container.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
             }
         }).catch(err => {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
@@ -145,31 +145,7 @@ window.generateHorarioSemanal = async function() {
         const snapDraft = await firebase.database().ref('horarios_borradores/' + weekId).once('value');
         if (snapDraft.exists() && snapDraft.val().grid) {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
-            
-            const cargarBorrador = await new Promise((resolve) => {
-                const modalHtml = `
-                <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
-                    <div class="modal-content" style="max-width: 400px; text-align: center;">
-                        <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
-                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
-                        <div style="display: flex; flex-direction: column; gap: 1rem;">
-                            <button id="btnLoadDraft" class="btn-modal btn-primary" style="padding: 1rem;">Cargar Borrador</button>
-                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; background-color: #374151; color: white; border: none;">Generar Horario Nuevo</button>
-                        </div>
-                    </div>
-                </div>`;
-                document.body.insertAdjacentHTML('beforeend', modalHtml);
-                
-                document.getElementById('btnLoadDraft').onclick = () => {
-                    document.getElementById('draftConfirmModal').remove();
-                    resolve(true);
-                };
-                document.getElementById('btnNewDraft').onclick = () => {
-                    document.getElementById('draftConfirmModal').remove();
-                    resolve(false);
-                };
-            });
-            
+            const cargarBorrador = confirm('Existe un borrador guardado para esta semana.\n\n[OK] Cargar el borrador\n[Cancelar] Generar un horario nuevo desde cero');
             if (cargarBorrador) {
                 window.loadDraftHorario(weekId, weekInput);
                 return;
@@ -1429,6 +1405,31 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     global_afectos = afectos;
     global_isReadonly = isReadonly;
 
+    let sellerStats = {};
+    sellers.forEach(s => {
+        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, off:0 };
+        weekDates.forEach(d => {
+            let cell = generatedSchedule[s.name] && generatedSchedule[s.name][d];
+            if (cell) {
+                if (cell.isOff) counts.off++;
+                else {
+                    if (cell.lobby === 'THE GRAND') counts.grand++;
+                    if (cell.lobby === 'SUNRISE') counts.sunrise++;
+                    if (cell.lobby === 'NIZUC') counts.nizuc++;
+                    if (cell.role === '6am' || cell.role === 'E') counts.r6++;
+                }
+            }
+        });
+        let arr = [];
+        if (counts.grand > 0) arr.push(`G: ${counts.grand}`);
+        if (counts.sunrise > 0) arr.push(`S: ${counts.sunrise}`);
+        if (counts.nizuc > 0) arr.push(`N: ${counts.nizuc}`);
+        if (counts.r6 > 0) arr.push(`6am: ${counts.r6}`);
+        if (counts.off > 0) arr.push(`D: ${counts.off}`);
+        
+        sellerStats[s.name] = arr.length > 0 ? arr.join(' | ') : 'Sin turnos';
+    });
+
     const container = document.getElementById('horarioContent') || document.getElementById('horarioContentArea');
     if(!container) return;
 
@@ -1446,19 +1447,23 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     let html = `
     <style>
-        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: #0f172a; color: #f8fafc; font-size: 0.7rem; }
-        .matrix-table th { background: #0f172a; padding: 0.5rem; font-weight: 600; color: #f8fafc; text-transform: uppercase; font-size: 0.7rem; border: 1px solid #475569; }
-        .matrix-table .th-lobby { width: 30px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-size: 1rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid #475569; }
-        .matrix-table .th-shift { width: 70px; font-weight: 600; font-size: 0.7rem; color: #94a3b8; position: sticky; left: 30px; z-index: 9; background: #1e293b; border-right: 1px solid #475569; }
+        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 0.85rem; }
+        .matrix-table th { background: var(--bg-main); padding: 0.5rem; font-weight: 600; color: var(--text-main); text-transform: uppercase; font-size: 0.85rem; border: 1px solid #475569; }
+        .matrix-table .th-lobby { width: 30px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-size: 1rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: var(--bg-main); border-right: 1px solid #475569; }
+        .matrix-table .th-shift { width: 70px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); position: sticky; left: 30px; z-index: 9; background: var(--bg-elevated); border-right: 1px solid #475569; }
         .matrix-table td { padding: 0; border: 1px solid #475569; vertical-align: top; }
-        .matrix-table tbody tr { border-bottom: 2px solid rgba(255, 255, 255, 0.1); }
-        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.75rem; color: #cbd5e1; }
+        .matrix-table tbody tr { border-bottom: 2px solid var(--border-color); }
+        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.75rem; color: var(--text-muted); }
         .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid #475569; }
         .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
-        .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
-        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
+        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid var(--bg-elevated); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+        .matrix-table .name-badge:active { cursor: grabbing; }
         .matrix-table .name-badge:last-child { border-bottom: none; }
-        .matrix-table .name-badge:hover { background: rgba(255,255,255,0.1); cursor: default; }
+        .matrix-table .name-badge:hover { background: var(--border-color); }
+        .matrix-table .drop-zone { min-height: 25px; transition: background 0.2s, border 0.2s; border: 1px dashed transparent; }
+        .matrix-table .drag-over { background: rgba(56, 189, 248, 0.2) !important; border: 1px dashed #38bdf8 !important; }
+        .matrix-table .drag-over-top { border-top: 3px solid #38bdf8 !important; border-top-left-radius: 0; border-top-right-radius: 0; }
         .matrix-table .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
         
         .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
@@ -1472,10 +1477,10 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
         .matrix-table .row-nizuc .th-lobby { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
         .matrix-table .row-nizuc td { background: rgba(59, 130, 246, 0.02); }
-        .matrix-table .row-off .th-lobby { background: rgba(148, 163, 184, 0.1); color: #94a3b8; }
+        .matrix-table .row-off .th-lobby { background: var(--secondary); color: var(--text-muted); }
         .matrix-table .row-off td { background: rgba(148, 163, 184, 0.02); }
     </style>
-    <div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid #374151;">
+    <div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
         <table class="matrix-table">
             <thead>
                 <tr>
@@ -1487,7 +1492,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
         let totalShots = (parseInt(dVol.nizuc)||0) + (parseInt(dVol.sunrise)||0) + (parseInt(dVol.grand)||0);
         let shotsHtml = `<div style="color:#10b981; font-size:1rem; font-weight:800; margin-bottom:2px;">${totalShots} SHOTS</div>`;
-        html += `<th>${shotsHtml}${daysName[dt.getDay()]}<br><span style="color:#9ca3af;font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
+        html += `<th>${shotsHtml}${daysName[dt.getDay()]}<br><span style="color: var(--text-muted);font-size:0.75rem;">${d.split('-').reverse().slice(0,2).join('/')}</span></th>`;
     });
     html += `</tr></thead><tbody>`;
 
@@ -1539,7 +1544,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         html += `</tr>`;
         
         html += `<tr class="row-${lData.class}">`;
-        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.7rem;">VENDEDORES</td>`;
+        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.85rem;">VENDEDORES</td>`;
         weekDates.forEach(d => {
             let totalWorkers = 0;
             shifts.forEach(shiftObj => {
@@ -1553,11 +1558,19 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             html += `<tr class="row-${lData.class} shift-${shiftObj.key}">`;
             html += `<td class="th-shift" style="border-bottom: 1px solid #475569;">${shiftObj.label}</td>`;
             weekDates.forEach(d => {
-                html += `<td><div class="names-container">`;
+                let dropAttrs = isReadonly ? 'class="names-container"' : `class="names-container drop-zone" ondragover="window.allowDrop(event)" ondragleave="window.dragLeave(event)" ondrop="window.dropSeller(event, '${d}', '${lobbyName}', '${shiftObj.key}')"`;
+                html += `<td><div ${dropAttrs}>`;
                 
                 let workers = matrix[lobbyName][shiftObj.key][d];
                 if (workers && workers.length > 0) {
                     workers.sort((a, b) => {
+                        let aCell = generatedSchedule[a.name][d] || {};
+                        let bCell = generatedSchedule[b.name][d] || {};
+                        
+                        if (aCell.orderIndex !== undefined && bCell.orderIndex !== undefined) return aCell.orderIndex - bCell.orderIndex;
+                        if (aCell.orderIndex !== undefined) return -1;
+                        if (bCell.orderIndex !== undefined) return 1;
+
                         let aSpecial = (a.role === 'Cierre' || a.role === 'E' || a.role === 'EA' || a.role === 'EA_Cierre') ? 1 : 0;
                         let bSpecial = (b.role === 'Cierre' || b.role === 'E' || b.role === 'EA' || b.role === 'EA_Cierre') ? 1 : 0;
                         return bSpecial - aSpecial; // Special roles come first (1 comes before 0)
@@ -1569,14 +1582,16 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.role === 'EA') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span>";
                         if (w.role === 'Cierre') suffix = " <span style='font-weight:900; color:#eab308'>*</span>";
                         if (w.role === 'EA_Cierre') suffix = " <span style='font-weight:900; color:#8b5cf6'>EA</span> <span style='font-weight:900; color:#eab308'>*</span>";
-                        if (w.role === 'Arpon') suffix = " <span style='font-size:1.1rem; margin-left: 4px;'>🔱</span>";
+                        if (w.role === 'Arpon') suffix = " <span style='font-size:1.1rem; margin-left: 4px;'> </span>";
                         
-                        let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                        let clickAction = isReadonly ? '' : `onclick="if(window.isDragging) return; editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                        let dragAttrs = isReadonly ? '' : `draggable="true" ondragstart="window.dragStart(event, '${w.name}', '${d}', '${lobbyName}', '${shiftObj.key}')" ondragend="window.dragEnd(event)" ondragover="window.allowDropName(event)" ondragleave="window.dragLeaveName(event)" ondrop="window.dropOnName(event, '${w.name}', '${d}', '${lobbyName}', '${shiftObj.key}')"`;
                         let cleanName = w.name.replace(/VACACIONES/i, '').trim();
-                        html += `<div class="name-badge" ${clickAction}><span>${cleanName}${suffix}</span></div>`;
+                        let badgeTitle = sellerStats[w.name] || '';
+                        html += `<div class="name-badge name-drop-zone" ${clickAction} ${dragAttrs} title="${badgeTitle}"><span>${cleanName}${suffix}</span></div>`;
                     });
                 } else {
-                    html += `<div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
+                    html += `<div style="color: var(--text-muted); font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
                 }
                 html += `</div></td>`;
             });
@@ -1602,19 +1617,21 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     <tr class="row-off">
         <td class="th-shift">Día Libre</td>`;
     weekDates.forEach(d => {
-        html += `<td><div class="names-container" style="padding-top: 1.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; align-items: start; justify-items: stretch;">`;
+        let dropAttrsOff = isReadonly ? '' : `ondragover="window.allowDrop(event)" ondragleave="window.dragLeave(event)" ondrop="window.dropOff(event, '${d}')"`;
+        html += `<td ${dropAttrsOff}><div class="names-container drop-zone" style="padding-top: 1.5rem; min-height: 40px;">`;
         let offWorkers = offMatrix[d] || [];
         let regularOffs = offWorkers.filter(w => {
             if (!w.role) return true;
             let rLower = w.role.toLowerCase();
             return rLower === 'descanso' || rLower === 'normal' || rLower.includes('descanso');
         });
-        
         regularOffs.sort((a, b) => {
-            let aReq = a.isRequest ? 1 : 0;
-            let bReq = b.isRequest ? 1 : 0;
-            if (aReq !== bReq) return aReq - bReq;
-            return a.name.localeCompare(b.name);
+            let aCell = generatedSchedule[a.name][d] || {};
+            let bCell = generatedSchedule[b.name][d] || {};
+            if (aCell.orderIndex !== undefined && bCell.orderIndex !== undefined) return aCell.orderIndex - bCell.orderIndex;
+            if (aCell.orderIndex !== undefined) return -1;
+            if (bCell.orderIndex !== undefined) return 1;
+            return 0;
         });
         
         if (regularOffs.length > 0) {
@@ -1629,15 +1646,17 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 }
                 let cleanName = w.name.replace(/VACACIONES/i, '').trim();
                 let displayName = `${cleanName} (${offIndex})`;
-                let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                let clickAction = isReadonly ? '' : `onclick="if(window.isDragging) return; editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
+                let dragAttrs = isReadonly ? '' : `draggable="true" ondragstart="window.dragStart(event, '${w.name}', '${d}', 'OFF', 'OFF')" ondragend="window.dragEnd(event)" ondragover="window.allowDropName(event)" ondragleave="window.dragLeaveName(event)" ondrop="window.dropOnNameOff(event, '${w.name}', '${d}')"`;
                 
                 let isRequestVisible = w.isRequest && !isReadonly;
-                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
-                let borderColor = isRequestVisible ? '#38bdf8 !important' : 'rgba(255,255,255,0.1)';
-                let textColor = isRequestVisible ? '#38bdf8 !important' : 'inherit';
-                let fontWeight = isRequestVisible ? 'bold !important' : 'normal';
+                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'var(--bg-elevated)';
+                let borderColor = isRequestVisible ? '#38bdf8 !important' : 'var(--border-color)';
+                let textColor = isRequestVisible ? '#38bdf8 !important' : 'var(--text-main)';
+                let fontWeight = isRequestVisible ? 'bold !important' : '600';
+                let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
-                html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
+                html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.8rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}">${displayName}</div>`;
             });
         }
         html += `</div></td>`;
@@ -1645,8 +1664,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     html += `</tr>`;
 
     if (hasVacations) {
-        html += `<tr class="row-off" style="border-top: 1px dashed rgba(255,255,255,0.1);">
-            <td class="th-shift" style="color: #94a3b8;">Ausencias / Vac.</td>`;
+        html += `<tr class="row-off" style="border-top: 1px dashed var(--border-color);">
+            <td class="th-shift" style="color: var(--text-muted);">Ausencias / Vac.</td>`;
         weekDates.forEach(d => {
             html += `<td><div class="names-container" style="padding-top: 0.5rem; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-items: stretch; padding-bottom: 0.5rem;">`;
             let offWorkers = offMatrix[d] || [];
@@ -1662,7 +1681,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
                     let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                     
-                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: rgba(148, 163, 184, 0.1) !important; color: #94a3b8 !important; font-weight: normal !important; border-radius: 4px; font-size: 0.65rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;
+                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: var(--secondary) !important; color: var(--text-muted) !important; font-weight: normal !important; border-radius: 4px; font-size: 0.8rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;
                 });
             }
             html += `</div></td>`;
@@ -1675,12 +1694,12 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     if (!isReadonly) {
     // Lista debug de todos los vendedores incluidos para confirmacin visual
         let sellerNamesList = sellers.map(s => s.name.replace(/VACACIONES/i, '').trim()).sort((a, b) => a.localeCompare(b)).join(', ');
-        html += `<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); color: #9ca3af; font-size: 0.8rem; line-height: 1.4;">
+        html += `<div style="margin-top: 1rem; padding: 1rem; background: var(--bg-main); border-radius: 8px; border: 1px dashed var(--border-color); color: var(--text-muted); font-size: 0.8rem; line-height: 1.4;">
             <strong>Total Vendedores Procesados (${sellers.length}):</strong> ${sellerNamesList}
         </div>`;
     
         // TABLA DE RESUMEN DE EQUIDAD
-        html += `<div style="margin-top: 2rem; background: #0f172a; border-radius: 8px; border: 1px solid #374151; overflow-x: auto;">
+        html += `<div style="margin-top: 2rem; background: var(--bg-main); border-radius: 8px; border: 1px solid var(--border-color); overflow-x: auto;">
             <h4 style="color: var(--text-main); padding: 1rem; margin: 0; border-bottom: 1px solid #374151;">&#x1F4CA; Resumen de Equidad Semanal</h4>
             <table class="matrix-table" style="min-width: 800px; font-size: 0.85rem;">
                 <thead>
@@ -1736,10 +1755,10 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             if (isNaN(excluirTopN)) excluirTopN = 0;
             
             let isTop = s.ranking <= excluirTopN;
-            let displayName = isTop ? `${s.name} <span style="font-size: 0.7rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;
+            let displayName = isTop ? `${s.name} <span style="font-size: 0.85rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;
             
-            html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-                <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: rgba(255,255,255,0.02);">${displayName}</td>
+            html += `<tr style="border-bottom: 1px solid var(--bg-elevated);">
+                <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: var(--bg-main);">${displayName}</td>
                 <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
                 <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
                 <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
@@ -1771,19 +1790,19 @@ function injectEditModal() {
     
     const html = `
     <div id="editHorarioModal" class="modal-overlay hidden" style="z-index: 9999; display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.8);">
-        <div class="modal-content" style="max-width: 400px; padding: 2rem; background: #1f2937; border-radius: 12px; border: 1px solid #374151;">
-            <h3 style="color:var(--primary); margin-top:0;">✏️ Editar Turno</h3>
+        <div class="modal-content" style="max-width: 400px; padding: 2rem; background: var(--bg-elevated); border-radius: 12px; border: 1px solid var(--border-color);">
+            <h3 style="color:var(--primary); margin-top:0;"> Editar Turno</h3>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
                 <input type="hidden" id="editModalSellerName">
                 <input type="hidden" id="editModalDate">
                 
                 <div id="editModalWarning" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <span>⚠️</span>
+                    <span> </span>
                     <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anulará el permiso en el horario generado.</span>
                 </div>
                 
-                <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px;">
-                    <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Estado</label>
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Estado</label>
                     <select id="editModalEstado" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;" onchange="toggleEditModalFields()">
                         <option value="activo">Trabajando</option>
                         <option value="off">Descanso (OFF)</option>
@@ -1792,7 +1811,7 @@ function injectEditModal() {
 
                 <div id="editModalWorkFields" style="display: flex; flex-direction: column; gap: 1rem;">
                     <div>
-                        <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Lobby</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Lobby</label>
                         <select id="editModalLobby" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
                             <option value="THE GRAND">THE GRAND</option>
                             <option value="SUNRISE">SUNRISE</option>
@@ -1801,7 +1820,7 @@ function injectEditModal() {
                     </div>
 
                     <div>
-                        <label style="color: #9ca3af; font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Turno / Rol</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Turno / Rol</label>
                         <select id="editModalRole" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
                             <option value="6am">6:00 a.m.</option>
                             <option value="7am">7:00 a.m.</option>
@@ -1824,6 +1843,300 @@ function injectEditModal() {
     `;
     document.body.insertAdjacentHTML('beforeend', html);
 }
+window.isDragging = false;
+window.dragStart = function(event, sellerName, fromDate, fromLobby, fromShift) {
+    window.isDragging = true;
+    event.dataTransfer.setData('text/plain', JSON.stringify({ sellerName, fromDate, fromLobby, fromShift }));
+    event.dataTransfer.effectAllowed = 'move';
+};
+
+window.dragEnd = function(event) {
+    setTimeout(() => { window.isDragging = false; }, 100);
+    document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+};
+
+window.allowDropName = function(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    const dropZone = event.target.closest('.name-drop-zone');
+    if (dropZone) dropZone.classList.add('drag-over-top');
+};
+
+window.dragLeaveName = function(event) {
+    event.stopPropagation();
+    const dropZone = event.target.closest('.name-drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over-top');
+};
+
+window.recalcOrderIndex = function(targetDate, targetLobby, targetShift, droppedSeller, targetSellerBefore = null) {
+    let workers = [];
+    if (targetLobby === 'OFF') {
+        workers = Object.keys(generatedSchedule).filter(sName => {
+            let c = generatedSchedule[sName][targetDate];
+            return c && c.isOff;
+        });
+    } else {
+        workers = Object.keys(generatedSchedule).filter(sName => {
+            let c = generatedSchedule[sName][targetDate];
+            if (!c || c.isOff || c.lobby !== targetLobby) return false;
+            let sRole = c.role;
+            let shift = 'Normal';
+            if (sRole === '6am' || sRole === 'E') shift = '6am';
+            if (sRole === '7am' || sRole === 'EA' || sRole === 'EA_Cierre') shift = '7am';
+            if (sRole === 'Arpon') shift = 'Arpon';
+            return shift === targetShift;
+        });
+    }
+    
+    // Sort current workers according to existing rules
+    workers.sort((a, b) => {
+        let aCell = generatedSchedule[a][targetDate];
+        let bCell = generatedSchedule[b][targetDate];
+        if (aCell.orderIndex !== undefined && bCell.orderIndex !== undefined) return aCell.orderIndex - bCell.orderIndex;
+        if (aCell.orderIndex !== undefined) return -1;
+        if (bCell.orderIndex !== undefined) return 1;
+        
+        let aRole = aCell.role || '';
+        let bRole = bCell.role || '';
+        let aSpecial = (aRole === 'Cierre' || aRole === 'E' || aRole === 'EA' || aRole === 'EA_Cierre') ? 1 : 0;
+        let bSpecial = (bRole === 'Cierre' || bRole === 'E' || bRole === 'EA' || bRole === 'EA_Cierre') ? 1 : 0;
+        if (bSpecial !== aSpecial) return bSpecial - aSpecial;
+        return 0;
+    });
+    
+    workers = workers.filter(s => s !== droppedSeller);
+    
+    if (targetSellerBefore) {
+        let idx = workers.indexOf(targetSellerBefore);
+        if (idx === -1) idx = workers.length;
+        workers.splice(idx, 0, droppedSeller);
+    } else {
+        workers.push(droppedSeller);
+    }
+    
+    workers.forEach((sName, index) => {
+        generatedSchedule[sName][targetDate].orderIndex = index;
+    });
+};
+
+window.allowDrop = function(event) {
+    event.preventDefault();
+    if (event.target.classList.contains('drop-zone')) {
+        event.target.classList.add('drag-over');
+    } else {
+        const dropZone = event.target.closest('.drop-zone');
+        if (dropZone) dropZone.classList.add('drag-over');
+    }
+};
+
+window.dragLeave = function(event) {
+    if (event.target.classList.contains('drop-zone')) {
+        event.target.classList.remove('drag-over');
+    } else {
+        const dropZone = event.target.closest('.drop-zone');
+        if (dropZone) dropZone.classList.remove('drag-over');
+    }
+};
+
+window.dropSeller = function(event, toDate, toLobby, toShift) {
+    event.preventDefault();
+    const dropZone = event.target.closest('.drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over');
+    
+    const dataStr = event.dataTransfer.getData('text/plain');
+    if (!dataStr) return;
+    try {
+        const data = JSON.parse(dataStr);
+        const { sellerName, fromDate, fromLobby, fromShift } = data;
+        
+        if (!generatedSchedule[sellerName]) return;
+        
+        let targetCell = generatedSchedule[sellerName][toDate];
+        let originalCell = generatedSchedule[sellerName][fromDate];
+        
+        if (fromDate === toDate) {
+            targetCell.isOff = false;
+            targetCell.lobby = toLobby;
+            if (fromShift === toShift && fromLobby !== 'OFF') {
+                targetCell.role = originalCell.role;
+            } else {
+                let newRole = 'Normal';
+                if (toShift === '6am') newRole = '6am';
+                if (toShift === '7am') newRole = '7am';
+                if (toShift === 'Arpon') newRole = 'Arpon';
+                targetCell.role = newRole;
+            }
+            targetCell.isException = true;
+        } else {
+            let tempIsOff = targetCell.isOff;
+            let tempLobby = targetCell.lobby;
+            let tempRole = targetCell.role;
+            
+            targetCell.isOff = false;
+            targetCell.lobby = toLobby;
+            if (fromShift === toShift && fromLobby !== 'OFF') {
+                targetCell.role = originalCell.role;
+            } else {
+                let newRole = 'Normal';
+                if (toShift === '6am') newRole = '6am';
+                if (toShift === '7am') newRole = '7am';
+                if (toShift === 'Arpon') newRole = 'Arpon';
+                targetCell.role = newRole;
+            }
+            targetCell.isException = true;
+            
+            originalCell.isOff = tempIsOff;
+            originalCell.lobby = tempLobby;
+            originalCell.role = tempRole;
+            originalCell.isException = true;
+        }
+        
+        window.recalcOrderIndex(toDate, toLobby, toShift, sellerName, null);
+        renderHorarioGrid(global_weekDates, global_sellers, global_afectos, global_isReadonly);
+    } catch(e) { console.error('Drop error:', e); }
+};
+
+window.dropOnName = function(event, targetSellerName, toDate, toLobby, toShift) {
+    event.preventDefault();
+    event.stopPropagation();
+    const dropZone = event.target.closest('.name-drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over-top');
+    
+    const dataStr = event.dataTransfer.getData('text/plain');
+    if (!dataStr) return;
+    try {
+        const data = JSON.parse(dataStr);
+        const { sellerName, fromDate, fromLobby, fromShift } = data;
+        if (!generatedSchedule[sellerName]) return;
+        
+        let targetCell = generatedSchedule[sellerName][toDate];
+        let originalCell = generatedSchedule[sellerName][fromDate];
+        
+        if (fromDate === toDate) {
+            targetCell.isOff = false;
+            targetCell.lobby = toLobby;
+            if (fromShift === toShift && fromLobby !== 'OFF') {
+                targetCell.role = originalCell.role;
+            } else {
+                let newRole = 'Normal';
+                if (toShift === '6am') newRole = '6am';
+                if (toShift === '7am') newRole = '7am';
+                if (toShift === 'Arpon') newRole = 'Arpon';
+                targetCell.role = newRole;
+            }
+            targetCell.isException = true;
+        } else {
+            let tempIsOff = targetCell.isOff;
+            let tempLobby = targetCell.lobby;
+            let tempRole = targetCell.role;
+            
+            targetCell.isOff = false;
+            targetCell.lobby = toLobby;
+            if (fromShift === toShift && fromLobby !== 'OFF') {
+                targetCell.role = originalCell.role;
+            } else {
+                let newRole = 'Normal';
+                if (toShift === '6am') newRole = '6am';
+                if (toShift === '7am') newRole = '7am';
+                if (toShift === 'Arpon') newRole = 'Arpon';
+                targetCell.role = newRole;
+            }
+            targetCell.isException = true;
+            
+            originalCell.isOff = tempIsOff;
+            originalCell.lobby = tempLobby;
+            originalCell.role = tempRole;
+            originalCell.isException = true;
+        }
+        
+        window.recalcOrderIndex(toDate, toLobby, toShift, sellerName, targetSellerName);
+        renderHorarioGrid(global_weekDates, global_sellers, global_afectos, global_isReadonly);
+    } catch(e) { console.error('Drop error:', e); }
+};
+
+window.dropOff = function(event, toDate) {
+    event.preventDefault();
+    const dropZone = event.target.closest('.drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over');
+    
+    const dataStr = event.dataTransfer.getData('text/plain');
+    if (!dataStr) return;
+    try {
+        const data = JSON.parse(dataStr);
+        const { sellerName, fromDate, fromLobby } = data;
+        
+        if (!generatedSchedule[sellerName]) return;
+        
+        let originalCell = generatedSchedule[sellerName][fromDate];
+        let targetCell = generatedSchedule[sellerName][toDate];
+        
+        if (fromDate === toDate) {
+            targetCell.isOff = true;
+            targetCell.lobby = null;
+            targetCell.role = null;
+            targetCell.isException = true;
+        } else {
+            let tempIsOff = targetCell.isOff;
+            let tempLobby = targetCell.lobby;
+            let tempRole = targetCell.role;
+            
+            targetCell.isOff = true;
+            targetCell.lobby = null;
+            targetCell.role = null;
+            targetCell.isException = true;
+            
+            originalCell.isOff = tempIsOff;
+            originalCell.lobby = tempLobby;
+            originalCell.role = tempRole;
+            originalCell.isException = true;
+        }
+        
+        window.recalcOrderIndex(toDate, 'OFF', 'OFF', sellerName, null);
+        renderHorarioGrid(global_weekDates, global_sellers, global_afectos, global_isReadonly);
+    } catch(e) { console.error('Drop error:', e); }
+};
+
+window.dropOnNameOff = function(event, targetSellerName, toDate) {
+    event.preventDefault();
+    event.stopPropagation();
+    const dropZone = event.target.closest('.name-drop-zone');
+    if (dropZone) dropZone.classList.remove('drag-over-top');
+    
+    const dataStr = event.dataTransfer.getData('text/plain');
+    if (!dataStr) return;
+    try {
+        const data = JSON.parse(dataStr);
+        const { sellerName, fromDate, fromLobby } = data;
+        if (!generatedSchedule[sellerName]) return;
+        
+        let originalCell = generatedSchedule[sellerName][fromDate];
+        let targetCell = generatedSchedule[sellerName][toDate];
+        
+        if (fromDate === toDate) {
+            targetCell.isOff = true;
+            targetCell.lobby = null;
+            targetCell.role = null;
+            targetCell.isException = true;
+        } else {
+            let tempIsOff = targetCell.isOff;
+            let tempLobby = targetCell.lobby;
+            let tempRole = targetCell.role;
+            
+            targetCell.isOff = true;
+            targetCell.lobby = null;
+            targetCell.role = null;
+            targetCell.isException = true;
+            
+            originalCell.isOff = tempIsOff;
+            originalCell.lobby = tempLobby;
+            originalCell.role = tempRole;
+            originalCell.isException = true;
+        }
+        
+        window.recalcOrderIndex(toDate, 'OFF', 'OFF', sellerName, targetSellerName);
+        renderHorarioGrid(global_weekDates, global_sellers, global_afectos, global_isReadonly);
+    } catch(e) { console.error('Drop error:', e); }
+};
 
 function editCell(sellerName, date) {
     injectEditModal();
@@ -1921,14 +2234,14 @@ function exportarHorarioImagen() {
             borderColor: b.style.borderColor,
             background: b.style.background
         });
-        b.style.setProperty('color', '#94a3b8', 'important');
-        b.style.setProperty('font-weight', 'normal', 'important');
-        b.style.setProperty('border-color', 'rgba(148, 163, 184, 0.3)', 'important');
-        b.style.setProperty('background', 'rgba(148, 163, 184, 0.1)', 'important');
+        b.style.setProperty('color', 'var(--text-main)', 'important');
+        b.style.setProperty('font-weight', '600', 'important');
+        b.style.setProperty('border-color', 'var(--border-color)', 'important');
+        b.style.setProperty('background', 'var(--bg-elevated)', 'important');
     });
     
     html2canvas(tableContainer, {
-        backgroundColor: '#0f172a',
+        backgroundColor: null,
         scale: 1.5,
         useCORS: true
     }).then(canvas => {

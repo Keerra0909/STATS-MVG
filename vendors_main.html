@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=1782785519609">
+    <link rel="stylesheet" href="style-crm.css?v=1782854566892">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -31,7 +31,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: #9ca3af; margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -125,7 +125,7 @@
                             <button class="filter-btn" data-lobby="SUNRISE" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; SUNRISE</button>
                             <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; THE GRAND</button>
                         </div>
-                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #374151; background: var(--bg-main); color: var(--text-main);">
+                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
                     </div>
                 </div>
 
@@ -159,7 +159,7 @@
                         <h2 id="resultsTitle" class="results-title" style="color: var(--text-main); font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                             <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">&#x270F;&#xFE0F; Abrir Hoja Diaria</button>
-                            <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #374151; background: var(--bg-main); color: var(--text-main);">
+                            <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
                         </div>
                     </div>
 
@@ -178,7 +178,7 @@
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
-                                <tr><td colspan="6" style="padding: 3rem; color: #9ca3af; text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
+                                <tr><td colspan="6" style="padding: 3rem; color: var(--text-muted); text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -197,7 +197,7 @@
                                                                     <div style="max-width: 600px; margin: 0 auto 2rem auto;">
                             <div style="margin-bottom: 1.5rem; text-align: left;">
                                 <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle">&#x1F4CB; Mis Peticiones</h2>
-                                <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de D+¡as Libres y Vacaciones de manera r+ípida.</p>
+                                <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de D+¡as Libres y Vacaciones de manera r+ípida.</p>
                             </div>
                             <!-- Request Form Panel -->
                             <div class="glass-panel">
@@ -205,7 +205,7 @@
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petici+¦n</label>
-                                    <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
+                                    <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
                                         <option value="dia_libre">D+¡a Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
@@ -214,17 +214,17 @@
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
                                     <div class="form-group">
                                         <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fecha Inicial</label>
-                                        <input type="date" id="reqDateStart" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color-scheme: dark;">
+                                        <input type="date" id="reqDateStart" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; color-scheme: dark;">
                                     </div>
                                     <div class="form-group">
                                         <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Fecha Final (Opcional)</label>
-                                        <input type="date" id="reqDateEnd" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color-scheme: dark;">
+                                        <input type="date" id="reqDateEnd" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; color-scheme: dark;">
                                     </div>
                                 </div>              </div>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
-                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; resize: vertical;"></textarea>
+                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
                                 <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
@@ -245,7 +245,7 @@
                             <div style="overflow-x: auto;">
                                 <table class="data-table">
                                     <thead>
-                                        <tr style="border-bottom:1px solid #334155; color:#94a3b8; font-size: 0.85rem; text-transform:uppercase;">
+                                        <tr style="border-bottom:1px solid #334155; color: var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">
                                             <th style="padding:1rem 0.5rem;">Tipo</th>
                                             <th style="padding:1rem 0.5rem;">Fechas</th>
                                             <th style="padding:1rem 0.5rem;">Comentario</th>
@@ -271,7 +271,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gesti+¦n de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gesti+¦n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -300,15 +300,15 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x1F4C5; Horario Semanal</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;" id="horarioSubtitle">Consulta el horario grupal publicado.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Consulta el horario grupal publicado.</p>
                         </div>
                         <div style="display: flex; gap: 0.5rem;">
                             <button id="btnDescargarHorario" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.2rem; background: #6b7280; display: none;">&#x1F4E4; DESCARGAR</button>
                         </div>
                     </div>
                     
-                    <div id="horarioContentArea" style="background: #1e293b; border-radius: 12px; padding: 2rem; border: 1px solid #374151; min-height: 400px;">
-                        <h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>
+                    <div id="horarioContentArea" style="background: var(--bg-elevated); border-radius: 12px; padding: 2rem; border: 1px solid var(--border-color); min-height: 400px;">
+                        <h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>
                     </div>
                 </div>
                 <!-- ========================================== -->
@@ -318,7 +318,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Mis Premios</h2>
-                            <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el p&oacute;dio.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el p&oacute;dio.</p>
                         </div>
                     </div>
                     
@@ -338,7 +338,7 @@
                         </div>
                     </div>
 
-                    <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid #374151;">
+                    <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
                         <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F4CB; Historial de Premios
                         </h3>
@@ -346,9 +346,9 @@
                             <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
                                 <thead>
                                     <tr style="border-bottom: 2px solid #374151;">
-                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Semana Ganada</th>
-                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600;">Vencimiento</th>
-                                        <th style="padding: 0.8rem; color: #9ca3af; font-weight: 600; text-align: center;">Estado</th>
+                                        <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Semana Ganada</th>
+                                        <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Vencimiento</th>
+                                        <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Estado</th>
                                     </tr>
                                 </thead>
                                 <tbody id="myWalletTableBody">
@@ -365,32 +365,32 @@
 
     <!-- MODAL SOLICITAR -->
     <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
+        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="vacType" class="modal-input" disabled>
                         <option value="D+¡as de descanso">D+¡as de descanso</option>
                         <option value="Vacaciones">D+¡as de vacaciones</option>
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
                     <input type="text" id="vacName" class="modal-input" placeholder="Ej. Nancy">
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
                         <input type="date" id="vacStart" class="modal-input">
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
                         <input type="date" id="vacEnd" class="modal-input">
                     </div>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -403,22 +403,22 @@
 
     <!-- MODAL SOLICITAR ESTANCIA -->
     <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid #374151; border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
             <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="estType" class="modal-input" disabled onchange="window.updateEstanciaCost()">
                         <option value="Noches">Noches</option>
                         <option value="Day Pass">Day Pass</option>
                     </select>
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
-                    <input type="text" id="estName" class="modal-input" placeholder="Ej. Nancy" readonly style="background: #1f2937;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
+                    <input type="text" id="estName" class="modal-input" placeholder="Ej. Nancy" readonly style="background: var(--bg-elevated);">
                 </div>
                 <div>
-                    <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Hotel:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Hotel:</label>
                     <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">>
                         <option value="NIZUC">NIZUC</option>
                         <option value="THE GRAND">THE GRAND</option>
@@ -432,35 +432,35 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label id="estDateStartLabel" style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Llegada:</label>
+                        <label id="estDateStartLabel" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Llegada:</label>
                         <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">>
                     </div>
                     <div style="width: 100%;" id="estDateEndContainer">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Salida:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Salida:</label>
                         <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">>
                     </div>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
                         </select>
                     </div>
                     <div id="estWonWeekContainer" style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
                         <select id="estWonWeek" class="modal-input">
                             <option value="">Selecciona un premio disponible...</option>
                         </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: #9ca3af; font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -473,7 +473,7 @@
 
     <script>
 window.addEventListener("error", function(e) {
-    document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
+    document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: var(--bg-card); padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error: " + e.message + " at " + e.lineno + "</div>";
 });
 </script>
 <script>
@@ -490,12 +490,11 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1782610891385"></script>
-<script src="historico_v2.js?v=639181912070988393"></script>
-<script src="generator.js?v=1782858118363"></script>
+<script src="peticiones_v3.js?v=1782854566892"></script>
+<script src="historico_v2.js?v=1782854566892"></script>
+<script src="generator.js?v=1782854566892"></script>
 </body>
 </html>
-
 
 
 

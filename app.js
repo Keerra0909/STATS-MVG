@@ -281,7 +281,7 @@ function _attachFirebaseListeners() {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = true;
                 if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
-                    el.style.background = 'rgba(255,255,255,0.05)';
+                    el.style.background = 'var(--bg-elevated)';
                     el.style.border     = '1px solid transparent';
                     el.style.color      = '#9ca3af';
                 }
@@ -594,18 +594,18 @@ function renderDiamantes() {
         return toMins(a.time) - toMins(b.time);
     });
 
-    let exportHTML = `<table style="width:100%;border-collapse:collapse;color:white;font-size:0.85rem;">
+    let exportHTML = `<table style="width:100%;border-collapse:collapse;color: var(--text-main);font-size:0.85rem;">
         <thead>
             <tr>
-                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">#</th>
-                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">ROOM</th>
-                <th style="color:#9ca3af;text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">SALIDA</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">#</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">ROOM</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">SALIDA</th>
             </tr>
         </thead><tbody>`;
 
     if (diamantesData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280;padding:1rem;">Sin diamantes registrados</td></tr>';
-        exportHTML += `<tr><td colspan="3" style="text-align:center;color:#6b7280;padding:0.5rem;">-</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color: var(--text-muted);padding:1rem;">Sin diamantes registrados</td></tr>';
+        exportHTML += `<tr><td colspan="3" style="text-align:center;color: var(--text-muted);padding:0.5rem;">-</td></tr>`;
     } else {
         sorted.forEach((d, displayIndex) => {
             const originalIndex = diamantesData.indexOf(d);
@@ -725,7 +725,7 @@ function openUserPickerModal(rowIdx, field = 'name') {
         loading.style.display = 'none';
         const users = snap.val();
         if (!users) {
-            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados aún.</p>';
+            list.innerHTML = '<p style="color: var(--text-muted);text-align:center;">No hay usuarios registrados aún.</p>';
             return;
         }
 
@@ -796,7 +796,7 @@ function initTables() {
             <td class="row-index">${i + 1}</td>
             <td>
                 <select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
-                <div class="entered-by-label-name" style="font-size:0.6rem; color:#9ca3af; text-align:center; height:10px; margin-top:2px;">
+                <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
                     ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
                 </div>
             </td>
@@ -835,7 +835,7 @@ function initTables() {
                             ${Array.from({length: 19}, (_, k) => `<option value="${k}" ${mainData[i].arponVentas === k ? 'selected' : ''}>${k}</option>`).join('')}
                         </select>
                         
-                        <div class="entered-by-label-arpon" style="font-size:0.6rem; color:#9ca3af; text-align:center; height:10px; width:100%;">
+                        <div class="entered-by-label-arpon" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; width:100%;">
                             ${mainData[i].arponEnteredBy ? `(por ${mainData[i].arponEnteredBy})` : ''}
                         </div>
                     </div>
@@ -1454,7 +1454,7 @@ function renderTopRightTable(rows) {
             
             let displayName = row.name;
             if (row.isArpon && row.arponeado) {
-                displayName = `${row.name} <span style="font-size:0.45rem; font-weight:400; color:#9ca3af; margin-left:4px;">(${row.arponeado})</span>`;
+                displayName = `${row.name} <span style="font-size:0.45rem; font-weight:400; color: var(--text-muted); margin-left:4px;">(${row.arponeado})</span>`;
             }
 
             tr.innerHTML = `
@@ -1544,7 +1544,7 @@ function renderLinkList() {
     
     linksData.forEach((l) => {
         const item = document.createElement('div');
-        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:0.4rem 0.6rem; border-radius:6px;';
+        item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--bg-elevated); padding:0.4rem 0.6rem; border-radius:6px;';
         item.innerHTML = `
             <span style="color:var(--primary); font-weight:bold;">${l.name} <span style="color:#fff;">(x${l.amount})</span></span>
         `;
@@ -1729,7 +1729,7 @@ function renderReports() {
                     if (rep.contactedBy) {
                         contactInfo = `<span style="color:#10b981;font-size:0.75rem;font-weight:bold;">✅ ${rep.contactedBy}</span>`;
                     } else {
-                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor">🧑 Vendedor</button>`;
+                        contactInfo = `<button class="user-picker-btn" onclick="openUserPickerForReport(${rep.originalIdx})" style="padding:2px 8px;font-size:0.75rem;width:auto;border-radius:4px;" title="Seleccionar vendedor"> Vendedor</button>`;
                     }
 
                     actionCell = `
@@ -1764,7 +1764,7 @@ function renderReports() {
                                         <option value="1:30 PM" ${rep.horaBajar === '1:30 PM' ? 'selected' : ''}>1:30 PM</option>
                                         <option value="2:00 PM" ${rep.horaBajar === '2:00 PM' ? 'selected' : ''}>2:00 PM</option>
                                     </select>
-                                    <label style="font-size:0.7rem; display:flex; align-items:center; gap:2px; color:#9ca3af; cursor:pointer;" title="Bajaron y fueron Pitchadas">
+                                    <label style="font-size: 0.85rem; display:flex; align-items:center; gap:2px; color: var(--text-muted); cursor:pointer;" title="Bajaron y fueron Pitchadas">
                                         <input type="checkbox" ${rep.pitchada ? 'checked' : ''} onchange="updateReportField(${rep.originalIdx}, 'pitchada', this.checked)"> Pitch
                                     </label>
                                 </div>
@@ -1804,7 +1804,7 @@ function renderReports() {
 
                 let displayStr = rep.room || '';
                 if (rep.id) {
-                    displayStr = displayStr ? `<span style="font-size:0.75rem; color:#9ca3af;">${displayStr}</span><br><span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>` : `<span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>`;
+                    displayStr = displayStr ? `<span style="font-size:0.75rem; color: var(--text-muted);">${displayStr}</span><br><span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>` : `<span style="color:#60a5fa; font-weight:bold;">${rep.id}</span>`;
                 } else if (displayStr) {
                     displayStr = `<span style="font-weight:bold; color:var(--primary)">${displayStr}</span>`;
                 }
@@ -1890,7 +1890,7 @@ window.openUserPickerForReport = function(repIdx) {
         }
         
         if (allNames.size === 0) {
-            list.innerHTML = '<p style="color:#9ca3af;text-align:center;">No hay usuarios registrados.</p>';
+            list.innerHTML = '<p style="color: var(--text-muted);text-align:center;">No hay usuarios registrados.</p>';
         } else {
             Array.from(allNames).sort().forEach(name => {
                 const btn = document.createElement('button');
@@ -2422,7 +2422,7 @@ function renderSupervisorEditsModal() {
     if (!list) return;
 
     if (allPendingEdits.length === 0) {
-        list.innerHTML = '<div style="color: #9ca3af; text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
+        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
         return;
     }
 
@@ -2438,11 +2438,11 @@ function renderSupervisorEditsModal() {
             <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                 <div>
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
-                        <span style="background: ${lobbyColor}; color: white; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">📍 LOBBY ${lobby}</span>
-                        <span style="font-size: 0.75rem; color: #9ca3af;">Fila #${rowIdx + 1}</span>
+                        <span style="background: ${lobbyColor}; color: var(--text-main); font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;"> LOBBY ${lobby}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Fila #${rowIdx + 1}</span>
                     </div>
-                    <div style="font-weight: bold; color: white;">Vendedor: ${rRep}</div>
-                    <div style="font-size: 0.85rem; color: #cbd5e1;">Agencia: ${agencia} | Hab: ${numHab}</div>
+                    <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${rRep}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Agencia: ${agencia} | Hab: ${numHab}</div>
                 </div>
                 <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
                     <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
