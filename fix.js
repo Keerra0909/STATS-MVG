@@ -1,15 +1,35 @@
-const fs = require('fs');
-let c = fs.readFileSync('historico.html', 'utf8');
+﻿const fs = require("fs");
+let c = fs.readFileSync("generator.js", "utf8");
 
-c = c.replace(/<input type="text" id="estName" class="modal-input" placeholder="Ej\. Nancy" readonly style="background: #1f2937;">/g, '<select id="estName" class="modal-input" style="background: #0f172a; width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>');
+// Remove blue highlights
+let oldBlue = `
+                let clickAction = isReadonly ? '' : \`onclick="editCell('\${w.name}', '\${d}')" style="cursor:pointer;"\`;
+                
+                let isRequestVisible = w.isRequest && !isReadonly;
+                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
+                let borderColor = isRequestVisible ? '#38bdf8 !important' : 'rgba(255,255,255,0.1)';
+                let textColor = isRequestVisible ? '#38bdf8 !important' : 'inherit';
+                let fontWeight = isRequestVisible ? 'bold !important' : 'normal';
+`;
+let newBlue = `
+                let clickAction = isReadonly ? '' : \`onclick="editCell('\${w.name}', '\${d}')" style="cursor:pointer;"\`;
+                
+                let bgColor = 'rgba(255,255,255,0.05)';
+                let borderColor = 'rgba(255,255,255,0.1)';
+                let textColor = 'inherit';
+                let fontWeight = 'normal';
+`;
+c = c.replace(oldBlue.trim(), newBlue.trim());
 
-c = c.replace(/onchange="window\.updateEstanciaCost\(\)">>/g, 'onchange="window.updateEstanciaCost()">');
+// Remove bottom stats
+let startMarker = "// Lista debug de todos los vendedores incluidos para confirmacin visual";
+let endMarker = "html += `</tbody></table></div>`;";
 
-c = c.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
-c = c.replace(/M[^\x00-\x7F]*todo de Pago/g, 'M&eacute;todo de Pago');
-c = c.replace(/N[^\x00-\x7F]*mero de pax/g, 'N&uacute;mero de pax');
-c = c.replace(/Ocupacin %/g, 'Ocupaci&oacute;n %');
-c = c.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petici&oacute;n');
+let idxStart = c.indexOf(startMarker);
+let idxEnd = c.lastIndexOf(endMarker);
 
-fs.writeFileSync('historico.html', c);
-fs.writeFileSync('historico_v2.html', c);
+if (idxStart !== -1 && idxEnd !== -1 && idxEnd > idxStart) {
+    c = c.substring(0, idxStart) + c.substring(idxEnd + endMarker.length);
+}
+
+fs.writeFileSync("generator.js", c);
