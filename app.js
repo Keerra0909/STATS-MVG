@@ -361,9 +361,25 @@ function _attachFirebaseListeners() {
         });
         
         db.ref('sessions/' + GLOBAL_LOBBY + '/quote').on('value', (snap) => {
-            const q = snap.val() || '';
+            const val = snap.val();
+            let q = '';
+            let author = '';
+            if (typeof val === 'string') {
+                q = val;
+            } else if (val && typeof val === 'object') {
+                q = val.text || '';
+                author = val.author || '';
+            }
             if (inputQuote && document.activeElement !== inputQuote) {
                 inputQuote.value = q;
+            }
+            const authorSpan = document.getElementById('quoteAuthorDisplay');
+            if (authorSpan) {
+                if (author) {
+                    authorSpan.textContent = '- Añadido por ' + author;
+                } else {
+                    authorSpan.textContent = '';
+                }
             }
         });
     }
@@ -521,7 +537,16 @@ if (typeof inputAfectas !== 'undefined' && inputAfectas) {
 if (typeof inputQuote !== 'undefined' && inputQuote) {
     inputQuote.addEventListener('change', (e) => {
         if (db) {
-            db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set(e.target.value);
+            let authorName = 'Administrador';
+            if (typeof window.currentUser !== 'undefined' && window.currentUser) {
+                authorName = window.currentUser;
+            } else if (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) {
+                authorName = currentUserData.firstName;
+            }
+            db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set({
+                text: e.target.value,
+                author: authorName
+            });
         }
     });
 }
