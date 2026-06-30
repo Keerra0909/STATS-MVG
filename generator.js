@@ -52,9 +52,20 @@ window.loadPublishedHorario = function() {
         }
         let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
         let sellers = sellersList.map(name => ({ name: name, tier: '' }));
-        firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos.split("_")[2]}-W${weekIdForAfectos.split("_")[1]}`).once('value').then(snapAfectos => {
-            const afectos = snapAfectos.val() || {};
-            renderHorarioGrid(weekDates, sellers, afectos, true); // true = readonly
+        firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
+            let rawAfectos = snapAfectos.val() || {};
+            let normalizedAfectos = {};
+            const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado'];
+            weekDates.forEach(dateStr => {
+                let dt = new Date(dateStr + 'T12:00:00');
+                let diaNombre = daysNameAfectos[dt.getDay()];
+                normalizedAfectos[dateStr] = {
+                    nizuc: rawAfectos.nizuc ? (rawAfectos.nizuc[diaNombre] || 0) : 0,
+                    sunrise: rawAfectos.sunrise ? (rawAfectos.sunrise[diaNombre] || 0) : 0,
+                    grand: rawAfectos.grand ? (rawAfectos.grand[diaNombre] || 0) : 0
+                };
+            });
+            renderHorarioGrid(weekDates, sellers, normalizedAfectos, true); // true = readonly
         });
     }
 
@@ -135,7 +146,7 @@ window.generateHorarioSemanal = async function() {
         const [snapUsers, snapLimites, snapAfectos, snapExcep, snapHist, snapSupDescanso, snapVacaciones] = await Promise.all([
             firebase.database().ref('users').once('value'),
             firebase.database().ref('horario_settings/limites').once('value'),
-            firebase.database().ref(`horario_settings/afectos_semana/${currentGeneratorWeekStr}`).once('value'),
+            firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value'),
             firebase.database().ref('horario_settings/excepciones').once('value'),
             firebase.database().ref('historico').once('value'),
             firebase.database().ref(`horario_settings/sup_descanso/${weekId}`).once('value'),
@@ -1574,10 +1585,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let displayName = `${cleanName} (${offIndex})`;
                 let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                 
-                let bgColor = w.isRequest ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
-                let borderColor = w.isRequest ? '#38bdf8 !important' : 'rgba(255,255,255,0.1)';
-                let textColor = w.isRequest ? '#38bdf8 !important' : 'inherit';
-                let fontWeight = w.isRequest ? 'bold !important' : 'normal';
+                let isRequestVisible = w.isRequest && !isReadonly;
+                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'rgba(255,255,255,0.05)';
+                let borderColor = isRequestVisible ? '#38bdf8 !important' : 'rgba(255,255,255,0.1)';
+                let textColor = isRequestVisible ? '#38bdf8 !important' : 'inherit';
+                let fontWeight = isRequestVisible ? 'bold !important' : 'normal';
                 
                 html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.65rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName}">${displayName}</div>`;
             });
@@ -1982,8 +1994,20 @@ window.loadDraftHorario = function(weekId, weekStr) {
             if (sellersList.length === 0) return false;
             const weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
             const sellers = sellersList.map(name => ({ name, tier: '' }));
-            return firebase.database().ref(`horario_settings/afectos_semana/${currentGeneratorWeekStr}`).once('value').then(snapAf => {
-                renderHorarioGrid(weekDates, sellers, snapAf.val() || {}, false);
+            return firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
+                let rawAfectos = snapAf.val() || {};
+                let normalizedAfectos = {};
+                const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado'];
+                weekDates.forEach(dateStr => {
+                    let dt = new Date(dateStr + 'T12:00:00');
+                    let diaNombre = daysNameAfectos[dt.getDay()];
+                    normalizedAfectos[dateStr] = {
+                        nizuc: rawAfectos.nizuc ? (rawAfectos.nizuc[diaNombre] || 0) : 0,
+                        sunrise: rawAfectos.sunrise ? (rawAfectos.sunrise[diaNombre] || 0) : 0,
+                        grand: rawAfectos.grand ? (rawAfectos.grand[diaNombre] || 0) : 0
+                    };
+                });
+                renderHorarioGrid(weekDates, sellers, normalizedAfectos, false);
                 ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.style.display = 'block';
