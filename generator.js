@@ -1708,7 +1708,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     
     html += `</div>`;
     
-    if (container) {
+    if (container && !isReadonly) {
         html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
             <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
                 &#x1F4BE; Guardar y Publicar Horario
