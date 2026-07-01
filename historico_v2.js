@@ -1293,7 +1293,7 @@ window.loadUsersManagement = function() {
             }
             
             let numPrefix = '';
-            if (roleKey === 'user' && u.isActive !== false) {
+            if ((roleKey === 'admin' || roleKey === 'mod' || roleKey === 'user' || roleKey === 'nuevo_ingreso') && u.isActive !== false) {
                 numPrefix = `#${vendorCount}`;
                 vendorCount++;
             }
