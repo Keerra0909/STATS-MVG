@@ -47,15 +47,18 @@ window.addEventListener('DOMContentLoaded', () => {
         if (authModal)   authModal.style.display   = 'none';
         
         // Show admin buttons if applicable
-        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod' || currentUserData.role === 'gerente') {
-            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+        const r = currentUserData.role;
+        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+        const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+
+        if (r === 'supervisor' || r === 'admin' || r === 'gerente') {
             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
-            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+            if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
+        } else if (r === 'mod') {
+            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
             if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
         } else {
-            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
-            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
             if (btnSupervisorBell) btnSupervisorBell.style.display = 'none';
         }
         
@@ -139,7 +142,7 @@ if (formLogin) {
                             return;
                         }
                         
-                        if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'gerente') {
+                        if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'admin' || u.role === 'gerente') {
                             if (u.password && u.password !== pwd) {
                                 if (loginError) {
                                     loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
@@ -166,15 +169,18 @@ if (formLogin) {
                         }
                         
                         // Show admin buttons if applicable
-                        if (currentUserData.role === 'supervisor' || currentUserData.role === 'mod' || currentUserData.role === 'gerente') {
-                            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                        const r2 = currentUserData.role;
+                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                        const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+
+                        if (r2 === 'supervisor' || r2 === 'admin' || r2 === 'gerente') {
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
-                            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+                            if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
+                        } else if (r2 === 'mod') {
+                            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
                             if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
                         } else {
-                            const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
-                            const btnSupervisorBell = document.getElementById('btnSupervisorBell');
                             if (btnSupervisorBell) btnSupervisorBell.style.display = 'none';
                         }
                     } else {

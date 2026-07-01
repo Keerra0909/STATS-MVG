@@ -260,7 +260,7 @@ function _attachFirebaseListeners() {
         // Determine if current user can see the pending edit state
         const _currentRole = (typeof currentUserData !== 'undefined' && currentUserData) ? currentUserData.role : '';
         const _currentName = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.firstName || '').toUpperCase() : '';
-        const _isPrivileged = (_currentRole === 'supervisor' || _currentRole === 'mod' || _currentRole === 'gerente');
+        const _isPrivileged = (_currentRole === 'supervisor' || _currentRole === 'admin' || _currentRole === 'mod' || _currentRole === 'gerente');
         const _isRequester = row.editRequestedBy && _currentName && row.editRequestedBy.toUpperCase() === _currentName;
         const _canSeeEditRequest = row.editRequested && (_isPrivileged || _isRequester);
         
@@ -2372,7 +2372,7 @@ const _bellLobbyListeners = {};
 function _isPrivilegedUser() {
     if (typeof currentUserData === 'undefined' || !currentUserData) return false;
     const r = currentUserData.role;
-    return r === 'supervisor' || r === 'mod' || r === 'gerente';
+    return r === 'supervisor' || r === 'admin' || r === 'mod' || r === 'gerente';
 }
 
 // Called once user is ready — set up cross-lobby listeners for privileged users
@@ -2409,8 +2409,12 @@ function initSupervisorBellListeners() {
         _bellLobbyListeners[lobbyName] = ref;
     });
 
-    // Listeners for new Peticiones and Estancias
-    if (!_bellLobbyListeners['estancias']) {
+    const r = currentUserData.role;
+    const canSeePeticiones = (r === 'admin' || r === 'gerente' || r === 'supervisor');
+
+    if (canSeePeticiones) {
+        // Listeners for new Peticiones and Estancias
+        if (!_bellLobbyListeners['estancias']) {
         const estanciasRef = db.ref('estancias');
         estanciasRef.on('value', (snap) => {
             const data = snap.val();
@@ -2528,14 +2532,18 @@ function renderSupervisorEditsModal() {
         });
     }
 
-    // --- SECCIÓN 2: NUEVAS PETICIONES ---
-    html += `<h4 style="color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Nuevas Peticiones</h4>`;
-    
-    const combinedPeticiones = getCombinedPendingPeticiones();
-    if (combinedPeticiones.length === 0) {
-        html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
-    } else {
-        combinedPeticiones.forEach((req) => {
+    const r = currentUserData.role;
+    const canSeePeticiones = (r === 'admin' || r === 'gerente' || r === 'supervisor');
+
+    if (canSeePeticiones) {
+        // --- SECCIÓN 2: NUEVAS PETICIONES ---
+        html += `<h4 style="color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Nuevas Peticiones</h4>`;
+        
+        const combinedPeticiones = getCombinedPendingPeticiones();
+        if (combinedPeticiones.length === 0) {
+            html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
+        } else {
+            combinedPeticiones.forEach((req) => {
             let reqTypeLabel = (req.type || 'Petición').replace(/_/g, ' ').toUpperCase();
             if (reqTypeLabel === 'DIALIBRE' || reqTypeLabel === 'DIA LIBRE' || reqTypeLabel === 'DAYOFF') {
                 reqTypeLabel = 'DÍA LIBRE';
@@ -2559,7 +2567,8 @@ function renderSupervisorEditsModal() {
                     </div>
                 </div>
             `;
-        });
+            });
+        }
     }
 
     list.innerHTML = html;

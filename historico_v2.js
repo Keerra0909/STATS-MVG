@@ -633,7 +633,7 @@ window.renderSupDescanso = function() {
         const sups = [];
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
-            if (u.role === 'supervisor' || u.role === 'gerente') {
+            if (u.role === 'supervisor' || u.role === 'gerente' || u.role === 'admin') {
                 const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
                 if (name) sups.push({ uid, name });
             }
@@ -794,7 +794,7 @@ if (data.max6am !== undefined && document.getElementById('limit6am')) document.g
             if (data.maxE !== undefined && document.getElementById('limitE')) document.getElementById('limitE').value = data.maxE;
             if (data.minE !== undefined && document.getElementById('limitEMin')) document.getElementById('limitEMin').value = data.minE;
             if (data.maxEA !== undefined && document.getElementById('limitEA')) document.getElementById('limitEA').value = data.maxEA;
-            if (data.minEA !== undefined && document.getElementById('limitEAMin')) document.getElementById('limitEAMin').value = data.minEA;
+            if (data.minEA !== undefined && document.getElementById('limitEAMin')) document.getElementById('limitEAMin').value = data.minEAMin;
             if (data.vol6am_1 !== undefined && document.getElementById('limitVol6am_1')) document.getElementById('limitVol6am_1').value = data.vol6am_1;
             if (data.vol6am_1_reps !== undefined && document.getElementById('limitVol6am_1_reps')) document.getElementById('limitVol6am_1_reps').value = data.vol6am_1_reps;
             if (data.vol6am_2 !== undefined && document.getElementById('limitVol6am_2')) document.getElementById('limitVol6am_2').value = data.vol6am_2;
@@ -1224,7 +1224,7 @@ window.loadUsersManagement = function() {
                 return activeB - activeA; // Activos primero (1 > 0)
             }
             
-            const rolePriority = { 'gerente': 1, 'supervisor': 2, 'mod': 3, 'user': 4, 'nuevo_ingreso': 5 };
+            const rolePriority = { 'gerente': 1, 'supervisor': 2, 'admin': 3, 'mod': 4, 'user': 5, 'nuevo_ingreso': 6 };
             const pA = rolePriority[userA.role] || 4;
             const pB = rolePriority[userB.role] || 4;
             if (pA !== pB) {
@@ -1237,7 +1237,7 @@ window.loadUsersManagement = function() {
         });
 
         let vendorCount = 1;
-        let renderedHeaders = { 'gerente': false, 'supervisor': false, 'mod': false, 'user': false, 'nuevo_ingreso': false, 'inactivo': false };
+        let renderedHeaders = { 'gerente': false, 'supervisor': false, 'admin': false, 'mod': false, 'user': false, 'nuevo_ingreso': false, 'inactivo': false };
         
         sortedKeys.forEach(uid => {
             const u = currentUsersManagementData[uid];
@@ -1253,7 +1253,8 @@ window.loadUsersManagement = function() {
                     const headerLabels = {
                         'gerente': { label: 'Gerencia', color: '#f59e0b' },
                         'supervisor': { label: 'Supervisión', color: '#3b82f6' },
-                        'mod': { label: 'Moderadores', color: '#a855f7' },
+                        'admin': { label: 'Administradores', color: '#a855f7' },
+                        'mod': { label: 'Moderadores (Ediciones)', color: '#8b5cf6' },
                         'user': { label: 'Vendedores', color: '#10b981' },
                         'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#06b6d4' }
                     };
@@ -1282,7 +1283,8 @@ window.loadUsersManagement = function() {
             let roleBadge = '';
             if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
             else if (u.role === 'supervisor') roleBadge = '<span style="background: #3b82f6; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
-            else if (u.role === 'mod') roleBadge = '<span style="background: #a855f7; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Moderador</span>';
+            else if (u.role === 'admin') roleBadge = '<span style="background: #a855f7; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Administrador</span>';
+            else if (u.role === 'mod') roleBadge = '<span style="background: #8b5cf6; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Mod. Ediciones</span>';
             else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #06b6d4; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
             else roleBadge = '<span style="background: #10b981; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
             
@@ -3686,7 +3688,7 @@ window.loadPremiosManagement = function() {
 
         sortedKeys.forEach(uid => {
             const user = currentPremiosUsers[uid];
-            if(user.role === 'supervisor' || user.role === 'gerente') return;
+            if(user.role === 'supervisor' || user.role === 'gerente' || user.role === 'admin') return;
             
             const wallet = user.wallet || {};
             const passes = wallet.day_passes || {};
