@@ -1659,7 +1659,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             
             let aReq = aCell.isRequest ? 1 : 0;
             let bReq = bCell.isRequest ? 1 : 0;
-            if (aReq !== bReq) return bReq - aReq;
+            if (aReq !== bReq) return aReq - bReq;
             return a.name.localeCompare(b.name);
         });
         
