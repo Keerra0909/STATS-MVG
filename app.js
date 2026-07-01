@@ -2536,16 +2536,23 @@ function renderSupervisorEditsModal() {
         html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
     } else {
         combinedPeticiones.forEach((req) => {
-            let reqTypeLabel = req.type || 'Petición';
+            let reqTypeLabel = (req.type || 'Petición').replace(/_/g, ' ').toUpperCase();
+            if (reqTypeLabel === 'DIALIBRE' || reqTypeLabel === 'DIA LIBRE' || reqTypeLabel === 'DAYOFF') {
+                reqTypeLabel = 'DÍA LIBRE';
+            }
+            
+            let isEstancia = reqTypeLabel.includes('DAY PASS') || reqTypeLabel.includes('NOCHE') || reqTypeLabel.includes('ESTANCIA');
+            let hotelHtml = isEstancia ? `<div style="font-size: 0.85rem; color: var(--text-muted);">Hotel: ${req.hotel || '-'}</div>` : '';
+
             html += `
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
-                            <span style="background: #10b981; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">${reqTypeLabel.toUpperCase()}</span>
+                            <span style="background: #10b981; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">${reqTypeLabel}</span>
                             <span style="font-size: 0.75rem; color: var(--text-muted);">${req.date || req.dateStart || ''}</span>
                         </div>
                         <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${req.name || '-'}</div>
-                        <div style="font-size: 0.85rem; color: var(--text-muted);">Hotel: ${req.hotel || '-'}</div>
+                        ${hotelHtml}
                     </div>
                     <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
                         <button class="btn btn-primary" onclick="window.location.href='historico.html'" style="font-size:0.8rem;">Ir a Peticiones</button>
