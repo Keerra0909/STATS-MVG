@@ -1,3 +1,17 @@
+// Inject SweetAlert2 Dark Mode styling globally
+const _swalStyle = document.createElement('style');
+_swalStyle.innerHTML = `
+    body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
+        background: #1e293b !important;
+        color: #f1f5f9 !important;
+    }
+    body.dark-mode .swal2-title, body.dark-mode .swal2-content, body.dark-mode .swal2-html-container,
+    [data-theme="dark"] .swal2-title, [data-theme="dark"] .swal2-content, [data-theme="dark"] .swal2-html-container {
+        color: #f1f5f9 !important;
+    }
+`;
+document.head.appendChild(_swalStyle);
+
 // Parametros de solo lectura
 const readonlyUrlParams = new URLSearchParams(window.location.search);
 const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
