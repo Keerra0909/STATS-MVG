@@ -33,6 +33,7 @@ if (btnToggleTheme) {
 let currentDashboardView = 'resultados';
 
 function showView(viewId) {
+    localStorage.setItem('powerline_last_view_live', viewId);
     if (document.getElementById('viewPodio')) document.getElementById('viewPodio').classList.add('hidden');
     if (document.getElementById('viewResultados')) document.getElementById('viewResultados').classList.add('hidden');
     if (document.getElementById('viewVacaciones')) document.getElementById('viewVacaciones').classList.add('hidden');
@@ -1033,7 +1034,16 @@ const btnEditDailySheet = document.getElementById('btnEditDailySheet');
 
 // Initialization
 datePicker.value = currentDate;
-showView('resultados'); // Default view
+let savedView = localStorage.getItem('powerline_last_view_live') || 'resultados';
+if (savedView === 'usuarios') {
+    if(typeof showUsuarios === 'function') showUsuarios(document.getElementById('navUsuariosMain'));
+} else if (savedView === 'premios') {
+    if(typeof showPremios === 'function') showPremios(document.getElementById('navPremiosMain'));
+} else if (savedView === 'horario') {
+    if(typeof showHorario === 'function') showHorario('normal', document.querySelector('#horarioSubMenu .crm-nav-sublink'));
+} else {
+    showView(savedView);
+}
 
 // Load Data
 Promise.all([
