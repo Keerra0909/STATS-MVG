@@ -247,9 +247,9 @@ window.generateHorarioSemanal = async function() {
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
             
-            // Solo generar horario para vendedores normales y moderadores (excluir gerentes, supervisores, nuevos ingresos)
+            // Solo generar horario para vendedores normales y moderadores/admins (excluir gerentes, supervisores, nuevos ingresos)
             let roleStr = (u.role || 'user').toString().toLowerCase().trim();
-            if (roleStr !== 'user' && roleStr !== 'mod') return;
+            if (roleStr !== 'user' && roleStr !== 'mod' && roleStr !== 'admin') return;
             
             // Ignorar inactivos (soportar boolean o string)
             if (u.isActive === false || String(u.isActive).toLowerCase() === 'false') return;
