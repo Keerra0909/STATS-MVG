@@ -19,6 +19,33 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
     firebase.initializeApp(_authFirebaseConfig);
 }
 
+
+function updateSidebarProfile() {
+    if (!currentUserData) return;
+    const avatarEl = document.getElementById('sidebarAvatar');
+    const nameEl = document.getElementById('sidebarUserName');
+    const roleEl = document.getElementById('sidebarUserRole');
+    if (!nameEl) return;
+    
+    let displayName = currentUserData.firstName || 'Usuario';
+    let initial = displayName.charAt(0).toUpperCase();
+    
+    let displayRole = 'VENDEDOR';
+    let role = (currentUserData.role || '').toLowerCase();
+    
+    if (role === 'supervisor' || role === 'gerente') {
+        displayRole = 'ADMIN';
+    } else if (role === 'mod') {
+        displayRole = 'VENDEDOR ⭐';
+    } else {
+        displayRole = role.toUpperCase();
+    }
+    
+    if (avatarEl) avatarEl.textContent = initial;
+    if (nameEl) nameEl.textContent = displayName;
+    if (roleEl) roleEl.textContent = displayRole;
+}
+
 // ---- State ----
 let currentUserData = null;
 try {
@@ -48,7 +75,8 @@ window.addEventListener('DOMContentLoaded', () => {
         
         // Show admin buttons if applicable
         const r = currentUserData.role;
-        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+        updateSidebarProfile();
+              const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
         const btnSupervisorBell = document.getElementById('btnSupervisorBell');
 
         if (r === 'supervisor' || r === 'admin' || r === 'gerente') {
@@ -62,7 +90,8 @@ window.addEventListener('DOMContentLoaded', () => {
             if (btnSupervisorBell) btnSupervisorBell.style.display = 'none';
         }
         
-        const savedLobby = localStorage.getItem('powerline_current_lobby');
+        updateSidebarProfile();
+                          const savedLobby = localStorage.getItem('powerline_current_lobby');
         if (!savedLobby) {
             // No lobby chosen yet → show lobby picker
             if (authWelcome) authWelcome.style.display = 'flex';
@@ -164,7 +193,8 @@ if (formLogin) {
                         localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
                         if (authModal) authModal.style.display = 'none';
                         // Now show lobby picker
-                        const savedLobby = localStorage.getItem('powerline_current_lobby');
+                        updateSidebarProfile();
+                          const savedLobby = localStorage.getItem('powerline_current_lobby');
                         if (!savedLobby) {
                             if (authWelcome) authWelcome.style.display = 'flex';
                         } else {
@@ -174,7 +204,8 @@ if (formLogin) {
                         
                         // Show admin buttons if applicable
                         const r2 = currentUserData.role;
-                        const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+                        updateSidebarProfile();
+              const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
                         const btnSupervisorBell = document.getElementById('btnSupervisorBell');
 
                         if (r2 === 'supervisor' || r2 === 'admin' || r2 === 'gerente') {
