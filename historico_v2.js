@@ -1017,7 +1017,17 @@ window.loadExcepciones = function() {
         }
 
         const data = snap.val();
-        let html = '';
+        
+        const groups = {
+            'BLOQUEAR_TURNO': { title: '&#x1F6AB; Bloquear un Turno (Por Días)', html: '' },
+            'FORZAR_TRABAJO': { title: '&#x1F4C5; Forzar Día de Trabajo', html: '' },
+            'SEPARAR': { title: '&#x1F465; No juntar en el mismo lobby', html: '' },
+            'CANTIDAD_DESCANSOS': { title: '&#x1F6CC; Fijar Cantidad de Descansos', html: '' },
+            'FORZAR_RANGO': { title: '&#x1F3C6; Forzar Rango de Antigüedad', html: '' },
+            'NO_6AM_LV': { title: '&#x23F0; Bloqueos (Legacy)', html: '' },
+            'OTHER': { title: '&#x2753; Otras Excepciones', html: '' }
+        };
+
         Object.keys(data).forEach(key => {
             const exc = data[key];
 
@@ -1026,50 +1036,44 @@ window.loadExcepciones = function() {
             
             // Format legacy and new rules
             let lbl = exc.type || 'Sin descripci\u00f3n'; // legacy free-text fallback
+            let groupKey = 'OTHER';
+            
             if (exc.rule === 'NO_6AM_LV') {
                 lbl = `Bloquear apertura 6am (Lunes - Viernes)`;
+                groupKey = 'NO_6AM_LV';
             } else if (exc.rule === 'BLOQUEAR_TURNO') {
                 const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
                 lbl = `No puede entrar a las <strong style="color: var(--text-main);">${exc.shift}</strong> los días: <span style="color: #9ca3af;">${dias}</span>`;
+                groupKey = 'BLOQUEAR_TURNO';
             } else if (exc.rule === 'SEPARAR') {
                 lbl = `No juntar en el mismo lobby con: <strong style="color: var(--text-main);">${exc.targetVendor}</strong>`;
+                groupKey = 'SEPARAR';
             } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
                 lbl = `Fijado a <strong style="color: var(--text-main);">${exc.daysAmount || 1} días</strong> de descanso`;
+                groupKey = 'CANTIDAD_DESCANSOS';
             } else if (exc.rule === 'FORZAR_TRABAJO') {
                 const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
                 lbl = `Forzar asistencia los días: <strong style="color: #10b981;">${dias}</strong>`;
+                groupKey = 'FORZAR_TRABAJO';
             } else if (exc.rule === 'FORZAR_RANGO') {
                 lbl = `Rango Forzado a: <strong style="color: var(--text-main);">${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</strong>`;
+                groupKey = 'FORZAR_RANGO';
+            } else if (exc.rule) {
+                groupKey = 'OTHER';
             }
+            
             const isActive = exc.isActive !== false;
             
             const activeBadge = isActive 
                 ? '<span style="background: #10b981; color: var(--text-main); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Activo</span>'
                 : '<span style="background: #ef4444; color: var(--text-main); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">Inactivo</span>';
 
-            let ruleText = '';
-            if (exc.rule === 'NO_6AM_LV') {
-                ruleText = `Bloquear apertura 6am (Lunes - Viernes)`;
-            } else if (exc.rule === 'BLOQUEAR_TURNO') {
-                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
-                ruleText = `No puede entrar a las <b>${exc.shift}</b> los días: <span style="color: #9ca3af;">${dias}</span>`;
-            } else if (exc.rule === 'SEPARAR') {
-                ruleText = `Nunca juntar con <b>${exc.targetVendor}</b>`;
-            } else if (exc.rule === 'CANTIDAD_DESCANSOS') {
-                ruleText = `Fijado a <b>${exc.daysAmount || 1} días</b> de descanso`;
-            } else if (exc.rule === 'FORZAR_TRABAJO') {
-                const dias = exc.days ? exc.days.map(d => d.substring(0,2)).join(', ') : '';
-                ruleText = `Forzar asistencia los días: <span style="color: #10b981;">${dias}</span>`;
-            } else if (exc.rule === 'FORZAR_RANGO') {
-                ruleText = `Rango Forzado a: <b>${exc.rankType === 'VETERANO' ? 'Fuerte / Veterano' : 'Novato'}</b>`;
-            }
-
             const toggleBtnText = isActive ? 'Desactivar' : 'Activar';
             const toggleBtnStyle = isActive ? 'background: var(--btn-cancel-bg); color: white;' : 'background: #10b981; color: white;';
             const rowOpacity = isActive ? '' : 'opacity: 0.5;';
             const borderLeft = isActive ? 'border-left: 3px solid #f59e0b;' : 'border-left: 3px solid #64748b;';
             
-            html += `
+            const rowHtml = `
                 <div class="js-horario-lobby-card" style="${borderLeft} flex-direction: row; justify-content: space-between; align-items: center; ${rowOpacity}">
                     <div>
                         <div style="color: var(--text-main); font-weight: bold; font-size: 0.95rem;">${exc.vendorName} ${activeBadge}</div>
@@ -1081,8 +1085,24 @@ window.loadExcepciones = function() {
                     </div>
                 </div>
             `;
+            groups[groupKey].html += rowHtml;
         });
-        container.innerHTML = html;
+
+        let finalHtml = '';
+        Object.keys(groups).forEach(gk => {
+            if (groups[gk].html !== '') {
+                finalHtml += `
+                    <div style="margin-top: 1rem;">
+                        <h4 style="color: var(--primary); font-size: 0.95rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; margin-bottom: 0.8rem;">${groups[gk].title}</h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            ${groups[gk].html}
+                        </div>
+                    </div>
+                `;
+            }
+        });
+        
+        container.innerHTML = finalHtml || '<div style="color: #64748b; font-size: 0.9rem;">No hay excepciones activas para visualizar.</div>';
     });
 };
 
