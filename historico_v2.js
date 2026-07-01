@@ -506,14 +506,14 @@ window.showHorario = function(type, element) {
                                     <option value="6am">6am</option>
                                     <option value="7am">7am</option>
                                 </select>
-                                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: #cbd5e1;">
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Lunes" checked> Lu</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Martes" checked> Ma</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Miércoles" checked> Mi</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Jueves" checked> Ju</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Viernes" checked> Vi</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Sábado"> Sa</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Domingo"> Do</label>
+                                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-main);">
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Lunes" checked style="accent-color: var(--primary); width: 16px; height: 16px;"> Lu</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Martes" checked style="accent-color: var(--primary); width: 16px; height: 16px;"> Ma</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Miércoles" checked style="accent-color: var(--primary); width: 16px; height: 16px;"> Mi</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Jueves" checked style="accent-color: var(--primary); width: 16px; height: 16px;"> Ju</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Viernes" checked style="accent-color: var(--primary); width: 16px; height: 16px;"> Vi</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Sábado" style="accent-color: var(--primary); width: 16px; height: 16px;"> Sa</label>
+                                    <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Domingo" style="accent-color: var(--primary); width: 16px; height: 16px;"> Do</label>
                                 </div>
                             </div>
                             <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
