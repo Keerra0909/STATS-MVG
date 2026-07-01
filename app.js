@@ -2459,6 +2459,7 @@ function initSupervisorBellListeners() {
         });
         _bellLobbyListeners['peticiones'] = peticionesRef;
     }
+    }
 }
 
 function getCombinedPendingPeticiones() {
