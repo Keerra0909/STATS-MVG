@@ -2409,18 +2409,18 @@ function initSupervisorBellListeners() {
         _bellLobbyListeners[lobbyName] = ref;
     });
 
-    // Listener for new Peticiones/Estancias
+    // Listeners for new Peticiones and Estancias
     if (!_bellLobbyListeners['estancias']) {
         const estanciasRef = db.ref('estancias');
         estanciasRef.on('value', (snap) => {
             const data = snap.val();
-            allPendingPeticiones = [];
+            window._pendingEstancias = [];
             if (data) {
                 Object.keys(data).forEach(key => {
                     const req = data[key];
                     if (req && req.status === 'PENDIENTE') {
                         req.id = key;
-                        allPendingPeticiones.push(req);
+                        window._pendingEstancias.push(req);
                     }
                 });
             }
@@ -2432,12 +2432,42 @@ function initSupervisorBellListeners() {
         });
         _bellLobbyListeners['estancias'] = estanciasRef;
     }
+
+    if (!_bellLobbyListeners['peticiones']) {
+        const peticionesRef = db.ref('peticiones');
+        peticionesRef.on('value', (snap) => {
+            const data = snap.val();
+            window._pendingPeticionesList = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const req = data[key];
+                    if (req && req.status === 'PENDIENTE') {
+                        req.id = key;
+                        window._pendingPeticionesList.push(req);
+                    }
+                });
+            }
+            updateSupervisorBell();
+            const modal = document.getElementById('supervisorEditsModal');
+            if (modal && modal.style.display === 'flex') {
+                renderSupervisorEditsModal();
+            }
+        });
+        _bellLobbyListeners['peticiones'] = peticionesRef;
+    }
+}
+
+function getCombinedPendingPeticiones() {
+    const arr1 = window._pendingEstancias || [];
+    const arr2 = window._pendingPeticionesList || [];
+    return arr1.concat(arr2);
 }
 
 function updateSupervisorBell() {
     if (!_isPrivilegedUser()) return;
 
-    const count = allPendingEdits.length + allPendingPeticiones.length;
+    const combined = getCombinedPendingPeticiones();
+    const count = allPendingEdits.length + combined.length;
     const badge = document.getElementById('supervisorBellBadge');
     const bellBtn = document.getElementById('btnSupervisorBell');
     if (badge && bellBtn) {
@@ -2501,10 +2531,11 @@ function renderSupervisorEditsModal() {
     // --- SECCIÓN 2: NUEVAS PETICIONES ---
     html += `<h4 style="color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Nuevas Peticiones</h4>`;
     
-    if (allPendingPeticiones.length === 0) {
+    const combinedPeticiones = getCombinedPendingPeticiones();
+    if (combinedPeticiones.length === 0) {
         html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
     } else {
-        allPendingPeticiones.forEach((req) => {
+        combinedPeticiones.forEach((req) => {
             let reqTypeLabel = req.type || 'Petición';
             html += `
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
