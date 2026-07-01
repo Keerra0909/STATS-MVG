@@ -1019,13 +1019,13 @@ window.loadExcepciones = function() {
         const data = snap.val();
         
         const groups = {
-            'BLOQUEAR_TURNO': { title: '&#x1F6AB; Bloquear un Turno (Por Días)', html: '' },
-            'FORZAR_TRABAJO': { title: '&#x1F4C5; Forzar Día de Trabajo', html: '' },
-            'SEPARAR': { title: '&#x1F465; No juntar en el mismo lobby', html: '' },
-            'CANTIDAD_DESCANSOS': { title: '&#x1F6CC; Fijar Cantidad de Descansos', html: '' },
-            'FORZAR_RANGO': { title: '&#x1F3C6; Forzar Rango de Antigüedad', html: '' },
-            'NO_6AM_LV': { title: '&#x23F0; Bloqueos (Legacy)', html: '' },
-            'OTHER': { title: '&#x2753; Otras Excepciones', html: '' }
+            'BLOQUEAR_TURNO': { title: '&#x1F6AB; Bloquear un Turno (Por Días)', items: [] },
+            'FORZAR_TRABAJO': { title: '&#x1F4C5; Forzar Día de Trabajo', items: [] },
+            'SEPARAR': { title: '&#x1F465; No juntar en el mismo lobby', items: [] },
+            'CANTIDAD_DESCANSOS': { title: '&#x1F6CC; Fijar Cantidad de Descansos', items: [] },
+            'FORZAR_RANGO': { title: '&#x1F3C6; Forzar Rango de Antigüedad', items: [] },
+            'NO_6AM_LV': { title: '&#x23F0; Bloqueos (Legacy)', items: [] },
+            'OTHER': { title: '&#x2753; Otras Excepciones', items: [] }
         };
 
         Object.keys(data).forEach(key => {
@@ -1085,17 +1085,25 @@ window.loadExcepciones = function() {
                     </div>
                 </div>
             `;
-            groups[groupKey].html += rowHtml;
+            groups[groupKey].items.push({ name: (exc.vendorName || '').toUpperCase(), html: rowHtml });
         });
 
         let finalHtml = '';
         Object.keys(groups).forEach(gk => {
-            if (groups[gk].html !== '') {
+            if (groups[gk].items.length > 0) {
+                // Ordenar los items alfabeticamente
+                groups[gk].items.sort((a, b) => a.name.localeCompare(b.name));
+                
+                let groupHtmlStr = '';
+                groups[gk].items.forEach(item => {
+                    groupHtmlStr += item.html;
+                });
+
                 finalHtml += `
                     <div style="margin-top: 1rem;">
                         <h4 style="color: var(--primary); font-size: 0.95rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; margin-bottom: 0.8rem;">${groups[gk].title}</h4>
                         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                            ${groups[gk].html}
+                            ${groupHtmlStr}
                         </div>
                     </div>
                 `;
