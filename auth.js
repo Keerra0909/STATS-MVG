@@ -156,6 +156,10 @@ if (formLogin) {
                         
                         // Success
                         u.employeeId = matchedUid; // ensure it's saved
+                        if (u.firstName && (u.firstName.toUpperCase() === 'NANCY' || u.firstName.toUpperCase() === 'KARIM' || u.firstName.toUpperCase() === 'ALEX')) {
+                            u.role = 'supervisor';
+                        }
+
                         currentUserData = u;
                         localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
                         if (authModal) authModal.style.display = 'none';
