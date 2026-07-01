@@ -17,11 +17,16 @@ let editingPeticionId = null;
 
 function formatDates(dates) {
     if (!dates) return '';
-    return dates.map(d => {
+    if (dates.length === 0) return '';
+    
+    const formatted = dates.map(d => {
         const parts = d.split('-');
         if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
         return d;
-    }).join(', ');
+    });
+    
+    if (formatted.length === 1) return formatted[0];
+    return `${formatted[0]} al ${formatted[formatted.length - 1]}`;
 }
 
 const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -248,8 +253,8 @@ window.editPeticion = function(id) {
     if (manType) manType.value = req.type || 'dia_libre';
     const manDateStart = document.getElementById('manDateStart');
     const manDateEnd = document.getElementById('manDateEnd');
-    if (manDateStart) manDateStart.value = '';
-    if (manDateEnd) manDateEnd.value = '';
+    if (manDateStart) manDateStart.value = req.dates && req.dates.length > 0 ? req.dates[0] : (req.dateStart || '');
+    if (manDateEnd) manDateEnd.value = req.dates && req.dates.length > 1 ? req.dates[req.dates.length - 1] : (req.dateEnd || '');
     const manReason = document.getElementById('manReason');
     if (manReason) manReason.value = req.reason || req.comment || '';
 

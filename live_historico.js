@@ -2293,10 +2293,10 @@ function renderEstancias() {
         }
 
         const card = document.createElement('div');
-        card.style.background = '#1e293b';
+        card.style.background = 'rgba(255,255,255,0.04)';
         card.style.padding = '1rem';
         card.style.borderRadius = '8px';
-        card.style.border = '1px solid #334155';
+        card.style.border = '1px solid rgba(255,255,255,0.1)';
         card.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">${req.name}</div>

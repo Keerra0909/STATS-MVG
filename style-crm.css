@@ -2031,3 +2031,108 @@ textarea:focus {
     }
 }
 
+/* =====================================================
+   LIGHT MODE OVERRIDES
+   Fix elements with hardcoded dark colors so they
+   look clean in the default (light) theme.
+   ===================================================== */
+
+/* Calendar */
+.calendar-container { border-color: var(--border-color); }
+.calendar-nav { color: var(--text-muted); }
+.calendar-nav:hover { background: var(--border-color); color: var(--text-main); }
+.calendar-weekdays { color: var(--text-muted); }
+.calendar-day:hover:not(.empty) { background: var(--border-color); color: var(--text-main); }
+
+/* Pet tabs */
+.pet-tabs { background: var(--secondary); border-color: var(--border-color); }
+.pet-tab { color: var(--text-muted); }
+.pet-tab:hover { color: var(--text-main); background: var(--border-color); }
+
+/* Inputs inside main content */
+#mainContent select,
+#mainContent input[type="text"],
+#mainContent input[type="number"],
+#mainContent input[type="date"],
+#mainContent textarea,
+#mainContentArea select,
+#mainContentArea input[type="text"],
+#mainContentArea input[type="number"],
+#mainContentArea input[type="date"],
+#mainContentArea textarea {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-input-border) !important;
+    color: var(--input-text) !important;
+}
+
+/* Inline dark card containers generated at runtime */
+#mainContent div[style*="background: #0f172a"],
+#mainContent div[style*="background:#0f172a"],
+#mainContent div[style*="background: #1e293b"],
+#mainContent div[style*="background:#1e293b"],
+#mainContent div[style*="background: #121212"],
+#mainContent div[style*="background:#121212"],
+#mainContent div[style*="background: #111827"],
+#mainContent div[style*="background:#111827"],
+#mainContentArea div[style*="background: #0f172a"],
+#mainContentArea div[style*="background:#0f172a"],
+#mainContentArea div[style*="background: #1e293b"],
+#mainContentArea div[style*="background:#1e293b"],
+#mainContentArea div[style*="background: #121212"],
+#mainContentArea div[style*="background:#121212"],
+#mainContentArea div[style*="background: #111827"],
+#mainContentArea div[style*="background:#111827"] {
+    background: var(--bg-elevated) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Hardcoded white text inside inline containers */
+#mainContent div[style*="color: white"],
+#mainContent p[style*="color: white"],
+#mainContent span[style*="color: white"],
+#mainContentArea div[style*="color: white"],
+#mainContentArea p[style*="color: white"],
+#mainContentArea span[style*="color: white"] {
+    color: var(--text-main) !important;
+}
+
+/* Hardcoded muted gray text */
+#mainContent span[style*="color: #94a3b8"],
+#mainContent p[style*="color: #94a3b8"],
+#mainContent p[style*="color: #64748b"],
+#mainContent span[style*="color: #64748b"],
+#mainContentArea span[style*="color: #94a3b8"],
+#mainContentArea p[style*="color: #94a3b8"],
+#mainContentArea p[style*="color: #64748b"],
+#mainContentArea span[style*="color: #64748b"] {
+    color: var(--text-muted) !important;
+}
+
+/* Schedule matrix table text */
+.matrix-table,
+.matrix-table td,
+.matrix-table th,
+.matrix-table .name-badge {
+    color: var(--text-main);
+}
+
+/* Restore correct styles in dark mode */
+[data-theme="dark"] .calendar-container { border-color: #1e293b; }
+[data-theme="dark"] .calendar-nav { color: #94a3b8; }
+[data-theme="dark"] .calendar-nav:hover { background: rgba(255,255,255,0.1); color: white; }
+[data-theme="dark"] .calendar-day:hover:not(.empty) { background: #334155; color: white; }
+[data-theme="dark"] .pet-tabs { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.05); }
+[data-theme="dark"] .pet-tab { color: #94a3b8; }
+[data-theme="dark"] .pet-tab:hover { color: white; background: rgba(255,255,255,0.05); }
+[data-theme="dark"] #mainContent div[style*="background: #0f172a"],
+[data-theme="dark"] #mainContent div[style*="background:#0f172a"],
+[data-theme="dark"] #mainContent div[style*="background: #1e293b"],
+[data-theme="dark"] #mainContent div[style*="background:#1e293b"] { background: unset !important; border-color: unset !important; }
+[data-theme="dark"] #mainContent div[style*="color: white"],
+[data-theme="dark"] #mainContent p[style*="color: white"],
+[data-theme="dark"] #mainContent span[style*="color: white"] { color: unset !important; }
+[data-theme="dark"] #mainContent select,
+[data-theme="dark"] #mainContent input[type="text"],
+[data-theme="dark"] #mainContent input[type="number"],
+[data-theme="dark"] #mainContent input[type="date"],
+[data-theme="dark"] #mainContent textarea { background: unset !important; border-color: unset !important; color: unset !important; }

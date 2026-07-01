@@ -145,7 +145,31 @@ window.generateHorarioSemanal = async function() {
         const snapDraft = await firebase.database().ref('horarios_borradores/' + weekId).once('value');
         if (snapDraft.exists() && snapDraft.val().grid) {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
-            const cargarBorrador = confirm('Existe un borrador guardado para esta semana.\n\n[OK] Cargar el borrador\n[Cancelar] Generar un horario nuevo desde cero');
+            
+            const cargarBorrador = await new Promise((resolve) => {
+                const modalHtml = `
+                <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
+                    <div class="modal-content" style="max-width: 400px; text-align: center;">
+                        <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
+                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <button id="btnLoadDraft" class="btn-modal btn-primary" style="padding: 1rem;">Cargar Borrador</button>
+                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; background-color: #374151; color: white; border: none;">Generar Horario Nuevo</button>
+                        </div>
+                    </div>
+                </div>`;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                
+                document.getElementById('btnLoadDraft').onclick = () => {
+                    document.getElementById('draftConfirmModal').remove();
+                    resolve(true);
+                };
+                document.getElementById('btnNewDraft').onclick = () => {
+                    document.getElementById('draftConfirmModal').remove();
+                    resolve(false);
+                };
+            });
+            
             if (cargarBorrador) {
                 window.loadDraftHorario(weekId, weekInput);
                 return;
@@ -1447,17 +1471,18 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     let html = `
     <style>
-        .matrix-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 0.85rem; }
-        .matrix-table th { background: var(--bg-main); padding: 0.5rem; font-weight: 600; color: var(--text-main); text-transform: uppercase; font-size: 0.85rem; border: 1px solid #475569; }
-        .matrix-table .th-lobby { width: 30px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-size: 1rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: var(--bg-main); border-right: 1px solid #475569; }
-        .matrix-table .th-shift { width: 70px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); position: sticky; left: 30px; z-index: 9; background: var(--bg-elevated); border-right: 1px solid #475569; }
-        .matrix-table td { padding: 0; border: 1px solid #475569; vertical-align: top; }
-        .matrix-table tbody tr { border-bottom: 2px solid var(--border-color); }
-        .matrix-table .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.75rem; color: var(--text-muted); }
-        .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid #475569; }
+        .matrix-table { --table-border: #94a3b8; width: 100%; border-collapse: collapse; text-align: center; min-width: 1100px; font-family: 'Outfit', sans-serif; background: var(--bg-main); color: var(--text-main); font-size: 0.85rem; }
+        :root[data-theme="dark"] .matrix-table, [data-theme="dark"] .matrix-table { --table-border: #475569; }
+        .matrix-table th { background: var(--bg-elevated); padding: 0.5rem; font-weight: 600; color: var(--text-main); text-transform: uppercase; font-size: 0.85rem; border: 1px solid var(--table-border); }
+        .matrix-table .th-lobby { width: 30px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px; font-size: 1rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: var(--bg-elevated); border-right: 1px solid var(--table-border); }
+        .matrix-table .th-shift { width: 70px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); position: sticky; left: 30px; z-index: 9; background: var(--bg-elevated); border-right: 1px solid var(--table-border); }
+        .matrix-table td { padding: 0; border: 1px solid var(--table-border); vertical-align: top; background: var(--bg-card) !important; }
+        .matrix-table tbody tr { border-bottom: 2px solid var(--table-border); }
+        .matrix-table .afectos-row { background: var(--secondary) !important; font-weight: bold; font-size: 0.75rem; color: var(--secondary-text) !important; }
+        .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid var(--table-border); }
         .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
         .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
-        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; border-bottom: 1px solid var(--bg-elevated); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
         .matrix-table .name-badge:active { cursor: grabbing; }
         .matrix-table .name-badge:last-child { border-bottom: none; }
         .matrix-table .name-badge:hover { background: var(--border-color); }
@@ -1466,19 +1491,19 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .drag-over-top { border-top: 3px solid #38bdf8 !important; border-top-left-radius: 0; border-top-right-radius: 0; }
         .matrix-table .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
         
-        .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
-        .matrix-table .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
-        .matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
-          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f97316; padding-left: 0.6rem; background: rgba(249, 115, 22, 0.05); color: #f97316 !important; font-weight: bold; }
+        .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.08); color: var(--text-main); }
+        .matrix-table .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.08); color: var(--text-main); }
+        .matrix-table .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.08); color: var(--text-main); }
+          .matrix-table .shift-Arpon .name-badge { border-left: 3px solid #f97316; padding-left: 0.6rem; background: rgba(249, 115, 22, 0.08); color: #f97316 !important; font-weight: bold; }
         
-        .matrix-table .row-grand .th-lobby { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
-        .matrix-table .row-grand td { background: rgba(245, 158, 11, 0.02); }
-        .matrix-table .row-sunrise .th-lobby { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
-        .matrix-table .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
-        .matrix-table .row-nizuc .th-lobby { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
-        .matrix-table .row-nizuc td { background: rgba(59, 130, 246, 0.02); }
+        .matrix-table .row-grand .th-lobby { background: rgba(245, 158, 11, 0.12); color: #d97706; }
+        .matrix-table .row-grand td { background: rgba(245, 158, 11, 0.04) !important; }
+        .matrix-table .row-sunrise .th-lobby { background: rgba(236, 72, 153, 0.12); color: #db2777; }
+        .matrix-table .row-sunrise td { background: rgba(236, 72, 153, 0.04) !important; }
+        .matrix-table .row-nizuc .th-lobby { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+        .matrix-table .row-nizuc td { background: rgba(59, 130, 246, 0.04) !important; }
         .matrix-table .row-off .th-lobby { background: var(--secondary); color: var(--text-muted); }
-        .matrix-table .row-off td { background: rgba(148, 163, 184, 0.02); }
+        .matrix-table .row-off td { background: var(--bg-card) !important; }
     </style>
     <div style="overflow-x: auto; padding-bottom: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
         <table class="matrix-table">
@@ -1631,7 +1656,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             if (aCell.orderIndex !== undefined && bCell.orderIndex !== undefined) return aCell.orderIndex - bCell.orderIndex;
             if (aCell.orderIndex !== undefined) return -1;
             if (bCell.orderIndex !== undefined) return 1;
-            return 0;
+            
+            let aReq = a.isRequest ? 1 : 0;
+            let bReq = b.isRequest ? 1 : 0;
+            if (aReq !== bReq) return aReq - bReq;
+            return a.name.localeCompare(b.name);
         });
         
         if (regularOffs.length > 0) {

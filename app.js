@@ -1139,53 +1139,76 @@ function initTables() {
                 return;
             }
             
-            mainData[idx].locked = true;
-            
-            // Si lo bloquean, revisar la regla de EXP. C y # de habitación
-            if (mainData[idx].locked) {
-                if (mainData[idx].exp) {
-                    const hasSpecialRoom = mainData[idx].rooms.some(r => {
-                        if (r === null || r === undefined) return false;
-                        const str = String(r).trim();
-                        return str.startsWith('0') || str.length === 3;
-                    });
-                    if (hasSpecialRoom) {
-                        alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
-                    }
-                }
-
-                // Regla para SALIDA DE MAÑANA
-                if (mainData[idx].agency === 'SALIDA DE MAÑANA') {
-                    let roomsAdded = 0;
-                    mainData[idx].rooms.forEach(r => {
-                        if (r && String(r).trim() !== '') {
-                            let roomStr = String(r).trim().toUpperCase();
-                            if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
-                                reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
-                                roomsAdded++;
-                            }
+            const finalizeLock = () => {
+                mainData[idx].locked = true;
+                
+                // Si lo bloquean, revisar la regla de EXP. C y # de habitación
+                if (mainData[idx].locked) {
+                    if (mainData[idx].exp) {
+                        const hasSpecialRoom = mainData[idx].rooms.some(r => {
+                            if (r === null || r === undefined) return false;
+                            const str = String(r).trim();
+                            return str.startsWith('0') || str.length === 3;
+                        });
+                        if (hasSpecialRoom) {
+                            alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
                         }
-                    });
-                    if (roomsAdded > 0) {
-                        saveReportsToFirebase();
-                        renderReports();
-                        alert('Recuerda mandar aviso en grupo Whatsapp');
+                    }
+
+                    // Regla para SALIDA DE MAÑANA
+                    if (mainData[idx].agency === 'SALIDA DE MAÑANA') {
+                        let roomsAdded = 0;
+                        mainData[idx].rooms.forEach(r => {
+                            if (r && String(r).trim() !== '') {
+                                let roomStr = String(r).trim().toUpperCase();
+                                if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                                    reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
+                                    roomsAdded++;
+                                }
+                            }
+                        });
+                        if (roomsAdded > 0) {
+                            saveReportsToFirebase();
+                            renderReports();
+                            alert('Recuerda mandar aviso en grupo Whatsapp');
+                        }
                     }
                 }
-            }
 
-            const isLocked = mainData[idx].locked;
-            
-            const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
-            rowInputs.forEach(input => {
-                input.disabled = isLocked;
-                input.style.opacity = isLocked ? '0.8' : '1';
-            });
-            
-            e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '\uD83D\uDCBE';
-            e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
-            
-            saveRowToFirebase(idx);
+                const isLocked = mainData[idx].locked;
+                
+                const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
+                rowInputs.forEach(input => {
+                    input.disabled = isLocked;
+                    input.style.opacity = isLocked ? '0.8' : '1';
+                });
+                
+                e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '\uD83D\uDCBE';
+                e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
+                
+                saveRowToFirebase(idx);
+            };
+
+            if (!mainData[idx].exp) {
+                Swal.fire({
+                    title: '¿FUE EXP. C.?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí',
+                    cancelButtonText: 'No',
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#ef4444'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        mainData[idx].exp = true;
+                        const expCheckbox = document.querySelector('.input-exp[data-index="' + idx + '"]');
+                        if (expCheckbox) expCheckbox.checked = true;
+                    }
+                    finalizeLock();
+                });
+            } else {
+                finalizeLock();
+            }
         });
     });
 }
@@ -2027,12 +2050,7 @@ if (btnClosePanelModal) {
 const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
 if (btnSelectSupervisores) {
     btnSelectSupervisores.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
-        if (pin === "1234") {
-            window.location.href = "historico.html";
-        } else if (pin !== null) {
-            alert("❌ Código incorrecto. Acceso denegado.");
-        }
+        window.location.href = "historico.html";
     });
 }
 
@@ -2346,6 +2364,7 @@ const ALL_LOBBIES = ['THE GRAND', 'SUNRISE', 'NIZUC'];
 
 // Stores pending edit requests from ALL lobbies: { lobby, rowIdx, rowData }
 let allPendingEdits = [];
+let allPendingPeticiones = [];
 
 // Firebase listeners per lobby (to avoid duplicates on re-init)
 const _bellLobbyListeners = {};
@@ -2389,12 +2408,36 @@ function initSupervisorBellListeners() {
         });
         _bellLobbyListeners[lobbyName] = ref;
     });
+
+    // Listener for new Peticiones/Estancias
+    if (!_bellLobbyListeners['estancias']) {
+        const estanciasRef = db.ref('estancias');
+        estanciasRef.on('value', (snap) => {
+            const data = snap.val();
+            allPendingPeticiones = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const req = data[key];
+                    if (req && req.status === 'PENDIENTE') {
+                        req.id = key;
+                        allPendingPeticiones.push(req);
+                    }
+                });
+            }
+            updateSupervisorBell();
+            const modal = document.getElementById('supervisorEditsModal');
+            if (modal && modal.style.display === 'flex') {
+                renderSupervisorEditsModal();
+            }
+        });
+        _bellLobbyListeners['estancias'] = estanciasRef;
+    }
 }
 
 function updateSupervisorBell() {
     if (!_isPrivilegedUser()) return;
 
-    const count = allPendingEdits.length;
+    const count = allPendingEdits.length + allPendingPeticiones.length;
     const badge = document.getElementById('supervisorBellBadge');
     const bellBtn = document.getElementById('btnSupervisorBell');
     if (badge && bellBtn) {
@@ -2421,36 +2464,65 @@ function renderSupervisorEditsModal() {
     const list = document.getElementById('supervisorEditsList');
     if (!list) return;
 
+    let html = '';
+
+    // --- SECCIÓN 1: EDICIONES DE POWERLINE ---
+    html += `<h4 style="color: var(--text-main); margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Ediciones de Powerline</h4>`;
+    
     if (allPendingEdits.length === 0) {
-        list.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">No hay peticiones de edición pendientes.</div>';
-        return;
+        html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem; margin-bottom: 1rem;">Sin ediciones pendientes.</div>';
+    } else {
+        allPendingEdits.forEach((entry, i) => {
+            const { lobby, rowIdx, rowData } = entry;
+            const numHab = (rowData.rooms && rowData.rooms.length) ? Object.values(rowData.rooms).join(', ') : '-';
+            const agencia = rowData.agency || '-';
+            const rRep = rowData.name || 'Sin Asignar';
+            const lobbyColor = LOBBY_COLORS[lobby] || '#6b7280';
+
+            html += `
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+                            <span style="background: ${lobbyColor}; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;"> LOBBY ${lobby}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Fila #${rowIdx + 1}</span>
+                        </div>
+                        <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${rRep}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Agencia: ${agencia} | Hab: ${numHab}</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                        <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
+                        <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ Rechazar</button>
+                    </div>
+                </div>
+            `;
+        });
     }
 
-    let html = '';
-    allPendingEdits.forEach((entry, i) => {
-        const { lobby, rowIdx, rowData } = entry;
-        const numHab = (rowData.rooms && rowData.rooms.length) ? Object.values(rowData.rooms).join(', ') : '—';
-        const agencia = rowData.agency || '—';
-        const rRep = rowData.name || 'Sin Asignar';
-        const lobbyColor = LOBBY_COLORS[lobby] || '#6b7280';
-
-        html += `
-            <div style="background: #374151; padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
-                        <span style="background: ${lobbyColor}; color: var(--text-main); font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;"> LOBBY ${lobby}</span>
-                        <span style="font-size: 0.75rem; color: var(--text-muted);">Fila #${rowIdx + 1}</span>
+    // --- SECCIÓN 2: NUEVAS PETICIONES ---
+    html += `<h4 style="color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Nuevas Peticiones</h4>`;
+    
+    if (allPendingPeticiones.length === 0) {
+        html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
+    } else {
+        allPendingPeticiones.forEach((req) => {
+            let reqTypeLabel = req.type || 'Petición';
+            html += `
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+                            <span style="background: #10b981; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">${reqTypeLabel.toUpperCase()}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">${req.date || req.dateStart || ''}</span>
+                        </div>
+                        <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${req.name || '-'}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Hotel: ${req.hotel || '-'}</div>
                     </div>
-                    <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${rRep}</div>
-                    <div style="font-size: 0.85rem; color: var(--text-muted);">Agencia: ${agencia} | Hab: ${numHab}</div>
+                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                        <button class="btn btn-primary" onclick="window.location.href='historico.html'" style="font-size:0.8rem;">Ir a Peticiones</button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
-                    <button class="btn btn-success" onclick="approveEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">✅ Aprobar</button>
-                    <button class="btn btn-danger" onclick="rejectEditRequest('${lobby}', ${rowIdx})" style="font-size:0.8rem;">❌ ¿Rechazar</button>
-                </div>
-            </div>
-        `;
-    });
+            `;
+        });
+    }
 
     list.innerHTML = html;
 }

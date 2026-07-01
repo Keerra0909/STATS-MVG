@@ -1633,6 +1633,7 @@ Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
         loadingOverlay.style.display = 'none';
         if (typeof renderDashboard === 'function') renderDashboard();
         if (typeof renderPeticiones === 'function') renderPeticiones();
+        if (typeof renderEstancias === 'function') renderEstancias();
     } catch (e) {
         document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
     }
@@ -3093,16 +3094,16 @@ function renderEstancias() {
         }
 
         const card = document.createElement('div');
-        card.style.background = '#1e293b';
+        card.style.background = 'var(--bg-card)';
         card.style.padding = '1rem';
         card.style.borderRadius = '8px';
-        card.style.border = '1px solid #334155';
+        card.style.border = '1px solid var(--border-color)';
         card.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div style="font-weight: bold; font-size: 1rem; color: #f8fafc;">${req.name}</div>
+                <div style="font-weight: bold; font-size: 1rem; color: var(--text-main);">${req.name}</div>
                 <div class="status-badge ${statusClass}">${req.status}</div>
             </div>
-            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
                 <div><strong>Hotel:</strong> ${req.hotel}</div>
                 <div><strong>Fecha:</strong> ${dateStr}</div>
                 <div><strong>Semana ganada:</strong> ${wonWeekStr}</div>
