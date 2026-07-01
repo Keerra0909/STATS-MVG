@@ -2555,7 +2555,7 @@ function renderSupervisorEditsModal() {
                         ${hotelHtml}
                     </div>
                     <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
-                        <button class="btn btn-primary" onclick="window.location.href='historico.html'" style="font-size:0.8rem;">Ir a Peticiones</button>
+                        <button class="btn btn-primary" onclick="window.location.href='historico.html?view=peticiones'" style="font-size:0.8rem;">Ir a Peticiones</button>
                     </div>
                 </div>
             `;

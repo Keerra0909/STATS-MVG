@@ -4264,3 +4264,11 @@ window.filterUserTable = function() {
 
 
 
+
+window.addEventListener('load', () => {
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get('view');
+    if (view && typeof showView === 'function') {
+        setTimeout(() => showView(view), 200);
+    }
+});
