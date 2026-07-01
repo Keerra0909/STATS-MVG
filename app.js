@@ -1103,6 +1103,42 @@ function initTables() {
             }
             
             if (wasLocked) {
+                let autoApprove = false;
+                if (typeof currentUserData !== 'undefined' && currentUserData) {
+                    let role = (currentUserData.role || '').toLowerCase();
+                    if (role === 'supervisor' || role === 'gerente') {
+                        autoApprove = true;
+                    }
+                }
+
+                if (autoApprove) {
+                    // Unlock immediately without request
+                    mainData[idx].locked = false;
+                    mainData[idx].autoLocked = false;
+                    mainData[idx].editRequested = false;
+                    mainData[idx].editRequestedBy = '';
+                    mainData[idx].editRequestedLobby = '';
+                    
+                    e.target.textContent = '\uD83D\uDCBE';
+                    e.target.title = 'Guardar';
+                    const tr = e.target.closest('tr');
+                    if (tr) tr.style.backgroundColor = '';
+                    const td = e.target.closest('td');
+                    if (td) {
+                        const badge = td.querySelector('.edit-requested-badge');
+                        if (badge) badge.remove();
+                    }
+                    
+                    const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
+                    rowInputs.forEach(input => {
+                        input.disabled = false;
+                        input.style.opacity = '1';
+                    });
+                    
+                    saveRowToFirebase(idx);
+                    return;
+                }
+
                 // Soft Lock Mod: request edit instead of unlocking
                 if (!mainData[idx].editRequested) {
                     // Save who requested the edit and from which lobby
