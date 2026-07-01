@@ -454,33 +454,77 @@ function checkAutoLock(idx) {
     if (!isComplete) {
         row.autoLocked = false;
     } else if (!row.autoLocked && !row.locked) {
-        row.locked = true;
-        row.autoLocked = true;
+        row.autoLocked = true; // prevent infinite loop
         
-        // Regla para EXP. C y # habitación
-        if (row.exp) {
-            const hasSpecialRoom = row.rooms.some(r => {
-                if (r === null || r === undefined) return false;
-                const str = String(r).trim();
-                return str.startsWith('0') || str.length === 3;
-            });
-            if (hasSpecialRoom) {
-                alert('¿El HUÉSPED ENTREGÓ LLAVE DE CARRITO?');
-            }
-        }
-        
-        // Actualizar la vista (DOM)
-        const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
-        if (btnLock) {
-            btnLock.textContent = row.editRequested ? '⏳' : '✏️';
-            btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
-            const tr = btnLock.closest('tr');
-            if (tr) {
-                tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
-                    el.disabled = true;
-                    el.style.opacity = '0.8';
+        const finalizeAutoLock = () => {
+            row.locked = true;
+            
+            // Regla para EXP. C y # habitación
+            if (row.exp) {
+                const hasSpecialRoom = row.rooms.some(r => {
+                    if (r === null || r === undefined) return false;
+                    const str = String(r).trim();
+                    return str.startsWith('0') || str.length === 3;
                 });
+                if (hasSpecialRoom) {
+                    alert('¡Atención! Has seleccionado EXP. C con un número de habitación especial.');
+                }
             }
+            
+            // Regla para SALIDA DE MAÑANA
+            if (row.agency === 'SALIDA DE MAÑANA') {
+                let roomsAdded = 0;
+                row.rooms.forEach(r => {
+                    if (r && String(r).trim() !== '') {
+                        let roomStr = String(r).trim().toUpperCase();
+                        if (!reportsData.some(rep => rep && rep.room === roomStr && rep.reason === 'SALIDA DE MAÑANA')) {
+                            reportsData.push({ room: roomStr, reason: 'SALIDA DE MAÑANA' });
+                            roomsAdded++;
+                        }
+                    }
+                });
+                if (roomsAdded > 0) {
+                    saveReportsToFirebase();
+                    renderReports();
+                    alert('Recuerda mandar aviso en grupo Whatsapp');
+                }
+            }
+            
+            // Actualizar la vista (DOM)
+            const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
+            if (btnLock) {
+                btnLock.textContent = row.editRequested ? '⏳' : '✏️';
+                btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
+                const tr = btnLock.closest('tr');
+                if (tr) {
+                    tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
+                        el.disabled = true;
+                        el.style.opacity = '0.8';
+                    });
+                }
+            }
+            saveRowToFirebase(idx);
+        };
+
+        if (!row.exp) {
+            Swal.fire({
+                title: '¿FUE EXP. C.?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí',
+                cancelButtonText: 'No',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#ef4444'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    row.exp = true;
+                    const expCheckbox = document.querySelector(`.input-exp[data-index="${idx}"]`);
+                    if (expCheckbox) expCheckbox.checked = true;
+                }
+                finalizeAutoLock();
+            });
+        } else {
+            finalizeAutoLock();
         }
     }
 }
@@ -1114,7 +1158,7 @@ function initTables() {
                 if (autoApprove) {
                     // Unlock immediately without request
                     mainData[idx].locked = false;
-                    mainData[idx].autoLocked = false;
+                    mainData[idx].autoLocked = true; // MUST BE TRUE to prevent immediate re-lock
                     mainData[idx].editRequested = false;
                     mainData[idx].editRequestedBy = '';
                     mainData[idx].editRequestedLobby = '';
