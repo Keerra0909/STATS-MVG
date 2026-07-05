@@ -17,7 +17,7 @@ Get-ChildItem -Filter "*.html" | ForEach-Object {
         }
     }
     if ($changed) {
-        Set-Content $_.FullName $content -NoNewline
+        Set-Content $_.FullName $content -NoNewline -Encoding UTF8
         Write-Host "  Updated $($_.Name)"
     }
 }
