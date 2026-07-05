@@ -968,7 +968,7 @@ function initTables() {
                 </div>
             </td>
             <td>
-                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '🔒' : '🔓'}</button>
+                <button class="btn-lock" data-index="${i}">${mainData[i].locked ? '🔒' : '💾'}</button>
             </td>
         `;
         mainTbody.appendChild(tr);
