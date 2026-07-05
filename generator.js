@@ -50,7 +50,8 @@ window.loadPublishedHorario = function() {
             container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
             return;
         }
-        let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();        firebase.database().ref('users').once('value').then(snapUsers => {
+        let weekDates = Object.keys(generatedSchedule[sellersList[0]]).sort();
+        firebase.database().ref('users').once('value').then(snapUsers => {
             const usersData = snapUsers.val() || {};
             let sellers = sellersList.map(name => {
                 let u = Object.values(usersData).find(x => x.firstName && x.firstName.toUpperCase().trim() === name.toUpperCase().trim()) || {};
@@ -72,7 +73,7 @@ window.loadPublishedHorario = function() {
                 });
                 renderHorarioGrid(weekDates, sellers, normalizedAfectos, true); // true = readonly
             });
-        });;
+        });
     }
 
     { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'flex'; }
@@ -1515,7 +1516,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') rowKey = '7am';
                 if (cell.role === 'Arpon') rowKey = 'Arpon';
                 
-                matrix[cell.lobby][rowKey][d].push({ name: s.name, role: cell.role });
+                matrix[cell.lobby][rowKey][d].push({ name: s.name, role: cell.role, tier: s.tier || '' });
             }
         });
     });
