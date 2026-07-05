@@ -1366,12 +1366,20 @@ function initTables() {
                 }
 
                 const isLocked = mainData[idx].locked;
+                const tr = e.target.closest('tr');
                 
-                const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
+                // Apply locked visual immediately
+                const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
                 rowInputs.forEach(input => {
                     input.disabled = isLocked;
+                    if (input.tagName === 'INPUT' || input.tagName === 'SELECT') {
+                        input.style.background = isLocked ? 'var(--bg-elevated)' : '';
+                        input.style.border     = isLocked ? '1px solid transparent' : '';
+                        input.style.color      = isLocked ? '#9ca3af' : '';
+                    }
                     input.style.opacity = isLocked ? '0.8' : '1';
                 });
+                tr.style.opacity = isLocked ? '0.8' : '1';
                 
                 e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '🔒') : '💾';
                 e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
