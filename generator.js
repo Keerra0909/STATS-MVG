@@ -1584,11 +1584,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         let tierBadge = '';
                         let isVend = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage);
                         if (w.tier && !isVend) {
-                            let tc = '#64748b';
+                            let tc = '#1e293b'; // dark slate for D
                             if(w.tier === 'A') tc = '#f59e0b';
                             if(w.tier === 'B') tc = '#3b82f6';
                             if(w.tier === 'C') tc = '#8b5cf6';
-                            tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#fff; font-size:0.65rem; font-weight:bold; padding:1px 5px; border-radius:4px; margin-left:6px; line-height:1.5; flex-shrink:0;">${w.tier}</span>`;
+                            tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.65rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-left:6px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                         }
                         
                         html += `<div class="name-badge name-drop-zone" ${clickAction} ${dragAttrs} title="${badgeTitle}" style="display:flex; align-items:center; justify-content:space-between;">
@@ -1668,11 +1668,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let offTierBadge = '';
                 let isVendOff = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage);
                 if (w.tier && !isVendOff) {
-                    let tc = '#64748b';
+                    let tc = '#1e293b'; // dark slate for D
                     if(w.tier === 'A') tc = '#f59e0b';
                     if(w.tier === 'B') tc = '#3b82f6';
                     if(w.tier === 'C') tc = '#8b5cf6';
-                    offTierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#fff; font-size:0.6rem; font-weight:bold; padding:1px 4px; border-radius:4px; margin-left:4px; line-height:1.5; flex-shrink:0;">${w.tier}</span>`;
+                    offTierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.6rem; font-weight:900; padding:1px 4px; border-radius:4px; margin-left:4px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                 }
                 
                 html += `<div class="name-badge off-badge-name" style="display:flex; align-items:center; justify-content:space-between; padding: 0.2rem 0.4rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.8rem; border: 1px solid ${borderColor}; overflow: hidden; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}"><span style="overflow:hidden; text-overflow:ellipsis;">${displayName}</span>${offTierBadge}</div>`;
