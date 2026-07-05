@@ -2,16 +2,16 @@ const fs = require('fs');
 let html = fs.readFileSync('vendedores.html', 'utf8');
 
 // Encoding fixes
-html = html.replace(/DA-as/g, 'Días');
-html = html.replace(/DA-a/g, 'Día');
-html = html.replace(/RazA.A3n/g, 'Razón');
-html = html.replace(/GestiA3n/g, 'Gestión');
-html = html.replace(/rApida/g, 'rápida');
-html = html.replace(/A\u00fan/g, 'Aún');
-html = html.replace(/AEstAs/g, '¿Estás');
-html = html.replace(/selecciA3n/g, 'selección');
-html = html.replace(/acciA3n/g, 'acción');
-html = html.replace(/PeticiA3n/g, 'Petición');
+html = html.replace(/DÃ­as/g, 'Das');
+html = html.replace(/DÃ­a/g, 'Da');
+html = html.replace(/RazA.A3n/g, 'Razn');
+html = html.replace(/GestiÃ³n/g, 'Gestin');
+html = html.replace(/rApida/g, 'rpida');
+html = html.replace(/A\u00fan/g, 'An');
+html = html.replace(/Â¿EstÃ¡s/g, 'Ests');
+html = html.replace(/selecciA3n/g, 'seleccin');
+html = html.replace(/acciA3n/g, 'accin');
+html = html.replace(/PeticiÃ³n/g, 'Peticin');
 
 // Tab Styling
 const tabStyles = "\n" +

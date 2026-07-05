@@ -386,7 +386,7 @@ function renderVendedorPeticiones() {
         }
         
         const tr = document.createElement('tr');
-        tr.style = "border-bottom:1px solid #334155; transition: background 0.2s;";
+        tr.style = "border-bottom:1px solid #252525; transition: background 0.2s;";
         
         let actionsHtml = '<span style="color:#475569; font-size:0.8rem; font-style:italic;">Inmodificable</span>';
         if (req.status === 'PENDIENTE') {
@@ -404,9 +404,8 @@ function renderVendedorPeticiones() {
 }
 
 window.deleteReq = function(id) {
-    if (confirm('¿Estás seguro de cancelar esta petición?')) {
-        db.ref('peticiones/' + id).remove();
-    }
+    Swal.fire({title: '¿Estás seguro de cancelar esta petición?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+        db.ref('peticiones/' + id).remove(); } });
 };
 
 // SUPERVISOR RENDERING
@@ -470,19 +469,19 @@ function renderSupervisorPeticiones() {
     });
 
     if (reqs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #9ca3af; padding: 2rem;">No hay peticiones ${currentTabSupervisor}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state-premium"><div class="empty-state-icon-wrapper"><i class="fa-solid fa-inbox"></i></div><h3>No hay peticiones ${currentTabVendedor}</h3><p>Todo al día.</p></div></td></tr>`;
         return;
     }
 
     reqs.forEach(req => {
         const typeStr = req.type === 'dia_libre' ? 'Día Libre' : 'Vacaciones';
-        const typeBadge = req.type === 'dia_libre' ? 'badge-type-dl' : 'badge-type-vac';
+        const typeBadge = "type-pill";
         const typeIcon = req.type === 'dia_libre' ? 'fa-mug-hot' : 'fa-umbrella-beach';
         
-        let statusBadge = 'badge-pending';
+        let statusBadge = 'status-pill pendiente';
         let statusIcon = 'fa-hourglass-half';
-        if (req.status === 'APROBADA') { statusBadge = 'badge-approved'; statusIcon = 'fa-check'; }
-        if (req.status === 'RECHAZADA') { statusBadge = 'badge-rejected'; statusIcon = 'fa-xmark'; }
+        if (req.status === 'APROBADA') { statusBadge = 'status-pill aprobada'; statusIcon = 'fa-check'; }
+        if (req.status === 'RECHAZADA') { statusBadge = 'status-pill rechazada'; statusIcon = 'fa-xmark'; }
         
         const reqDate = new Date(req.timestamp).toLocaleDateString('es-MX', {day: '2-digit', month: 'short', year: 'numeric'});
         
@@ -500,29 +499,29 @@ function renderSupervisorPeticiones() {
                 ${!isResolved ? `<input type="checkbox" class="pet-check" value="${req.id}">` : ''}
             </td>
             <td>
-                <div class="rep-info">
-                    <div class="rep-avatar" style="background: #3b82f6;">${init}</div>
+                <div class="vendor-name-cell">
+                    <div class="avatar-bubble">${init}</div>
                     <strong>${reqName}</strong>
                 </div>
             </td>
-            <td><span class="badge ${typeBadge}"><i class="fa-solid ${typeIcon}"></i> ${typeStr}</span></td>
+            <td><span class="${typeBadge}">${typeStr}</span></td>
             <td><strong>${formatDates(req.dates)}</strong></td>
             <td>${req.reason || req.comment || '-'}</td>
             <td><span style="color:var(--text-muted); font-size: 0.85rem;">${reqDate}</span></td>
-            <td><span class="badge ${statusBadge}"><i class="fa-solid ${statusIcon}"></i> ${req.status}</span></td>
+            <td><span class="${statusBadge}">${req.status}</span></td>
             <td>
                 ${!isResolved ? `
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-primary" title="Aprobar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #10b981; border: none;" onclick="aproveReq('${req.id}')"><i class="fa-solid fa-check"></i></button>
-                        <button class="btn btn-danger" title="Rechazar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="rejectReq('${req.id}')"><i class="fa-solid fa-xmark"></i></button>
-                        <button class="btn btn-danger" title="Borrar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #ef4444; border: none;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i></button>
+                        <button class="action-btn-sm edit" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn-sm edit" style="background: #10b981;" title="Aprobar"><i class="fa-solid fa-check"></i></button>
+                        <button class="action-btn-sm delete" title="Rechazar"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="action-btn-sm delete" title="Borrar"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 ` : `
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
-                        <button class="btn btn-primary" title="Editar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #3b82f6; border: none;" onclick="editPeticion('${req.id}')"><i class="fa-solid fa-pen"></i> Editar</button>
-                        <button class="btn btn-danger" title="Borrar" style="padding: 0.3rem 0.6rem; font-size: 0.85rem; background: #ef4444; border: none;" onclick="deleteReq('${req.id}')"><i class="fa-solid fa-trash"></i> Borrar</button>
+                        <button class="action-btn-sm revert"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
+                        <button class="action-btn-sm edit" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="action-btn-sm delete" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 `}
             </td>
@@ -532,7 +531,7 @@ function renderSupervisorPeticiones() {
 }
 
 window.aproveReq = function(id, skipConfirm = false) {
-    if (skipConfirm || confirm('¿Estás seguro de aprobar esta petición? Se registrarán las fechas como excepciones en el horario de este vendedor.')) {
+    const doApprove = () => {
         db.ref('peticiones/' + id).update({ status: 'APROBADA' }).then(() => {
             // Regla de Horario: Bloquear fechas (Excepciones)
             const req = peticionesList.find(r => r.id === id);
@@ -550,19 +549,37 @@ window.aproveReq = function(id, skipConfirm = false) {
                 });
             }
         });
+    };
+
+    if (skipConfirm) {
+        doApprove();
+    } else {
+        Swal.fire({
+            title: '¿Estás seguro de aprobar esta petición? Se registrarán las fechas como excepciones en el horario de este vendedor.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí',
+            cancelButtonText: 'No',
+            background: 'var(--modal-bg)',
+            color: 'var(--text-main)',
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#6B7280'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                doApprove();
+            }
+        });
     }
 };
 
 window.rejectReq = function(id) {
-    if (confirm('¿Estás seguro de rechazar esta petición?')) {
-        db.ref('peticiones/' + id).update({ status: 'RECHAZADA' });
-    }
+    Swal.fire({title: '¿Estás seguro de rechazar esta petición?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+        db.ref('peticiones/' + id).update({ status: 'RECHAZADA' }); } });
 };
 
 window.revertReq = function(id) {
-    if (confirm('¿Revertir a estado PENDIENTE?')) {
-        db.ref('peticiones/' + id).update({ status: 'PENDIENTE' });
-    }
+    Swal.fire({title: '¿Revertir a estado PENDIENTE?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+        db.ref('peticiones/' + id).update({ status: 'PENDIENTE' }); } });
 };
 
 window.toggleAllSupervisorChecks = function(source) {
@@ -576,11 +593,11 @@ window.approveSelectedRequests = function() {
         alert('Selecciona al menos una petición.');
         return;
     }
-    if (confirm(`¿Aprobar ${checked.length} peticiones seleccionadas?`)) {
+    Swal.fire({title: `¿Aprobar ${checked.length} peticiones seleccionadas?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         checked.forEach(cb => {
-            window.aproveReq(cb.value, true); // pass true to skip individual confirms if implemented, but for now we can just use the existing function or bypass confirm.
+            window.aproveReq(cb.value, true);
         });
-    }
+    } });
 };
 
 window.rejectSelectedRequests = function() {
@@ -589,11 +606,11 @@ window.rejectSelectedRequests = function() {
         alert('Selecciona al menos una petición.');
         return;
     }
-    if (confirm(`¿Rechazar ${checked.length} peticiones seleccionadas?`)) {
+    Swal.fire({title: `¿Rechazar ${checked.length} peticiones seleccionadas?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         checked.forEach(cb => {
             db.ref('peticiones/' + cb.value).update({ status: 'RECHAZADA' });
         });
-    }
+    } });
 };
 
 // INITIALIZE CALENDAR

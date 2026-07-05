@@ -273,11 +273,11 @@
 
     <div class="header">
         <div class="header-titles">
-            <h1>Gestión de Peticiones</h1>
+            <h1>Gestin de Peticiones</h1>
             <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
         </div>
         <button class="btn btn-primary" onclick="document.getElementById('manualModal').style.display='flex'">
-            <i class="fa-solid fa-plus"></i> Nueva Petición Manual
+            <i class="fa-solid fa-plus"></i> Nueva Peticin Manual
         </button>
     </div>
 
@@ -294,7 +294,7 @@
             <div class="card-icon blue"><i class="fa-solid fa-mug-hot"></i></div>
             <div class="card-info">
                 <h3>10</h3>
-                <p>Días Libres (Mes)</p>
+                <p>Das Libres (Mes)</p>
             </div>
         </div>
         <div class="card">
@@ -318,11 +318,11 @@
                 </select>
                 <select class="form-control" style="width: 200px;">
                     <option>Vendedor: Todos</option>
-                    <option>Juan Pérez</option>
-                    <option>María López</option>
-                    <option>Carlos Ramírez</option>
+                    <option>Juan Prez</option>
+                    <option>Mara Lpez</option>
+                    <option>Carlos Ramrez</option>
                     <option>Ana Palacio</option>
-                    <option>Luis Gómez</option>
+                    <option>Luis Gmez</option>
                 </select>
             </div>
             <div class="bulk-actions">
@@ -338,7 +338,7 @@
                         <th class="checkbox-cell"><input type="checkbox" onclick="toggleAll(this)"></th>
                         <th>Vendedor</th>
                         <th>Tipo</th>
-                        <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" title="Ordenado cronológicamente"></i></th>
+                        <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" title="Ordenado cronolgicamente"></i></th>
                         <th>Comentario del Vendedor</th>
                         <th>Enviado el</th>
                         <th>Estado</th>
@@ -356,24 +356,24 @@
         <div class="modal-content">
             <button class="modal-close" onclick="document.getElementById('manualModal').style.display='none'">&times;</button>
             <h2 style="margin-top:0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                <i class="fa-solid fa-user-pen" style="color: var(--accent-blue);"></i> Crear Petición Manual
+                <i class="fa-solid fa-user-pen" style="color: var(--accent-blue);"></i> Crear Peticin Manual
             </h2>
             
             <div class="form-group">
                 <label class="form-label">Seleccionar Vendedor</label>
                 <select class="form-control-modal">
                     <option value="">-- Selecciona un Vendedor --</option>
-                    <option>Juan Pérez</option>
-                    <option>María López</option>
-                    <option>Carlos Ramírez</option>
+                    <option>Juan Prez</option>
+                    <option>Mara Lpez</option>
+                    <option>Carlos Ramrez</option>
                     <option>Ana Palacio</option>
                 </select>
             </div>
             
             <div class="form-group">
-                <label class="form-label">Tipo de Petición</label>
+                <label class="form-label">Tipo de Peticin</label>
                 <select class="form-control-modal">
-                    <option value="dia_libre">Día Libre</option>
+                    <option value="dia_libre">Da Libre</option>
                     <option value="vacaciones">Vacaciones</option>
                 </select>
             </div>
@@ -388,8 +388,8 @@
                 <textarea class="form-control-modal" rows="3" placeholder="Ej: Vendedor no pudo acceder al sistema..."></textarea>
             </div>
             
-            <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.875rem;" onclick="alert('Petición manual creada y aprobada automáticamente.'); document.getElementById('manualModal').style.display='none'">
-                <i class="fa-solid fa-paper-plane"></i> Guardar Petición
+            <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.875rem;" onclick="alert('Peticin manual creada y aprobada automticamente.'); document.getElementById('manualModal').style.display='none'">
+                <i class="fa-solid fa-paper-plane"></i> Guardar Peticin
             </button>
         </div>
     </div>
@@ -404,21 +404,21 @@
 
         // Datos de ejemplo para generar 15 peticiones ordenadas por "Fecha Solicitada"
         const requests = [
-            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "01 Jul 2026", sortDate: "2026-07-01", comment: "Tramite bancario urgente.", sent: "Ayer, 10:00 AM", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
-            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "05 Jul 2026", sortDate: "2026-07-05", comment: "Consulta médica.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Luis Gómez", init: "LG", color: "#d97706", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "08 Jul - 14 Jul 2026", sortDate: "2026-07-08", comment: "Viaje familiar.", sent: "hace 3 días", status: "Rechazado", sBadge: "badge-rejected", sIcon: "fa-xmark" },
-            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "12 Jul 2026", sortDate: "2026-07-12", comment: "Cita pasaporte.", sent: "Hoy, 11:30 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "María López", init: "ML", color: "#be185d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Jul 2026", sortDate: "2026-07-15", comment: "Asunto personal.", sent: "Ayer, 16:20 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Sofía Ruiz", init: "SR", color: "#0f766e", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Jul - 25 Jul 2026", sortDate: "2026-07-20", comment: "Descanso programado.", sent: "hace 5 días", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
-            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "28 Jul 2026", sortDate: "2026-07-28", comment: "Mudanza de departamento.", sent: "Hoy, 08:00 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "03 Ago 2026", sortDate: "2026-08-03", comment: "Sin comentario", sent: "hace 1 hora", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Carlos Ramrez", init: "CR", color: "#15803d", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "01 Jul 2026", sortDate: "2026-07-01", comment: "Tramite bancario urgente.", sent: "Ayer, 10:00 AM", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Juan Prez", init: "JP", color: "#0284c7", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "05 Jul 2026", sortDate: "2026-07-05", comment: "Consulta mdica.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Luis Gmez", init: "LG", color: "#d97706", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "08 Jul - 14 Jul 2026", sortDate: "2026-07-08", comment: "Viaje familiar.", sent: "hace 3 das", status: "Rechazado", sBadge: "badge-rejected", sIcon: "fa-xmark" },
+            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "12 Jul 2026", sortDate: "2026-07-12", comment: "Cita pasaporte.", sent: "Hoy, 11:30 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Mara Lpez", init: "ML", color: "#be185d", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Jul 2026", sortDate: "2026-07-15", comment: "Asunto personal.", sent: "Ayer, 16:20 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Sofa Ruiz", init: "SR", color: "#0f766e", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Jul - 25 Jul 2026", sortDate: "2026-07-20", comment: "Descanso programado.", sent: "hace 5 das", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Juan Prez", init: "JP", color: "#0284c7", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "28 Jul 2026", sortDate: "2026-07-28", comment: "Mudanza de departamento.", sent: "Hoy, 08:00 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Carlos Ramrez", init: "CR", color: "#15803d", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "03 Ago 2026", sortDate: "2026-08-03", comment: "Sin comentario", sent: "hace 1 hora", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
             { name: "Elena Cruz", init: "EC", color: "#c026d3", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "05 Ago - 12 Ago 2026", sortDate: "2026-08-05", comment: "Vacaciones de verano", sent: "hace 1 semana", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
-            { name: "Luis Gómez", init: "LG", color: "#d97706", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Ago 2026", sortDate: "2026-08-15", comment: "Cumpleaños", sent: "Ayer, 14:10 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "María López", init: "ML", color: "#be185d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Ago - 30 Ago 2026", sortDate: "2026-08-20", comment: "Viaje al extranjero.", sent: "Hoy, 10:45 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "02 Sep 2026", sortDate: "2026-09-02", comment: "Festival escolar del hijo", sent: "hace 2 días", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Juan Pérez", init: "JP", color: "#0284c7", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "10 Sep - 15 Sep 2026", sortDate: "2026-09-10", comment: "Semana libre por ventas.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
-            { name: "Sofía Ruiz", init: "SR", color: "#0f766e", type: "Día Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "22 Sep 2026", sortDate: "2026-09-22", comment: "Día libre acumulado.", sent: "hace 4 días", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
-            { name: "Carlos Ramírez", init: "CR", color: "#15803d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "01 Oct - 15 Oct 2026", sortDate: "2026-10-01", comment: "Vacaciones anuales.", sent: "hace 1 mes", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" }
+            { name: "Luis Gmez", init: "LG", color: "#d97706", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "15 Ago 2026", sortDate: "2026-08-15", comment: "Cumpleaos", sent: "Ayer, 14:10 PM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Mara Lpez", init: "ML", color: "#be185d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "20 Ago - 30 Ago 2026", sortDate: "2026-08-20", comment: "Viaje al extranjero.", sent: "Hoy, 10:45 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Ana Palacio", init: "AP", color: "#6d28d9", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "02 Sep 2026", sortDate: "2026-09-02", comment: "Festival escolar del hijo", sent: "hace 2 das", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Juan Prez", init: "JP", color: "#0284c7", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "10 Sep - 15 Sep 2026", sortDate: "2026-09-10", comment: "Semana libre por ventas.", sent: "Hoy, 09:15 AM", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" },
+            { name: "Sofa Ruiz", init: "SR", color: "#0f766e", type: "Da Libre", icon: "fa-mug-hot", badge: "badge-type-dl", dates: "22 Sep 2026", sortDate: "2026-09-22", comment: "Da libre acumulado.", sent: "hace 4 das", status: "Aprobado", sBadge: "badge-approved", sIcon: "fa-check" },
+            { name: "Carlos Ramrez", init: "CR", color: "#15803d", type: "Vacaciones", icon: "fa-umbrella-beach", badge: "badge-type-vac", dates: "01 Oct - 15 Oct 2026", sortDate: "2026-10-01", comment: "Vacaciones anuales.", sent: "hace 1 mes", status: "Pendiente", sBadge: "badge-pending", sIcon: "fa-hourglass-half" }
         ];
 
         // Sort por fecha solicitada

@@ -8,7 +8,7 @@ code = code.replace(/exp: false/g, 'exp: null');
 let oldTd = '<td><input type="checkbox" class="input-exp" data-index="" ></td>';
 let newTd = <td>
                   <div class="radio-group" style="display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding-left:2px;">
-                      <label style="font-size:0.75rem; color:#cbd5e1; cursor:pointer;"><input type="radio" class="input-exp-radio" name="exp_\\" value="yes" data-index="\\" \\> S&iacute;</label>
+                      <label style="font-size:0.75rem; color:#cbd5e1; cursor:pointer;"><input type="radio" class="input-exp-radio" name="exp_\\" value="yes" data-index="\\" \\> Sí</label>
                       <label style="font-size:0.75rem; color:#cbd5e1; cursor:pointer;"><input type="radio" class="input-exp-radio" name="exp_\\" value="no" data-index="\\" \\> No</label>
                   </div>
               </td>;
@@ -44,7 +44,7 @@ let newRadioListener =     document.querySelectorAll('.input-exp-radio').forEach
             const idx = e.target.getAttribute('data-index');
             mainData[idx].exp = (e.target.value === 'yes');
             const td = e.target.closest('td');
-            if (td) { td.style.border = '1px solid #334155'; td.style.animation = 'none'; }
+            if (td) { td.style.border = '1px solid #252525'; td.style.animation = 'none'; }
             saveRowToFirebase(idx);
             calculateAll();
         });

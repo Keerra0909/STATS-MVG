@@ -1,11 +1,11 @@
-<!DOCTYPE html>
-<html lang="es">
+ï»¿<!DOCTYPE html>
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm.css?v=1782849379000">
+    <link rel="stylesheet" href="style-crm.css?v=1783207081492">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -25,13 +25,39 @@
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+.swal2-container { z-index: 99999 !important; }
+</style>
+<script>
+window.alert = function(msg) {
+    if (typeof Swal !== 'undefined') {
+        const textMsg = String(msg || '');
+        const lowerMsg = textMsg.toLowerCase();
+        let iconType = 'info';
+        if (lowerMsg.includes('error')) iconType = 'error';
+        else if (lowerMsg.includes('Ã©xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        
+        Swal.fire({
+            text: textMsg,
+            icon: iconType,
+            confirmButtonText: 'OK',
+            background: 'var(--bg-elevated, #141418)',
+            color: 'var(--text-main, #f8fafc)',
+            confirmButtonColor: '#3b82f6'
+        });
+    } else {
+        console.warn('SweetAlert not loaded, fallback to native alert');
+    }
+};
+</script>
 </head>
 <body>
 
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando hist&oacute;rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -174,7 +200,7 @@
                                     <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
-                                    <th style="color: #fb7185; padding: 1rem;">ARP&Oacute;N</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARPÃ“N</th>
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
@@ -191,18 +217,18 @@
                     <div id="peticionesVendedorView" style="display: none;">
                         <div style="max-width: 600px; margin: 0 auto 2rem auto;">
                             <div style="margin-bottom: 1.5rem; text-align: left;">
-                                <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle">&#x1F4CB; Mis Peticiones</h2>
-                                <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
+                                <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle" class="neon-title">&#x1F4CB; Mis Peticiones</h2>
+                                <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de Dï¿½as Libres y Vacaciones de manera rï¿½pida.</p>
                             </div>
                             
                             <!-- Request Form Panel -->
-                            <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+                            <div class="premium-glass-card">
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Peticiï¿½n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Peticiï¿½n</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
-                                        <option value="dia_libre">Día Libre</option>
+                                        <option value="dia_libre">Dï¿½a Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
@@ -220,17 +246,17 @@
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
-                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
+                                    <textarea id="reqComment" rows="3" placeholder="Aï¿½ade algï¿½n detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
                                 <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
-                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Peticiï¿½n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
 
                         <!-- History Panel Vendedor -->
-                        <div class="glass-panel">
+                        <div class="premium-glass-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                                 <h2 class="panel-title" style="margin: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Peticiones</h2>
                                 <div class="pet-tabs">
@@ -239,7 +265,7 @@
                                 </div>
                             </div>
                             <div style="overflow-x: auto;">
-                                <table class="data-table">
+                                <table class="premium-table">
                                     <thead>
                                         <tr style="border-bottom:1px solid #334155; color: var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">
                                             <th style="padding:1rem 0.5rem;">Tipo</th>
@@ -266,22 +292,22 @@
                 <div id="viewEstancias" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle" class="neon-title">&#x1F3E8; Estancias</h2>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiï¿½n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
 
                     <!-- Stats -->
-                    <div class="vacation-stats">
-                        <div class="stat-card">
-                            <h4>Solicitudes Totales</h4>
-                            <p class="stat-value" id="statTotalEstancias">0</p>
-                        </div>
-                        <div class="stat-card">
-                            <h4>Pendientes</h4>
-                            <p class="stat-value" id="statPendingEstancias" style="color: #f59e0b;">0</p>
-                        </div>
+                    <div class="premium-summary-grid">
+                        <div class="premium-glass-card">
+    <h4>Solicitudes Totales</h4>
+    <div class="neon-number neon-cyan" id="statTotalEstancias">0</div>
+</div>
+                        <div class="premium-glass-card">
+    <h4>Pendientes</h4>
+    <div class="neon-number neon-orange" id="statPendingEstancias">0</div>
+</div>
                     </div>
 
                     <!-- List Grid -->
@@ -314,24 +340,24 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Mis Premios</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el p&oacute;dio.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el pÃ³dio.</p>
                         </div>
                     </div>
                     
                     <!-- Stats -->
-                    <div class="vacation-stats" style="margin-bottom: 2rem;">
-                        <div class="stat-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)); border-color: rgba(16, 185, 129, 0.2);">
+                    <div class="premium-summary-grid" style="margin-bottom: 2rem;">
+                        <div class="premium-glass-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)); border-color: rgba(16, 185, 129, 0.2);">
                             <h4 style="color: #10b981;">Disponibles</h4>
                             <p class="stat-value" id="walletStatDisponibles" style="color: #10b981;">0</p>
                         </div>
-                        <div class="stat-card">
-                            <h4>Usados</h4>
-                            <p class="stat-value" id="walletStatUsados" style="color: #64748b;">0</p>
-                        </div>
-                        <div class="stat-card">
-                            <h4>Expirados</h4>
-                            <p class="stat-value" id="walletStatExpirados" style="color: #ef4444;">0</p>
-                        </div>
+                        <div class="premium-glass-card">
+    <h4>Usados</h4>
+    <div class="neon-number neon-orange" id="walletStatUsados">0</div>
+</div>
+                        <div class="premium-glass-card">
+    <h4>Expirados</h4>
+    <div class="neon-number neon-orange" id="walletStatExpirados">0</div>
+</div>
                     </div>
 
                     <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -367,8 +393,8 @@
                 <div>
                     <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
                     <select id="vacType" class="modal-input" disabled>
-                        <option value="Días de descanso">Días de descanso</option>
-                        <option value="Vacaciones">Días de vacaciones</option>
+                        <option value="Dï¿½as de descanso">Dï¿½as de descanso</option>
+                        <option value="Vacaciones">Dï¿½as de vacaciones</option>
                     </select>
                 </div>
                 <div>
@@ -386,7 +412,7 @@
                     </div>
                 </div>
                 <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razï¿½n (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -438,7 +464,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M&eacute;todo de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">MÃ©todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -451,12 +477,12 @@
                         </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">N&uacute;mero de pax:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">NÃºmero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci&oacute;n %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">OcupaciÃ³n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -486,11 +512,13 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1782849379000"></script>
-<script src="historico_v2.js?v=1782851408000"></script>
+<script src="peticiones_v3.js?v=1783207081492"></script>
+<script src="historico_v2.js?v=1783207081492"></script>
 <script src="generator.js?v=1782850553000"></script>
 </body>
 </html>
+
+
 
 
 

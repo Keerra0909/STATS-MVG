@@ -186,7 +186,7 @@
 }
 .data-table td {
     padding: 1rem;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid var(--border-color);
     font-size: 0.95rem;
     vertical-align: middle;
 }
@@ -233,7 +233,7 @@
     font-weight: 600;
     transition: all 0.2s;
 }
-.pet-tab:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+.pet-tab:hover { background: var(--border-color); color: var(--text-main); }
 .pet-tab.active {
     background: var(--accent-blue);
     color: white;

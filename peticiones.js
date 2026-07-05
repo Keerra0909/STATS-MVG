@@ -17,7 +17,7 @@
     <!-- MODAL DE AUTENTICACIÓN -->
     <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
-            <div style="display: flex; border-bottom: 1px solid #374151;">
+            <div style="display: flex; border-bottom: 1px solid #2D2D2D;">
                 <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
                 <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
             </div>
@@ -29,11 +29,11 @@
                 <form id="formLogin" style="display: flex; flex-direction: column; gap: 1rem;">
                     <div>
                         <label style="color: var(--text-muted); font-size: 0.9rem;">Número de Empleado</label>
-                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <div>
                         <label style="color: var(--text-muted); font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
-                        <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                        <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
                     <p id="loginError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Número de empleado no registrado.</p>
@@ -43,15 +43,15 @@
                 <form id="formRegister" style="display: none; flex-direction: column; gap: 1rem;">
                     <div>
                         <label style="color: var(--text-muted); font-size: 0.9rem;">Nombre Completo</label>
-                        <input type="text" id="regFullName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                        <input type="text" id="regFullName" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <div>
                         <label style="color: var(--text-muted); font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
-                        <input type="text" id="regName" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                        <input type="text" id="regName" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <div>
                         <label style="color: var(--text-muted); font-size: 0.9rem;"># Empleado (Tu Identificador)</label>
-                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #374151; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
                     <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
@@ -108,8 +108,8 @@
                     <span class="status-text">Offline</span>
                 </div>
             </div>
-            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #374151; padding-left: 0.8rem;"></span>
-            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #374151; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
+            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #2D2D2D; padding-left: 0.8rem;"></span>
+            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #2D2D2D; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
         </div>
         <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
             <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
@@ -163,7 +163,7 @@
                             <th>ROOM</th>
                             <th>AGENCY</th>
                             <th>VTS</th>
-                            <th>ARP&Oacute;N</th>
+                            <th>ARPÓN</th>
                             <th>&#128274;</th>
                         </tr>
                     </thead>
@@ -238,7 +238,7 @@
                                 <th>SHOTS</th>
                                 <th>VENTAS</th>
                                 <th>ADS</th>
-                                <th>ARP&Oacute;N</th>
+                                <th>ARPÓN</th>
                                 <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
                             </tr>
                         </thead>
@@ -342,7 +342,7 @@
                 </div>
             </div>
             
-            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #374151; padding-top: 1rem; display: none;">
+            <div id="linkListContainer" style="margin-top: 1rem; border-top: 1px solid #2D2D2D; padding-top: 1rem; display: none;">
                 <h4 style="color: var(--text-muted); margin-top:0; margin-bottom: 0.5rem; font-size: 0.85rem;">LINKS AGREGADOS</h4>
                 <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto;"></div>
             </div>
@@ -502,7 +502,7 @@
     <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
     <div style="position: absolute; top: 0; left: 0; z-index: -100; opacity: 0.01; pointer-events: none;">
         <div id="export-container" style="background: var(--bg-main); color: var(--text-main); width: 800px; padding: 2rem; box-sizing: border-box; font-family: 'Inter', sans-serif;">
-            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #374151; padding-bottom: 1rem;">
+            <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid #2D2D2D; padding-bottom: 1rem;">
                 <h1 id="export-lobby-title" style="color: #fbbf24; font-size: 2.5rem; margin: 0; text-transform: uppercase; justify-content: center;">LOBBY</h1>
                 <h2 style="color: var(--text-muted); margin: 0.5rem 0 0 0; font-size: 1.2rem;" id="export-date">FECHA</h2>
                 
@@ -603,9 +603,8 @@
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
                     document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        if(confirm('Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
-                            document.getElementById('btnGuardarProgreso').click();
-                        }
+                        Swal.fire({title: 'Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+                            document.getElementById('btnGuardarProgreso').click(); } });
                     });
                 }, 500);
             }

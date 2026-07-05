@@ -2,8 +2,8 @@ const fs = require('fs');
 const css = 
 /* Calendar Styles for Peticiones */
 .calendar-container {
-    background: #0f172a;
-    border: 1px solid #1e293b;
+    background: #0A0A0A;
+    border: 1px solid #141418;
     border-radius: 8px;
     padding: 1rem;
     margin-bottom: 1rem;
@@ -51,7 +51,7 @@ const css =
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #1e293b;
+    background: #141418;
     color: var(--text-main);
     border-radius: 4px;
     cursor: pointer;
@@ -60,7 +60,7 @@ const css =
     user-select: none;
 }
 .calendar-day:hover:not(.empty) {
-    background: #334155;
+    background: #252525;
 }
 .calendar-day.empty {
     background: transparent;

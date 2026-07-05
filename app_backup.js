@@ -854,7 +854,7 @@ if (btnAdminPanelWelcome) {
 // Si el vendedor se equivocó, le pica al letrero para volver a elegir
 if (lobbyBadge && welcomeModal) {
     lobbyBadge.addEventListener('click', () => {
-        let confirmChange = confirm("Vas a cambiar de Lobby.\n\nCada Lobby tiene sus propios datos guardados por separado. ¿Deseas continuar?");
+        let confirmChange = confirm("Vas a cambiar de Lobby.\n\nCada Lobby tiene sus propios datos guardados por separado. ADeseas continuar?");
         if (confirmChange) {
             btnCancelLobby.style.display = 'block'; // Mostrar botón de cancelar porque ya tenían un lobby
             welcomeModal.style.display = 'flex';

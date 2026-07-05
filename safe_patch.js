@@ -17,7 +17,7 @@ const replacement = `
     let html = fs.readFileSync(file, 'utf8');
     
     html = html.replace(
-        /<div>\s*<label style="color: #9ca3af; font-size: 0\.9rem; font-weight: 600;">Fecha\(s\) SolicitaD[ÌA]as \(separar por comas si son varias o usar un rango ej\. '10 Jul - 15 Jul'\):<\/label>\s*<input type="text" id="manDates" class="modal-input" placeholder="Ej: 15 Jul 2026, 16 Jul 2026">\s*<\/div>/,
+        /<div>\s*<label style="color: #9ca3af; font-size: 0\.9rem; font-weight: 600;">Fecha\(s\) SolicitaD[A]as \(separar por comas si son varias o usar un rango ej\. '10 Jul - 15 Jul'\):<\/label>\s*<input type="text" id="manDates" class="modal-input" placeholder="Ej: 15 Jul 2026, 16 Jul 2026">\s*<\/div>/,
         replacement.trim()
     );
 

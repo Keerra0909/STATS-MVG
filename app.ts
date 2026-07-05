@@ -2,7 +2,7 @@
 const _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
-        background: #1e293b !important;
+        background: #0A0A0A !important;
         color: #f1f5f9 !important;
     }
     body.dark-mode .swal2-title, body.dark-mode .swal2-content, body.dark-mode .swal2-html-container,
@@ -190,6 +190,9 @@ function _attachFirebaseListeners() {
         if (selAgency && active !== selAgency) {
             mainData[i].agency = row.agency;
             selAgency.innerHTML = buildAgencyOptions(row.agency);
+            if (typeof jQuery !== 'undefined') {
+                jQuery(selAgency).trigger('change.select2');
+            }
         }
 
         const selVentas = tr.querySelector('.input-ventas');
@@ -461,6 +464,46 @@ function _attachFirebaseListeners() {
 let saveTimeouts = {};
 
 
+function askTeApunto(repName, callback) {
+    if (!repName || repName.trim() === '') {
+        if (callback) callback();
+        return;
+    }
+    Swal.fire({
+        title: 'ATE APUNTO?',
+        text: 'ADeseas volver a anotarte en la lista?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'No',
+        background: '#0A0A0A',
+        color: '#f8fafc',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#ef4444'
+    }).then((res) => {
+        if (res.isConfirmed) {
+            let found = false;
+            for (let i = 0; i < MAIN_ROWS; i++) {
+                if (mainData[i].name === '' && !mainData[i].locked) {
+                    mainData[i].name = repName;
+                    found = true;
+                    saveRowToFirebase(i);
+                    break;
+                }
+            }
+            if (!found) {
+                MAIN_ROWS++;
+                let newRow = createEmptyRow();
+                newRow.name = repName;
+                mainData.push(newRow);
+                saveRowToFirebase(mainData.length - 1);
+            }
+            initTables();
+        }
+        if (callback) callback();
+    });
+}
+
 function checkAutoLock(idx) {
     const row = mainData[idx];
     const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
@@ -520,13 +563,15 @@ function checkAutoLock(idx) {
             saveRowToFirebase(idx);
         };
 
-        if (!row.exp) {
+                if (!row.exp && row.agency !== 'SALTO') {
             Swal.fire({
-                title: '¿FUE EXP. C.?',
+                title: 'AFUE EXP. C.?',
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonText: 'Sí',
                 cancelButtonText: 'No',
+                background: '#0A0A0A',
+                color: '#f8fafc',
                 confirmButtonColor: '#10b981',
                 cancelButtonColor: '#ef4444'
             }).then((result) => {
@@ -535,10 +580,10 @@ function checkAutoLock(idx) {
                     const expCheckbox = document.querySelector(`.input-exp[data-index="${idx}"]`);
                     if (expCheckbox) expCheckbox.checked = true;
                 }
-                finalizeAutoLock();
+                askTeApunto(row.name, finalizeAutoLock);
             });
         } else {
-            finalizeAutoLock();
+            askTeApunto(row.name, finalizeAutoLock);
         }
     }
 }
@@ -624,11 +669,23 @@ function saveReportsToFirebase() {
 }
 
 window.deleteDiamante = function(index) {
-    if (confirm('¿¿Eliminar este diamante?')) {
-        diamantesData.splice(index, 1);
-        renderDiamantes(); // Immediate local update
-        saveDiamantesToFirebase(); // Sync to Firebase
-    }
+    Swal.fire({
+        title: 'AEliminar este diamante?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'No',
+        background: 'var(--modal-bg)',
+        color: 'var(--text-main)',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6B7280'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            diamantesData.splice(index, 1);
+            renderDiamantes(); // Immediate local update
+            saveDiamantesToFirebase(); // Sync to Firebase
+        }
+    });
 };
 
 function saveDiamantesToFirebase() {
@@ -655,9 +712,9 @@ function renderDiamantes() {
     let exportHTML = `<table style="width:100%;border-collapse:collapse;color: var(--text-main);font-size:0.85rem;">
         <thead>
             <tr>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">#</th>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">ROOM</th>
-                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #374151;">SALIDA</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #2D2D2D;">#</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #2D2D2D;">ROOM</th>
+                <th style="color: var(--text-muted);text-align:left;padding:0.3rem 0.5rem;border-bottom:1px solid #2D2D2D;">SALIDA</th>
             </tr>
         </thead><tbody>`;
 
@@ -676,7 +733,7 @@ function renderDiamantes() {
             `;
             tbody.appendChild(tr);
 
-            exportHTML += `<tr style="border-top:1px solid #374151;">
+            exportHTML += `<tr style="border-top:1px solid #2D2D2D;">
                 <td style="padding:0.4rem 0.5rem;">${displayIndex + 1}</td>
                 <td style="font-weight:bold;color:#a855f7;padding:0.4rem 0.5rem;">${d.room}</td>
                 <td style="color:#e5e7eb;padding:0.4rem 0.5rem;">${d.time}</td>
@@ -845,6 +902,13 @@ function initTables() {
     mainTbody.innerHTML = ''; // Limpiar la tabla antes de renderizar para evitar duplicados
     // Main Table
     for(let i = 0; i < MAIN_ROWS; i++) {
+        const rowName = (mainData[i].name || '').toUpperCase();
+        const _cRole = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.role || '').toLowerCase() : '';
+        const _cName = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.firstName || '').toUpperCase() : '';
+        const isPrivileged = (_cRole === 'admin' || _cRole === 'gerente' || _cRole === 'supervisor' || _cRole === 'mod');
+        const isNameLocked = (!isPrivileged && rowName !== '' && rowName !== _cName);
+        const disabledNameAttr = isNameLocked ? `disabled title="Solo ${rowName} o un moderador puede modificar este campo" style="opacity:0.8; cursor:not-allowed;"` : '';
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td>
@@ -853,7 +917,7 @@ function initTables() {
             <td><input type="checkbox" class="input-bb" data-index="${i}" ${mainData[i].bb ? 'checked' : ''}></td>
             <td class="row-index">${i + 1}</td>
             <td>
-                <select class="input-name" data-index="${i}">${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
+                <select class="input-name" data-index="${i}" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
                 <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
                     ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
                 </div>
@@ -1062,7 +1126,7 @@ function initTables() {
             const idx = e.target.getAttribute('data-index');
             mainData[idx].exp = (e.target.value === 'yes');
             const td = e.target.closest('td');
-            if (td) { td.style.border = '1px solid #334155'; td.style.animation = 'none'; }
+            if (td) { td.style.border = '1px solid #252525'; td.style.animation = 'none'; }
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -1148,6 +1212,35 @@ function initTables() {
 
     
 
+        // Update arpon select colors
+        document.querySelectorAll('.input-arpon').forEach(select => {
+            select.addEventListener('change', (e) => {
+                const idx = e.target.getAttribute('data-index');
+                const val = e.target.value;
+                mainData[idx].arpon = val;
+                
+                let enteredBy = '';
+                if (typeof currentUserData !== 'undefined' && currentUserData) {
+                    enteredBy = currentUserData.firstName || '';
+                }
+                mainData[idx].arponEnteredBy = enteredBy;
+                
+                const tr = e.target.closest('tr');
+                const lbl = tr.querySelector('.entered-by-label-arpon');
+                if (lbl) {
+                    lbl.textContent = enteredBy ? `(por ${enteredBy})` : '';
+                }
+                
+                e.target.style.color = (val !== '') ? '#10b981' : '';
+                saveRowToFirebase(idx);
+                calculateAll();
+            });
+            // Init color
+            if (select.value !== '') {
+                select.style.color = '#10b981';
+            }
+        });
+        
     document.querySelectorAll('.btn-lock').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const idx = e.target.getAttribute('data-index');
@@ -1283,13 +1376,15 @@ function initTables() {
                 saveRowToFirebase(idx);
             };
 
-            if (!mainData[idx].exp) {
+            if (!mainData[idx].exp && mainData[idx].agency !== 'SALTO') {
                 Swal.fire({
-                    title: '¿FUE EXP. C.?',
+                    title: 'AFUE EXP. C.?',
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonText: 'Sí',
                     cancelButtonText: 'No',
+                    background: '#0A0A0A',
+                    color: '#f8fafc',
                     confirmButtonColor: '#10b981',
                     cancelButtonColor: '#ef4444'
                 }).then((result) => {
@@ -1298,13 +1393,25 @@ function initTables() {
                         const expCheckbox = document.querySelector('.input-exp[data-index="' + idx + '"]');
                         if (expCheckbox) expCheckbox.checked = true;
                     }
-                    finalizeLock();
+                    askTeApunto(mainData[idx].name, finalizeLock);
                 });
             } else {
-                finalizeLock();
+                askTeApunto(mainData[idx].name, finalizeLock);
             }
         });
     });
+
+    if (typeof jQuery !== 'undefined') {
+        jQuery('.input-agency').select2({
+            width: '100%',
+            dropdownAutoWidth: true,
+            minimumResultsForSearch: 0
+        });
+        
+        // Listen to Select2 change event and trigger native change
+        // However, we already have a native change listener on .input-agency. 
+        // We just need to make sure Select2 triggers it. Select2 does this automatically!
+    }
 }
 
 // Variables Globales de Exportación
@@ -1702,6 +1809,16 @@ document.getElementById('btnOpenLinkModal').addEventListener('click', () => {
                         inputLinkName.appendChild(opt);
                     });
             }
+            // Fix: Refresh the custom UI wrapper after adding the options dynamically
+            if (inputLinkName.nextElementSibling && inputLinkName.nextElementSibling.classList.contains('custom-select-wrapper')) {
+                inputLinkName.nextElementSibling.remove();
+                inputLinkName.style.display = ''; // Reset display so initCustomSelects can process it
+            }
+            if (typeof window.initCustomSelects === 'function') {
+                window.initCustomSelects();
+            } else if (typeof initCustomSelects === 'function') {
+                initCustomSelects();
+            }
         });
     } catch(e) {
         // Firebase unavailable — leave the dropdown empty
@@ -1748,12 +1865,21 @@ document.getElementById('btnOpenReportModal').addEventListener('click', () => {
 document.getElementById('btnCancelReport').addEventListener('click', () => reportModal.classList.add('hidden'));
 
 document.getElementById('btnSaveReport').addEventListener('click', () => {
-    let room = inputReportRoom.value.trim().toUpperCase();
+    let roomStr = inputReportRoom.value.trim().toUpperCase();
     let repId = inputReportId ? inputReportId.value.trim() : '';
     let reason = selectReportReason.value;
     
-    if ((room || repId) && reason) {
-        reportsData.push({ room: room, id: repId, reason: reason });
+    if ((roomStr || repId) && reason) {
+        let rooms = roomStr.split(',').map(r => r.trim()).filter(r => r !== '');
+        
+        if (rooms.length === 0 && repId) {
+            reportsData.push({ room: '', id: repId, reason: reason });
+        } else {
+            rooms.forEach(room => {
+                reportsData.push({ room: room, id: repId, reason: reason });
+            });
+        }
+        
         saveReportsToFirebase();
         reportModal.classList.add('hidden');
         renderReports();
@@ -1836,7 +1962,7 @@ function renderReports() {
 
             items.forEach(rep => {
                 const tr = document.createElement('tr');
-                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="¿Eliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
+                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="AEliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
                 const editBtn = '';
 
                 let actionCell = '';
@@ -1942,11 +2068,24 @@ function renderReports() {
 }
 
 window.deleteReport = function(idx) {
-    if (!confirm("¿¿Eliminar este reporte?")) return;
-    reportsData.splice(idx, 1);
-    saveReportsToFirebase();
-    renderReports();
-    calculateAll();
+    Swal.fire({
+        title: 'AEliminar este reporte?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'No',
+        background: 'var(--modal-bg)',
+        color: 'var(--text-main)',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6B7280'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            reportsData.splice(idx, 1);
+            saveReportsToFirebase();
+            renderReports();
+            calculateAll();
+        }
+    });
 };
 
 window.addReportId = function(idx) {
@@ -2180,160 +2319,191 @@ if (btnAddMainRow) {
     });
 }
 
-if (btnNewDay) {
+﻿if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
-        let inputConfirm = document.getElementById('inputConfirmDone');
-        
-        // Two-step verification logic: reveal input first
-        if (inputConfirm && inputConfirm.style.display === 'none') {
-            inputConfirm.style.display = 'inline-block';
-            inputConfirm.focus();
-            btnNewDay.textContent = 'Confirmar Borrado';
-            return; // Esperar al segundo click
+        if (isHistoricMode) {
+            alert("❌ No puedes finalizar un día estando en Modo Histórico.");
+            return;
         }
 
-        let pwd = inputConfirm ? inputConfirm.value.trim().toUpperCase() : '';
+        const todayStr = new Date().toISOString().split('T')[0];
+        const currentLobby = GLOBAL_LOBBY;
         
-        if (pwd === "DONE") {
-            if (isHistoricMode) {
-                alert("❌ No puedes finalizar un día estando en Modo Histórico.");
-                return;
-            }
+        const wModal = document.getElementById('whatsappModal');
+        if(wModal) {
+            wModal.style.display = 'flex';
+            document.getElementById('loadingCapture').style.display = 'block';
+            document.getElementById('whatsappPreviewImg').style.display = 'none';
+            const btnDownload = document.getElementById('btnDownloadImage');
+            if (btnDownload) btnDownload.style.display = 'none';
 
-            const todayStr = new Date().toISOString().split('T')[0];
-            const currentLobby = GLOBAL_LOBBY;
-            
-            // La captura se genera AHORA (en vivo), pero el guardado y borrado
-            // solo ocurre si el usuario presiona "Cerrar e Iniciar Nuevo Día".
-            
-            const wModal = document.getElementById('whatsappModal');
-            if(wModal) {
-                wModal.style.display = 'flex';
-                document.getElementById('loadingCapture').style.display = 'block';
-                document.getElementById('whatsappPreviewImg').style.display = 'none';
-                document.getElementById('btnDownloadImage').style.display = 'none';
+            setTimeout(() => {
+                // Populate the export container
+                document.getElementById('export-lobby-title').textContent = GLOBAL_LOBBY;
+                document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                                    
+                if (document.getElementById('export-afectas')) document.getElementById('export-afectas').textContent = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : '0';
+                if (document.getElementById('export-contactadas')) document.getElementById('export-contactadas').textContent = document.getElementById('statContactadas') ? document.getElementById('statContactadas').textContent : '0';
+                if (document.getElementById('export-nocontables')) document.getElementById('export-nocontables').textContent = document.getElementById('statNoContables') ? document.getElementById('statNoContables').textContent : '0';
+                if (document.getElementById('export-ventas')) document.getElementById('export-ventas').textContent = document.getElementById('statVentas') ? document.getElementById('statVentas').textContent : '0';
+                if (document.getElementById('export-cierre')) document.getElementById('export-cierre').textContent = document.getElementById('statCierre') ? document.getElementById('statCierre').textContent : '0.00%';
+                
+                // Build Lobby Stats
+                const tbodyStats = document.getElementById('lobbyTableBody');
+                if (tbodyStats) {
+                    let htmlStats = `
+                    <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 0.9rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: #94a3b8; font-size: 0.75rem;">
+                                <th style="padding: 0.8rem; text-align: left;">#</th>
+                                <th style="padding: 0.8rem; text-align: left;">NOMBRE</th>
+                                <th style="padding: 0.8rem;">SHOTS</th>
+                                <th style="padding: 0.8rem;">VENTAS</th>
+                                <th style="padding: 0.8rem;">ADS</th>
+                                                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+                    const rows = tbodyStats.querySelectorAll('tr');
+                    rows.forEach(tr => {
+                        const cells = tr.querySelectorAll('td');
+                        if (cells.length >= 7) {
+                            htmlStats += `
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 0.8rem; text-align: left; color: #94a3b8;">${cells[0].textContent}</td>
+                                <td style="padding: 0.8rem; text-align: left; font-weight: bold; color: #f8fafc;">${cells[1].textContent}</td>
+                                <td style="padding: 0.8rem; color: #f8fafc;">${cells[2].textContent}</td>
+                                <td style="padding: 0.8rem; color: #34d399; font-weight: bold;">${cells[3].textContent}</td>
+                                <td style="padding: 0.8rem; color: #38bdf8; font-weight: bold;">${cells[4].textContent}</td>
+                                                            </tr>
+                            `;
+                        }
+                    });
+                    htmlStats += `</tbody></table>`;
+                    document.getElementById('export-lobby-stats').innerHTML = htmlStats;
+                }
 
-                setTimeout(() => {
-                    // Populate the export container
-                    document.getElementById('export-lobby-title').textContent = GLOBAL_LOBBY;
-                    document.getElementById('export-date').textContent = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-                                        
-                    
-                    if (document.getElementById('export-afectas')) document.getElementById('export-afectas').textContent = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : '0';
-                    if (document.getElementById('export-contactadas')) document.getElementById('export-contactadas').textContent = document.getElementById('statContactadas') ? document.getElementById('statContactadas').textContent : '0';
-                    if (document.getElementById('export-nocontables')) document.getElementById('export-nocontables').textContent = document.getElementById('statNoContables') ? document.getElementById('statNoContables').textContent : '0';
-                    if (document.getElementById('export-ventas')) document.getElementById('export-ventas').textContent = document.getElementById('statVentas') ? document.getElementById('statVentas').textContent : '0';
-                    if (document.getElementById('export-cierre')) document.getElementById('export-cierre').textContent = document.getElementById('statCierre') ? document.getElementById('statCierre').textContent : '0.00%';
-                    
-                    // Clone tables
-                    
-                    document.getElementById('export-lobby-stats').innerHTML = '';
-                    const lTable = document.getElementById('lobbyTable');
-                    if (lTable) document.getElementById('export-lobby-stats').appendChild(lTable.cloneNode(true));
-                    
-                    document.getElementById('export-reportadas').innerHTML = '';
-                    const rTable = document.querySelector('.reports-section table');
-                    if (rTable) {
-                        const clonedRTable = rTable.cloneNode(true);
-                        const ths = clonedRTable.querySelectorAll('th');
-                        if (ths.length > 0) ths[ths.length - 1].remove();
-                        const trs = clonedRTable.querySelectorAll('tbody tr');
-                        trs.forEach(tr => {
-                            const tds = tr.querySelectorAll('td');
-                            if (tds.length > 0) tds[tds.length - 1].remove();
+                // Build No Contables
+                let htmlNC = `
+                <div style="margin-top: 1.5rem; background: rgba(59,130,246,0.05); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(59,130,246,0.2);">
+                    <h3 style="color: #38bdf8; font-size: 1rem; margin: 0 0 1rem 0; text-align: left;">HABITACIONES NO CONTABLES</h3>
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                        <thead>
+                            <tr style="color: #94a3b8; border-bottom: 1px solid rgba(59,130,246,0.2);">
+                                <th style="padding: 0.5rem;">Hab.</th>
+                                <th style="padding: 0.5rem;">Motivo</th>
+                                <th style="padding: 0.5rem;">Comentario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                const ncReasons = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
+                let foundNC = false;
+                if (typeof reportsData !== 'undefined') {
+                    const ncItems = reportsData.filter(r => ncReasons.includes(r.reason));
+                    if (ncItems.length > 0) {
+                        foundNC = true;
+                        ncItems.forEach(rep => {
+                            htmlNC += `
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                <td style="padding: 0.5rem; color: #f8fafc; font-weight: bold;">${rep.room || '-'}</td>
+                                <td style="padding: 0.5rem; color: #fbbf24;">${rep.reason || '-'}</td>
+                                <td style="padding: 0.5rem; color: #94a3b8;">${rep.comment || '-'}</td>
+                            </tr>
+                            `;
                         });
-                        document.getElementById('export-reportadas').appendChild(clonedRTable);
                     }
-                    
-                    const exportContainer = document.getElementById('export-container');
-                    exportContainer.parentElement.style.opacity = '1';
-                    exportContainer.parentElement.style.zIndex = '9999'; // Traer al frente rápido
-                    
-                    html2canvas(exportContainer, { scale: 2, backgroundColor: "#0f172a" }).then(canvas => {
-                        exportContainer.parentElement.style.opacity = '0.01';
-                        exportContainer.parentElement.style.zIndex = '-100';
-                        
-                        let imgData = canvas.toDataURL("image/png");
-                        document.getElementById('whatsappPreviewImg').src = imgData;
-                        document.getElementById('whatsappPreviewImg').style.display = 'block';
-                        document.getElementById('loadingCapture').style.display = 'none';
-                        document.getElementById('btnDownloadImage').style.display = 'flex';
+                }
+                if (!foundNC) {
+                    htmlNC += `<tr><td colspan="3" style="padding: 1rem; text-align: center; color: #94a3b8;">No hay habitaciones no contables registradas</td></tr>`;
+                }
+                htmlNC += `</tbody></table></div>`;
+                const expRep = document.getElementById('export-reportadas');
+                if(expRep) expRep.innerHTML = htmlNC;
 
-                        document.getElementById('btnDownloadImage').onclick = () => {
+                html2canvas(document.querySelector("#export-container"), {
+                    scale: 2,
+                    backgroundColor: "#0f172a"
+                }).then(canvas => {
+                    document.getElementById('loadingCapture').style.display = 'none';
+                    const img = document.getElementById('whatsappPreviewImg');
+                    img.src = canvas.toDataURL("image/png");
+                    img.style.display = 'block';
+                    if (btnDownload) btnDownload.style.display = 'flex';
+                    if (btnDownload) {
+                        btnDownload.onclick = () => {
                             let a = document.createElement('a');
-                            a.href = imgData;
+                            a.href = canvas.toDataURL("image/png");
                             a.download = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
                             a.click();
                         };
-                    });
-                }, 500);
-
-                                document.getElementById('btnCloseWhatsapp').onclick = () => {
-                    // SAVE TO FIREBASE HISTORY AND WIPE LIVE
-                    if (typeof firebase !== 'undefined' && db) {
-                        // --- ARCHIVE everything to historico ---
-                        db.ref('historico/' + currentLobby + '/' + todayStr).set(mainData)
-                            .catch(err => console.error('[Firebase] Error archiving mainData:', err));
-                        db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData)
-                            .catch(err => console.error('[Firebase] Error archiving links:', err));
-                        db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData)
-                            .catch(err => console.error('[Firebase] Error archiving reports:', err));
-                        db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData)
-                            .catch(err => console.error('[Firebase] Error archiving diamantes:', err));
-                        db.ref('historico_stats/' + currentLobby + '/' + todayStr).set({
-                            noContables: noContables,
-                            parejasAfectasManual: parejasAfectasManual
-                        }).catch(err => console.error('[Firebase] Error archiving stats:', err));
-                        
-                        // --- WIPE live session ---
-                        let emptyData = Array(MAIN_ROWS).fill(null).map(() => ({
-                            name: '',
-                            rooms: [''],
-                            agency: '',
-                            arpon: '',
-                            arponVentas: 0,
-                            ventas: "",
-                            exp: null,
-                            locked: false,
-                            bb: false
-                        }));
-                        db.ref('sessions/' + currentLobby + '/rows').set(emptyData)
-                            .catch(err => console.error('[Firebase] Error wiping rows:', err));
-                        db.ref('sessions/' + currentLobby + '/links').remove()
-                            .catch(err => console.error('[Firebase] Error wiping links:', err));
-                        db.ref('sessions/' + currentLobby + '/reports').remove()
-                            .catch(err => console.error('[Firebase] Error wiping reports:', err));
-                        db.ref('sessions/' + currentLobby + '/diamantes').remove()
-                            .catch(err => console.error('[Firebase] Error wiping diamantes:', err));
-                        db.ref('sessions/' + currentLobby + '/quote').remove()
-                            .catch(err => console.error('[Firebase] Error wiping quote:', err));
-                        db.ref('sessions/' + currentLobby + '/bottomStats').set({
-                            noContables: 0,
-                            parejasAfectasManual: 0
-                        }).catch(err => console.error('[Firebase] Error wiping bottomStats:', err));
                     }
-                    
-                    alert("✅ Día archivado en el Histórico de Supervisores correctamente. La sesión en vivo se ha limpiado.");
-                    location.reload();
-                };
+                });
+            }, 500);
 
-                const btnCancelWhatsapp = document.getElementById('btnCancelWhatsapp');
-                if (btnCancelWhatsapp) {
-                    btnCancelWhatsapp.onclick = () => {
-                        wModal.style.display = 'none';
-                        if (inputConfirm) {
-                            inputConfirm.value = '';
-                            inputConfirm.style.display = 'none';
+            // Handler for Close / Finish
+            const btnCloseWhatsapp = document.getElementById('btnCloseWhatsapp');
+            if (btnCloseWhatsapp) {
+                btnCloseWhatsapp.onclick = () => {
+                    Swal.fire({
+                        title: '¿Estás seguro que quieres reiniciar el día?',
+                        text: 'Esto archivará la información y limpiará tu tablero en vivo.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, reiniciar día',
+                        cancelButtonText: 'Cancelar',
+                        background: 'var(--modal-bg)',
+                        color: 'var(--text-main)',
+                        confirmButtonColor: '#38bdf8',
+                        cancelButtonColor: '#4b5563'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            if (typeof db === 'undefined' || !db) {
+                                alert("No se pudo conectar a Firebase.");
+                                return;
+                            }
+                            
+                            // 1) Generar registro histA3rico en "history_sessions/"
+                            const historicoPayload = mainData.filter(r => r.name !== '');
+                            db.ref('historico/' + currentLobby + '/' + todayStr).set(historicoPayload).catch(err => console.error(err));
+                            
+                            if (typeof linksData !== 'undefined') db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData).catch(err => console.error(err));
+                            if (typeof reportsData !== 'undefined') db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData).catch(err => console.error(err));
+                            if (typeof diamantesData !== 'undefined') db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData).catch(err => console.error(err));
+                            if (typeof peticionesData !== 'undefined') db.ref('historico_peticiones/' + currentLobby + '/' + todayStr).set(peticionesData).catch(err => console.error(err));
+                            
+                            Promise.resolve()
+                                .then(() => {
+                                    // 2) Limpiamos la sesiA3n en vivo
+                                    const liveRef = db.ref('sessions/' + currentLobby);
+                                    return liveRef.remove();
+                                })
+                                .then(() => {
+                                    // Limpiamos afectas tambiAn
+                                    db.ref('sessions_bottom_stats/' + currentLobby).remove();
+                                    
+                                    alert("✅ Día reiniciado correctamente.");
+                                    location.reload();
+                                })
+                                .catch(err => {
+                                    console.error('[Firebase] Error finalizando día:', err);
+                                    alert("❌ Ocurrió un error al intentar finalizar el día.");
+                                });
                         }
-                        btnNewDay.textContent = 'Finalizar Día';
-                    };
-                }
+                    });
+                };
             }
-        } else {
-            alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al botón para confirmar.");
+
+            const btnCancelWhatsapp = document.getElementById('btnCancelWhatsapp');
+            if (btnCancelWhatsapp) {
+                btnCancelWhatsapp.onclick = () => {
+                    wModal.style.display = 'none';
+                };
+            }
         }
     });
 }
+
 
 // GUARDAR PROGRESO
 const btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
@@ -2345,7 +2515,7 @@ if (btnGuardarProgreso) {
             const row = mainData[i];
               const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
               if (isComplete && !row.locked) {
-                  if (row.exp == null) {
+                  if (row.exp == null && row.agency !== 'SALTO') {
                       const td = document.querySelector('input[name="exp_' + i + '"]')?.closest('td');
                       if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
                       Swal.fire({
@@ -2411,18 +2581,7 @@ if (btnGuardarProgreso) {
 }
 
 
-// Hide inputConfirmDone if clicking outside of it and btnNewDay
-document.addEventListener('click', (e) => {
-    const inputConfirm = document.getElementById('inputConfirmDone');
-    const btnNewDay = document.getElementById('btnNewDay');
-    if (inputConfirm && btnNewDay && inputConfirm.style.display !== 'none') {
-        if (!inputConfirm.contains(e.target) && !btnNewDay.contains(e.target)) {
-            inputConfirm.style.display = 'none';
-            inputConfirm.value = '';
-            btnNewDay.textContent = 'Finalizar DÍA';
-        }
-    }
-});
+
 
 // INITIALIZE APP LOGIC
 window._onAppReady = function() {
@@ -2430,6 +2589,16 @@ window._onAppReady = function() {
 
     initDate();
     initUser();
+
+    if (currentUserData && currentUserData.isOfflineMode) {
+        console.log("Modo Offline: Bypass Firebase in app.ts");
+        initTables();
+        windowIsApplyingRemote = true;
+        calculateAll();
+        windowIsApplyingRemote = false;
+        renderReports();
+        return;
+    }
 
     if (typeof firebase !== 'undefined' && firebase.apps.length) {
         db = firebase.database();
@@ -2463,13 +2632,12 @@ let allPendingPeticiones = [];
 // Firebase listeners per lobby (to avoid duplicates on re-init)
 const _bellLobbyListeners = {};
 
-function _isPrivilegedUser() {
+﻿function _isPrivilegedUser() {
     if (typeof currentUserData === 'undefined' || !currentUserData) return false;
     const r = currentUserData.role;
     return r === 'supervisor' || r === 'admin' || r === 'mod' || r === 'gerente';
 }
 
-// Called once user is ready — set up cross-lobby listeners for privileged users
 function initSupervisorBellListeners() {
     if (!_isPrivilegedUser()) return;
     if (typeof db === 'undefined' || !db) return;
@@ -2509,50 +2677,50 @@ function initSupervisorBellListeners() {
     if (canSeePeticiones) {
         // Listeners for new Peticiones and Estancias
         if (!_bellLobbyListeners['estancias']) {
-        const estanciasRef = db.ref('estancias');
-        estanciasRef.on('value', (snap) => {
-            const data = snap.val();
-            window._pendingEstancias = [];
-            if (data) {
-                Object.keys(data).forEach(key => {
-                    const req = data[key];
-                    if (req && req.status === 'PENDIENTE') {
-                        req.id = key;
-                        window._pendingEstancias.push(req);
-                    }
-                });
-            }
-            updateSupervisorBell();
-            const modal = document.getElementById('supervisorEditsModal');
-            if (modal && modal.style.display === 'flex') {
-                renderSupervisorEditsModal();
-            }
-        });
-        _bellLobbyListeners['estancias'] = estanciasRef;
-    }
+            const estanciasRef = db.ref('estancias');
+            estanciasRef.on('value', (snap) => {
+                const data = snap.val();
+                window._pendingEstancias = [];
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        const req = data[key];
+                        if (req && req.status === 'PENDIENTE') {
+                            req.id = key;
+                            window._pendingEstancias.push(req);
+                        }
+                    });
+                }
+                updateSupervisorBell();
+                const modal = document.getElementById('supervisorEditsModal');
+                if (modal && modal.style.display === 'flex') {
+                    renderSupervisorEditsModal();
+                }
+            });
+            _bellLobbyListeners['estancias'] = estanciasRef;
+        }
 
-    if (!_bellLobbyListeners['peticiones']) {
-        const peticionesRef = db.ref('peticiones');
-        peticionesRef.on('value', (snap) => {
-            const data = snap.val();
-            window._pendingPeticionesList = [];
-            if (data) {
-                Object.keys(data).forEach(key => {
-                    const req = data[key];
-                    if (req && req.status === 'PENDIENTE') {
-                        req.id = key;
-                        window._pendingPeticionesList.push(req);
-                    }
-                });
-            }
-            updateSupervisorBell();
-            const modal = document.getElementById('supervisorEditsModal');
-            if (modal && modal.style.display === 'flex') {
-                renderSupervisorEditsModal();
-            }
-        });
-        _bellLobbyListeners['peticiones'] = peticionesRef;
-    }
+        if (!_bellLobbyListeners['peticiones']) {
+            const peticionesRef = db.ref('peticiones');
+            peticionesRef.on('value', (snap) => {
+                const data = snap.val();
+                window._pendingPeticionesList = [];
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        const req = data[key];
+                        if (req && req.status === 'PENDIENTE') {
+                            req.id = key;
+                            window._pendingPeticionesList.push(req);
+                        }
+                    });
+                }
+                updateSupervisorBell();
+                const modal = document.getElementById('supervisorEditsModal');
+                if (modal && modal.style.display === 'flex') {
+                    renderSupervisorEditsModal();
+                }
+            });
+            _bellLobbyListeners['peticiones'] = peticionesRef;
+        }
     }
 }
 
@@ -2595,12 +2763,23 @@ function renderSupervisorEditsModal() {
 
     let html = '';
 
-    // --- SECCIÓN 1: EDICIONES DE POWERLINE ---
-    html += `<h4 style="color: var(--text-main); margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Ediciones de Powerline</h4>`;
+    // --- SECCIÓN 1: SOLICITUDES DE EDICIÓN ---
+    html += `
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0;">Solicitudes de Edición</h3>
+                <span style="background: rgba(255,255,255,0.05); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.1);">${allPendingEdits.length}</span>
+            </div>
+    `;
     
     if (allPendingEdits.length === 0) {
-        html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem; margin-bottom: 1rem;">Sin ediciones pendientes.</div>';
+        html += `
+            <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 2rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+                No hay solicitudes pendientes.
+            </div>
+        `;
     } else {
+        html += '<div style="display: flex; flex-direction: column; gap: 0.5rem;">';
         allPendingEdits.forEach((entry, i) => {
             const { lobby, rowIdx, rowData } = entry;
             const numHab = (rowData.rooms && rowData.rooms.length) ? Object.values(rowData.rooms).join(', ') : '-';
@@ -2609,7 +2788,7 @@ function renderSupervisorEditsModal() {
             const lobbyColor = LOBBY_COLORS[lobby] || '#6b7280';
 
             html += `
-                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid ${lobbyColor}; border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
                             <span style="background: ${lobbyColor}; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;"> LOBBY ${lobby}</span>
@@ -2625,90 +2804,105 @@ function renderSupervisorEditsModal() {
                 </div>
             `;
         });
+        html += '</div>';
     }
+    
+    html += '</div>'; // close seccion 1
 
-    const r = currentUserData.role;
-    const canSeePeticiones = (r === 'admin' || r === 'gerente' || r === 'supervisor');
+    const r_user = (typeof currentUserData !== 'undefined' && currentUserData) ? currentUserData.role : '';
+    const canSeePet = (r_user === 'admin' || r_user === 'gerente' || r_user === 'supervisor');
 
-    if (canSeePeticiones) {
-        // --- SECCIÓN 2: NUEVAS PETICIONES ---
-        html += `<h4 style="color: var(--text-main); margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">Nuevas Peticiones</h4>`;
-        
+    if (canSeePet) {
+        // --- SECCIÓN 2: PETICIONES PENDIENTES ---
         const combinedPeticiones = getCombinedPendingPeticiones();
-        if (combinedPeticiones.length === 0) {
-            html += '<div style="color: var(--text-muted); text-align: center; padding: 1rem;">Sin peticiones pendientes.</div>';
-        } else {
-            combinedPeticiones.forEach((req) => {
-            let reqTypeLabel = (req.type || 'Petición').replace(/_/g, ' ').toUpperCase();
-            if (reqTypeLabel === 'DIALIBRE' || reqTypeLabel === 'DIA LIBRE' || reqTypeLabel === 'DAYOFF') {
-                reqTypeLabel = 'DÍA LIBRE';
-            }
-            
-            let isEstancia = reqTypeLabel.includes('DAY PASS') || reqTypeLabel.includes('NOCHE') || reqTypeLabel.includes('ESTANCIA');
-            let hotelHtml = isEstancia ? `<div style="font-size: 0.85rem; color: var(--text-muted);">Hotel: ${req.hotel || '-'}</div>` : '';
-
-            html += `
-                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-                    <div>
-                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
-                            <span style="background: #10b981; color: #ffffff; font-size: 0.85rem; font-weight: bold; padding: 2px 8px; border-radius: 12px;">${reqTypeLabel}</span>
-                            <span style="font-size: 0.75rem; color: var(--text-muted);">${req.date || req.dateStart || ''}</span>
-                        </div>
-                        <div style="font-weight: bold; color: var(--text-main);">Vendedor: ${req.name || '-'}</div>
-                        ${hotelHtml}
-                    </div>
-                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
-                        <button class="btn btn-primary" onclick="window.location.href='historico.html?view=peticiones'" style="font-size:0.8rem;">Ir a Peticiones</button>
-                    </div>
+        
+        html += `
+            <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+                <div>
+                    <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
+                    <div style="color: var(--text-muted); font-size: 0.8rem;">${combinedPeticiones.length} sin resolver</div>
                 </div>
-            `;
-            });
-        }
+                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: #06b6d4; background: rgba(6, 182, 212, 0.1); font-weight: 600;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    Ir a Peticiones
+                </button>
+            </div>
+        `;
     }
+
 
     list.innerHTML = html;
+    
+    // Update footer name
+    const footerName = document.getElementById('supervisorEditsFooterName');
+    if (footerName && typeof currentUserData !== 'undefined' && currentUserData) {
+        footerName.textContent = (currentUserData.firstName || '').toUpperCase();
+    }
 }
 
 window.approveEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿¿Autorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`)) {
-        if (typeof db !== 'undefined' && db) {
-            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
-            // autoLocked: true prevents checkAutoLock from immediately re-locking the row
-            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false, autoLocked: true })
-                .then(() => {
-                    // If it's the current lobby, update mainData too
-                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
-                        mainData[rowIdx].editRequested = false;
-                        mainData[rowIdx].editRequestedBy = '';
-                        mainData[rowIdx].editRequestedLobby = '';
-                        mainData[rowIdx].locked = false;
-                        mainData[rowIdx].autoLocked = true;
-                    }
-                    renderSupervisorEditsModal();
-                    updateSupervisorBell();
-                })
-                .catch(err => alert('Error al aprobar: ' + err.message));
+    Swal.fire({
+        title: `AAutorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'No',
+        background: 'var(--modal-bg)',
+        color: 'var(--text-main)',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#6B7280'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (typeof db !== 'undefined' && db) {
+                const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+                // autoLocked: true prevents checkAutoLock from immediately re-locking the row
+                ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false, autoLocked: true })
+                    .then(() => {
+                        // If it's the current lobby, update mainData too
+                        if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
+                            mainData[rowIdx].editRequested = false;
+                            mainData[rowIdx].editRequestedBy = '';
+                            mainData[rowIdx].editRequestedLobby = '';
+                            mainData[rowIdx].locked = false;
+                            mainData[rowIdx].autoLocked = true;
+                            saveRowToFirebase(rowIdx);
+                            initTables();
+                        }
+                    });
+            }
         }
-    }
+    });
 };
 
 window.rejectEditRequest = function(lobby, rowIdx) {
-    if (confirm(`¿¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguiráá bloqueada.`)) {
-        if (typeof db !== 'undefined' && db) {
-            const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
-            ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
-                .then(() => {
-                    if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
-                        mainData[rowIdx].editRequested = false;
-                        mainData[rowIdx].editRequestedBy = '';
-                        mainData[rowIdx].editRequestedLobby = '';
-                    }
-                    renderSupervisorEditsModal();
-                    updateSupervisorBell();
-                })
-                .catch(err => alert('Error al rechazar: ' + err.message));
+    Swal.fire({
+        title: `¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguirá bloqueada.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'No',
+        background: 'var(--modal-bg)',
+        color: 'var(--text-main)',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#6B7280'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (typeof db !== 'undefined' && db) {
+                const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+                ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
+                    .then(() => {
+                        if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
+                            mainData[rowIdx].editRequested = false;
+                            mainData[rowIdx].editRequestedBy = '';
+                            mainData[rowIdx].editRequestedLobby = '';
+                        }
+                        renderSupervisorEditsModal();
+                        updateSupervisorBell();
+                    })
+                    .catch(err => alert('Error al rechazar: ' + err.message));
+            }
         }
-    }
+    });
 };
 
 const btnSupervisorBell = document.getElementById('btnSupervisorBell');

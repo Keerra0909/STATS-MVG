@@ -1,49 +1,41 @@
-import os
+﻿import re
 
-with open('vendedores.html', 'rb') as f:
-    content = f.read().decode('utf-8', errors='replace')
+with open('app.ts', 'r', encoding='utf-8') as f:
+    content = f.read()
 
-# 1. Restore font
-content = content.replace(
-    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">',
-    '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
-)
-content = content.replace(
-    "font-family: 'Outfit', 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;",
-    "font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;"
-)
+pattern = re.compile(r'    if \(canSeePeticiones\) \{.*?list\.innerHTML = html;\n\}', re.DOTALL)
 
-# 2. Fix the header block (EXACT MULTI-LINE STRING MATCH)
-old_header = '''<div class="pet-header">
-                            <div>
-                                <h1>Mis Peticiones</h1>
-                                <p>Gestiona tus solicitudes de D\ufffdas Libres y Vacaciones de manera r\ufffdpida.</p>
-                            </div>
-                                            <div style="max-width: 600px; margin: 0 auto 2rem auto;">'''
+replacement = '''    if (canSeePeticiones) {
+        // --- SECCIÓN 2: PETICIONES PENDIENTES ---
+        const combinedPeticiones = getCombinedPendingPeticiones();
+        
+        html += 
+            <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+                <div>
+                    <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
+                    <div style="color: var(--text-muted); font-size: 0.8rem;"> sin resolver</div>
+                </div>
+                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: #06b6d4; background: rgba(6, 182, 212, 0.1); font-weight: 600;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    Ir a Peticiones
+                </button>
+            </div>
+        ;
+    }
 
-new_header = '''<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                            <div>
-                                <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle">&#x1F4CB; Mis Peticiones</h2>
-                                <p style="color: #9ca3af; margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de D\u00EDas Libres y Vacaciones de manera r\u00E1pida.</p>
-                            </div>
-                        </div>
-                        <div style="max-width: 600px; margin: 0 auto 2rem auto;">'''
+    list.innerHTML = html;
+    
+    // Update footer name
+    const footerName = document.getElementById('supervisorEditsFooterName');
+    if (footerName && typeof currentUserData !== 'undefined' && currentUserData) {
+        footerName.textContent = (currentUserData.firstName || '').toUpperCase();
+    }
+}'''
 
-content = content.replace(old_header, new_header)
-
-# 3. Fix encoding typos in form labels
-content = content.replace('Tipo de Petici\ufffdn', 'Tipo de Petici\u00f3n')
-content = content.replace('D\ufffda Libre', 'D\u00eda Libre')
-content = content.replace('Nueva Petici\u00f3n', 'Nueva Petici\u00f3n') # Just to be sure
-
-with open('vendedores.html', 'wb') as f:
-    f.write(content.encode('utf-8'))
-
-with open('peticiones_v3.js', 'rb') as f:
-    js_content = f.read().decode('utf-8', errors='replace')
-js_content = js_content.replace('D\ufffda Libre', 'D\u00eda Libre')
-js_content = js_content.replace('Petici\ufffdn', 'Petici\u00f3n')
-with open('peticiones_v3.js', 'wb') as f:
-    f.write(js_content.encode('utf-8'))
-
-print("Done python script exactly")
+if pattern.search(content):
+    content = pattern.sub(replacement, content)
+    with open('app.ts', 'w', encoding='utf-8') as f:
+        f.write(content)
+    print("Replaced via regex successfully.")
+else:
+    print("Regex failed.")

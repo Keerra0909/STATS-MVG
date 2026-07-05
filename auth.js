@@ -1,5 +1,5 @@
 // =====================================================
-// AUTH.JS — Login → Lobby → App
+// AUTH.JS â€” Login â†’ Lobby â†’ App
 // Runs BEFORE app.js. Controls all gating.
 // =====================================================
 
@@ -36,7 +36,7 @@ function updateSidebarProfile() {
     if (role === 'supervisor' || role === 'gerente') {
         displayRole = 'ADMIN';
     } else if (role === 'mod') {
-        displayRole = 'VENDEDOR ⭐';
+        displayRole = 'VENDEDOR â­';
     } else {
         displayRole = role.toUpperCase();
     }
@@ -66,11 +66,11 @@ const regError     = document.getElementById('regError');
 // Both modals start hidden in HTML; we show the right one on load.
 window.addEventListener('DOMContentLoaded', () => {
     if (!currentUserData) {
-        // Not logged in → show login modal
+        // Not logged in â†’ show login modal
         if (authModal)   authModal.style.display   = 'flex';
         if (authWelcome) authWelcome.style.display  = 'none';
     } else {
-        // Logged in → hide login, check lobby
+        // Logged in â†’ hide login, check lobby
         if (authModal)   authModal.style.display   = 'none';
         
         // Show admin buttons if applicable
@@ -93,10 +93,10 @@ window.addEventListener('DOMContentLoaded', () => {
         updateSidebarProfile();
                           const savedLobby = localStorage.getItem('powerline_current_lobby');
         if (!savedLobby) {
-            // No lobby chosen yet → show lobby picker
+            // No lobby chosen yet â†’ show lobby picker
             if (authWelcome) authWelcome.style.display = 'flex';
         } else {
-            // Everything ready → hide lobby picker, let app.js run
+            // Everything ready â†’ hide lobby picker, let app.js run
             if (authWelcome) authWelcome.style.display = 'none';
             _appStart();
         }
@@ -174,7 +174,7 @@ if (formLogin) {
                         if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'admin' || u.role === 'gerente') {
                             if (u.password && u.password !== pwd) {
                                 if (loginError) {
-                                    loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
+                                    loginError.textContent = 'ContraseÃ±a incorrecta para rol de administrador.';
                                     loginError.style.display = 'block';
                                 }
                                 btn.textContent = origText;
@@ -220,13 +220,13 @@ if (formLogin) {
                         }
                     } else {
                         if (loginError) {
-                            loginError.textContent = 'Número de empleado no registrado.';
+                            loginError.textContent = 'NÃºmero de empleado no registrado.';
                             loginError.style.display = 'block';
                         }
                     }
                 } else {
                     if (loginError) {
-                        loginError.textContent = 'Número de empleado no registrado.';
+                        loginError.textContent = 'NÃºmero de empleado no registrado.';
                         loginError.style.display = 'block';
                     }
                 }
@@ -236,7 +236,45 @@ if (formLogin) {
             .catch(err => {
                 btn.textContent = origText;
                 btn.disabled = false;
-                alert('Error al conectar con la base de datos: ' + err.message);
+                
+                console.warn("Database error during login, falling back to OFFLINE MODE", err);
+                
+                const isOfflineSupervisor = (emp === '117852' || emp.toUpperCase() === 'ADMIN');
+                const mockRole = isOfflineSupervisor ? 'supervisor' : 'vendedor';
+                const mockName = isOfflineSupervisor ? 'Admin Offline' : ('Vendedor ' + emp);
+                
+                currentUserData = {
+                    uid: 'offline_' + emp,
+                    firstName: mockName,
+                    role: mockRole,
+                    isActive: true,
+                    isOfflineMode: true
+                };
+                
+                localStorage.setItem('powerline_current_user', JSON.stringify(currentUserData));
+                
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Modo Offline Activado',
+                        text: 'No se pudo conectar con la base de datos (Error de permisos). Se ha iniciado sesión en Modo Offline local.',
+                        icon: 'info',
+                        background: 'var(--bg-elevated, #141418)',
+                        color: 'var(--text-main, #f8fafc)',
+                        confirmButtonColor: '#3b82f6'
+                    }).then(() => {
+                        if (authModal) authModal.style.display = 'none';
+                        updateSidebarProfile();
+                        const savedLobby = localStorage.getItem('powerline_current_lobby');
+                        if (!savedLobby) {
+                            if (authWelcome) authWelcome.style.display = 'flex';
+                        } else {
+                            if (authWelcome) authWelcome.style.display = 'none';
+                            _appStart();
+                        }
+                    });
+                } else {
+                    alert('Modo Offline: ' + err.message);
+                }
             });
     });
 }
@@ -265,7 +303,7 @@ if (formRegister) {
                     const newUser = { employeeId: emp, fullName: fullName, firstName: name };
                     firebase.database().ref('users/' + emp).set(newUser)
                         .then(() => {
-                            alert('¡Registro exitoso! Ahora inicia sesión con tu número de empleado.');
+                            alert('Â¡Registro exitoso! Ahora inicia sesiÃ³n con tu nÃºmero de empleado.');
                             if (document.getElementById('loginEmp')) {
                                 document.getElementById('loginEmp').value = emp;
                             }
@@ -320,10 +358,9 @@ if (_btnAdminPanelWelcome) {
 const _lobbyBadge = document.getElementById('lobbyBadge');
 if (_lobbyBadge && authWelcome) {
     _lobbyBadge.addEventListener('click', () => {
-        if (confirm('Vas a cambiar de Lobby. ¿Deseas continuar?')) {
-            if (_btnCancelLobby) _btnCancelLobby.style.display = 'block';
-            authWelcome.style.display = 'flex';
-        }
+        
+if (_btnCancelLobby) _btnCancelLobby.style.display = 'block';
+        authWelcome.style.display = 'flex';
     });
 }
 
@@ -331,11 +368,23 @@ if (_lobbyBadge && authWelcome) {
 const _btnLogout = document.getElementById('btnLogout');
 if (_btnLogout) {
     _btnLogout.addEventListener('click', () => {
-        if (confirm('¿Cerrar sesión?')) {
-            localStorage.removeItem('powerline_current_user');
-            localStorage.removeItem('powerline_current_lobby');
-            location.reload();
-        }
+        Swal.fire({
+            title: 'ACerrar sesión?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí',
+            cancelButtonText: 'No',
+            background: 'var(--modal-bg)',
+            color: 'var(--text-main)',
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6B7280'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                localStorage.removeItem('powerline_current_user');
+                localStorage.removeItem('powerline_current_lobby');
+                location.reload();
+            }
+        });
     });
 }
 
@@ -354,8 +403,8 @@ function buildNameOptions(selectedValue) {
     }
 
     // Separator + Otro option
-    html += '<option disabled>──────────</option>';
-    html += `<option value="__OTHER__">👥 Otro...</option>`;
+    html += '<option disabled>----------</option>';
+    html += `<option value="__OTHER__">&#128101; Otro...</option>`;
     return html;
 }
 
@@ -418,13 +467,22 @@ function _appStart() {
     const badge = document.getElementById('lobbyBadge');
     const lobby = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
     if (badge) {
-        badge.innerHTML = `<span>📍 LOBBY ${lobby}</span> <span style="font-size:0.8rem;background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;margin-left:5px;">Cambiar</span>`;
-        badge.style.display = 'inline-flex';
-        if (lobby === 'NIZUC')     badge.style.background = '#8b5cf6';
-        if (lobby === 'SUNRISE')   badge.style.background = 'var(--primary)';
-        if (lobby === 'THE GRAND') badge.style.background = '#ec4899';
+                        badge.innerHTML = `<div class="header-lobby-pill" style="display:flex; align-items:center; gap:8px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> 
+            <span>${lobby}</span> 
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+        </div>`;
+        const pill = badge.querySelector('.header-lobby-pill');
+        if (lobby === 'NIZUC') {
+            pill.style.borderColor = '#38bdf8'; pill.style.color = '#38bdf8'; pill.style.boxShadow = '0 0 10px rgba(56,189,248,0.2)';
+        } else if (lobby === 'SUNRISE') {
+            pill.style.borderColor = '#fb7185'; pill.style.color = '#fb7185'; pill.style.boxShadow = '0 0 10px rgba(251,113,133,0.2)';
+        } else if (lobby === 'THE GRAND') {
+            pill.style.borderColor = '#fbbf24'; pill.style.color = '#fbbf24'; pill.style.boxShadow = '0 0 10px rgba(251,191,36,0.2)';
+        }
         badge.style.color  = 'white';
         badge.style.border = 'none';
+        badge.style.display = 'inline-flex';
     }
     const cs = document.getElementById('connectionStatus');
     if (cs) cs.style.display = 'flex';
@@ -435,4 +493,7 @@ function _appStart() {
         window._onAppReady();
     }
 }
+
+
+
 

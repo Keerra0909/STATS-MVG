@@ -52,7 +52,7 @@ function renderVendedorPeticiones() {
         }
         
         const tr = document.createElement('tr');
-        tr.style = \"border-bottom:1px solid #334155; transition: background 0.2s;\";
+        tr.style = \"border-bottom:1px solid #252525; transition: background 0.2s;\";
         
         let actionsHtml = '<span style=\"color:#475569; font-size:0.8rem; font-style:italic;\">Inmodificable</span>';
         if (req.status === 'PENDIENTE') {

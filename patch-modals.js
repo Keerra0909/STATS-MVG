@@ -10,7 +10,7 @@ const newEdit = `window.editPeticion = function(id) {
     
     editingPeticionId = id;
     const title = document.getElementById('manualModalTitle');
-    if (title) title.innerHTML = '&#x1F4DD; Editar Petición';
+    if (title) title.innerHTML = '&#x1F4DD; Editar Peticin';
 
     const sel = document.getElementById('manVendedor');
     if (sel) sel.innerHTML = '<option value="">Cargando vendedores...</option>';
@@ -49,7 +49,7 @@ const newEdit = `window.editPeticion = function(id) {
 const newPopulate = `window.populateManualModal = function() {
     editingPeticionId = null;
     const title = document.getElementById('manualModalTitle');
-    if (title) title.innerHTML = '&#x1F4DD; Crear Petición Manual';
+    if (title) title.innerHTML = '&#x1F4DD; Crear Peticin Manual';
 
     const manType = document.getElementById('manType');
     if (manType) manType.value = 'dia_libre';
@@ -100,7 +100,7 @@ const newSubmit = `window.submitManualReq = function() {
 
     const datesArr = datesStr.split(',').map(d => d.trim()).filter(d => d !== '');
     if (datesArr.length === 0) {
-        alert('Formato de fecha inválido.');
+        alert('Formato de fecha invlido.');
         return;
     }
 
@@ -113,11 +113,11 @@ const newSubmit = `window.submitManualReq = function() {
 
     if (editingPeticionId) {
         db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
-            alert('Petición actualizada con éxito.');
+            alert('Peticin actualizada con xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
-            alert('Error al actualizar la petición.');
+            alert('Error al actualizar la peticin.');
         });
     } else {
         payload.status = 'PENDIENTE';
@@ -125,11 +125,11 @@ const newSubmit = `window.submitManualReq = function() {
         payload.isManual = true;
         
         db.ref('peticiones').push().set(payload).then(() => {
-            alert('Petición manual creada con éxito.');
+            alert('Peticin manual creada con xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
-            alert('Error al crear la petición.');
+            alert('Error al crear la peticin.');
         });
     }
 };

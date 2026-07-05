@@ -24,7 +24,7 @@ const oldBlock = \        // FASE 1.5: Procesar Peticiones (Das Libres y Vacacio
             }
         });\;
 
-const newBlock = \        // FASE 1.5: Procesar Peticiones (Días Libres y Vacaciones Aprobadas)
+const newBlock = \        // FASE 1.5: Procesar Peticiones (Das Libres y Vacaciones Aprobadas)
         Object.values(peticionesData).forEach(pet => {
             if(pet.status === 'APROBADA' && pet.dates && Array.isArray(pet.dates)) {
                 let sName = pet.name.toUpperCase().trim();
@@ -46,7 +46,7 @@ const newBlock = \        // FASE 1.5: Procesar Peticiones (Días Libres y Vacaci
             }
         });\;
 
-// We have to be careful with encoding ( vs í). We will use regex to replace.
+// We have to be careful with encoding ( vs ). We will use regex to replace.
 const regex = /\/\/ FASE 1\.5: Procesar Peticiones[\s\S]*?stats\[matchedName\]\.daysOffAssigned\+\+;\s*\}\s*\);\s*\}\s*\}\s*\);\s*\}/;
 code = code.replace(regex, newBlock.trim());
 fs.writeFileSync('generator.js', code);

@@ -255,13 +255,13 @@
 
     <div class="header">
         <h1>Mis Peticiones</h1>
-        <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
+        <p>Gestiona tus solicitudes de Das Libres y Vacaciones de manera rpida.</p>
     </div>
 
     <div class="dashboard-grid">
         <!-- Calendar Panel -->
         <div class="glass-panel">
-            <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
+            <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Seleccin</h2>
             
             <div class="calendar-header">
                 <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -273,10 +273,10 @@
                 <div class="weekday">Dom</div>
                 <div class="weekday">Lun</div>
                 <div class="weekday">Mar</div>
-                <div class="weekday">Mié</div>
+                <div class="weekday">Mi</div>
                 <div class="weekday">Jue</div>
                 <div class="weekday">Vie</div>
-                <div class="weekday">Sáb</div>
+                <div class="weekday">Sb</div>
                 
                 <!-- JS Will populate days -->
                 <div class="day disabled">28</div>
@@ -316,18 +316,18 @@
                 <div class="day" onclick="toggleDate(this)">31</div>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
-                * Selecciona uno o varios días en el calendario para tu solicitud.
+                * Selecciona uno o varios das en el calendario para tu solicitud.
             </p>
         </div>
 
         <!-- Request Form Panel -->
         <div class="glass-panel">
-            <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+            <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Peticin</h2>
             
             <div class="form-group">
-                <label class="form-label">Tipo de Petición</label>
+                <label class="form-label">Tipo de Peticin</label>
                 <select class="form-control" id="reqType">
-                    <option value="dia_libre">Día Libre</option>
+                    <option value="dia_libre">Da Libre</option>
                     <option value="vacaciones">Vacaciones</option>
                 </select>
             </div>
@@ -339,11 +339,11 @@
             
             <div class="form-group">
                 <label class="form-label">Comentario (Opcional)</label>
-                <textarea class="form-control" placeholder="Añade algún detalle si es necesario..."></textarea>
+                <textarea class="form-control" placeholder="Aade algn detalle si es necesario..."></textarea>
             </div>
             
             <button class="btn-submit" onclick="submitReq()">
-                <span>Enviar Petición</span>
+                <span>Enviar Peticin</span>
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
         </div>
@@ -361,15 +361,15 @@
                         <th>Fechas Solicitadas</th>
                         <th>Comentario</th>
                         <th>Estado</th>
-                        <th>Acción</th>
+                        <th>Accin</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>Hoy, 10:45 AM</td>
-                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Día Libre</span></td>
+                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Da Libre</span></td>
                         <td>5 Ago 2026</td>
-                        <td>Consulta médica</td>
+                        <td>Consulta mdica</td>
                         <td><span class="badge badge-pending"><i class="fa-solid fa-hourglass-half"></i> Pendiente</span></td>
                         <td><button style="background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fa-solid fa-trash"></i> Cancelar</button></td>
                     </tr>
@@ -383,7 +383,7 @@
                     </tr>
                     <tr>
                         <td>01 Jun 2026</td>
-                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Día Libre</span></td>
+                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Da Libre</span></td>
                         <td>15 Jun 2026</td>
                         <td>Sin comentarios</td>
                         <td><span class="badge badge-rejected"><i class="fa-solid fa-xmark"></i> Rechazado</span></td>
@@ -407,7 +407,7 @@
                 input.value = '';
                 input.placeholder = 'Selecciona en el calendario...';
             } else {
-                input.value = `${selected.length} día(s) seleccionado(s)`;
+                input.value = `${selected.length} da(s) seleccionado(s)`;
             }
         }
 
@@ -415,14 +415,14 @@
             const type = document.getElementById('reqType').value;
             const dates = document.getElementById('selectedDates').value;
             if (!dates) {
-                alert('Por favor selecciona al menos un día en el calendario.');
+                alert('Por favor selecciona al menos un da en el calendario.');
                 return;
             }
-            alert(`Petición enviada:\nTipo: ${type === 'dia_libre' ? 'Día Libre' : 'Vacaciones'}\nDías: ${dates}`);
+            alert(`Peticin enviada:\nTipo: ${type === 'dia_libre' ? 'Da Libre' : 'Vacaciones'}\nDas: ${dates}`);
         }
         
-        function prevMonth() { alert('Función de prototipo'); }
-        function nextMonth() { alert('Función de prototipo'); }
+        function prevMonth() { alert('Funcin de prototipo'); }
+        function nextMonth() { alert('Funcin de prototipo'); }
     </script>
 </body>
 </html>

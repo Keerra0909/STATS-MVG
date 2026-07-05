@@ -1,10 +1,10 @@
 const fs = require('fs');
 let code = fs.readFileSync('peticiones_v2.js', 'utf8');
-code = code.replace(/PeticiA3n/g, 'Petición').replace(/peticiA3n/g, 'petición');
-code = code.replace(/AEstAs/g, '¿Estás').replace(/AEstAs/g, '¿Estás');
-code = code.replace(/dA-a/g, 'día');
-code = code.replace(/AAprobar/g, '¿Aprobar').replace(/AAprobar/g, '¿Aprobar');
-code = code.replace(/ARechazar/g, '¿Rechazar').replace(/ARechazar/g, '¿Rechazar');
-code = code.replace(/ARevertir/g, '¿Revertir').replace(/ARevertir/g, '¿Revertir');
-code = code.replace(/registrarAn/g, 'registrarán').replace(/registrarAn/g, 'registrarán');
+code = code.replace(/PeticiÃ³n/g, 'Peticin').replace(/peticiÃ³n/g, 'peticin');
+code = code.replace(/Â¿EstÃ¡s/g, 'Ests').replace(/Â¿EstÃ¡s/g, 'Ests');
+code = code.replace(/dA-a/g, 'da');
+code = code.replace(/Â¿Aprobar/g, 'Aprobar').replace(/Â¿Aprobar/g, 'Aprobar');
+code = code.replace(/Â¿Rechazar/g, 'Rechazar').replace(/Â¿Rechazar/g, 'Rechazar');
+code = code.replace(/Â¿Revertir/g, 'Revertir').replace(/Â¿Revertir/g, 'Revertir');
+code = code.replace(/registrarAn/g, 'registrarn').replace(/registrarAn/g, 'registrarn');
 fs.writeFileSync('peticiones_v2.js', code, 'utf8');

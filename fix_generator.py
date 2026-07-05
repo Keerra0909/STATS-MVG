@@ -1,73 +1,74 @@
-import re
+import os
 
-with open('generator.js', 'r', encoding='utf-8') as f:
+filepath = 'generator.js'
+
+with open(filepath, 'r', encoding='utf-8') as f:
     content = f.read()
 
-# Helper function to inject
-helper = """
-            let pickFromTop = true; // ESTRATEGIA PING-PONG: Alternar entre el más veterano y el más novato
+# Manual precise replacement for generator.js
+old_block = """    if (confirm('¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.')) {
+        const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
+        const overlay = document.getElementById('loadingOverlay');
+        try {
+            if (overlay) overlay.style.display = 'flex';
+            firebase.database().ref('horarios_publicados/' + weekId).set({
+                published: true,
+                updatedAt: new Date().getTime(),
+                grid: sanitizeForFirebase(generatedSchedule)
+            }).then(() => {
+                if (overlay) overlay.style.display = 'none';
+                alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
+            }).catch(err => {
+                if (overlay) overlay.style.display = 'none';
+                console.error(err);
+                alert('Error al publicar: ' + err.message);
+            });
+        } catch (syncErr) {"""
 
-            // NUEVA FUNCIÓN: Encontrar al trabajador de forma EQUITATIVA por número de turnos en el lobby
-            let findBestWorker = (targetLobby, checkFn) => {
-                let bestScore = Infinity;
-                let sIndex = -1;
-                for (let j = 0; j < availableWorkers.length; j++) {
-                    let wName = availableWorkers[j].name;
-                    if (checkFn(wName)) {
-                        let count = stats[wName].lobbies[targetLobby] || 0;
-                        // Score formula: primarily prioritize lowest assignments to targetLobby.
-                        // Tie-breaker: j index (seniority is already sorted in availableWorkers)
-                        // If pickFromTop is true, lower j is better (-1). If false, higher j is better (1).
-                        let score = count * 1000 + (pickFromTop ? j : -j);
-                        if (score < bestScore) {
-                            bestScore = score;
-                            sIndex = j;
-                        }
-                    }
-                }
-                return sIndex;
-            };
-"""
+new_block = """    Swal.fire({
+        title: '¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, Publicar',
+        cancelButtonText: 'Cancelar',
+        background: 'var(--modal-bg)',
+        color: 'var(--text-main)',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#6B7280'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
+            const overlay = document.getElementById('loadingOverlay');
+            try {
+                if (overlay) overlay.style.display = 'flex';
+                firebase.database().ref('horarios_publicados/' + weekId).set({
+                    published: true,
+                    updatedAt: new Date().getTime(),
+                    grid: sanitizeForFirebase(generatedSchedule)
+                }).then(() => {
+                    if (overlay) overlay.style.display = 'none';
+                    alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
+                }).catch(err => {
+                    if (overlay) overlay.style.display = 'none';
+                    console.error(err);
+                    alert('Error al publicar: ' + err.message);
+                });
+            } catch (syncErr) {"""
 
-content = re.sub(r'let pickFromTop = true;[^\n]*\n', helper, content)
+# And add the closing brace properly
+old_close = """            alert('Error al preparar publicación: ' + syncErr.message);
+        }
+    }"""
+new_close = """            alert('Error al preparar publicación: ' + syncErr.message);
+        }
+    }
+    });"""
 
-# Replacement 1: Normal assignment
-p1 = r"""                    if \(pickFromTop\) \{
-                        for \(let j = 0; j < availableWorkers\.length; j\+\+\) \{
-                            if \(canBeInLobby\(availableWorkers\[j\]\.name, ([^,]+), d\)\) \{ sIndex = j; found = true; break; \}
-                        \}
-                    \} else \{
-                        for \(let j = availableWorkers\.length - 1; j >= 0; j--\) \{
-                            if \(canBeInLobby\(availableWorkers\[j\]\.name, \1, d\)\) \{ sIndex = j; found = true; break; \}
-                        \}
-                    \}"""
-r1 = r"""                    sIndex = findBestWorker(\1, (wName) => canBeInLobby(wName, \1, d));
-                    if (sIndex !== -1) found = true;"""
-content = re.sub(p1, r1, content)
-
-# Replacement 2: checkFallback pattern
-p2 = r"""                        if \(pickFromTop\) \{
-                            for \(let j = 0; j < availableWorkers\.length; j\+\+\) \{
-                                if \(checkFallback\(availableWorkers\[j\]\.name\)\) \{ sIndex = j; found = true; break; \}
-                            \}
-                        \} else \{
-                            for \(let j = availableWorkers\.length - 1; j >= 0; j--\) \{
-                                if \(checkFallback\(availableWorkers\[j\]\.name\)\) \{ sIndex = j; found = true; break; \}
-                            \}
-                        \}"""
-
-# Here, the lobby is not captured. 
-# For lines 644 (l), 702 (altLobby), 734 (chosenLobby), 755 (chosenLobby).
-# We can dynamically inject the correct lobby variable.
-def repl2(match):
-    global counter
-    lobbies = ['l', 'altLobby', 'chosenLobby', 'chosenLobby']
-    lobby = lobbies[counter]
-    counter += 1
-    return f"                        sIndex = findBestWorker({lobby}, checkFallback);\n                        if (sIndex !== -1) found = true;"
-
-counter = 0
-content = re.sub(p2, repl2, content)
-
-with open('generator.js', 'w', encoding='utf-8') as f:
-    f.write(content)
+if old_block in content and old_close in content:
+    content = content.replace(old_block, new_block)
+    content = content.replace(old_close, new_close)
+    with open(filepath, 'w', encoding='utf-8') as f:
+        f.write(content)
+    print("Successfully patched generator.js")
+else:
+    print("Could not find the target block in generator.js")
