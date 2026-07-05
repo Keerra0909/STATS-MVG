@@ -486,6 +486,8 @@ function askTeApunto(repName, callback) {
             for (let i = 0; i < MAIN_ROWS; i++) {
                 if (mainData[i].name === '' && !mainData[i].locked) {
                     mainData[i].name = repName;
+                    mainData[i].locked = true;
+                    mainData[i].autoLocked = true;
                     found = true;
                     saveRowToFirebase(i);
                     break;
@@ -495,8 +497,10 @@ function askTeApunto(repName, callback) {
                 MAIN_ROWS++;
                 let newRow = createEmptyRow();
                 newRow.name = repName;
+                newRow.locked = true;
+                newRow.autoLocked = true;
                 mainData.push(newRow);
-                saveRowToFirebase(mainData.length - 1);
+                saveRowToFirebase(MAIN_ROWS - 1);
             }
             initTables();
         }
