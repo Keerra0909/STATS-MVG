@@ -352,12 +352,6 @@ window.alert = function(msg) {
                                     <button class="pill-tab active" onclick="switchTabSupervisor('activas')" id="supTabActivas">Activas</button>
                                     <button class="pill-tab" onclick="switchTabSupervisor('archivadas')" id="supTabArchivadas">Archivadas</button>
                                 </div>
-                                <div class="secondary-pills" style="margin-left: 1rem;">
-                                    <div class="secondary-pill">Todas <span id="supCountTodas">0</span></div>
-                                    <div class="secondary-pill active">Pendiente <span id="supCountPendiente">0</span></div>
-                                    <div class="secondary-pill">Aprobada <span id="supCountAprobada">0</span></div>
-                                    <div class="secondary-pill">Rechazada <span id="supCountRechazada">0</span></div>
-                                </div>
                                 <div style="display: flex; gap: 0.5rem;">
                                     <button class="btn" style="background: var(--success); color: var(--text-main);" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
                                     <button class="btn" style="background: var(--danger); color: var(--text-main);" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>

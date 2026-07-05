@@ -307,9 +307,9 @@ db.ref('peticiones').on('value', snap => {
 // VENDEDOR RENDERING
 window.switchTabVendedor = function(tab) {
     currentTabVendedor = tab;
-    const tabs = document.querySelectorAll('.pet-tab');
+    const tabs = document.querySelectorAll('.pet-tab, .pill-tab');
     tabs.forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    if (window.event && window.event.target) window.event.target.classList.add('active');
     renderVendedorPeticiones();
 };
 
@@ -411,9 +411,9 @@ window.deleteReq = function(id) {
 // SUPERVISOR RENDERING
 window.switchTabSupervisor = function(tab) {
     currentTabSupervisor = tab;
-    const tabs = document.querySelectorAll('.pet-tab');
+    const tabs = document.querySelectorAll('.pet-tab, .pill-tab');
     tabs.forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    if (window.event && window.event.target) window.event.target.classList.add('active');
     renderSupervisorPeticiones();
 };
 
@@ -512,16 +512,16 @@ function renderSupervisorPeticiones() {
             <td>
                 ${!isResolved ? `
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="action-btn-sm edit" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                        <button class="action-btn-sm edit" style="background: #10b981;" title="Aprobar"><i class="fa-solid fa-check"></i></button>
-                        <button class="action-btn-sm delete" title="Rechazar"><i class="fa-solid fa-xmark"></i></button>
-                        <button class="action-btn-sm delete" title="Borrar"><i class="fa-solid fa-trash"></i></button>
+                        <button class="action-btn-sm edit" style="color: var(--accent-blue);" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                        <button class="action-btn-sm edit" style="color: var(--success);" onclick="aproveReq('${req.id}')" title="Aprobar"><i class="fa-solid fa-check"></i></button>
+                        <button class="action-btn-sm delete" style="color: var(--danger);" onclick="rejectReq('${req.id}')" title="Rechazar"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="action-btn-sm delete" style="color: #ef4444;" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 ` : `
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="action-btn-sm revert"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
-                        <button class="action-btn-sm edit" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
-                        <button class="action-btn-sm delete" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
+                        <button class="action-btn-sm revert" style="color: var(--text-muted);" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
+                        <button class="action-btn-sm edit" style="color: var(--accent-blue);" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="action-btn-sm delete" style="color: var(--danger);" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 `}
             </td>
