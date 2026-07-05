@@ -1,0 +1,30 @@
+# deploy.ps1 - Auto-bump ?v= cache-busting timestamps and push to GitHub
+# Usage: powershell -ExecutionPolicy Bypass -File deploy.ps1
+
+$ts = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+Write-Host "Bumping all JS timestamps to $ts ..."
+
+$jsFiles = @("app.js","auth.js","generator.js","historico_v2.js","peticiones_v3.js")
+
+Get-ChildItem -Filter "*.html" | ForEach-Object {
+    $content = Get-Content $_.FullName -Raw
+    $changed = $false
+    foreach ($js in $jsFiles) {
+        $pattern = "($([regex]::Escape($js))\?v=)\d+"
+        if ($content -match $pattern) {
+            $content = $content -replace $pattern, "`${1}$ts"
+            $changed = $true
+        }
+    }
+    if ($changed) {
+        Set-Content $_.FullName $content -NoNewline
+        Write-Host "  Updated $($_.Name)"
+    }
+}
+
+Write-Host ""
+Write-Host "Committing and pushing to GitHub..."
+git add -A
+git commit -m "Deploy: bump cache-busters to $ts"
+git push origin main
+Write-Host "Done! All pages will load fresh JS."
