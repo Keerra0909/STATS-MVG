@@ -1582,7 +1582,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         let badgeTitle = sellerStats[w.name] || '';
                         
                         let tierBadge = '';
-                        if (w.tier) {
+                        let isVend = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage);
+                        if (w.tier && !isVend) {
                             let tc = '#64748b';
                             if(w.tier === 'A') tc = '#f59e0b';
                             if(w.tier === 'B') tc = '#3b82f6';
@@ -1665,7 +1666,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
                 let offTierBadge = '';
-                if (w.tier) {
+                let isVendOff = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage);
+                if (w.tier && !isVendOff) {
                     let tc = '#64748b';
                     if(w.tier === 'A') tc = '#f59e0b';
                     if(w.tier === 'B') tc = '#3b82f6';
