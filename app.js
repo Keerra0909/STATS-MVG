@@ -305,7 +305,7 @@ function _attachFirebaseListeners() {
             });
             tr.style.opacity = '0.8';
             const bl = tr.querySelector('.btn-lock');
-            if (bl) bl.textContent = _canSeeEditRequest ? '⏳' : '✏️';
+            if (bl) bl.textContent = _canSeeEditRequest ? '⏳' : '🔒';
         } else {
             tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
                 el.disabled = false;
@@ -551,7 +551,7 @@ function checkAutoLock(idx) {
             // Actualizar la vista (DOM)
             const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
             if (btnLock) {
-                btnLock.textContent = row.editRequested ? '🔓' : '🔒';
+                btnLock.textContent = row.editRequested ? '⏳' : '🔒';
                 btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
                 const tr = btnLock.closest('tr');
                 if (tr) {
@@ -1316,7 +1316,7 @@ function initTables() {
                     mainData[idx].editRequestedLobby = '';
                     saveRowToFirebase(idx);
 
-                    e.target.textContent = '✏️';
+                    e.target.textContent = '🔒';
                     e.target.title = 'Editar';
                     const tr = e.target.closest('tr');
                     tr.style.backgroundColor = '';
@@ -1371,7 +1371,7 @@ function initTables() {
                     input.style.opacity = isLocked ? '0.8' : '1';
                 });
                 
-                e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '\uD83D\uDCBE';
+                e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '🔒') : '💾';
                 e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
                 
                 saveRowToFirebase(idx);
