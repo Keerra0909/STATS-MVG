@@ -860,14 +860,62 @@ window.generateHorarioSemanal = async function() {
                 }
                 
                 if (!worker && chosenLobby === 'NIZUC') {
-                    // Try to send them to another lobby if NIZUC rejects
                     let altLobby = null;
                     for (let i = 0; i < lobbyPriority.length; i++) {
                         let l = lobbyPriority[i];
                         if (l !== 'NIZUC' && targetStaff[l] > 0) {
-                    stats[s.name].lobbies[chosenLobby]++;
+                            for (let t = 0; t < 4; t++) {
+                                let currentTier = tierOrder[(tierOrder.indexOf(nextTierForLobby[l]) + t) % 4];
+                                worker = popBestFromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
+                                if (worker) {
+                                    altLobby = l;
+                                    nextTierForLobby[l] = tierOrder[(tierOrder.indexOf(currentTier) + 1) % 4];
+                                    break;
+                                }
+                            }
+                            if (worker) break;
+                        }
+                    }
+                    if (worker) chosenLobby = altLobby;
+                }
+                
+                if (!worker && chosenLobby === 'NIZUC') {
+                    for (let t = 0; t < 4; t++) {
+                        let currentTier = tierOrder[(startingTierIdx + t) % 4];
+                        worker = popBestFromTier(currentTier, chosenLobby, (wName) => {
+                            if (wName === 'NANCY') return false;
+                            return true;
+                        });
+                        if (worker) break;
+                    }
+                }
+                
+                if (worker) {
+                    assignWorkerToLobby(chosenLobby, worker);
+                } else {
                     targetStaff[chosenLobby]--;
                 }
+            }
+            
+            // Leftover workers (rounding) — send to lobby with most volume
+            while (true) {
+                let totalLeft = workersByTier['A'].length + workersByTier['B'].length + workersByTier['C'].length + workersByTier['D'].length;
+                if (totalLeft === 0) break;
+                let worker = null;
+                for (let t of tierOrder) {
+                    if (workersByTier[t].length > 0) { worker = workersByTier[t].shift(); break; }
+                }
+                if (!worker) break;
+                let bestLobby = lobbyPriority[0];
+                let highestScore = -Infinity;
+                for(let i = 0; i < lobbyPriority.length; i++) {
+                    let l = lobbyPriority[i];
+                    if (canBeInLobby(worker.name, l, d)) {
+                        let score = vols[l] - preAssigned[l];
+                        if (score > highestScore) { highestScore = score; bestLobby = l; }
+                    }
+                }
+                assignWorkerToLobby(bestLobby, worker);
             }
         });
 
