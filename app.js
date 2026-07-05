@@ -447,6 +447,7 @@ function _attachFirebaseListeners() {
                 // Update the DOM and merge non-focused fields into mainData safely
 
                 // Patch this row's DOM
+                if (saveTimeouts[i]) continue;
                 patchRow(i, data[i]);
             }
             calculateAll();
@@ -486,8 +487,6 @@ function askTeApunto(repName, callback) {
             for (let i = 0; i < MAIN_ROWS; i++) {
                 if (mainData[i].name === '' && !mainData[i].locked) {
                     mainData[i].name = repName;
-                    mainData[i].locked = true;
-                    mainData[i].autoLocked = true;
                     found = true;
                     saveRowToFirebase(i);
                     break;
@@ -497,8 +496,6 @@ function askTeApunto(repName, callback) {
                 MAIN_ROWS++;
                 let newRow = createEmptyRow();
                 newRow.name = repName;
-                newRow.locked = true;
-                newRow.autoLocked = true;
                 mainData.push(newRow);
                 saveRowToFirebase(MAIN_ROWS - 1);
             }
