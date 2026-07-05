@@ -461,12 +461,13 @@ window.alert = function(msg) {
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">AntigÃ¼edad</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Tier</th>
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Antigüedad</th>
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody id="usersTableBody">
-                                        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
+                                        <tr><td colspan="8" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -508,6 +509,17 @@ window.alert = function(msg) {
                                     <select id="userModalStatus" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                         <option value="true">Activo</option>
                                         <option value="false">Inactivo</option>
+                                    </select>
+                                </div>
+
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Tier (Nivel de Ventas)</label>
+                                    <select id="userModalTier" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                        <option value="">-- Sin asignar --</option>
+                                        <option value="A">A (Top Vendedor > 100%)</option>
+                                        <option value="B">B (Alto 80-99%)</option>
+                                        <option value="C">C (Medio 60-79%)</option>
+                                        <option value="D">D (Bajo < 60%)</option>
                                     </select>
                                 </div>
 

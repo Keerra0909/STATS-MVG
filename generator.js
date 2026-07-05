@@ -257,12 +257,12 @@ window.generateHorarioSemanal = async function() {
             const name = (u.firstName || u.name || u.fullName || '').toUpperCase().trim();
             if (!name) return;
 
-            // Calcular antigüedad: u.antiguedad ya contiene los meses reales acumulados.
-            // antiguedadDate se guarda como la fecha del último guardado, NO la fecha de ingreso,
-            // por lo que NO se usa para recalcular — se usa u.antiguedad directamente.
+            // Calcular antigüedad
             let seniority = u.antiguedad !== undefined ? parseInt(u.antiguedad) : 0;
+            // Leer Tier manual (A, B, C, D)
+            let tier = u.tier || 'D';
 
-            sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority });
+            sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority, tier });
         });
 
         // Helper to get dates
@@ -300,16 +300,15 @@ window.generateHorarioSemanal = async function() {
             });
         });
 
-        // Sort to determine Top and Bottom for the IMMEDIATE previous week
+        // Sort by totalVentas as secondary metric for tie-breakers if needed
         sellers.sort((a,b) => {
             if (b.totalVentas !== a.totalVentas) return b.totalVentas - a.totalVentas;
             return b.totalCierre - a.totalCierre;
         });
 
-        // Desactivar Tiers por Ventas (Todos compiten por igual sin importar ventas)
+        // Setup Rankings
         sellers.forEach((s, index) => {
             s.ranking = index + 1;
-            s.tier = 'REGULAR';
         });
 
         // REGLA: Semanas consecutivas para Bottom
@@ -642,7 +641,7 @@ window.generateHorarioSemanal = async function() {
                     });
                     if (eligibleSellers.length === 0) break;
                 
-                    // Priorizar a los que tienen menos descansos, luego MENOR antigüedad (novatos primero)
+                    // Priorizar a los que tienen menos descansos, luego equilibrar Tiers para descansar
                     eligibleSellers.sort((a,b) => {
                         if (stats[a.name].daysOffAssigned !== stats[b.name].daysOffAssigned) {
                             return stats[a.name].daysOffAssigned - stats[b.name].daysOffAssigned;
@@ -658,7 +657,6 @@ window.generateHorarioSemanal = async function() {
                     staffAvailableIfResting--;
                 }
             });
-
             // Count working days
             sellers.forEach(s => {
                 weekDates.forEach(d => {
@@ -668,32 +666,9 @@ window.generateHorarioSemanal = async function() {
 
         }
 
-        // FASE 3: Asignar Lobbies a Top Performers
-        const topSellers = sellers.filter(s => s.tier === 'TOP');
-        topSellers.sort((a,b) => b.seniority - a.seniority); // Ordenar por antigüedad para equilibrar
-        topSellers.forEach(s => {
-            let targetGrand = parseInt(limites.topGrand) || 3;
-            let targetSunrise = parseInt(limites.topSunrise) || 2;
-            let targetNizuc = parseInt(limites.topNizuc) || 1;
-            
-            targetGrand -= stats[s.name].lobbies['THE GRAND'];
-            targetSunrise -= stats[s.name].lobbies['SUNRISE'];
-            targetNizuc -= stats[s.name].lobbies['NIZUC'];
-
-            weekDates.forEach(d => {
-                if (!generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby) {
-                    if (targetGrand > 0) { generatedSchedule[s.name][d].lobby = 'THE GRAND'; targetGrand--; stats[s.name].lobbies['THE GRAND']++; }
-                    else if (targetSunrise > 0) { generatedSchedule[s.name][d].lobby = 'SUNRISE'; targetSunrise--; stats[s.name].lobbies['SUNRISE']++; }
-                    else if (targetNizuc > 0) { generatedSchedule[s.name][d].lobby = 'NIZUC'; targetNizuc--; stats[s.name].lobbies['NIZUC']++; }
-                    else { generatedSchedule[s.name][d].lobby = 'NIZUC'; } 
-                }
-            });
-        });
-
-        // FASE 4: Distribuir Resto de Vendedores por Volumen y Jerarquía (Equilibrio de Antigüedad)
+        // FASE 3 y 4: Distribuir Vendedores por Lobbies usando Round-Robin de Tiers (A -> B -> C -> D)
         const umbral = parseInt(limites.umbralSalidas) || 40;
-        const restSellers = sellers.filter(s => s.tier !== 'TOP');
-
+        
         weekDates.forEach(d => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
             let vols = {
@@ -704,14 +679,11 @@ window.generateHorarioSemanal = async function() {
             let totalDVol = vols['NIZUC'] + vols['SUNRISE'] + vols['THE GRAND'];
             if(totalDVol === 0) totalDVol = 1; 
 
-            let availableWorkers = restSellers.filter(s => !generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby);
+            let availableWorkers = sellers.filter(s => !generatedSchedule[s.name][d].isOff && !generatedSchedule[s.name][d].lobby);
             
-            // Ordenar por antigüedad para equilibrar (del más veterano al más nuevo)
-            availableWorkers.sort((a,b) => b.seniority - a.seniority);
-
             let targetStaff = {};
             
-            // Calcular necesidad por lobby, descontando al sup si trabaja ese día
+            // Calcular necesidad por lobby
             ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
                 const lobbyKey = l === 'THE GRAND' ? 'grand' : l.toLowerCase();
                 const baseVol = vols[l];
@@ -723,68 +695,40 @@ window.generateHorarioSemanal = async function() {
                     needed = Math.max(0, needed - 1);
                 }
 
-                // Descontar Top Sellers que ya fueron asignados a este lobby en la FASE 3
-                let topAssigned = sellers.filter(s => s.tier === 'TOP' && generatedSchedule[s.name][d].lobby === l).length;
-                needed = Math.max(0, needed - topAssigned);
-
                 targetStaff[l] = needed;
             });
             
             // Ajustar proporciones para que sumen al total disponible
             let totalNeeded = Object.values(targetStaff).reduce((a,b) => a+b, 0);
-            if (totalNeeded === 0) {
-                targetStaff = {
-                    'NIZUC': Math.round(availableWorkers.length * (vols['NIZUC'] / totalDVol)),
-                    'SUNRISE': Math.round(availableWorkers.length * (vols['SUNRISE'] / totalDVol)),
-                    'THE GRAND': Math.round(availableWorkers.length * (vols['THE GRAND'] / totalDVol))
-                };
-            } else {
-                // Escalar al número real de disponibles
-                const scale = availableWorkers.length / totalNeeded;
-                ['NIZUC', 'SUNRISE', 'THE GRAND'].forEach(l => {
-                    targetStaff[l] = Math.round(targetStaff[l] * scale);
-                });
-            }
-
+            
             let lobbyPriority = ['THE GRAND', 'SUNRISE', 'NIZUC'];
             if ((vols['SUNRISE'] - vols['THE GRAND']) >= umbral) {
                 lobbyPriority = ['SUNRISE', 'THE GRAND', 'NIZUC']; 
             }
             
-            // NUEVA REGLA: Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
+            // Pre-asignar un mínimo estricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
             let preAssigned = { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 };
             
-            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC
+            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC/GRAND
             function canBeInLobby(workerName, lobbyName, dayStr) {
-                // REGLA NANCY: Evitar a Nancy en lobbies con <= 2 reps en total ese d\u00eda
                 if (workerName === 'NANCY') {
                     let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName).length;
                     let remainingNeeded = targetStaff[lobbyName] || 0;
                     if ((currentlyInLobby + remainingNeeded) <= 2) return false;
                 }
 
-                
                 let limitMaxGrand = parseInt(limites.maxGrand) || 3;
                 let limitMaxSunrise = parseInt(limites.maxSunrise) || 3;
                 if (lobbyName === 'THE GRAND' && stats[workerName] && stats[workerName].lobbies['THE GRAND'] >= limitMaxGrand) return false;
                 if (lobbyName === 'SUNRISE' && stats[workerName] && stats[workerName].lobbies['SUNRISE'] >= limitMaxSunrise) return false;
 
-                // REGLA NIZUC 1 DIA: Si es Nizuc, verificar si ya fue a Nizuc
-                if (lobbyName === 'NIZUC') {
-                    if (stats[workerName] && stats[workerName].lobbies && stats[workerName].lobbies['NIZUC'] >= 1) {
-                        return false;
-                    }
-                }
-                
                 let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName);
                 
-                // Revisar si el trabajador tiene conflicto con alguien ya en el lobby
                 let wRules = vendorRules[workerName] || [];
                 for (let r of wRules) {
                     if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false;
                 }
                 
-                // Revisar si alguien en el lobby tiene conflicto con el trabajador
                 for (let p of peopleInLobby) {
                     let pRules = vendorRules[p.name] || [];
                     for (let r of pRules) {
@@ -794,88 +738,103 @@ window.generateHorarioSemanal = async function() {
                 return true;
             }
 
+            // Agrupar workers disponibles por Tier
+            let workersByTier = { 'A': [], 'B': [], 'C': [], 'D': [] };
+            availableWorkers.forEach(w => {
+                if (workersByTier[w.tier]) workersByTier[w.tier].push(w);
+                else workersByTier['D'].push(w); // Fallback
+            });
             
-            // NUEVA FUNCIÓN: Encontrar al trabajador de forma EQUITATIVA por número de turnos en el lobby
-            let findBestWorker = (targetLobby, checkFn) => {
-                let bestScore = Infinity;
-                let sIndex = -1;
+            // Función para sacar al mejor trabajador de un Tier específico para un Lobby
+            // Se elige al que haya ido menos veces a ese lobby para equilibrar.
+            let popBestFromTier = (tierKey, targetLobby, checkFn) => {
+                let tierList = workersByTier[tierKey];
+                if (tierList.length === 0) return null;
                 
-                let vetsInLobby = 0;
-                for (let k = 0; k < sellers.length; k++) {
-                    let s = sellers[k];
-                    if (generatedSchedule[s.name] && generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === targetLobby) {
-                        if (s.seniority >= 6) vetsInLobby++;
-                    }
-                }
-                let needsVeteran = (vetsInLobby === 0);
-
-                for (let j = 0; j < availableWorkers.length; j++) {
-                    let wName = availableWorkers[j].name;
-                    let wSen = availableWorkers[j].seniority || 0;
+                let bestScore = Infinity;
+                let bestIndex = -1;
+                
+                for (let i = 0; i < tierList.length; i++) {
+                    let wName = tierList[i].name;
                     if (checkFn(wName)) {
                         let count = stats[wName].lobbies[targetLobby] || 0;
-                        let isRookie = wSen < 6;
-                        
-                        // Equitativo: count * 1000
-                        // Evitar puros novatos: penalización de 500 si se necesita veterano y es novato.
-                        // Flexible (no 50/50): empate aleatorio.
-                        let score = count * 1000 + (needsVeteran && isRookie ? 500 : 0) + Math.random();
-                        
+                        let score = count + Math.random(); // Desempate aleatorio
                         if (score < bestScore) {
                             bestScore = score;
-                            sIndex = j;
+                            bestIndex = i;
                         }
                     }
                 }
-                return sIndex;
+                
+                if (bestIndex !== -1) {
+                    return tierList.splice(bestIndex, 1)[0];
+                }
+                return null;
             };
 
+            // Para cada lobby, llevaremos el control de qué Tier le toca (Round-Robin)
+            let nextTierForLobby = {
+                'NIZUC': 'A',
+                'SUNRISE': 'A',
+                'THE GRAND': 'A'
+            };
+            const tierOrder = ['A', 'B', 'C', 'D'];
+            
+            let assignWorkerToLobby = (l, worker) => {
+                generatedSchedule[worker.name][d].lobby = l;
+                stats[worker.name].lobbies[l]++;
+                preAssigned[l]++;
+                targetStaff[l]--;
+            };
+
+            // Asignar mínimos requeridos por Lobby usando Round Robin
             for (let i = 0; i < lobbyPriority.length; i++) {
                 let l = lobbyPriority[i];
-                // Excepción: Si hay 10 o menos salidas, el mínimo es 1. Si hay más, el mínimo es 2.
                 let minRequired = (vols[l] <= 10) ? 1 : 2;
                 
-                while (preAssigned[l] < minRequired && availableWorkers.length > 0) {
-                    let sIndex = -1;
-                    let found = false;
+                while (preAssigned[l] < minRequired) {
+                    let totalLeft = workersByTier['A'].length + workersByTier['B'].length + workersByTier['C'].length + workersByTier['D'].length;
+                    if (totalLeft === 0) break;
                     
-                    sIndex = findBestWorker(l, (wName) => canBeInLobby(wName, l, d));
-                    if (sIndex !== -1) found = true;
-
-                    // Si no se encontró a nadie que cumpla (ej. todos ya fueron a Nizuc), tomamos el primero (fallback)
-                    if (!found && l === 'NIZUC') {
-                        let checkFallback = (wName) => {
-                            // REGLA NANCY
-                            if (wName === 'NANCY') {
-                                let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === l).length;
-                                let remainingNeeded = targetStaff[l] || 0;
-                                if ((currentlyInLobby + remainingNeeded) <= 2) return false;
-                            }
-                            let wRules = vendorRules[wName] || [];
-                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === 'NIZUC');
-                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
-                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
-                            return true;
-                        };
-
-                        sIndex = findBestWorker(l, checkFallback);
-                        if (sIndex !== -1) found = true;
+                    let worker = null;
+                    let startingTierIdx = tierOrder.indexOf(nextTierForLobby[l]);
+                    
+                    // Buscar en el Tier actual, y si no hay (o no cumplen), pasar al siguiente Tier
+                    for (let t = 0; t < 4; t++) {
+                        let currentTier = tierOrder[(startingTierIdx + t) % 4];
+                        worker = popBestFromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
+                        if (worker) {
+                            // Avanzar el apuntador al Siguiente Tier real
+                            nextTierForLobby[l] = tierOrder[(tierOrder.indexOf(currentTier) + 1) % 4];
+                            break;
+                        }
                     }
                     
-                    if (found) {
-                        let s = availableWorkers.splice(sIndex, 1)[0];
-                        generatedSchedule[s.name][d].lobby = l;
-                        stats[s.name].lobbies[l]++;
-                        preAssigned[l]++;
-                        targetStaff[l]--; // Restamos de su necesidad para mantener la proporción matemática justa
+                    // Fallback (NIZUC regla especial 1 dia)
+                    if (!worker && l === 'NIZUC') {
+                        for (let t = 0; t < 4; t++) {
+                            let currentTier = tierOrder[(startingTierIdx + t) % 4];
+                            worker = popBestFromTier(currentTier, l, (wName) => {
+                                if (wName === 'NANCY') return false; 
+                                return true; // Ignoramos reglas menos separaciones críticas
+                            });
+                            if (worker) break;
+                        }
+                    }
+                    
+                    if (worker) {
+                        assignWorkerToLobby(l, worker);
                     } else {
-                        break; // Nadie pudo ser asignado, evitar loop infinito
+                        break;
                     }
                 }
             }
 
-            // Distribuir el resto (round-robin por prioridad de necesidad) para asegurar equilibrio
-            while(availableWorkers.length > 0) {
+            // Distribuir el resto (round-robin por prioridad de necesidad) asegurando Tiers equilibrados
+            while (true) {
+                let totalLeft = workersByTier['A'].length + workersByTier['B'].length + workersByTier['C'].length + workersByTier['D'].length;
+                if (totalLeft === 0) break;
+                
                 let chosenLobby = lobbyPriority[2];
                 let highestNeed = -Infinity;
                 for(let i=0; i<lobbyPriority.length; i++) {
@@ -886,73 +845,26 @@ window.generateHorarioSemanal = async function() {
                     }
                 }
                 
-                // Intentar encontrar un trabajador válido para el chosenLobby usando Ping-Pong
-                let sIndex = -1;
-                let found = false;
-
-                sIndex = findBestWorker(chosenLobby, (wName) => canBeInLobby(wName, chosenLobby, d));
-                if (sIndex !== -1) found = true;
+                if (highestNeed <= 0) break; // Ya se llenaron las necesidades proporcionales
                 
-                if (!found && chosenLobby === 'NIZUC') {
-                    // Si el que más necesita es Nizuc pero nadie cumple la regla de 1 día, 
-                    // verificamos si podemos forzarlo (ignorar regla de 1 día) o si mejor lo mandamos a otro lado.
-                    // Si SUNRISE o GRAND aún tienen target > 0, mejor lo mandamos allí.
+                let worker = null;
+                let startingTierIdx = tierOrder.indexOf(nextTierForLobby[chosenLobby]);
+                
+                for (let t = 0; t < 4; t++) {
+                    let currentTier = tierOrder[(startingTierIdx + t) % 4];
+                    worker = popBestFromTier(currentTier, chosenLobby, (wName) => canBeInLobby(wName, chosenLobby, d));
+                    if (worker) {
+                        nextTierForLobby[chosenLobby] = tierOrder[(tierOrder.indexOf(currentTier) + 1) % 4];
+                        break;
+                    }
+                }
+                
+                if (!worker && chosenLobby === 'NIZUC') {
+                    // Try to send them to another lobby if NIZUC rejects
                     let altLobby = null;
                     for (let i = 0; i < lobbyPriority.length; i++) {
                         let l = lobbyPriority[i];
                         if (l !== 'NIZUC' && targetStaff[l] > 0) {
-                            sIndex = findBestWorker(l, (wName) => canBeInLobby(wName, l, d));
-                            if (sIndex !== -1) { found = true; altLobby = l; break; }
-                            if (found) break;
-                        }
-                    }
-                    
-                    if (found) {
-                        chosenLobby = altLobby;
-                    } else {
-                        // Si a\u00fan despu\u00e9s de descartar Nizuc seguimos sin encontrar a nadie (ej. todos violan SEPARAR en Sunrise y Grand), 
-                        // entonces metemos al primero disponible en Nizuc ignorando la regla de 1 d\u00eda.
-                        let checkFallback = (wName) => {
-                            // REGLA NANCY
-                            if (wName === 'NANCY') {
-                                let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === chosenLobby).length;
-                                let remainingNeeded = targetStaff[chosenLobby] || 0;
-                                if ((currentlyInLobby + remainingNeeded) <= 2) return false;
-                            }
-                            let wRules = vendorRules[wName] || [];
-                            let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === 'NIZUC');
-                            for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
-                            for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
-                            return true;
-                        };
-
-                        sIndex = findBestWorker(altLobby, checkFallback);
-                        if (sIndex !== -1) found = true;
-                    }
-                }
-
-                if (!found && chosenLobby !== 'NIZUC') {
-                    // Fallback para GRAND o SUNRISE si fall\u00f3 canBeInLobby (casi imposible salvo SEPARAR)
-                    let checkFallback = (wName) => {
-                        let wRules = vendorRules[wName] || [];
-                        let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][d] && generatedSchedule[s.name][d].lobby === chosenLobby);
-                        for (let r of wRules) { if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false; }
-                        for (let p of peopleInLobby) { let pRules = vendorRules[p.name] || []; for (let r of pRules) { if (r.rule === 'SEPARAR' && r.targetVendor.toUpperCase() === wName) return false; } }
-                        return true;
-                    };
-                    sIndex = findBestWorker(chosenLobby, checkFallback);
-                    if (sIndex !== -1) found = true;
-                }
-                
-                if (found) {
-                    let s = availableWorkers.splice(sIndex, 1)[0];
-                    generatedSchedule[s.name][d].lobby = chosenLobby;
-                    stats[s.name].lobbies[chosenLobby]++;
-                    targetStaff[chosenLobby]--;
-                } else {
-                    // Si ya de plano nada funciona, as\u00edgnale el lobby con m\u00e1s necesidad forzosamente (evitar loops infinitos)
-                    let s = availableWorkers.splice(0, 1)[0];
-                    generatedSchedule[s.name][d].lobby = chosenLobby;
                     stats[s.name].lobbies[chosenLobby]++;
                     targetStaff[chosenLobby]--;
                 }

@@ -1327,6 +1327,20 @@ window.loadUsersManagement = function() {
             if (years > 0 && months > 0) antiguedadText += ', ';
             if (months > 0 || years === 0) antiguedadText += `${months} mes${months !== 1 ? 'es' : ''}`;
             
+            let tierBadge = '';
+            if (u.tier) {
+                let tierColors = {
+                    'A': '#f59e0b',
+                    'B': '#3b82f6',
+                    'C': '#8b5cf6',
+                    'D': '#64748b'
+                };
+                let c = tierColors[u.tier] || '#64748b';
+                tierBadge = `<span style="background: ${c}; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">${u.tier}</span>`;
+            } else {
+                tierBadge = '<span style="color: #94a3b8; font-style: italic; font-size: 0.8rem;">-</span>';
+            }
+            
             const rowOpacity = u.isActive === false ? 'opacity: 0.5;' : '';
             
             html += `
@@ -1336,6 +1350,7 @@ window.loadUsersManagement = function() {
                     <td style="padding: 0.8rem;" class="td-muted">${username}</td>
                     <td style="padding: 0.8rem;" class="td-muted">${uid}</td>
                     <td style="padding: 0.8rem;">${roleBadge}</td>
+                    <td style="padding: 0.8rem; text-align: center;">${tierBadge}</td>
                     <td style="padding: 0.8rem;" class="td-antiguedad">${antiguedadText}</td>
                     <td style="padding: 0.8rem; text-align: right;">
                         <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
@@ -1358,6 +1373,7 @@ window.openUserModal = function() {
     document.getElementById('userModalEmp').value = '';
     document.getElementById('userModalEmp').disabled = false;
     document.getElementById('userModalRole').value = 'user';
+    document.getElementById('userModalTier').value = '';
     document.getElementById('userModalStatus').value = 'true';
     document.getElementById('userModalAntiguedad').value = '';
     document.getElementById('userModalPassword').value = '';
@@ -1424,6 +1440,7 @@ window.editUser = function(uid) {
     document.getElementById('userModalEmp').value = uid;
     document.getElementById('userModalEmp').disabled = true; // Key no se edita
     document.getElementById('userModalRole').value = u.role || 'user';
+    document.getElementById('userModalTier').value = u.tier || '';
     document.getElementById('userModalStatus').value = (u.isActive === false) ? 'false' : 'true';
     const antVal = u.realAntiguedad !== undefined ? u.realAntiguedad : (u.antiguedad || 0);
     document.getElementById('userModalAntiguedad').value = antVal;
@@ -1452,6 +1469,7 @@ window.saveUserModal = function() {
     const fullName = document.getElementById('userModalFullName').value.trim().toUpperCase();
     const name = document.getElementById('userModalName').value.trim().toUpperCase();
     const role = document.getElementById('userModalRole').value;
+    const tier = document.getElementById('userModalTier').value;
     const isActive = document.getElementById('userModalStatus').value === 'true';
     const antiguedad = parseInt(document.getElementById('userModalAntiguedad').value, 10) || 0;
     const pwd = document.getElementById('userModalPassword').value.trim();
@@ -1470,6 +1488,7 @@ window.saveUserModal = function() {
         firstName: name, // Aquí mapeamos el Usuario (ej. NANCY) a firstName para ser compatible con auth.js
         name: name,
         role: role,
+        tier: tier,
         isActive: isActive,
         antiguedad: antiguedad,
         antiguedadDate: nowISO
