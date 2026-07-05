@@ -167,6 +167,7 @@ function sanitizeMainData() {
 function _attachFirebaseListeners() {
     // ── Helper: patch one row's DOM from a data object ────────────────────────
     function patchRow(i, row) {
+        if (!mainTbody) return;
         const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
         if (!tr) return;
         const active = document.activeElement;
@@ -900,6 +901,7 @@ function openUserPickerModal(rowIdx, field = 'name') {
 }
 
 function initTables() {
+    if (!mainTbody) return; // Prevent crash on pages without main table (e.g., vendedores.html)
     mainTbody.innerHTML = ''; // Limpiar la tabla antes de renderizar para evitar duplicados
     // Main Table
     for(let i = 0; i < MAIN_ROWS; i++) {
@@ -1421,6 +1423,7 @@ var GLOBAL_AGENCY_MAP = {};
 
 // Motor de Cálculo Principal
 function calculateAll() {
+    if (!mainTbody) return;
     let topRRows = [];
     let lobbyMap = {}; 
     let agencyMap = {}; 
