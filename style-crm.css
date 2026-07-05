@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     /* MODO CLARO PREMIUM */
     --bg-main: #F3F4F6;
     --bg-card: #FFFFFF;
@@ -2273,6 +2273,9 @@ h1, h2, h3, h4, h5, h6, .brand-logo, th {
 
 .btn-outline-blue { background: var(--bg-card) !important; border: 1px solid #3b82f6 !important; color: #3b82f6 !important; transition: 0.2s; }
 .btn-outline-blue:hover { background: rgba(59,130,246,0.1) !important; box-shadow: 0 0 10px rgba(59,130,246,0.3); }
+
+.btn-outline-green { background: var(--bg-card) !important; border: 1px solid #10b981 !important; color: #10b981 !important; transition: 0.2s; }
+.btn-outline-green:hover { background: rgba(16,185,129,0.1) !important; box-shadow: 0 0 10px rgba(16,185,129,0.3); }
 
 .btn-solid-red { background: #fb7185 !important; border: none !important; color: white !important; transition: 0.2s; }
 .btn-solid-red:hover { background: #f43f5e !important; box-shadow: 0 0 10px rgba(251,113,133,0.4); }

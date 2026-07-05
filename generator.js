@@ -160,8 +160,8 @@ window.generateHorarioSemanal = async function() {
                         <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
                         <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
                         <div style="display: flex; flex-direction: column; gap: 1rem;">
-                            <button id="btnLoadDraft" class="btn-modal btn-primary" style="padding: 1rem;">Cargar Borrador</button>
-                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; background-color: #374151; color: white; border: none;">Generar Horario Nuevo</button>
+                            <button id="btnLoadDraft" class="btn-action btn-outline-blue" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Cargar Borrador</button>
+                            <button id="btnNewDraft" class="btn-action btn-outline-orange" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Generar Horario Nuevo</button>
                         </div>
                     </div>
                 </div>`;
