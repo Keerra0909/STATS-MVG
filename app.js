@@ -1,4 +1,4 @@
-﻿// Inject SweetAlert2 Dark Mode styling globally
+// Inject SweetAlert2 Dark Mode styling globally
 var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
@@ -2328,7 +2328,7 @@ if (btnAddMainRow) {
     });
 }
 
-ï»¿if (btnNewDay) {
+if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         if (isHistoricMode) {
             alert("âŒ No puedes finalizar un dÃ­a estando en Modo HistÃ³rico.");
@@ -2641,7 +2641,7 @@ var allPendingPeticiones = [];
 // Firebase listeners per lobby (to avoid duplicates on re-init)
 var _bellLobbyListeners = {};
 
-ï»¿function _isPrivilegedUser() {
+function _isPrivilegedUser() {
     if (typeof currentUserData === 'undefined' || !currentUserData) return false;
     const r = currentUserData.role;
     return r === 'supervisor' || r === 'admin' || r === 'mod' || r === 'gerente';
