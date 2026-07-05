@@ -2,8 +2,8 @@
 // GENERATOR.JS - Algoritmo Generador de Horarios
 // ==========================================
 
-let generatedSchedule = null; // Stores the draft schedule
-let currentGeneratorWeekStr = null;
+var generatedSchedule = null; // Stores the draft schedule
+var currentGeneratorWeekStr = null;
 
 function sanitizeForFirebase(obj) {
     if (!obj || typeof obj !== 'object') return obj;
@@ -123,7 +123,7 @@ window.loadPublishedHorario = function() {
 };
 
 // Shared day name map used throughout the generator
-const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 // The main function to calculate everything
 window.generateHorarioSemanal = async function() {
@@ -1418,10 +1418,10 @@ window.generateHorarioSemanal = async function() {
     }
 };
 
-let global_weekDates = [];
-let global_sellers = [];
-let global_afectos = {};
-let global_isReadonly = false;
+var global_weekDates = [];
+var global_sellers = [];
+var global_afectos = {};
+var global_isReadonly = false;
 
 function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     global_weekDates = weekDates;

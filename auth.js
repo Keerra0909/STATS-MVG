@@ -5,7 +5,7 @@
 
 // Firebase is initialized in app.js (which runs after auth.js loads Firebase SDK)
 // We initialize it here first since auth.js loads first.
-const _authFirebaseConfig = {
+var _authFirebaseConfig = {
     apiKey: "AIzaSyBzf_znz3q1cVKhHz7vyALo34lu37tbr48",
     authDomain: "powerline-mvg.firebaseapp.com",
     projectId: "powerline-mvg",
@@ -47,20 +47,20 @@ function updateSidebarProfile() {
 }
 
 // ---- State ----
-let currentUserData = null;
+var currentUserData = null;
 try {
     currentUserData = JSON.parse(localStorage.getItem('powerline_current_user')) || null;
 } catch(e) { currentUserData = null; }
 
 // ---- Element refs ----
-const authModal    = document.getElementById('authModal');
-const authWelcome  = document.getElementById('welcomeModal');   // lobby picker
-const tabLogin     = document.getElementById('tabLogin');
-const tabRegister  = document.getElementById('tabRegister');
-const formLogin    = document.getElementById('formLogin');
-const formRegister = document.getElementById('formRegister');
-const loginError   = document.getElementById('loginError');
-const regError     = document.getElementById('regError');
+var authModal    = document.getElementById('authModal');
+var authWelcome  = document.getElementById('welcomeModal');   // lobby picker
+var tabLogin     = document.getElementById('tabLogin');
+var tabRegister  = document.getElementById('tabRegister');
+var formLogin    = document.getElementById('formLogin');
+var formRegister = document.getElementById('formRegister');
+var loginError   = document.getElementById('loginError');
+var regError     = document.getElementById('regError');
 
 // ---- Gate logic: hide everything until auth is resolved ----
 // Both modals start hidden in HTML; we show the right one on load.
@@ -327,7 +327,7 @@ if (formRegister) {
 }
 
 // ---- Lobby selection ----
-const _lobbyBtns = document.querySelectorAll('.btn-lobby-select');
+var _lobbyBtns = document.querySelectorAll('.btn-lobby-select');
 _lobbyBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
         const lobby = e.currentTarget.getAttribute('data-lobby');
@@ -339,7 +339,7 @@ _lobbyBtns.forEach(btn => {
 });
 
 // Cancel lobby (if user had a previous lobby and opened the picker again)
-const _btnCancelLobby = document.getElementById('btnCancelLobby');
+var _btnCancelLobby = document.getElementById('btnCancelLobby');
 if (_btnCancelLobby) {
     _btnCancelLobby.addEventListener('click', () => {
         if (authWelcome) authWelcome.style.display = 'none';
@@ -347,7 +347,7 @@ if (_btnCancelLobby) {
 }
 
 // ---- Admin panel from welcome screen ----
-const _btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
+var _btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
 if (_btnAdminPanelWelcome) {
     _btnAdminPanelWelcome.addEventListener('click', () => {
         document.getElementById('panelSelectionModal').style.display = 'flex';
@@ -355,7 +355,7 @@ if (_btnAdminPanelWelcome) {
 }
 
 // ---- Change lobby badge (top bar) ----
-const _lobbyBadge = document.getElementById('lobbyBadge');
+var _lobbyBadge = document.getElementById('lobbyBadge');
 if (_lobbyBadge && authWelcome) {
     _lobbyBadge.addEventListener('click', () => {
         
@@ -365,7 +365,7 @@ if (_btnCancelLobby) _btnCancelLobby.style.display = 'block';
 }
 
 // ---- Logout ----
-const _btnLogout = document.getElementById('btnLogout');
+var _btnLogout = document.getElementById('btnLogout');
 if (_btnLogout) {
     _btnLogout.addEventListener('click', () => {
         Swal.fire({
@@ -434,12 +434,12 @@ function openManageNamesModal() {
     }
 }
 
-const _btnSettings = document.getElementById('btnSettings');
+var _btnSettings = document.getElementById('btnSettings');
 if (_btnSettings) {
     _btnSettings.addEventListener('click', openManageNamesModal);
 }
 
-const _btnCloseManageNames = document.getElementById('btnCloseManageNames');
+var _btnCloseManageNames = document.getElementById('btnCloseManageNames');
 if (_btnCloseManageNames) {
     _btnCloseManageNames.addEventListener('click', () => {
         const modal = document.getElementById('manageNamesModal');
@@ -447,7 +447,7 @@ if (_btnCloseManageNames) {
     });
 }
 
-const _btnSaveMyName = document.getElementById('btnSaveMyName');
+var _btnSaveMyName = document.getElementById('btnSaveMyName');
 if (_btnSaveMyName) {
     _btnSaveMyName.addEventListener('click', () => {
         const nameInput = document.getElementById('manageMyName');

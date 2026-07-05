@@ -6,14 +6,14 @@
 var db = firebase.database();
 
 // CALENDAR LOGIC (For Vendedores)
-let petCurrentDate = new Date();
-let currentMonth = petCurrentDate.getMonth();
-let currentYear = petCurrentDate.getFullYear();
-let selectedDatesSet = new Set();
-let peticionesList = [];
-let currentTabVendedor = 'activas';
-let currentTabSupervisor = 'activas';
-let editingPeticionId = null;
+var petCurrentDate = new Date();
+var currentMonth = petCurrentDate.getMonth();
+var currentYear = petCurrentDate.getFullYear();
+var selectedDatesSet = new Set();
+var peticionesList = [];
+var currentTabVendedor = 'activas';
+var currentTabSupervisor = 'activas';
+var editingPeticionId = null;
 
 function formatDates(dates) {
     if (!dates) return '';
@@ -29,7 +29,7 @@ function formatDates(dates) {
     return `${formatted[0]} al ${formatted[formatted.length - 1]}`;
 }
 
-const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+var monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
 function renderCalendar() {
     const calendarDays = document.getElementById('calendarDays');

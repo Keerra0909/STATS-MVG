@@ -21,7 +21,7 @@ const inputQuote = document.getElementById('inputQuote');
 
 // THEME LOGIC
 const themeToggleBtn = document.getElementById('themeToggleBtn');
-let currentTheme = localStorage.getItem('powerline_theme') || 'light';
+var currentTheme = localStorage.getItem('powerline_theme') || 'light';
 
 function applyTheme(theme) {
     if (theme === 'dark') {

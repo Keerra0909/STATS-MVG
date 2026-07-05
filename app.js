@@ -1,5 +1,5 @@
 // Inject SweetAlert2 Dark Mode styling globally
-const _swalStyle = document.createElement('style');
+var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
         background: #0A0A0A !important;
@@ -13,29 +13,29 @@ _swalStyle.innerHTML = `
 document.head.appendChild(_swalStyle);
 
 // Parametros de solo lectura
-const readonlyUrlParams = new URLSearchParams(window.location.search);
-const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
+var readonlyUrlParams = new URLSearchParams(window.location.search);
+var isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
-let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
-const EARLY_ROWS = 5;
+var MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
+var EARLY_ROWS = 5;
 
 // DOM Elements
-const mainTbody = document.getElementById('mainTableBody');
-const topRTableBody = document.getElementById('topRightTableBody');
-const lobbyTableBody = document.getElementById('lobbyTableBody');
+var mainTbody = document.getElementById('mainTableBody');
+var topRTableBody = document.getElementById('topRightTableBody');
+var lobbyTableBody = document.getElementById('lobbyTableBody');
 
-const inputAfectas = document.getElementById('inputAfectas');
-const statContactadas = document.getElementById('statContactadas');
-const statNoContables = document.getElementById('statNoContables');
-const statVentas = document.getElementById('statVentas');
-const statCierre = document.getElementById('statCierre');
-const inputQuote = document.getElementById('inputQuote');
+var inputAfectas = document.getElementById('inputAfectas');
+var statContactadas = document.getElementById('statContactadas');
+var statNoContables = document.getElementById('statNoContables');
+var statVentas = document.getElementById('statVentas');
+var statCierre = document.getElementById('statCierre');
+var inputQuote = document.getElementById('inputQuote');
 
 // THEME LOGIC
-const themeToggleBtn = document.getElementById('themeToggleBtn');
-let currentTheme = localStorage.getItem('powerline_theme') || 'light';
+var themeToggleBtn = document.getElementById('themeToggleBtn');
+var currentTheme = localStorage.getItem('powerline_theme') || 'light';
 
 function applyTheme(theme) {
     if (theme === 'dark') {
@@ -57,14 +57,14 @@ if (themeToggleBtn) {
 }
 
 // VARIABLE GLOBAL DE LOBBY — set after auth+lobby selection
-let GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
+var GLOBAL_LOBBY = localStorage.getItem('powerline_current_lobby') || 'NIZUC';
 
-const urlParams = new URLSearchParams(window.location.search);
-const historicDate = urlParams.get('date');
-const isHistoricMode = !!historicDate;
+var urlParams = new URLSearchParams(window.location.search);
+var historicDate = urlParams.get('date');
+var isHistoricMode = !!historicDate;
 
-let db = null;
-let dbRef = null;
+var db = null;
+var dbRef = null;
 
 // Firebase was already initialized by auth.js; we just grab the instance.
 if (typeof firebase !== 'undefined' && firebase.apps.length) {
@@ -75,7 +75,7 @@ if (typeof firebase !== 'undefined' && firebase.apps.length) {
         dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
     }
 }
-let windowIsApplyingRemote = false;
+var windowIsApplyingRemote = false;
 
 // Global Error Logger for Auto-Diagnóstico
 window.addEventListener('error', function(event) {
@@ -124,7 +124,7 @@ function createEmptyRow() {
     };
 }
 
-let mainData = Array(MAIN_ROWS).fill(null).map(() => createEmptyRow());
+var mainData = Array(MAIN_ROWS).fill(null).map(() => createEmptyRow());
 
 function sanitizeMainData() {
     if (!Array.isArray(mainData)) {
@@ -461,7 +461,7 @@ function _attachFirebaseListeners() {
 
 
 
-let saveTimeouts = {};
+var saveTimeouts = {};
 
 
 function askTeApunto(repName, callback) {
@@ -609,11 +609,11 @@ function saveRowToFirebase(idx) {
     }
 }
 
-let noContables = 0;
-let parejasAfectasManual = 0;
-let linksData = [];
-let reportsData = [];
-let diamantesData = [];
+var noContables = 0;
+var parejasAfectasManual = 0;
+var linksData = [];
+var reportsData = [];
+var diamantesData = [];
 
 function saveBottomStatsToFirebase() {
     if (windowIsApplyingRemote) return;
@@ -1415,8 +1415,8 @@ function initTables() {
 }
 
 // Variables Globales de Exportación
-let GLOBAL_REP_MAP = {};
-let GLOBAL_AGENCY_MAP = {};
+var GLOBAL_REP_MAP = {};
+var GLOBAL_AGENCY_MAP = {};
 
 // Motor de Cálculo Principal
 function calculateAll() {
@@ -1749,9 +1749,9 @@ function renderStats(totalContactadas, totalVentas) {
     statCierre.textContent = cierre.toFixed(2) + '%';
 }
 
-const linkModal = document.getElementById('linkModal');
-const valLinkQty = document.getElementById('valLinkQty');
-const inputLinkName = document.getElementById('inputLinkName');
+var linkModal = document.getElementById('linkModal');
+var valLinkQty = document.getElementById('valLinkQty');
+var inputLinkName = document.getElementById('inputLinkName');
 
 function renderLinkList() {
     const list = document.getElementById('linkList');
@@ -1848,11 +1848,11 @@ document.getElementById('btnSaveLink').addEventListener('click', () => {
     }
 });
 
-const reportModal = document.getElementById('reportModal');
-const inputReportRoom = document.getElementById('inputReportRoom');
-const selectReportReason = document.getElementById('selectReportReason');
+var reportModal = document.getElementById('reportModal');
+var inputReportRoom = document.getElementById('inputReportRoom');
+var selectReportReason = document.getElementById('selectReportReason');
 
-const inputReportId = document.getElementById('inputReportId');
+var inputReportId = document.getElementById('inputReportId');
 
 document.getElementById('btnOpenReportModal').addEventListener('click', () => {
     inputReportRoom.value = '';
@@ -1888,9 +1888,9 @@ document.getElementById('btnSaveReport').addEventListener('click', () => {
 });
 
 // DIAMANTE MODAL LOGIC
-const diamanteModal = document.getElementById('diamanteModal');
-const diamanteRoom = document.getElementById('diamanteRoom');
-const diamanteTime = document.getElementById('diamanteTime');
+var diamanteModal = document.getElementById('diamanteModal');
+var diamanteRoom = document.getElementById('diamanteRoom');
+var diamanteTime = document.getElementById('diamanteTime');
 
 document.getElementById('btnOpenDiamanteModal').addEventListener('click', () => {
     diamanteRoom.value = '';
@@ -2210,8 +2210,8 @@ window.removeLinkUnit = function(name) {
 };
 
 // Listener de Conexión de Firebase
-const connectionStatus = document.getElementById('connectionStatus');
-const connectionText = connectionStatus.querySelector('.status-text');
+var connectionStatus = document.getElementById('connectionStatus');
+var connectionText = connectionStatus.querySelector('.status-text');
 
 firebase.database().ref('.info/connected').on('value', (snap) => {
     if (snap.val() === true) {
@@ -2266,28 +2266,28 @@ function initUser() {
 }
 
 // Botón Panel de Control (Acceso Restringido)
-const btnAdminPanel = document.getElementById('btnAdminPanel');
+var btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
         document.getElementById('panelSelectionModal').style.display = 'flex';
     });
 }
 
-const btnClosePanelModal = document.getElementById('btnClosePanelModal');
+var btnClosePanelModal = document.getElementById('btnClosePanelModal');
 if (btnClosePanelModal) {
     btnClosePanelModal.addEventListener('click', () => {
         document.getElementById('panelSelectionModal').style.display = 'none';
     });
 }
 
-const btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
+var btnSelectSupervisores = document.getElementById('btnSelectSupervisores');
 if (btnSelectSupervisores) {
     btnSelectSupervisores.addEventListener('click', () => {
         window.location.href = "historico.html";
     });
 }
 
-const btnSelectVendedores = document.getElementById('btnSelectVendedores');
+var btnSelectVendedores = document.getElementById('btnSelectVendedores');
 if (btnSelectVendedores) {
     btnSelectVendedores.addEventListener('click', () => {
         window.location.href = "vendedores.html";
@@ -2295,10 +2295,10 @@ if (btnSelectVendedores) {
 }
 
 // Botón Empezar Nuevo Día
-const btnNewDay = document.getElementById('btnNewDay');
+var btnNewDay = document.getElementById('btnNewDay');
 
 // Botón Agregar Fila Manual
-const btnAddMainRow = document.getElementById('btnAddMainRow');
+var btnAddMainRow = document.getElementById('btnAddMainRow');
 if (btnAddMainRow) {
     btnAddMainRow.addEventListener('click', () => {
         MAIN_ROWS++;
@@ -2506,7 +2506,7 @@ if (btnAddMainRow) {
 
 
 // GUARDAR PROGRESO
-const btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
+var btnGuardarProgreso = document.getElementById('btnGuardarProgreso');
 if (btnGuardarProgreso) {
     btnGuardarProgreso.addEventListener('click', () => {
         let lockedCount = 0;
@@ -2623,14 +2623,14 @@ if (window._authReady) {
 // SUPERVISOR SOFT LOCK LOGIC — CROSS-LOBBY
 // ============================================================
 
-const ALL_LOBBIES = ['THE GRAND', 'SUNRISE', 'NIZUC'];
+var ALL_LOBBIES = ['THE GRAND', 'SUNRISE', 'NIZUC'];
 
 // Stores pending edit requests from ALL lobbies: { lobby, rowIdx, rowData }
-let allPendingEdits = [];
-let allPendingPeticiones = [];
+var allPendingEdits = [];
+var allPendingPeticiones = [];
 
 // Firebase listeners per lobby (to avoid duplicates on re-init)
-const _bellLobbyListeners = {};
+var _bellLobbyListeners = {};
 
 ﻿function _isPrivilegedUser() {
     if (typeof currentUserData === 'undefined' || !currentUserData) return false;
@@ -2751,7 +2751,7 @@ function updateSupervisorBell() {
     }
 }
 
-const LOBBY_COLORS = {
+var LOBBY_COLORS = {
     'THE GRAND': '#ec4899',
     'SUNRISE':   '#3b82f6',
     'NIZUC':     '#8b5cf6'
@@ -2905,7 +2905,7 @@ window.rejectEditRequest = function(lobby, rowIdx) {
     });
 };
 
-const btnSupervisorBell = document.getElementById('btnSupervisorBell');
+var btnSupervisorBell = document.getElementById('btnSupervisorBell');
 if (btnSupervisorBell) {
     btnSupervisorBell.addEventListener('click', () => {
         const modal = document.getElementById('supervisorEditsModal');
@@ -2916,7 +2916,7 @@ if (btnSupervisorBell) {
     });
 }
 
-const btnCloseSupervisorEdits = document.getElementById('btnCloseSupervisorEdits');
+var btnCloseSupervisorEdits = document.getElementById('btnCloseSupervisorEdits');
 if (btnCloseSupervisorEdits) {
     btnCloseSupervisorEdits.addEventListener('click', () => {
         const modal = document.getElementById('supervisorEditsModal');
@@ -2925,7 +2925,7 @@ if (btnCloseSupervisorEdits) {
 }
 
 // Hook into _onAppReady so listeners start after Firebase is ready
-const _origOnAppReady = window._onAppReady;
+var _origOnAppReady = window._onAppReady;
 window._onAppReady = function() {
     if (typeof _origOnAppReady === 'function') _origOnAppReady();
     // Small delay so db is initialized first

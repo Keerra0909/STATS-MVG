@@ -1,10 +1,10 @@
 // Identificar si estamos en Vendedores o Supervisores
-const isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
+var isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
 
 // Theme Logic
-const btnToggleTheme = document.getElementById('btnToggleTheme');
-const themeText = document.getElementById('themeText');
-let currentTheme = localStorage.getItem('powerline_theme') || 'dark';
+var btnToggleTheme = document.getElementById('btnToggleTheme');
+var themeText = document.getElementById('themeText');
+var currentTheme = localStorage.getItem('powerline_theme') || 'dark';
 
 function applyTheme(theme) {
     if (theme === 'dark') {
@@ -30,7 +30,7 @@ if (btnToggleTheme) {
 }
 
 // Sidebar Navigation Logic
-let currentDashboardView = 'resultados';
+var currentDashboardView = 'resultados';
 
 function showView(viewId) {
     const _rStr = (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) ? 'vend' : 'admin';
@@ -577,8 +577,8 @@ window.toggleResultadosMenu = function() {
 };
 
 // Variables para Horario
-const diasSemana = ['Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado', 'Domingo'];
-const lobbiesConfig = [
+var diasSemana = ['Lunes', 'Martes', 'Mi\u00e9rcoles', 'Jueves', 'Viernes', 'S\u00e1bado', 'Domingo'];
+var lobbiesConfig = [
     { id: 'grand', name: 'The Grand', color: '#10b981', sup: 'Pancho' },
     { id: 'sunrise', name: 'Sunrise', color: '#8b5cf6', sup: 'Jos' },
     { id: 'nizuc', name: 'Nizuc', color: '#f59e0b', sup: 'Montse' }
@@ -1206,7 +1206,7 @@ window.deleteExcepcion = function(key) {
 };
 
 // Gesti\u00f3n de Usuarios
-let currentUsersManagementData = {};
+var currentUsersManagementData = {};
 
 window.showPremios = function(element) {
     showView('premios');
@@ -1518,23 +1518,23 @@ window.setCombinedFilter = function(view, time, element) {
 var db = firebase.database();
 
 // State - Dashboard
-let fullHistoryData = {}; 
-let timeFilter = 'daily'; 
-let lobbyFilter = 'ALL';  
-let viewFilter = 'vendedores'; 
-const _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
-let searchQuery = '';
+var fullHistoryData = {}; 
+var timeFilter = 'daily'; 
+var lobbyFilter = 'ALL';  
+var viewFilter = 'vendedores'; 
+var _now = new Date(); let currentDate = _now.getFullYear() + '-' + String(_now.getMonth()+1).padStart(2,'0') + '-' + String(_now.getDate()).padStart(2,'0');
+var searchQuery = '';
 
-let currentUserData = null;
+var currentUserData = null;
 try {
     const savedUser = localStorage.getItem('powerline_current_user');
     if (savedUser) {
         currentUserData = JSON.parse(savedUser);
     }
 } catch(e) {}
-let currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
+var currentUser = currentUserData && currentUserData.firstName ? currentUserData.firstName.toUpperCase() : '';
 window.currentUser = currentUser;
-let currentUserUid = currentUserData && currentUserData.employeeId ? currentUserData.employeeId : null;
+var currentUserUid = currentUserData && currentUserData.employeeId ? currentUserData.employeeId : null;
 window.currentUserUid = currentUserUid;
 
 // Adjust Sidebar Profile based on page and logged-in user
@@ -1555,7 +1555,7 @@ if (isVendedoresPage) {
     if (nameEl) nameEl.textContent = displayName;
     if (roleEl) roleEl.textContent = 'VENDEDORES';
 }
-let currentVacationTab = 'Días de descanso';
+var currentVacationTab = 'Días de descanso';
 
 window.toggleVacacionesMenu = function() {
     const menu = document.getElementById('vacacionesSubMenu');
@@ -1606,32 +1606,32 @@ window.showVacaciones = function(type, element) {
 };
 
 // State - Vacaciones & Estancias
-let peticionesData = {};
-let estanciasData = {};
-let currentEstanciaTab = 'Noches';
-let showArchivedEstancias = false;
-let usersData = {}; // To store all registered users for dropdowns
-let peticionesTabVendedor = 'activas';
-let peticionesTabSupervisor = 'activas';
-let selectedDatesArray = [];
-let currentCalendarDate = new Date();
+var peticionesData = {};
+var estanciasData = {};
+var currentEstanciaTab = 'Noches';
+var showArchivedEstancias = false;
+var usersData = {}; // To store all registered users for dropdowns
+var peticionesTabVendedor = 'activas';
+var peticionesTabSupervisor = 'activas';
+var selectedDatesArray = [];
+var currentCalendarDate = new Date();
 
 // DOM Elements
-const datePicker = document.getElementById('datePicker');
-const searchInput = document.getElementById('searchInput');
-const resultsTitle = document.getElementById('resultsTitle');
-const dashTbody = document.getElementById('dashTbody');
-const colNameHeader = document.getElementById('colNameHeader');
-const loadingOverlay = document.getElementById('loadingOverlay');
+var datePicker = document.getElementById('datePicker');
+var searchInput = document.getElementById('searchInput');
+var resultsTitle = document.getElementById('resultsTitle');
+var dashTbody = document.getElementById('dashTbody');
+var colNameHeader = document.getElementById('colNameHeader');
+var loadingOverlay = document.getElementById('loadingOverlay');
 
-const podiumVentasList = document.getElementById('podiumVentasList');
-const podiumCierreList = document.getElementById('podiumCierreList');
-const btnEditDailySheet = document.getElementById('btnEditDailySheet');
+var podiumVentasList = document.getElementById('podiumVentasList');
+var podiumCierreList = document.getElementById('podiumCierreList');
+var btnEditDailySheet = document.getElementById('btnEditDailySheet');
 
 // Initialization
 datePicker.value = currentDate;
 
-let promises = [];
+var promises = [];
 if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
     promises = [
         Promise.resolve({ exists: () => false }), // mock historico
@@ -1970,10 +1970,10 @@ function renderDashboard() {
 // VACATION MODULE LOGIC
 // ==========================================
 
-let editingVacationId = null;
-const btnSolicitarVacaciones = document.getElementById('btnSolicitarVacaciones');
-const vacationModal = document.getElementById('vacationModal');
-const btnSaveVacation = document.getElementById('btnSaveVacation');
+var editingVacationId = null;
+var btnSolicitarVacaciones = document.getElementById('btnSolicitarVacaciones');
+var vacationModal = document.getElementById('vacationModal');
+var btnSaveVacation = document.getElementById('btnSaveVacation');
 
 window.editVacation = function(id) {
     const req = vacacionesData[id];
@@ -2300,7 +2300,7 @@ function hexToRgb(hex) {
     return [r, g, b];
 }
 
-const btnExportPDF = document.getElementById('btnExportPDF');
+var btnExportPDF = document.getElementById('btnExportPDF');
 if (btnExportPDF) {
     btnExportPDF.addEventListener('click', () => {
         if (typeof window.jspdf === 'undefined') {
@@ -2441,7 +2441,7 @@ if (btnExportPDF) {
     });
 }
 
-const btnExportExcel = document.getElementById('btnExportExcel');
+var btnExportExcel = document.getElementById('btnExportExcel');
 if (btnExportExcel) {
     btnExportExcel.addEventListener('click', async () => {
         try {
@@ -3146,8 +3146,8 @@ function renderEstancias() {
     if(stPend) stPend.textContent = pendingReqs;
 }
 
-const btnSolicitarEstancia = document.getElementById('btnSolicitarEstancia');
-const btnSaveEstancia = document.getElementById('btnSaveEstancia');
+var btnSolicitarEstancia = document.getElementById('btnSolicitarEstancia');
+var btnSaveEstancia = document.getElementById('btnSaveEstancia');
 
 window.openEstanciaModal = function() {
         const doOpen = () => {
@@ -3506,7 +3506,7 @@ window.toggleEstanciaMenu = function() {
     }
 };
 
-let currentDescuentosId = null;
+var currentDescuentosId = null;
 
 window.openDescuentosModal = function(id) {
     const req = estanciasData[id];
@@ -3520,7 +3520,7 @@ window.openDescuentosModal = function(id) {
     document.getElementById('descuentosModal').style.display = 'flex';
 };
 
-const btnSaveDesc = document.getElementById('btnSaveDescuentos');
+var btnSaveDesc = document.getElementById('btnSaveDescuentos');
 if (btnSaveDesc) {
     btnSaveDesc.addEventListener('click', () => {
         if (!currentDescuentosId) return;
@@ -3685,7 +3685,7 @@ window.downloadEstanciaFormat = async function(id) {
 // ==========================================
 // PREMIOS (DAY PASSES WALLET) LOGIC
 // ==========================================
-let currentPremiosUsers = {};
+var currentPremiosUsers = {};
 
 window.loadPremiosManagement = function() {
     db.ref('users').on('value', snap => {

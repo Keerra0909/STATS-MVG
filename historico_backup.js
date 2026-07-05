@@ -4,7 +4,7 @@ const isVendedoresPage = window.location.pathname.includes('vendedores.html');
 // Theme Logic
 const btnToggleTheme = document.getElementById('btnToggleTheme');
 const themeText = document.getElementById('themeText');
-let currentTheme = localStorage.getItem('powerline_theme') || 'dark';
+var currentTheme = localStorage.getItem('powerline_theme') || 'dark';
 
 function applyTheme(theme) {
     if (theme === 'dark') {
