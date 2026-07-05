@@ -1509,7 +1509,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name][d];
             if (cell.isOff) {
-                offMatrix[d].push({ name: s.name, isRequest: cell.isRequest || false, role: cell.role });
+                offMatrix[d].push({ name: s.name, isRequest: cell.isRequest || false, role: cell.role, tier: s.tier || '' });
             } else if (cell.lobby && matrix[cell.lobby]) {
                 let rowKey = '8am'; 
                 if (cell.role === '6am' || cell.role === 'E') rowKey = '6am';
@@ -1583,14 +1583,16 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         
                         let tierBadge = '';
                         if (w.tier) {
-                            let tc = '#64748b'; // default D (gray)
-                            if(w.tier === 'A') tc = '#f59e0b'; // orange/yellow
-                            if(w.tier === 'B') tc = '#3b82f6'; // blue
-                            if(w.tier === 'C') tc = '#8b5cf6'; // purple
-                            tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#fff; font-size:0.7rem; font-weight:bold; padding:0 4px; border-radius:4px; margin-right:6px; line-height:1.4;">${w.tier}</span>`;
+                            let tc = '#64748b';
+                            if(w.tier === 'A') tc = '#f59e0b';
+                            if(w.tier === 'B') tc = '#3b82f6';
+                            if(w.tier === 'C') tc = '#8b5cf6';
+                            tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#fff; font-size:0.65rem; font-weight:bold; padding:1px 5px; border-radius:4px; margin-left:6px; line-height:1.5; flex-shrink:0;">${w.tier}</span>`;
                         }
                         
-                        html += `<div class="name-badge name-drop-zone" ${clickAction} ${dragAttrs} title="${badgeTitle}" style="display:flex; align-items:center;">${tierBadge}<span>${cleanName}${suffix}</span></div>`;
+                        html += `<div class="name-badge name-drop-zone" ${clickAction} ${dragAttrs} title="${badgeTitle}" style="display:flex; align-items:center; justify-content:space-between;">
+                            <span>${cleanName}${suffix}</span>${tierBadge}
+                        </div>`;
                     });
                 } else {
                     html += `<div style="color: var(--text-muted); font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>`;
@@ -1662,7 +1664,16 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let fontWeight = isRequestVisible ? 'bold !important' : '600';
                 let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
-                html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.8rem; border: 1px solid ${borderColor}; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}">${displayName}</div>`;
+                let offTierBadge = '';
+                if (w.tier) {
+                    let tc = '#64748b';
+                    if(w.tier === 'A') tc = '#f59e0b';
+                    if(w.tier === 'B') tc = '#3b82f6';
+                    if(w.tier === 'C') tc = '#8b5cf6';
+                    offTierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#fff; font-size:0.6rem; font-weight:bold; padding:1px 4px; border-radius:4px; margin-left:4px; line-height:1.5; flex-shrink:0;">${w.tier}</span>`;
+                }
+                
+                html += `<div class="name-badge off-badge-name" style="display:flex; align-items:center; justify-content:space-between; padding: 0.2rem 0.4rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.8rem; border: 1px solid ${borderColor}; overflow: hidden; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}"><span style="overflow:hidden; text-overflow:ellipsis;">${displayName}</span>${offTierBadge}</div>`;
             });
         }
         html += `</div></td>`;
@@ -1687,8 +1698,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     let vacType = w.role; // 'Vacaciones', 'Enfermedad', etc.
                     let clickAction = isReadonly ? '' : `onclick="editCell('${w.name}', '${d}')" style="cursor:pointer;"`;
                     
-                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: var(--secondary) !important; color: var(--text-muted) !important; font-weight: normal !important; border-radius: 4px; font-size: 0.8rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;
-                });
+                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: var(--secondary) !important; color: var(--text-muted) !important; font-weight: normal !important; border-radius: 4px; font-size: 0.8rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;                });
             }
             html += `</div></td>`;
         });
