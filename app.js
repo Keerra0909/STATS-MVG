@@ -2181,30 +2181,16 @@ window.openUserPickerForReport = function(repIdx) {
         loading.style.display = 'none';
         
         let activeUsers = new Set();
-        let inactiveUsers = new Set();
         
         const users = usersSnap.val();
         if (users) {
             Object.values(users).forEach(u => {
                 const name = (u.firstName || '').toUpperCase();
                 if (!name) return;
-                if (u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo') {
-                    inactiveUsers.add(name);
-                } else {
-                    activeUsers.add(name);
-                }
-            });
-        }
-
-        const excs = excSnap.val();
-        if (excs) {
-            Object.values(excs).forEach(exc => {
-                if (exc.rule === 'FORZAR_RANGO' && exc.rankType === 'NOVATO' && exc.sellerName) {
-                    let n = exc.sellerName.toUpperCase();
-                    if (!inactiveUsers.has(n)) {
-                        activeUsers.add(n);
-                    }
-                }
+                // Si la DB soporta u.active explicito
+                if (u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo') return;
+                
+                activeUsers.add(name);
             });
         }
         
