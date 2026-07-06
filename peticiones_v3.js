@@ -511,17 +511,17 @@ function renderSupervisorPeticiones() {
             <td><span class="${statusBadge}">${req.status}</span></td>
             <td>
                 ${!isResolved ? `
-                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="action-btn-sm edit" style="color: var(--accent-blue);" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i></button>
-                        <button class="action-btn-sm edit" style="color: var(--success);" onclick="aproveReq('${req.id}')" title="Aprobar"><i class="fa-solid fa-check"></i></button>
-                        <button class="action-btn-sm delete" style="color: var(--danger);" onclick="rejectReq('${req.id}')" title="Rechazar"><i class="fa-solid fa-xmark"></i></button>
-                        <button class="action-btn-sm delete" style="color: #ef4444;" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i></button>
+                    <div style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                        <button class="action-btn-sm edit" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="action-btn-sm approve" onclick="aproveReq('${req.id}')" title="Aprobar"><i class="fa-solid fa-check"></i> Aprobar</button>
+                        <button class="action-btn-sm delete" onclick="rejectReq('${req.id}')" title="Rechazar"><i class="fa-solid fa-xmark"></i> Rechazar</button>
+                        <button class="action-btn-sm delete" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 ` : `
-                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        <button class="action-btn-sm revert" style="color: var(--text-muted);" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
-                        <button class="action-btn-sm edit" style="color: var(--accent-blue);" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
-                        <button class="action-btn-sm delete" style="color: var(--danger);" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
+                    <div style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                        <button class="action-btn-sm revert" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
+                        <button class="action-btn-sm edit" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
+                        <button class="action-btn-sm delete" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 `}
             </td>
