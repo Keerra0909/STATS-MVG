@@ -6,7 +6,7 @@
     <title>Powerline MVG | Prototipo Interactivo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-crm.css?v=1783191906721">
-    <!-- Firebase JS SDK (v8) para mÃ¡xima compatibilidad web -->
+    <!-- Firebase JS SDK (v8) para mÃƒÂ¡xima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="html2canvas.min.js"></script>
@@ -76,7 +76,7 @@ window.alert = function(msg) {
         const lowerMsg = textMsg.toLowerCase();
         let iconType = 'info';
         if (lowerMsg.includes('error')) iconType = 'error';
-        else if (lowerMsg.includes('Ã©xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        else if (lowerMsg.includes('ÃƒÂ©xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
         
         Swal.fire({
             text: textMsg,
@@ -116,7 +116,7 @@ window.alert = function(msg) {
             <div class="modal-content glass-panel" style="position: relative; z-index: 2; width: 100%; border-radius: 16px; overflow: hidden; padding: 0;">
                 <!-- Tabs -->
                 <div style="display: flex; border-bottom: 1px solid var(--border-color);">
-                    <button id="tabLogin" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: #3B82F6; font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid #3B82F6; transition: 0.3s; font-family: 'Inter', sans-serif;">Iniciar SesiÃ³n</button>
+                    <button id="tabLogin" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: #3B82F6; font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid #3B82F6; transition: 0.3s; font-family: 'Inter', sans-serif;">Iniciar SesiÃƒÂ³n</button>
                     <button id="tabRegister" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: var(--text-muted); font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; font-family: 'Inter', sans-serif;">Registrarse</button>
                 </div>
                 
@@ -125,18 +125,18 @@ window.alert = function(msg) {
                     <!-- LOGIN FORM -->
                     <form id="formLogin" style="display: flex; flex-direction: column; gap: 1.5rem;">
                         <div>
-                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">NÃºmero de Empleado</label>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">NÃƒÂºmero de Empleado</label>
                             <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required class="premium-input">
                         </div>
                         <div>
-                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">ContraseÃ±a <span style="text-transform:none; font-weight:500;">(solo aplica para supervisor)</span></label>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">ContraseÃƒÂ±a <span style="text-transform:none; font-weight:500;">(solo aplica para supervisor)</span></label>
                             <input type="password" id="loginPassword" class="premium-input">
                         </div>
                         <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; font-weight: 600; border-radius: 8px; margin-top: 1rem; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                             Entrar
                         </button>
-                        <p id="loginError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">NÃºmero de empleado no registrado.</p>
+                        <p id="loginError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">NÃƒÂºmero de empleado no registrado.</p>
                     </form>
 
                     <!-- REGISTER FORM -->
@@ -154,13 +154,13 @@ window.alert = function(msg) {
                             <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required class="premium-input">
                         </div>
                         <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; font-weight: 600; border-radius: 8px; margin-top: 1rem; width: 100%; cursor: pointer;">Registrar Cuenta</button>
-                        <p id="regError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Este empleado ya estÃ¡ registrado.</p>
+                        <p id="regError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Este empleado ya estÃƒÂ¡ registrado.</p>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-    <!-- MODAL DE SELECCIÃ“N DE PANEL -->
+    <!-- MODAL DE SELECCIÃƒâ€œN DE PANEL -->
     <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
           <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2.5rem; text-align: center;">
               
@@ -192,7 +192,7 @@ window.alert = function(msg) {
           <div class="modal-content glass-panel" style="max-width: 800px; width: 95%; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 16px; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
               
               <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 2rem;">
-                  <h2 style="font-size: 1.4rem; color: var(--text-main); margin: 0; font-family: 'Sora', sans-serif;">AEn quÃ© lobby vas a operar hoy?</h2>
+                  <h2 style="font-size: 1.4rem; color: var(--text-main); margin: 0; font-family: 'Sora', sans-serif;">AEn quÃƒÂ© lobby vas a operar hoy?</h2>
                   <button id="btnCancelLobby" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
               </div>
               
@@ -259,7 +259,7 @@ window.alert = function(msg) {
     </header>
     <main class="dashboard">
         
-        <!-- BARRA DE ACCIÃ“N SUPERIOR -->
+        <!-- BARRA DE ACCIÃƒâ€œN SUPERIOR -->
         <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
             <!-- QUOTE OF THE DAY a la izquierda -->
             <div style="flex: 1; min-width: 180px;">
@@ -276,7 +276,7 @@ window.alert = function(msg) {
                 <button id="btnOpenDiamanteModal" class="btn-action btn-outline-purple" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F48E; Diamante</button>
             </div>
         </div>
-        <!-- POWERLINE MVG como tÃ­tulo de secciÃ³n -->
+        <!-- POWERLINE MVG como tÃƒÂ­tulo de secciÃƒÂ³n -->
         <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
             <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
         </div>
@@ -308,7 +308,7 @@ window.alert = function(msg) {
                 </div>
             </div>
 
-            <!-- ESTADISTICAS (Movido aquÃ­) -->
+            <!-- ESTADISTICAS (Movido aquÃƒÂ­) -->
             <div style="display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.5rem;">
                   <div class="stat-card-top">
                       <div class="stat-title">PAREJAS AFECTAS</div>
@@ -336,7 +336,7 @@ window.alert = function(msg) {
                   <!-- LADO DERECHO -->
           <section class="side-tables-container" style="display:flex; flex-direction:column;">
               
-              <!-- TABLA SUPERIOR DERECHA (MÃ¡s larga) -->
+              <!-- TABLA SUPERIOR DERECHA (MÃƒÂ¡s larga) -->
             <div class="card-wrapper">
                 <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
                 <div class="top-right-table-container">
@@ -504,13 +504,13 @@ window.alert = function(msg) {
         <div class="modal-content premium-modal">
             <div class="premium-modal-header">
                 <h3 class="premium-modal-title" style="color:#f8fafc;">
-                    <span style="color:#ef4444; margin-right:4px;">&#x1F6A9;</span> Reportar HabitaciÃ³n
+                    <span style="color:#ef4444; margin-right:4px;">&#x1F6A9;</span> Reportar HabitaciÃƒÂ³n
                 </h3>
                 <button class="premium-modal-close" onclick="document.getElementById('reportModal').classList.add('hidden')">&times;</button>
             </div>
             <div class="premium-modal-body">
                 <div class="premium-form-group">
-                    <label class="premium-label">HabitaciÃ³n</label>
+                    <label class="premium-label">HabitaciÃƒÂ³n</label>
                     <input type="text" id="inputReportRoom" class="premium-input" placeholder="Ej. 1204, 1205, 1206">
                 </div>
                 <div class="premium-form-group" style="margin-bottom:0;">
@@ -518,7 +518,7 @@ window.alert = function(msg) {
                     <select id="selectReportReason" class="premium-input" style="cursor:pointer;">
                         <option value="">Selecciona un motivo...</option>
                         <option value="COLGADOS">COLGADOS</option>
-                        <option value="EARLIES DE MAÃ‘ANA">EARLIES DE MAÃ‘ANA</option>
+                        <option value="EARLIES DE MAÃƒâ€˜ANA">EARLIES DE MAÃƒâ€˜ANA</option>
                         <option value="CHECKED OUT">CHECKED OUT</option>
                         <option value="LATE CHECKOUT">LATE CHECKOUT</option>
                         <option disabled>----------</option>
@@ -551,7 +551,7 @@ window.alert = function(msg) {
             </div>
             <div class="premium-modal-body">
                 <div class="premium-form-group">
-                    <label class="premium-label">HabitaciÃ³n</label>
+                    <label class="premium-label">HabitaciÃƒÂ³n</label>
                     <input type="number" inputmode="numeric" pattern="[0-9]*" id="diamanteRoom" class="premium-input" placeholder="Ej. 0812">
                 </div>
                 <div class="premium-form-group" style="margin-bottom:0;">
@@ -621,14 +621,14 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <!-- MODAL DE ADMINISTRACIÃ“N DE NOMBRES -->
+    <!-- MODAL DE ADMINISTRACIÃƒâ€œN DE NOMBRES -->
     <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
         <div class="modal-content" style="max-width: 400px; padding: 2rem;">
             <h3 style="color:var(--primary); margin-top:0;"> Administrar Nombres</h3>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
                 <!-- Editar mi nombre -->
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
-                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (TÃº)</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (TÃƒÂº)</label>
                     <div style="display: flex; gap: 0.5rem;">
                         <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
                         <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
@@ -645,24 +645,24 @@ window.alert = function(msg) {
     <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999; backdrop-filter: blur(10px);">
         <div class="modal-content" style="width: 90%; max-width: 600px; text-align: center; padding: 2.5rem; background: #0f172a; border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 16px; box-shadow: 0 0 40px rgba(6, 182, 212, 0.15);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
-                <h2 style="font-size: 1.5rem; color: #fff; margin: 0; font-weight: 700;">Finalizar DÃ­a</h2>
+                <h2 style="font-size: 1.5rem; color: #fff; margin: 0; font-weight: 700;">Finalizar DÃƒÂ­a</h2>
                 <button onclick="document.getElementById('btnCancelWhatsapp').click()" style="background:none; border:none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem;">&times;</button>
             </div>
             
             <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; text-align: left;">
-                Â¡Tu hoja estÃ¡ lista! Revisa la vista previa generada. Puedes descargar la imagen para enviarla a tu grupo de WhatsApp y luego iniciar un nuevo dÃ­a.
+                Ã‚Â¡Tu hoja estÃƒÂ¡ lista! Revisa la vista previa generada. Puedes descargar la imagen para enviarla a tu grupo de WhatsApp y luego iniciar un nuevo dÃƒÂ­a.
             </p>
             
             <!-- Vista Previa de la Imagen Generada -->
             <div style="background: rgba(0,0,0,0.5); border-radius: 12px; padding: 1rem; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.05);">
                 <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 450px; object-fit: contain; display: none;">
-                <div id="loadingCapture" style="color: #06b6d4; font-size: 1.1rem; padding: 3rem 0; font-weight: bold; animation: pulse 1.5s infinite;">Generando fotografÃ­a... &#x1F4F8;</div>
+                <div id="loadingCapture" style="color: #06b6d4; font-size: 1.1rem; padding: 3rem 0; font-weight: bold; animation: pulse 1.5s infinite;">Generando fotografÃƒÂ­a... &#x1F4F8;</div>
             </div>
             
             <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
                 <button id="btnCancelWhatsapp" class="btn btn-secondary" style="padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancelar</button>
                 <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: #10b981; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;"><i class="fa fa-download"></i> Descargar Foto</button>
-                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Cerrar e Iniciar Nuevo DÃ­a</button>
+                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Cerrar e Iniciar Nuevo DÃƒÂ­a</button>
             </div>
         </div>
     </div>
@@ -731,7 +731,7 @@ window.alert = function(msg) {
             if (isReadonly) {
                 h.innerHTML = `
                     <div style="display:flex; align-items:center; gap: 10px;">
-                        <span> MODO LECTURA: ESTÃS VISUALIZANDO LA HOJA DIARIA DEL DÃA: ${date}</span>
+                        <span> MODO LECTURA: ESTÃƒÂS VISUALIZANDO LA HOJA DIARIA DEL DÃƒÂA: ${date}</span>
                     </div>
                     <div style="display:flex; gap: 10px;">
                         <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver</button>
@@ -746,8 +746,8 @@ window.alert = function(msg) {
                         <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
                     </div>
                     <div style="display:flex; gap: 10px;">
-                        <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al DÃ­ashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del HistÃ³rico</button>
+                        <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al DÃƒÂ­ashboard</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del HistÃƒÂ³rico</button>
                     </div>
                 `;
                 document.body.prepend(h);
@@ -755,7 +755,7 @@ window.alert = function(msg) {
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
                     document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        if(confirm('Ãƒâ€šÂ¿EstÃ¡s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histÃ³rica?')) {
+                        if(confirm('ÃƒÆ’Ã¢â‚¬Å¡Ã‚Â¿EstÃƒÂ¡s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histÃƒÂ³rica?')) {
                             document.getElementById('btnGuardarProgreso').click();
                         }
                     });
@@ -783,7 +783,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783299020597"></script>
+    <script src="auth.js?v=1783299158940"></script>
     <script type="module" src="/app.ts?v=1783205153206"></script>
 
     <script>

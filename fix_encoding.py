@@ -1,25 +1,18 @@
-﻿import os
-import re
+import os, glob
 
-with open('index.html', 'r', encoding='utf-8') as f:
-    html = f.read()
-
-# Replace corrupted characters with HTML entities or safe characters
-html = html.replace('ðŸš©', '&#x1F6A9;')
-html = html.replace('A,Ac', '&#x1F6A9;')
-html = html.replace('HabitaciA3n', 'Habitaci&oacute;n')
-html = html.replace('HabitaciÃ³n', 'Habitaci&oacute;n')
-html = html.replace('Habitación', 'Habitaci&oacute;n')
-html = html.replace('dÃ­gitos', 'd&iacute;gitos')
-html = html.replace('dígitos', 'd&iacute;gitos')
-html = html.replace('HABITACIA\"N', 'HABITACI&Oacute;N')
-html = html.replace('HABITACIÃ“N', 'HABITACI&Oacute;N')
-html = html.replace('HABITACIÓN', 'HABITACI&Oacute;N')
-html = html.replace('mAxima', 'm&aacute;xima')
-html = html.replace('mAxima', 'm&aacute;xima')
-html = html.replace('â”€â”€â”€â”€â”€â”€â”€â”€', '--------')
-html = html.replace('â”€', '-')
-
-with open('index.html', 'w', encoding='utf-8') as f:
-    f.write(html)
-print('Fixed index.html encoding')
+files = glob.glob('*.html') + glob.glob('*.js')
+for f in files:
+    with open(f, 'r', encoding='utf-8', errors='ignore') as file:
+        content = file.read()
+    
+    # We will just replace instances of ARPÃ“N and other variations.
+    # To avoid encoding issues in script itself, we can use hex or raw bytes if needed,
+    # but since this file is written as UTF-8, it should be fine.
+    new_content = content.replace('ARPÃ“N', 'ARPÓN')
+    new_content = new_content.replace('ARPA?oN', 'ARPÓN')
+    new_content = new_content.replace('ARPA"N', 'ARPÓN')
+    
+    if new_content != content:
+        with open(f, 'w', encoding='utf-8') as file:
+            file.write(new_content)
+        print(f'Fixed {f}')
