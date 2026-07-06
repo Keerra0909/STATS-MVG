@@ -27,6 +27,8 @@ Get-ChildItem -Filter "*.html" | ForEach-Object {
     }
 
     if ($changed) {
+        # TrimEnd prevents empty lines from piling up at bottom of file
+        $content = $content.TrimEnd() + "`n"
         Set-Content $_.FullName $content -NoNewline -Encoding UTF8
         Write-Host "  Updated $($_.Name)"
     }
