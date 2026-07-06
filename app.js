@@ -1284,11 +1284,8 @@ function initTables() {
                         if (badge) badge.remove();
                     }
                     
-                    const rowInputs = e.target.closest('tr').querySelectorAll('input, select, button:not(.btn-lock)');
-                    rowInputs.forEach(input => {
-                        input.disabled = false;
-                        input.style.opacity = '1';
-                    });
+                    const tr = e.target.closest('tr');
+                    if (tr) applyLockVisuals(tr, false, false);
                     
                     saveRowToFirebase(idx);
                     return;
@@ -1330,7 +1327,7 @@ function initTables() {
                 return;
             }
             
-            const applyLockVisuals = (tr, locked, editRequested) => {
+            function applyLockVisuals(tr, locked, editRequested) {
                 const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
                 rowInputs.forEach(input => {
                     input.disabled = locked;
