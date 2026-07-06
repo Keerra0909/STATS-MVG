@@ -4,14 +4,14 @@ let html = fs.readFileSync('vendedores.html', 'utf8');
 // Encoding fixes
 html = html.replace(/Días/g, 'Das');
 html = html.replace(/Día/g, 'Da');
-html = html.replace(/RazA.A3n/g, 'Razn');
-html = html.replace(/Gestión/g, 'Gestin');
+html = html.replace(/Raz�n/g, 'Raz�n');
+html = html.replace(/Gesti�n/g, 'Gestin');
 html = html.replace(/rApida/g, 'rpida');
-html = html.replace(/A\u00fan/g, 'An');
-html = html.replace(/¿Estás/g, 'Ests');
-html = html.replace(/selecciA3n/g, 'seleccin');
-html = html.replace(/acciA3n/g, 'accin');
-html = html.replace(/Petición/g, 'Peticin');
+html = html.replace(/A�n/g, 'An');
+html = html.replace(/¿Est�s/g, 'Ests');
+html = html.replace(/selecciA3n/g, 'selecci�n');
+html = html.replace(/acciA3n/g, 'acci�n');
+html = html.replace(/Petici�n/g, 'Peticin');
 
 // Tab Styling
 const tabStyles = "\n" +

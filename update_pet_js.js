@@ -4,7 +4,7 @@ let content = fs.readFileSync('peticiones_v3.js', 'utf8');
 // Replace Empty State Supervisor
 content = content.replace(
     /tbody\.innerHTML = `<tr.*No hay peticiones.*<\/tr>`;/g,
-    'tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state-premium"><div class="empty-state-icon-wrapper"><i class="fa-solid fa-inbox"></i></div><h3>No hay peticiones ${currentTabSupervisor}</h3><p>Todo al día. Las nuevas solicitudes aparecerán aquí en tiempo real.</p></div></td></tr>`;'
+    'tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state-premium"><div class="empty-state-icon-wrapper"><i class="fa-solid fa-inbox"></i></div><h3>No hay peticiones ${currentTabSupervisor}</h3><p>Todo al día. Las nuevas solicitudes aparecer�n aquí en tiempo real.</p></div></td></tr>`;'
 );
 
 // Replace Badge Classes & Structure in Supervisor Render

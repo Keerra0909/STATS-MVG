@@ -18,7 +18,7 @@ const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
-let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
+let MAIN_ROWS = 100; // Capacidad inicial, puede crecer din�micamente
 const EARLY_ROWS = 5;
 
 // DOM Elements
@@ -77,7 +77,7 @@ if (typeof firebase !== 'undefined' && firebase.apps.length) {
 }
 let windowIsApplyingRemote = false;
 
-// Global Error Logger for Auto-Diagnóstico
+// Global Error Logger for Auto-Diagn�stico
 window.addEventListener('error', function(event) {
     if (db) {
         const errorData = {
@@ -288,7 +288,7 @@ function _attachFirebaseListeners() {
             tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
             const td = tr.querySelector('.btn-lock')?.closest('td');
             if (td) {
-                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
+                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edici�n Solicitada</div>');
             }
         } else {
             tr.style.backgroundColor = '';
@@ -516,7 +516,7 @@ function checkAutoLock(idx) {
         const finalizeAutoLock = () => {
             row.locked = true;
             
-            // Regla para EXP. C y # habitación
+            // Regla para EXP. C y # habitaci�n
             if (row.exp) {
                 const hasSpecialRoom = row.rooms.some(r => {
                     if (r === null || r === undefined) return false;
@@ -524,7 +524,7 @@ function checkAutoLock(idx) {
                     return str.startsWith('0') || str.length === 3;
                 });
                 if (hasSpecialRoom) {
-                    alert('¡Atención! Has seleccionado EXP. C con un número de habitación especial.');
+                    alert('¡Atenci�n! Has seleccionado EXP. C con un número de habitaci�n especial.');
                 }
             }
             
@@ -551,7 +551,7 @@ function checkAutoLock(idx) {
             const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
             if (btnLock) {
                 btnLock.textContent = row.editRequested ? '⏳' : '✏️';
-                btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
+                btnLock.title = row.editRequested ? 'Edici�n Solicitada' : 'Editar';
                 const tr = btnLock.closest('tr');
                 if (tr) {
                     tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
@@ -758,7 +758,7 @@ setInterval(() => {
         const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         const diff = diamMins - currentMins;
         if (diff <= 10 && diff > 0) {
-            alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
+            alert(`¡Recordatorio! 💎 El diamante de la habitaci�n ${d.room} sale a las ${d.time}.`);
             d.reminded = true;
             updated = true;
         }
@@ -766,7 +766,7 @@ setInterval(() => {
     if (updated) saveDiamantesToFirebase();
 }, 60000);
 
-// Inicialización de la Tabla Izquierda
+// Inicializaci�n de la Tabla Izquierda
 function updateRoomData(idx, container) {
     const inputs = container.querySelectorAll('.input-room');
     mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
@@ -814,7 +814,7 @@ function buildAgencyOptions(selectedValue) {
     return html;
 }
 
-// Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
+// Helper para registrar qui�n ingres� un nombre (si es diferente al usuario actual)
 function trackEnteredBy(idx, field) {
     const val = mainData[idx][field];
     const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
@@ -928,7 +928,7 @@ function initTables() {
                         ${mainData[i].rooms.length > 0 ? mainData[i].rooms.map(r => `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="${r}">`).join('') : `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="">`}
                     </div>
                     <div class="room-actions">
-                        <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
+                        <button class="btn-add-room" data-index="${i}" title="A�adir cuarto">+</button>
                         <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
                     </div>
                 </div>
@@ -1301,12 +1301,12 @@ function initTables() {
                     saveRowToFirebase(idx);
                     
                     e.target.textContent = '⏳';
-                    e.target.title = 'Edición Solicitada (clic para cancelar)';
+                    e.target.title = 'Edici�n Solicitada (clic para cancelar)';
                     const tr = e.target.closest('tr');
                     tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
                     const td = e.target.closest('td');
                     if (!td.querySelector('.edit-requested-badge')) {
-                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
+                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edici�n Solicitada</div>');
                     }
                 } else {
                     // Cancel the edit request
@@ -1329,7 +1329,7 @@ function initTables() {
             const finalizeLock = () => {
                 mainData[idx].locked = true;
                 
-                // Si lo bloquean, revisar la regla de EXP. C y # de habitación
+                // Si lo bloquean, revisar la regla de EXP. C y # de habitaci�n
                 if (mainData[idx].locked) {
                     if (mainData[idx].exp) {
                         const hasSpecialRoom = mainData[idx].rooms.some(r => {
@@ -1338,7 +1338,7 @@ function initTables() {
                             return str.startsWith('0') || str.length === 3;
                         });
                         if (hasSpecialRoom) {
-                            alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
+                            alert('Atenci�n! Has seleccionado EXP. C con un número de habitaci�n que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitaci�n virtual o del Palace.');
                         }
                     }
 
@@ -1371,7 +1371,7 @@ function initTables() {
                 });
                 
                 e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '✏️') : '\uD83D\uDCBE';
-                e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
+                e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edici�n Solicitada' : 'Editar') : 'Guardar';
                 
                 saveRowToFirebase(idx);
             };
@@ -1414,11 +1414,11 @@ function initTables() {
     }
 }
 
-// Variables Globales de Exportación
+// Variables Globales de Exportaci�n
 let GLOBAL_REP_MAP = {};
 let GLOBAL_AGENCY_MAP = {};
 
-// Motor de Cálculo Principal
+// Motor de C�lculo Principal
 function calculateAll() {
     let topRRows = [];
     let lobbyMap = {}; 
@@ -1983,13 +1983,13 @@ function renderReports() {
                                 ${delBtn}
                             </div>
                             <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
-                                <option value="">- Contestó? -</option>
-                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestó</option>
-                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestó</option>
+                                <option value="">- Contest�? -</option>
+                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contest�</option>
+                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contest�</option>
                             </select>
                             ${rep.respuesta === 'SI' ? `
                                 <div style="display:flex; gap:4px; align-items:center;">
-                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
+                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajar�n">
                                         <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
                                         <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
                                         <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
@@ -2207,7 +2207,7 @@ window.removeLinkUnit = function(name) {
     }
 };
 
-// Listener de Conexión de Firebase
+// Listener de Conexi�n de Firebase
 const connectionStatus = document.getElementById('connectionStatus');
 const connectionText = connectionStatus.querySelector('.status-text');
 
@@ -2219,7 +2219,7 @@ firebase.database().ref('.info/connected').on('value', (snap) => {
     } else {
         connectionStatus.classList.remove('online');
         connectionStatus.classList.add('offline');
-        connectionText.textContent = "Sin Conexión (Offline)";
+        connectionText.textContent = "Sin Conexi�n (Offline)";
     }
 });
 
@@ -2263,7 +2263,7 @@ function initUser() {
     }
 }
 
-// Botón Panel de Control (Acceso Restringido)
+// Bot�n Panel de Control (Acceso Restringido)
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
@@ -2292,10 +2292,10 @@ if (btnSelectVendedores) {
     });
 }
 
-// Botón Empezar Nuevo Día
+// Bot�n Empezar Nuevo Día
 const btnNewDay = document.getElementById('btnNewDay');
 
-// Botón Agregar Fila Manual
+// Bot�n Agregar Fila Manual
 const btnAddMainRow = document.getElementById('btnAddMainRow');
 if (btnAddMainRow) {
     btnAddMainRow.addEventListener('click', () => {
@@ -2313,14 +2313,14 @@ if (btnAddMainRow) {
         });
         initTables(); // Renderizar y re-adjuntar listeners
         calculateAll(); // Refrescar stats
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automático hacia abajo
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll autom�tico hacia abajo
     });
 }
 
 ﻿if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         if (isHistoricMode) {
-            alert("❌ No puedes finalizar un día estando en Modo Histórico.");
+            alert("❌ No puedes finalizar un día estando en Modo Hist�rico.");
             return;
         }
 
@@ -2438,8 +2438,8 @@ if (btnAddMainRow) {
             if (btnCloseWhatsapp) {
                 btnCloseWhatsapp.onclick = () => {
                     Swal.fire({
-                        title: '¿Estás seguro que quieres reiniciar el día?',
-                        text: 'Esto archivará la información y limpiará tu tablero en vivo.',
+                        title: '¿Est�s seguro que quieres reiniciar el día?',
+                        text: 'Esto archivar� la informaci�n y limpiar� tu tablero en vivo.',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonText: 'Sí, reiniciar día',
@@ -2459,7 +2459,7 @@ if (btnAddMainRow) {
                             const timestamp = Date.now();
                             const historyKey = `${currentLobby}_${todayStr}_${timestamp}`;
                             
-                            // Clonamos mainData omitiendo vacA-as
+                            // Clonamos mainData omitiendo vac�as
                             const historyRows = mainData.filter(r => r.name !== '');
                             // TambiAn copiamos stats generales
                             const finalAfectas = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : 0;
@@ -2490,7 +2490,7 @@ if (btnAddMainRow) {
                                 })
                                 .catch(err => {
                                     console.error('[Firebase] Error finalizando día:', err);
-                                    alert("❌ Ocurrió un error al intentar finalizar el día.");
+                                    alert("❌ Ocurri� un error al intentar finalizar el día.");
                                 });
                         }
                     });
@@ -2532,7 +2532,7 @@ if (btnGuardarProgreso) {
                   row.locked = true;
                 row.autoLocked = true;
                 
-                // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
+                // Regla para EXP. C y # de habitaci�n (igual que al auto-bloquear/bloquear manual)
                 if (row.exp) {
                     const hasSpecialRoom = row.rooms.some(r => {
                         if (r === null || r === undefined) return false;
@@ -2540,7 +2540,7 @@ if (btnGuardarProgreso) {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('Atención! Se seleccionó EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
+                        alert('Atenci�n! Se seleccion� EXP. C en la fila ' + (i+1) + ' con un número de habitaci�n que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
                     }
                 }
 
@@ -2578,7 +2578,7 @@ if (btnGuardarProgreso) {
         if (lockedCount > 0) {
             alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
         } else {
-            alert('Todo está al día. No hay filas pendientes de bloquear.');
+            alert('Todo est� al día. No hay filas pendientes de bloquear.');
         }
     });
 }
@@ -2770,7 +2770,7 @@ function renderSupervisorEditsModal() {
     html += `
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-                <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0;">Solicitudes de Edición</h3>
+                <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0;">Solicitudes de Edici�n</h3>
                 <span style="background: rgba(255,255,255,0.05); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.1);">${allPendingEdits.length}</span>
             </div>
     `;
@@ -2845,7 +2845,7 @@ function renderSupervisorEditsModal() {
 
 window.approveEditRequest = function(lobby, rowIdx) {
     Swal.fire({
-        title: `AAutorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`,
+        title: `AAutorizar la edici�n de Fila #${rowIdx + 1} en LOBBY ${lobby}?`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Sí',
@@ -2879,7 +2879,7 @@ window.approveEditRequest = function(lobby, rowIdx) {
 
 window.rejectEditRequest = function(lobby, rowIdx) {
     Swal.fire({
-        title: `¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguirá bloqueada.`,
+        title: `¿Rechazar la edici�n de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguir� bloqueada.`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Sí',

@@ -34,7 +34,7 @@ let parejasAfectasManual = 0;
 let linksData = [];
 let reportsData = [];
 
-// Inicialización de la Tabla Izquierda
+// Inicializaci�n de la Tabla Izquierda
 function initTables() {
     // Main Table
     for(let i = 0; i < MAIN_ROWS; i++) {
@@ -51,7 +51,7 @@ function initTables() {
                         ${mainData[i].rooms.length > 0 ? mainData[i].rooms.map(r => `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="${r}">`).join('') : `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="">`}
                     </div>
                     <div class="room-actions">
-                        <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
+                        <button class="btn-add-room" data-index="${i}" title="A�adir cuarto">+</button>
                         <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
                     </div>
                 </div>
@@ -98,7 +98,7 @@ function initTables() {
                             <span class="arpon-stepper-val" data-index="${i}">${mainData[i].arponVentas || 1}</span>
                             <button class="btn-step-plus" data-index="${i}">+</button>
                         </div>
-                        <button class="btn-cancel-arpon" title="Cancelar Arpón">×</button>
+                        <button class="btn-cancel-arpon" title="Cancelar Arp�n">×</button>
                     </div>
                 </div>
             </td>
@@ -310,11 +310,11 @@ function initTables() {
     });
 }
 
-// Variables Globales de Exportación
+// Variables Globales de Exportaci�n
 let GLOBAL_REP_MAP = {};
 let GLOBAL_AGENCY_MAP = {};
 
-// Motor de Cálculo Principal
+// Motor de C�lculo Principal
 function calculateAll() {
     let topRRows = [];
     let lobbyMap = {}; 
@@ -349,7 +349,7 @@ function calculateAll() {
             const val = inp.value.trim();
             if (val && roomCounts[val] > 1) {
                 inp.classList.add('duplicate-room');
-                inp.title = "¡ALERTA! Habitación Duplicada";
+                inp.title = "¡ALERTA! Habitaci�n Duplicada";
             } else {
                 inp.classList.remove('duplicate-room');
                 inp.title = "";
@@ -656,20 +656,20 @@ function initDate() {
     }
 }
 
-// Botón Panel de Control (Acceso Restringido)
+// Bot�n Panel de Control (Acceso Restringido)
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
+        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el c�digo de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {
-            alert("❌ Código incorrecto. Acceso denegado.");
+            alert("❌ C�digo incorrecto. Acceso denegado.");
         }
     });
 }
 
-// Botón Empezar Nuevo Día
+// Bot�n Empezar Nuevo Día
 const btnNewDay = document.getElementById('btnNewDay');
 if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
@@ -783,7 +783,7 @@ if (btnNewDay) {
                         document.getElementById('loadingCapture').style.display = 'none';
                         document.getElementById('btnDownloadImage').style.display = 'flex';
 
-                        // Configurar botón Descargar
+                        // Configurar bot�n Descargar
                         document.getElementById('btnDownloadImage').onclick = () => {
                             let a = document.createElement('a');
                             a.href = imgData;
@@ -791,11 +791,11 @@ if (btnNewDay) {
                             a.click();
                         };
                     });
-                }, 500); // Pequeña pausa para asegurar renderizado
+                }, 500); // Peque�a pausa para asegurar renderizado
 
-                // Configurar botón Cerrar y Reiniciar
+                // Configurar bot�n Cerrar y Reiniciar
                 document.getElementById('btnCloseWhatsapp').onclick = () => {
-                    localStorage.removeItem('powerline_current_session_' + GLOBAL_LOBBY); // Limpiar sesión actual del lobby
+                    localStorage.removeItem('powerline_current_session_' + GLOBAL_LOBBY); // Limpiar sesi�n actual del lobby
                     localStorage.removeItem('powerline_current_lobby'); // Limpiar lobby para que al entrar pida elegir
                     alert("✅ Día archivado correctamente. La pantalla se ha reiniciado.");
                     location.reload();
@@ -808,17 +808,17 @@ if (btnNewDay) {
             }
 
         } else {
-            alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al botón para confirmar.");
+            alert("❌ Debes escribir la palabra DONE en el cuadro de texto junto al bot�n para confirmar.");
         }
     });
 }
 
-// Inicialización de Bienvenida
+// Inicializaci�n de Bienvenida
 const welcomeModal = document.getElementById('welcomeModal');
 const lobbyBadge = document.getElementById('lobbyBadge');
 const btnLobbySelects = document.querySelectorAll('.btn-lobby-select');
 
-// Ocultar modal si ya hay un lobby elegido en esta sesión
+// Ocultar modal si ya hay un lobby elegido en esta sesi�n
 if (localStorage.getItem('powerline_current_lobby') && welcomeModal) {
     welcomeModal.style.display = 'none';
     if (lobbyBadge) {
@@ -842,21 +842,21 @@ if (btnCancelLobby) {
 const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
 if (btnAdminPanelWelcome) {
     btnAdminPanelWelcome.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
+        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el c�digo de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {
-            alert("❌ Código incorrecto. Acceso denegado.");
+            alert("❌ C�digo incorrecto. Acceso denegado.");
         }
     });
 }
 
-// Si el vendedor se equivocó, le pica al letrero para volver a elegir
+// Si el vendedor se equivoc�, le pica al letrero para volver a elegir
 if (lobbyBadge && welcomeModal) {
     lobbyBadge.addEventListener('click', () => {
         let confirmChange = confirm("Vas a cambiar de Lobby.\n\nCada Lobby tiene sus propios datos guardados por separado. ADeseas continuar?");
         if (confirmChange) {
-            btnCancelLobby.style.display = 'block'; // Mostrar botón de cancelar porque ya tenían un lobby
+            btnCancelLobby.style.display = 'block'; // Mostrar bot�n de cancelar porque ya tenían un lobby
             welcomeModal.style.display = 'flex';
         }
     });
@@ -868,7 +868,7 @@ if (welcomeModal) {
             GLOBAL_LOBBY = e.target.getAttribute('data-lobby');
             localStorage.setItem('powerline_current_lobby', GLOBAL_LOBBY);
             
-            // Recargar la página para cargar los datos del nuevo lobby elegido
+            // Recargar la p�gina para cargar los datos del nuevo lobby elegido
             location.reload();
         });
     });

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783377424">
+    <link rel="stylesheet" href="style-crm-v2.css?v=178336354665359">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -24,7 +24,7 @@
         </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=1783377424"></script>
+    <script src="html2canvas.min.js?v=178336354665359"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
 .swal2-container { z-index: 99999 !important; }
@@ -36,7 +36,7 @@ window.alert = function(msg) {
         const lowerMsg = textMsg.toLowerCase();
         let iconType = 'info';
         if (lowerMsg.includes('error')) iconType = 'error';
-        else if (lowerMsg.includes('éxito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        else if (lowerMsg.includes('ï¿½xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
         
         Swal.fire({
             text: textMsg,
@@ -57,7 +57,7 @@ window.alert = function(msg) {
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histï¿½rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -200,7 +200,7 @@ window.alert = function(msg) {
                                     <th style="color: #9ca3af; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
-                                    <th style="color: #fb7185; padding: 1rem;">ARPÓN</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARPï¿½N</th>
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
@@ -227,7 +227,7 @@ window.alert = function(msg) {
                             </div>
                             <!-- Request Form Panel -->
                             <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Peticiï¿½n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petici+?n</label>
@@ -254,7 +254,7 @@ window.alert = function(msg) {
                                 </div>
                                 
                                 <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
-                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Peticiï¿½n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -297,7 +297,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiï¿½n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -334,7 +334,7 @@ window.alert = function(msg) {
                     </div>
                     
                     <div id="horarioContentArea" style="background: var(--bg-elevated); border-radius: 12px; padding: 2rem; border: 1px solid var(--border-color); min-height: 400px;">
-                        <h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>
+                        <h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aï¿½n no hay un horario publicado para esta semana.</h3>
                     </div>
                 </div>
                 <!-- ========================================== -->
@@ -344,7 +344,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Mis Premios</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el pódio.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el pï¿½dio.</p>
                         </div>
                     </div>
                     
@@ -468,7 +468,7 @@ window.alert = function(msg) {
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Mï¿½todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -481,12 +481,12 @@ window.alert = function(msg) {
                         </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nï¿½mero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupación %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaciï¿½n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -516,9 +516,9 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783377424"></script>
-<script src="historico_v2.js?v=1783377424"></script>
-<script src="generator.js?v=1783377424"></script>
-<script src="auth.js?v=178336314496902"></script>
+<script src="peticiones_v3.js?v=178336354665359"></script>
+<script src="historico_v2.js?v=178336354665359"></script>
+<script src="generator.js?v=178336354665359"></script>
+<script src="auth.js?v=178336354665359"></script>
 </body>
 </html>

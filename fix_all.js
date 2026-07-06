@@ -5,16 +5,16 @@ let text = fs.readFileSync('app.js', 'utf8');
 text = text.replace(/ATE APUNTO\?/g, '¿TE APUNTO?');
 text = text.replace(/ADeseas volver/g, '¿Deseas volver');
 text = text.replace(/SÁ/g, 'SÍ');
-text = text.replace(/A\xef\xbf\xbdAtenciA3n!/g, '¡Atención!');
+text = text.replace(/A\xef\xbf\xbdAtenci�n!/g, '¡Atenci�n!');
 text = text.replace(/A\xef\xbf\xbd,\?\?A\xef\xbf\xbd FATAL SYNC ERROR/g, '🚨 FATAL SYNC ERROR');
 text = text.replace(/SALIDA DE MAA\xef\xbf\xbd\?\~ANA/g, 'SALIDA DE MAÑANA');
 text = text.replace(/SALIDA DE MAA`ANA/g, 'SALIDA DE MAÑANA');
-text = text.replace(/AAadir cuarto/g, 'Añadir cuarto');
+text = text.replace(/AAadir cuarto/g, 'A�adir cuarto');
 text = text.replace(/z  OTRO VENDEDOR/g, '➕ OTRO VENDEDOR');
 text = text.replace(/o. Aprobar/g, '✅ Aprobar');
 text = text.replace(/AFUE EXP/g, '¿FUE EXP');
 text = text.replace(/SA-/g, 'SÍ');
-text = text.replace(/dA-a/g, 'día');
+text = text.replace(/d�a/g, 'día');
 
 // Safer icon replacements
 text = text.replace(/<button class="btn-arpon" data-index="\$\{i\}" title="Arponear Mesa">[^<]+<\/button>/g, '<button class="btn-arpon" data-index="${i}" title="Arponear Mesa">⚓</button>');

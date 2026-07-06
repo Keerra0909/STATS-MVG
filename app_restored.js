@@ -1148,7 +1148,7 @@ function calculateAll() {
                     warnEl.style.marginBottom = '2px';
                     inp.parentNode.insertBefore(warnEl, inp.nextSibling);
                 }
-                warnEl.textContent = otherInstances.length > 0 ? `ΓÜá∩╕Å En fila ${otherRowsStr}` : `ΓÜá∩╕Å Duplicado aqu├¡`;
+                warnEl.textContent = otherInstances.length > 0 ? `ΓÜ�∩╕Å En fila ${otherRowsStr}` : `ΓÜ�∩╕Å Duplicado aqu├¡`;
             } else {
                 inp.classList.remove('duplicate-room');
                 inp.style.backgroundColor = '';

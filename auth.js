@@ -257,7 +257,7 @@ if (formLogin) {
                         if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'admin' || u.role === 'gerente') {
                             if (u.password && u.password !== pwd) {
                                 if (loginError) {
-                                    loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
+                                    loginError.textContent = 'Contrase�a incorrecta para rol de administrador.';
                                     loginError.style.display = 'block';
                                 }
                                 btn.textContent = origText;
@@ -339,7 +339,7 @@ if (formLogin) {
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         title: 'Modo Offline Activado',
-                        text: 'No se pudo conectar con la base de datos (Error de permisos). Se ha iniciado sesión en Modo Offline local.',
+                        text: 'No se pudo conectar con la base de datos (Error de permisos). Se ha iniciado sesi�n en Modo Offline local.',
                         icon: 'info',
                         background: 'var(--bg-elevated, #141418)',
                         color: 'var(--text-main, #f8fafc)',
@@ -386,7 +386,7 @@ if (formRegister) {
                     const newUser = { employeeId: emp, fullName: fullName, firstName: name };
                     firebase.database().ref('users/' + emp).set(newUser)
                         .then(() => {
-                            alert('¡Registro exitoso! Ahora inicia sesión con tu número de empleado.');
+                            alert('¡Registro exitoso! Ahora inicia sesi�n con tu número de empleado.');
                             if (document.getElementById('loginEmp')) {
                                 document.getElementById('loginEmp').value = emp;
                             }
@@ -452,7 +452,7 @@ var _btnLogout = document.getElementById('btnLogout');
 if (_btnLogout) {
     _btnLogout.addEventListener('click', () => {
         Swal.fire({
-            title: '¿Cerrar sesión?',
+            title: '¿Cerrar sesi�n?',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí',

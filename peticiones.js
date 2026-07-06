@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style-crm.css?v=1782854566892">
-    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <!-- Firebase JS SDK (v8) para m�xima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="html2canvas.min.js"></script>
@@ -18,7 +18,7 @@
     <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.98); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
             <div style="display: flex; border-bottom: 1px solid #2D2D2D;">
-                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesión</button>
+                <button id="tabLogin" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-main); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid var(--primary); transition: 0.3s;">Iniciar Sesi�n</button>
                 <button id="tabRegister" style="flex: 1; padding: 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: bold; font-size: 1.1rem; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;">Registrarse</button>
             </div>
             
@@ -32,7 +32,7 @@
                         <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <div>
-                        <label style="color: var(--text-muted); font-size: 0.9rem;">Contraseña (Solo aplica para supervisor)</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem;">Contrase�a (Solo aplica para supervisor)</label>
                         <input type="password" id="loginPassword" style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Entrar</button>
@@ -54,7 +54,7 @@
                         <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
-                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
+                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya est� registrado.</p>
                 </form>
             </div>
         </div>
@@ -63,7 +63,7 @@
     <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
         <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2rem; text-align: center;">
             <h2 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.5rem; margin-top: 0;">&#128194; Selecciona un Panel</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la secci�n a la que deseas ingresar.</p>
             
             <div style="display: flex; flex-direction: column; gap: 1rem;">
                 <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #f8fafc, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
@@ -79,8 +79,8 @@
     <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
     <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px;">
-            <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;"> En qué lobby vas a operar hoy?</h2>
-            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
+            <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;"> En qu� lobby vas a operar hoy?</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locaci�n para desbloquear el sistema.</p>
             
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                 <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: transparent; font-size: 1.2rem; padding: 1rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; LOBBY THE GRAND</button>
@@ -115,7 +115,7 @@
             <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
             <button id="btnSettings" class="btn btn-secondary" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2699;&#xFE0F;</button>
             <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444; border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F6AA; Salir</button>
-            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
+            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edici�n" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
                 &#x1F514;
                 <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: var(--text-main); border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
             </button>
@@ -144,7 +144,7 @@
                 <button id="btnOpenDiamanteModal" class="btn-action" style="color: #9333ea; border: 1px solid #9333ea; background: transparent">&#x1F48E; Diamantes</button>
             </div>
         </div>
-        <!-- POWERLINE MVG como título de sección -->
+        <!-- POWERLINE MVG como título de secci�n -->
         <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
             <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
         </div>
@@ -204,7 +204,7 @@
                   <!-- LADO DERECHO -->
           <section class="side-tables-container" style="display:flex; flex-direction:column;">
               
-              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+              <!-- TABLA SUPERIOR DERECHA (M�s larga) -->
             <div class="card-wrapper">
                 <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
                 <div class="top-right-table-container">
@@ -356,9 +356,9 @@
 
     <div id="reportModal" class="modal-overlay hidden">
         <div class="modal-content">
-            <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitación</h3>
+            <h3 style="color:#ef4444; margin-top:0;">&#x1F6A9; Reportar Habitaci�n</h3>
             <div class="modal-body">
-                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitación..." style="width:100%; margin-bottom:1rem;">
+                <input type="number" inputmode="numeric" pattern="[0-9]*" id="inputReportRoom" class="stat-input" placeholder="# de Habitaci�n..." style="width:100%; margin-bottom:1rem;">
                 <select id="selectReportReason" class="stat-input" style="width:100%;">
 
                     <option value="">Selecciona el motivo...</option>
@@ -484,8 +484,8 @@
     <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
     <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color);">
-            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
-            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado mágicamente el formato Moon Vacation Getaway. Descárgalo y envíalo por tu grupo de WhatsApp.</p>
+            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja est� Lista!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado m�gicamente el formato Moon Vacation Getaway. Desc�rgalo y envíalo por tu grupo de WhatsApp.</p>
             
             <!-- Vista Previa de la Imagen Generada -->
             <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 400px; object-fit: contain; border: 2px solid white; margin-bottom: 1.5rem; display: none;">
@@ -550,7 +550,7 @@
             
 
             <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
-                Generado automáticamente por Powerline MVG
+                Generado autom�ticamente por Powerline MVG
             </div>
         </div>
     </div>
@@ -595,7 +595,7 @@
                     </div>
                     <div style="display:flex; gap: 10px;">
                         <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Hist�rico</button>
                     </div>
                 `;
                 document.body.prepend(h);
@@ -603,7 +603,7 @@
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
                     document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        Swal.fire({title: 'Á‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+                        Swal.fire({title: 'Á‚¿Est�s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha hist�rica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
                             document.getElementById('btnGuardarProgreso').click(); } });
                     });
                 }, 500);
@@ -614,7 +614,7 @@
     <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
         <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
+                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edici�n</h2>
                 <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
             </div>
             <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto;">

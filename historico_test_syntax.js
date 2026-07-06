@@ -146,7 +146,7 @@ window.showHorario = function(type, element) {
                     <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                         &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
                     </h3>
-                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictará cuántos vendedores se asignarán a cada hotel.</p>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictar� cu�ntos vendedores se asignar�n a cada hotel.</p>
                     
                     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0A0A0A; border-radius: 8px; border: 1px solid #f8fafc; flex-wrap: wrap;">
                         <label style="color: #60a5fa; font-weight: bold; font-size: 0.9rem; white-space: nowrap;">&#x1F4C5; Semana a configurar:</label>
@@ -179,7 +179,7 @@ window.showHorario = function(type, element) {
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Jerarquía de Lobbies</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignación.</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci�n.</p>
                             <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
                                 <li>The Grand / Sunrise (Equivalentes)</li>
                                 <li>Nizuc</li>
@@ -196,7 +196,7 @@ window.showHorario = function(type, element) {
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #2D2D2D; padding-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
+                                <label style="color: white; font-size: 0.9rem;">Tama�o del Top (ej. Top 5)</label>
                                 <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -300,7 +300,7 @@ window.showHorario = function(type, element) {
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de 6:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACu�ntos turnos de 6:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
@@ -335,7 +335,7 @@ window.showHorario = function(type, element) {
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 7:00 a.m. por Volumen</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de 7:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACu�ntos turnos de 7:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
@@ -370,7 +370,7 @@ window.showHorario = function(type, element) {
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos de Cierre (*) por Volumen</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de cierre se necesitan según las salidas que tenga el hotel?</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACu�ntos turnos de cierre se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
@@ -395,7 +395,7 @@ window.showHorario = function(type, element) {
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuál es la proporción deseada de vendedores regulares por cantidad de salidas?</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACu�l es la proporci�n deseada de vendedores regulares por cantidad de salidas?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: var(--text-muted); font-size: 0.85rem;">Por cada:</label>
@@ -413,7 +413,7 @@ window.showHorario = function(type, element) {
                         <h4 style="color: #60a5fa; margin-top: 0; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F46E; D\u00edas de Descanso de Supervisores
                         </h4>
-                        <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">El d\u00eda que descanse el supervisor, el algoritmo asignar\u00e1 +1 vendedor a ese lobby. El supervisor <strong style="color: var(--text-muted);">nunca aparece</strong> en el horario pero s\u00ed cuenta como cuerpo en piso los d\u00edas que trabaja.</p>
+                        <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">El d�a que descanse el supervisor, el algoritmo asignar\u00e1 +1 vendedor a ese lobby. El supervisor <strong style="color: var(--text-muted);">nunca aparece</strong> en el horario pero s\u00ed cuenta como cuerpo en piso los d�as que trabaja.</p>
                         
                         <div id="supDescansoContainer" style="display: flex; flex-direction: column; gap: 0.7rem;">
                             <div style="color: #64748b; font-size: 0.85rem; text-align: center;">Cargando...</div>
@@ -451,10 +451,10 @@ window.showHorario = function(type, element) {
                                 <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted);">
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Lunes" checked> Lu</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Martes" checked> Ma</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Miércoles" checked> Mi</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Mi�rcoles" checked> Mi</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Jueves" checked> Ju</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Viernes" checked> Vi</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Sábado"> Sa</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="S�bado"> Sa</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Domingo"> Do</label>
                                 </div>
                             </div>
@@ -502,7 +502,7 @@ window.showHorario = function(type, element) {
         if (typeof window.loadPublishedHorario === 'function') {
             window.loadPublishedHorario();
         } else {
-            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A\u00fan no hay un horario publicado para esta semana.</h3>';
+            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A�n no hay un horario publicado para esta semana.</h3>';
         }
     }
 };
@@ -826,7 +826,7 @@ window.saveLimites = function() {
     return db.ref('horario_settings/limites').set(payload);
 };
 
-// Función maestra: guarda TODO de una sola vez con un solo mensaje
+// Funci�n maestra: guarda TODO de una sola vez con un solo mensaje
 window.saveAll = function() {
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
 
@@ -1748,7 +1748,7 @@ function renderVacaciones() {
         const req = vacacionesData[key];
         req.id = key; // Attach ID for actions
         
-        // Si estamos en Vendedores, ocultar las peticiones de los demás
+        // Si estamos en Vendedores, ocultar las peticiones de los dem�s
         if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
             return;
         }
@@ -1791,7 +1791,7 @@ function renderVacaciones() {
             reqs.sort((a,b) => new Date(a.start) - new Date(b.start));
             
             reqs.forEach(r => {
-                const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+                const dias = ['Dom', 'Lun', 'Mar', 'Mi�', 'Jue', 'Vie', 'S�b'];
                 const formatWithDay = (dStr) => {
                     if(!dStr) return '';
                     const parts = dStr.split('-');
@@ -1868,7 +1868,7 @@ function renderVacaciones() {
 }
 
 window.deleteVacation = function(id) {
-    if (confirm('¿Estás seguro de que deseas eliminar esta solicitud permanentemente?')) {
+    if (confirm('¿Est�s seguro de que deseas eliminar esta solicitud permanentemente?')) {
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -1886,7 +1886,7 @@ window.deleteVacation = function(id) {
 
 // Function to update vacation status
 window.updateVacationStatus = function(id, newStatus) {
-    if (confirm(`¿Estás seguro de marcar esta solicitud como ${newStatus}?`)) {
+    if (confirm(`¿Est�s seguro de marcar esta solicitud como ${newStatus}?`)) {
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -1971,7 +1971,7 @@ const btnExportPDF = document.getElementById('btnExportPDF');
 if (btnExportPDF) {
     btnExportPDF.addEventListener('click', () => {
         if (typeof window.jspdf === 'undefined') {
-            alert('jsPDF no cargó todavía, intenta en unos segundos.');
+            alert('jsPDF no carg� todavía, intenta en unos segundos.');
             return;
         }
 
@@ -2112,7 +2112,7 @@ const btnExportExcel = document.getElementById('btnExportExcel');
 if (btnExportExcel) {
     btnExportExcel.addEventListener('click', () => {
         if (typeof XLSX === 'undefined') {
-            alert('SheetJS no cargó todavía, intenta en unos segundos.');
+            alert('SheetJS no carg� todavía, intenta en unos segundos.');
             return;
         }
 
@@ -2373,7 +2373,7 @@ window.updateEstanciaStatus = function(id, newStatus) {
                                 if (foundPid) {
                                     db.ref('users/' + uidToBurn + '/wallet/day_passes/' + foundPid).update({ status: 'usado' }
                                 } else {
-                                    console.warn('No se encontró el pase en la billetera para quemar:', passIdToBurn);
+                                    console.warn('No se encontr� el pase en la billetera para quemar:', passIdToBurn);
                                 }
                             }
                         }
@@ -2434,7 +2434,7 @@ window.archiveEstancia = function(id) {
 };
 
 window.unarchiveEstancia = function(id) {
-    if(confirm('ADesarchivar esta estancia? Volverá a aparecer en la lista activa.')) {
+    if(confirm('ADesarchivar esta estancia? Volver� a aparecer en la lista activa.')) {
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).update({ archived: false }).then(function() {
             if(estanciasData[id]) estanciasData[id].archived = false;
@@ -2594,7 +2594,7 @@ function renderEstancias() {
                 <div><strong>Fecha:</strong> ${dateStr}</div>
                 <div><strong>Semana ganada:</strong> ${wonWeekStr}</div>
                 <div><strong>Pax:</strong> ${req.pax}</div>
-                <div><strong>Ocupación:</strong> ${req.occupancy ? req.occupancy + '%' : '-'}</div>
+                <div><strong>Ocupaci�n:</strong> ${req.occupancy ? req.occupancy + '%' : '-'}</div>
             </div>
             ${actionBtns}
         `;
@@ -2771,7 +2771,7 @@ if (btnSaveEstancia) {
         }
 
         if (paymentMethod === 'Premio' && !wonWeek) {
-            alert('Por favor selecciona un premio disponible, o cambia el Método de Pago a Tarifa de Colaborador.');
+            alert('Por favor selecciona un premio disponible, o cambia el M�todo de Pago a Tarifa de Colaborador.');
             return;
         }
 
@@ -3191,7 +3191,7 @@ window.closeEditWalletModal = function() {
 };
 
 window.deleteDayPass = function(uid, pid) {
-    if (confirm('¿Estás seguro de eliminar este Day Pass permanentemente?')) {
+    if (confirm('¿Est�s seguro de eliminar este Day Pass permanentemente?')) {
         db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
             // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
             openEditWalletModal(uid);

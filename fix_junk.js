@@ -13,12 +13,12 @@ const fs = require('fs');
     }
 
     // Fix corrupted characters
-    html = html.replace(/M\?\?todo/g, 'Método');
+    html = html.replace(/M\?\?todo/g, 'M�todo');
     html = html.replace(/N\?\?mero/g, 'Número');
-    html = html.replace(/Ocupaci\?\?n/g, 'Ocupación');
+    html = html.replace(/Ocupaci\?\?n/g, 'Ocupaci�n');
     html = html.replace(/x    Descuentos/g, '&#x1F3F7; Descuentos');
     html = html.replace(/x    Nueva/g, '&#x1F3E8; Nueva');
-    html = html.replace(/M\?\?todo de Pago/g, 'Método de Pago');
+    html = html.replace(/M\?\?todo de Pago/g, 'M�todo de Pago');
     
     fs.writeFileSync(file, html);
 });

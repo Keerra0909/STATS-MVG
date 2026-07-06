@@ -21,16 +21,16 @@ estanciaModal = estanciaModal.replace(
 estanciaModal = estanciaModal.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
 
 // Fix special characters
-estanciaModal = estanciaModal.replace(/M[^\x00-\x7F]*todo de Pago/g, 'Método de Pago');
+estanciaModal = estanciaModal.replace(/M[^\x00-\x7F]*todo de Pago/g, 'M�todo de Pago');
 estanciaModal = estanciaModal.replace(/N[^\x00-\x7F]*mero de pax/g, 'Número de pax');
-estanciaModal = estanciaModal.replace(/Ocupacin %/g, 'Ocupación %');
+estanciaModal = estanciaModal.replace(/Ocupacin %/g, 'Ocupaci�n %');
 
 ['historico.html', 'historico_v2.html'].forEach(file => {
     let html = fs.readFileSync(file, 'utf8');
     
     // Global fixes on the whole file
     html = html.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
-    html = html.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petición');
+    html = html.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petici�n');
 
     // Inject estanciaModal before descuentosModal
     html = html.replace('<!-- MODAL DESCUENTOS Y COMENTARIOS -->', estanciaModal + '\n\n    <!-- MODAL DESCUENTOS Y COMENTARIOS -->');

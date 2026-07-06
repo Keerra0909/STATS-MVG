@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783377424">
-    <link rel="stylesheet" href="peticiones.css?v=1783377424">
+    <link rel="stylesheet" href="style-crm-v2.css?v=178336354665359">
+    <link rel="stylesheet" href="peticiones.css?v=178336354665359">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -29,7 +29,7 @@
     </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=1783377424"></script>
+    <script src="html2canvas.min.js?v=178336354665359"></script>
 <script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
 </head>
 <body>
@@ -37,7 +37,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histï¿½rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -94,11 +94,11 @@
                     </div>
                     
                     <div class="crm-nav-link" id="navUsuariosMain" onclick="showUsuarios(this)">
-                        <span>&#x1F465;</span> GestiÃ³n de Usuarios
+                        <span>&#x1F465;</span> Gestiï¿½n de Usuarios
                     </div>
                     
                     <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
-                        <span>&#x1F3C6;</span> GestiÃ³n de Premios
+                        <span>&#x1F3C6;</span> Gestiï¿½n de Premios
                     </div>
                 </div>
             </div>
@@ -187,7 +187,7 @@
                                     <th style="color: #9ca3af; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
-                                    <th style="color: #fb7185; padding: 1rem;">ARPÓN</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARPï¿½N</th>
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
@@ -235,7 +235,7 @@
 
                             <!-- Request Form Panel -->
                             <div class="glass-panel">
-                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Peticiï¿½n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Peticin</label>
@@ -256,7 +256,7 @@
                                 </div>
                                 
                                 <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
-                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Peticiï¿½n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -298,7 +298,7 @@
                                 <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
                             <button class="btn btn-primary" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem;">
-                                <i class="fa-solid fa-plus"></i> Nueva Petición Manual
+                                <i class="fa-solid fa-plus"></i> Nueva Peticiï¿½n Manual
                             </button>
                         </div>
 
@@ -348,7 +348,7 @@
                                             <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
                                             <th>Vendedor</th>
                                             <th>Tipo</th>
-                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronolgicamente"></i></th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronolï¿½gicamente"></i></th>
                                             <th>Comentario del Vendedor</th>
                                             <th>Enviado el</th>
                                             <th>Estado</th>
@@ -370,7 +370,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiï¿½n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -399,7 +399,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuracin y generacin del horario semanal.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuraciï¿½n y generacin del horario semanal.</p>
                         </div>
                         <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid var(--text-main); color: var(--text-main); font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
@@ -419,7 +419,7 @@
                 <div id="viewUsuarios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; GestiÃ³n de Usuarios</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gestiï¿½n de Usuarios</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
                         </div>
                     </div>
@@ -523,7 +523,7 @@
                 <div id="viewPremios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; GestiÃ³n de Premios (Day Passes)</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gestiï¿½n de Premios (Day Passes)</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
                         </div>
                     </div>
@@ -543,7 +543,7 @@
                                     <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid var(--text-main); color: var(--text-main)">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
                                 </div>
                             </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos histÃ³ricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscarï¿½ los datos histï¿½ricos de la semana seleccionada, encontrarï¿½ al Top 3, y les asignarï¿½ automï¿½ticamente 1 Day Pass a cada uno (retirando premios si el ranking cambiï¿½).</p>
                         </div>
 
                         <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -672,7 +672,7 @@
                     </div>
                 </div>
                 <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razn (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razï¿½n (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -728,7 +728,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Mï¿½todo de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -741,12 +741,12 @@
                         </select>
                     </div>
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nï¿½mero de pax:</label>
                         <input type="number" id="estPax" class="modal-input" placeholder="0">
                     </div>
                 </div>
                   <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupación %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaciï¿½n %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -839,8 +839,8 @@
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783377424"></script>
-<script src="historico_v2.js?v=1783377424"></script>
-    <script src="generator.js?v=1783377424"></script>
+<script src="peticiones_v3.js?v=178336354665359"></script>
+<script src="historico_v2.js?v=178336354665359"></script>
+    <script src="generator.js?v=178336354665359"></script>
 </body>
 </html>
