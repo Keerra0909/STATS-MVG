@@ -116,29 +116,6 @@ function updateSidebarProfile() {
         if (typeof currentDashboardView !== 'undefined' && (currentDashboardView === 'resultados' || currentDashboardView === 'podio' || currentDashboardView === 'usuarios' || currentDashboardView === 'horario')) {
             if (typeof showView === 'function') showView('peticiones');
         }
-    } else {
-        // Restore visibility for admins/supervisors in case they switched accounts
-        const nP = document.getElementById('navPodio');
-        if (nP) {
-            nP.style.display = 'flex';
-            if (nP.previousElementSibling && nP.previousElementSibling.classList.contains('crm-nav-title')) {
-                nP.previousElementSibling.style.display = 'block';
-            }
-        }
-        const nR = document.getElementById('navResultados');
-        if (nR) nR.style.display = 'flex';
-        
-        const nU = document.getElementById('navUsuariosMain');
-        if (nU) nU.style.display = 'flex';
-        
-        const nH = document.getElementById('navHorarioGroup');
-        const hArrow = document.getElementById('horarioArrow');
-        if (nH) {
-            nH.removeAttribute('onclick');
-            nH.setAttribute('onclick', 'toggleHorarioMenu()');
-            nH.onclick = null;
-        }
-        if (hArrow) hArrow.style.display = 'inline-block';
     }
 }
 
