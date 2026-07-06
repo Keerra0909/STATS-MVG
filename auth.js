@@ -98,7 +98,6 @@ function updateSidebarProfile() {
             if (nH) {
                 nH.removeAttribute('onclick');
                 nH.setAttribute('onclick', 'toggleHorarioMenu()');
-                nH.onclick = null;
             }
             if (hArrow) hArrow.style.display = 'inline-block';
         }
