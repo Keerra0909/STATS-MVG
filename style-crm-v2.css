@@ -938,6 +938,9 @@ input[type=number] {
     flex-direction: column;
     transition: all 0.3s;
     z-index: 100;
+    position: sticky;
+    top: 0;
+    height: 100vh;
 }
 
 .crm-sidebar-header {
