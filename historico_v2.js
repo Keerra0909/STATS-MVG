@@ -1322,12 +1322,12 @@ window.loadUsersManagement = function() {
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
             let roleBadge = '';
-            if (u.role === 'gerente') roleBadge = '<span style="background: #f59e0b; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
-            else if (u.role === 'supervisor') roleBadge = '<span style="background: #f8fafc; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
-            else if (u.role === 'admin') roleBadge = '<span style="background: #a855f7; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Administrador</span>';
-            else if (u.role === 'mod') roleBadge = '<span style="background: #8b5cf6; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Mod. Ediciones</span>';
-            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: #f8fafc; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
-            else roleBadge = '<span style="background: #10b981; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
+            if (u.role === 'gerente') roleBadge = '<span style="background: transparent; border: 1px solid #f59e0b; color: #f59e0b; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Gerente</span>';
+            else if (u.role === 'supervisor') roleBadge = '<span style="background: transparent; border: 1px solid var(--text-main); color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Supervisor</span>';
+            else if (u.role === 'admin') roleBadge = '<span style="background: transparent; border: 1px solid #a855f7; color: #a855f7; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Administrador</span>';
+            else if (u.role === 'mod') roleBadge = '<span style="background: transparent; border: 1px solid #8b5cf6; color: #8b5cf6; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Mod. Ediciones</span>';
+            else if (u.role === 'nuevo_ingreso') roleBadge = '<span style="background: transparent; border: 1px solid var(--text-main); color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Nuevo Ingreso</span>';
+            else roleBadge = '<span style="background: transparent; border: 1px solid #10b981; color: #10b981; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; white-space: nowrap;">Vendedor</span>';
             
             let currentAntiguedad = u.antiguedad !== undefined ? parseInt(u.antiguedad, 10) : 0;
             // Eliminada la lógica de antiguedadDate que sumaba meses erróneamente
