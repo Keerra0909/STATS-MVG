@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783376541">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783377424">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -24,7 +24,7 @@
         </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=1783376904"></script>
+    <script src="html2canvas.min.js?v=1783377424"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
 .swal2-container { z-index: 99999 !important; }
@@ -44,7 +44,7 @@ window.alert = function(msg) {
             confirmButtonText: 'OK',
             background: 'var(--bg-elevated, #141418)',
             color: 'var(--text-main, #f8fafc)',
-            confirmButtonColor: '#3b82f6'
+            confirmButtonColor: 'var(--text-main)'
         });
     } else {
         console.warn('SweetAlert not loaded, fallback to native alert');
@@ -148,7 +148,7 @@ window.alert = function(msg) {
                         <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
                             <button class="filter-btn active" data-lobby="ALL" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F310; TODOS</button>
                             <button class="filter-btn" data-lobby="NIZUC" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #8b5cf6; border: 1px solid #8b5cf6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; NIZUC</button>
-                            <button class="filter-btn" data-lobby="SUNRISE" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; SUNRISE</button>
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; SUNRISE</button>
                             <button class="filter-btn" data-lobby="THE GRAND" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; THE GRAND</button>
                         </div>
                         <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
@@ -162,7 +162,7 @@ window.alert = function(msg) {
                     <div class="podium-section" style="margin-top: 0;">
                         <h3 class="podium-title" id="podioTitleDisplay">&#x1F3C6; EL PODIO</h3>
                         <div class="podium-card" style="width: 100%; max-width: 800px; margin: 0 auto; border: none; background: transparent;">
-                            <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
+                            <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
                             <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
                                 <!-- DinaMi+?+?+?o -->
                             </div>
@@ -329,7 +329,7 @@ window.alert = function(msg) {
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Consulta el horario grupal publicado.</p>
                         </div>
                         <div style="display: flex; gap: 0.5rem;">
-                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #06b6d4; color: #06b6d4; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
+                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid var(--text-main); color: var(--text-main); font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
                         </div>
                     </div>
                     
@@ -516,9 +516,9 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783376904"></script>
-<script src="historico_v2.js?v=1783376904"></script>
-<script src="generator.js?v=1783376904"></script>
-<script src="auth.js?v=1783376904"></script>
+<script src="peticiones_v3.js?v=1783377424"></script>
+<script src="historico_v2.js?v=1783377424"></script>
+<script src="generator.js?v=1783377424"></script>
+<script src="auth.js?v=1783377424"></script>
 </body>
 </html>

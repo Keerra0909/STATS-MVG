@@ -11,7 +11,7 @@
             --bg-dark: #0f172a;
             --panel-bg: rgba(30, 41, 59, 0.7);
             --border-color: rgba(255, 255, 255, 0.1);
-            --accent-blue: #3b82f6;
+            --accent-blue: var(--text-main);
             --accent-hover: #2563eb;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
@@ -27,7 +27,7 @@
             margin: 0;
             padding: 2rem;
             min-height: 100vh;
-            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+            background-image: radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.15), transparent 25%),
                               radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1), transparent 25%);
         }
 
@@ -132,7 +132,7 @@
             background: var(--accent-blue);
             border-color: var(--accent-blue);
             color: white;
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
         }
         
         .day.disabled {

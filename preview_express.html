@@ -10,19 +10,19 @@
         .data-table th, .data-table td { border: 1px solid #252525; padding: 10px; text-align: center; }
         .data-table th { background: rgba(0,0,0,0.3); font-size: 0.8rem; color: #9ca3af; }
         input[type="text"], select { background: rgba(0,0,0,0.2); border: 1px solid #4b5563; color: white; padding: 5px; border-radius: 4px; }
-        input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: #3b82f6; cursor: pointer; }
+        input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--text-main); cursor: pointer; }
         
         /* Option 2 Radio buttons */
         .radio-group { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding-left: 5px; }
         .radio-group label { font-size: 0.75rem; display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cbd5e1; }
-        .radio-group input[type="radio"] { margin: 0; accent-color: #3b82f6; }
+        .radio-group input[type="radio"] { margin: 0; accent-color: var(--text-main); }
 
         /* Option 3 Toggle Switch */
         .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #4b5563; transition: .4s; border-radius: 34px; }
         .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider { background-color: #3b82f6; }
+        input:checked + .slider { background-color: var(--text-main); }
         input:checked + .slider:before { transform: translateX(20px); }
     </style>
 </head>

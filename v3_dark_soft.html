@@ -18,7 +18,7 @@
             --grand-border: #fbbf24;
             --sunrise-bg: rgba(236, 72, 153, 0.15);
             --sunrise-border: #f472b6;
-            --nizuc-bg: rgba(59, 130, 246, 0.15);
+            --nizuc-bg: rgba(255, 255, 255, 0.15);
             --nizuc-border: #60a5fa;
             --off-bg: rgba(148, 163, 184, 0.15);
             --off-border: #a3a3a3;
@@ -84,7 +84,7 @@
         .afectos-cell { padding: 0.4rem; border-bottom: 2px solid var(--border-color); }
 
         .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
-        .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #38bdf8; z-index: 20; }
+        .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--text-main); z-index: 20; }
         
         .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
         
@@ -125,7 +125,7 @@
         .row-sunrise .th-lobby { background: var(--sunrise-bg); color: var(--sunrise-border); }
         .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
         .row-nizuc .th-lobby { background: var(--nizuc-bg); color: var(--nizuc-border); }
-        .row-nizuc td { background: rgba(59, 130, 246, 0.02); }
+        .row-nizuc td { background: rgba(255, 255, 255, 0.02); }
         .row-off .th-lobby { background: var(--off-bg); color: var(--off-border); }
         .row-off td { background: rgba(148, 163, 184, 0.02); }
 
@@ -137,7 +137,7 @@
             <h1>Horario Operativo Semanal</h1>
             <div class="subtitle">Semana del 15 al 21 de Junio, 2026 | Vista de Prueba Real</div>
         </div>
-        <button onclick="window.print()" style="padding: 0.8rem 1.5rem; background: transparent; color: #06b6d4; font-weight: bold; font-family: inherit; font-size: 1rem; border: 1px solid #06b6d4; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3)">??? Descargar como PDF</button>
+        <button onclick="window.print()" style="padding: 0.8rem 1.5rem; background: transparent; color: var(--text-main); font-weight: bold; font-family: inherit; font-size: 1rem; border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3)">??? Descargar como PDF</button>
     </div>
     <div class="table-container">
         <table>

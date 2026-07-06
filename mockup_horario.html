@@ -15,7 +15,7 @@
             --border-color: #334155;
             
             --grand-color: #f59e0b; /* Ambar */
-            --nizuc-color: #3b82f6; /* Azul */
+            --nizuc-color: var(--text-main); /* Azul */
             --sunrise-color: #ec4899; /* Rosa */
             
             --shift-6am: #10b981; /* Verde */
@@ -50,7 +50,7 @@
             margin: 0;
             font-size: 2rem;
             font-weight: 600;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            background: linear-gradient(135deg, var(--text-main), #818cf8);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -204,7 +204,7 @@
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 2px;
-            background: #38bdf8;
+            background: var(--text-main);
         }
     </style>
 </head>
@@ -287,7 +287,7 @@
                 <tr class="lobby-group-nizuc">
                     <td>
                         <div class="vendor-info">
-                            <div class="vendor-avatar" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">NA</div>
+                            <div class="vendor-avatar" style="background: linear-gradient(135deg, var(--text-main), #2563eb);">NA</div>
                             <div class="vendor-details">
                                 <span class="vendor-name">NANCY</span>
                                 <span class="vendor-role">Vendedor</span>
