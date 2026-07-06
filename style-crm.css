@@ -2862,3 +2862,8 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
 }
 /* Force body to end strictly with content */
 html, body { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* SIDEBAR STICKY FIX */
+.crm-sidebar {
+    align-self: flex-start !important;
+}
