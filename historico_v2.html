@@ -31,94 +31,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="html2canvas.min.js?v=1783371233"></script>
 <script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
+    <script src="components.js?v=1783373076"></script>
 </head>
 <body>
 
-    <div id="loadingOverlay" class="loading-overlay">
-        <div class="spinner"></div>
-        <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
-    </div>
+    
 
     <!-- MAIN CRM LAYOUT -->
     <div class="crm-layout">
         
         <!-- SIDEBAR -->
-        <aside class="crm-sidebar">
-            <div class="crm-sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="font-size: 1.2rem; margin: 0;">&#x1F4CA; Powerline MVG</h2>
-                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Men?">&#8644;</button>
-            </div>
-            
-            <div class="crm-nav">
-                <div class="crm-nav-section">
-                    <div class="crm-nav-title">Vistas dashboard</div>
-                    <div class="crm-nav-link active" id="navPodio" onclick="togglePodioMenu()">
-                        <span>&#x1F3C6;</span> El Podio <span id="podioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="podioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink active" onclick="setCombinedFilter('podio', 'daily', this)">Diario</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'weekly', this)">Semanal</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'monthly', this)">Mensual</div>
-                    </div>
-
-                    <div class="crm-nav-link" id="navResultados" onclick="toggleResultadosMenu()">
-                        <span>&#x1F4CA;</span> Resultados Generales <span id="resultadosArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="resultadosSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'daily', this)">Diario</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'weekly', this)">Semanal</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'monthly', this)">Mensual</div>
-                    </div>
-                </div>
-
-                <div class="crm-nav-section">
-                    <div class="crm-nav-title">Recursos Humanos</div>
-                    <div class="crm-nav-link" id="navPeticionesMain" onclick="showView('peticiones')">
-                        <span>&#x1F4C5;</span> Peticiones
-                    </div>
-                    <div class="crm-nav-link" id="navEstanciaGroup" onclick="toggleEstanciaMenu()">
-                        <span>&#x1F3E8;</span> Estancia <span id="estanciaArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="estanciaSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" onclick="showEstancia('Day Pass', this)">&#x1F3DE;&#xFE0F; Day Pass</div>
-                        <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
-                    </div>
-
-                    <div class="crm-nav-link" id="navHorarioGroup" onclick="toggleHorarioMenu()">
-                        <span>&#x23F0;</span> Horario <span id="horarioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="horarioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" id="navHorarioGen" onclick="showHorario('Generador', this)">&#x1F4C5; Generador Semanal</div>
-                        <div class="crm-nav-sublink" id="navHorarioVar" onclick="showHorario('Variables', this)">&#x2699;&#xFE0F; Reglas y Variables</div>
-                    </div>
-                    
-                    <div class="crm-nav-link" id="navUsuariosMain" onclick="showUsuarios(this)">
-                        <span>&#x1F465;</span> Gestión de Usuarios
-                    </div>
-                    
-                    <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
-                        <span>&#x1F3C6;</span> Gestión de Premios
-                    </div>
-                </div>
-            </div>
-
-            <div class="crm-sidebar-footer">
-                <div class="crm-nav-link" id="btnToggleTheme" style="padding: 0;">
-                    <span>&#x2600;&#xFE0F;</span> <span id="themeText">Modo Claro</span>
-                </div>
-                <div class="crm-user-profile" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div class="crm-avatar" id="sidebarAvatar">S</div>
-                        <div class="crm-user-info">
-                            <span class="crm-user-name" id="sidebarUserName">Supervisor</span>
-                            <span class="crm-user-role" id="sidebarUserRole">ADMIN</span>
-                        </div>
-                    </div>
-                    <button onclick="window.location.href='index.html'" title="Volver al Panel Principal" style="background: transparent; border: none; cursor: pointer; font-size: 1.5rem; color: var(--text-main); transition: 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">&#x1F3E0;</button>
-                </div>
-            </div>
-        </aside>
+        
 
         <!-- MAIN CONTENT -->
         <main class="crm-main-content">
@@ -455,66 +378,7 @@
                             </div>
                         </div>
 
-                        <div id="userModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
-                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
-                                <h3 id="userModalTitle" style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Agregar Usuario</h3>
-                                
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Nombre Completo</label>
-                                    <input type="text" id="userModalFullName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-                                
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Usuario (Ej. ALEX, NANCY)</label>
-                                    <input type="text" id="userModalName" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-                                
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;"># Empleado (Identificador)</label>
-                                    <input type="text" id="userModalEmp" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-                                
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Rol</label>
-                                    <select id="userModalRole" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                        <option value="gerente">Gerente</option>
-                                        <option value="supervisor">Supervisor</option>
-                                        <option value="mod">Moderador</option>
-                                        <option value="user">Vendedor</option>
-                                        <option value="nuevo_ingreso">Nuevo Ingreso</option>
-                                    </select>
-                                </div>
-
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Estado</label>
-                                    <select id="userModalStatus" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                        <option value="true">Activo</option>
-                                        <option value="false">Inactivo</option>
-                                    </select>
-                                </div>
-
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Contrasea (Slo Admin/Mod)</label>
-                                    <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-
-                                <div style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Antigüedad (Meses)</label>
-                                    <input type="number" id="userModalAntiguedad" min="0" placeholder="Ej. 12" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-                                
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-                                    <div style="display: none; align-items: center; gap: 0.5rem;" id="userModalDeleteSection">
-                                        <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: var(--text-muted);" title="Desbloquear Borrado">&#x1F512;</button>
-                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: transparent; color: #64748b; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #64748b; cursor: not-allowed; transition: all 0.3s">Eliminar Usuario</button>
-                                    </div>
-                                    <div style="display: flex; gap: 1rem; justify-content: flex-end; flex: 1;">
-                                        <button onclick="closeUserModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cancelar</button>
-                                        <button onclick="saveUserModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #3b82f6; color: #3b82f6">Guardar</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        
                     </div>
                 </div>
                 <!-- ========================================== -->
@@ -573,68 +437,10 @@
                         </div>
 
                         <!-- Manual Award Modal -->
-                        <div id="manualPassModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
-                            <div style="background: var(--bg-elevated); width: 90%; max-width: 400px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
-                                <h3 style="color: var(--text-main); margin-top: 0; margin-bottom: 1.5rem;">Otorgar Day Pass Manual</h3>
-                                
-                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Vendedor</label>
-                                    <select id="manualPassVendor" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                        <option value="">Cargando vendedores...</option>
-                                    </select>
-                                </div>
-                                
-                                                                <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Motivo / Semanas</label>
-                                    <select id="manualPassReasonSelect" onchange="window.toggleManualReason()" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box; margin-bottom: 0.5rem;">
-                                        <option value="TOP 3">TOP 3</option>
-                                        <option value="Otro">Otro (Especificar)</option>
-                                    </select>
-                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeo / Compensacin" style="display: none; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-
-                                <div style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Semana (Lunes a Domingo)</label>
-                                    <input type="week" id="manualPassWeek" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
-                                </div>
-                                <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medir? desde la Fecha de Inicio.</small>
-                                
-                                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                                    <button onclick="closeManualPassModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cancelar</button>
-                                    <button onclick="saveManualPass()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">Otorgar Premio</button>
-                                </div>
-                            </div>
-                        </div>
+                        
 
                         <!-- Edit Wallet Modal -->
-                        <div id="editWalletModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: flex-start; justify-content: center; padding: 2rem; overflow-y: auto;">
-                            <div style="background: var(--bg-elevated); width: 100%; max-width: 700px; padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color);">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                                    <h3 style="color: var(--text-main); margin: 0;">Detalle de Billetera</h3>
-                                    <button onclick="closeEditWalletModal()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">&times;</button>
-                                </div>
-                                <h4 id="editWalletUserName" style="color: #60a5fa; margin-top: 0; margin-bottom: 1rem;">Nombre del Vendedor</h4>
-                                
-                                <div style="overflow-x: auto;">
-                                    <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
-                                        <thead>
-                                            <tr style="border-bottom: 2px solid #374151;">
-                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Fecha / Motivo</th>
-                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Expira</th>
-                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">Estado</th>
-                                                <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right; font-size: 0.8rem;">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="editWalletTableBody">
-                                        </tbody>
-                                    </table>
-                                </div>
-                                
-                                <div style="margin-top: 1.5rem; text-align: right;">
-                                    <button onclick="closeEditWalletModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cerrar</button>
-                                </div>
-                            </div>
-                        </div>
+                        
 
                     </div>
                 </div>
@@ -644,143 +450,17 @@
     </div>
 
     <!-- MODAL SOLICITAR -->
-    <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
-                    <select id="vacType" class="modal-input" disabled>
-                        <option value="Das de descanso">Das de descanso</option>
-                        <option value="Vacaciones">Das de vacaciones</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
-                    <select id="vacName" class="modal-input">
-                        <option value="">Cargando nombres...</option>
-                    </select>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
-                        <input type="date" id="vacStart" class="modal-input">
-                    </div>
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
-                        <input type="date" id="vacEnd" class="modal-input">
-                    </div>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razn (Opcional):</label>
-                    <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
-                </div>
-            </div>
-            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('vacationModal').style.display = 'none'">Cancelar</button>
-                <button id="btnSaveVacation" class="btn-modal btn-primary">Enviar Solicitud</button>
-            </div>
-        </div>
-    </div>
+    
 
     
 
     
 
     <!-- MODAL SOLICITAR ESTANCIA -->
-    <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
-                    <select id="estType" class="modal-input" disabled onchange="window.updateEstanciaCost()">
-                        <option value="Noches">Noches</option>
-                        <option value="Day Pass">Day Pass</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
-                    <select id="estName" class="modal-input" style="background: var(--bg-main); width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Hotel:</label>
-                    <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">
-                        <option value="NIZUC">NIZUC</option>
-                        <option value="THE GRAND">THE GRAND</option>
-                        <option value="SUNRISE">SUNRISE</option>
-                        <option value="BEACH PALACE">BEACH PALACE</option>
-                        <option value="SUN PALACE">SUN PALACE</option>
-                        <option value="LEBLANC">LEBLANC</option>
-                        <option value="COZUMEL">COZUMEL</option>
-                        <option value="PLAYACAR">PLAYACAR</option>
-                    </select>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label id="estDateStartLabel" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Llegada:</label>
-                        <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">
-                    </div>
-                    <div style="width: 100%;" id="estDateEndContainer">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Salida:</label>
-                        <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">
-                    </div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
-                        <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
-                            <option value="Premio">Usar Premio Ganado</option>
-                            <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
-                        </select>
-                    </div>
-                    <div id="estWonWeekContainer" style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
-                        <select id="estWonWeek" class="modal-input">
-                            <option value="">Selecciona un premio disponible...</option>
-                        </select>
-                    </div>
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Número de pax:</label>
-                        <input type="number" id="estPax" class="modal-input" placeholder="0">
-                    </div>
-                </div>
-                  <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupación %:</label>
-                      <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
-                  </div>
-            </div>
-            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('estanciaModal').style.display = 'none'">Cancelar</button>
-                <button id="btnSaveEstancia" class="btn-modal btn-primary">Enviar Solicitud</button>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- MODAL DESCUENTOS Y COMENTARIOS -->
-    <div id="descuentosModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">?? Descuentos / Comentarios</h2>
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Adulto (Parentesco):</label>
-                    <input type="text" id="descAdulto" class="modal-input" placeholder="Ej. 50% ESPOSO">
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Descuento Colaborador Menor (Parentesco):</label>
-                    <input type="text" id="descMenor" class="modal-input" placeholder="Ej. 50% HIJO">
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios:</label>
-                    <textarea id="comentariosEstancia" class="modal-input" rows="3" style="resize: vertical;" placeholder="Ingresa un comentario..."></textarea>
-                </div>
-            </div>
-            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('descuentosModal').style.display = 'none'">Cancelar</button>
-                <button id="btnSaveDescuentos" class="btn-modal btn-primary">Guardar</button>
-            </div>
-        </div>
-    </div>
+    
     
     <!-- Manual Request Modal -->
     <div id="manualModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">

@@ -1,4 +1,4 @@
-﻿// Identificar si estamos en Vendedores o Supervisores
+// Identificar si estamos en Vendedores o Supervisores
 var isVendedoresPage = window.location.pathname.toLowerCase().includes('vendedores');
 
 // Theme Logic
@@ -1674,6 +1674,27 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
         Promise.resolve({ exists: () => false })  // mock users
     ];
 } else {
+    // Check Cache first for immediate rendering
+    let cachedHist = sessionStorage.getItem('historicoCache');
+    let cachedUsers = sessionStorage.getItem('usersCache');
+    let cachedEst = sessionStorage.getItem('estanciasCache');
+    let cachedPet = sessionStorage.getItem('peticionesCache');
+    
+    if (cachedHist && cachedUsers) {
+        try {
+            fullHistoryData = JSON.parse(cachedHist);
+            usersData = JSON.parse(cachedUsers);
+            if (cachedEst) estanciasData = JSON.parse(cachedEst);
+            if (cachedPet) peticionesData = JSON.parse(cachedPet);
+            
+            populateNameDropdown();
+            loadingOverlay.style.display = 'none';
+            if (typeof renderDashboard === 'function') renderDashboard();
+            if (typeof renderPeticiones === 'function') renderPeticiones();
+            if (typeof renderEstancias === 'function') renderEstancias();
+        } catch(e) { console.error("Cache parsing error", e); }
+    }
+
     promises = [
         db.ref('historico').once('value'),
         db.ref('peticiones').once('value'),
@@ -1684,15 +1705,29 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
 
 Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
     try {
-        if (histSnap.exists()) fullHistoryData = histSnap.val();
-        if (petSnap.exists()) peticionesData = petSnap.val();
-        if (estSnap.exists()) estanciasData = estSnap.val();
+        let isFirstLoad = (loadingOverlay.style.display !== 'none');
+
+        if (histSnap.exists()) {
+            fullHistoryData = histSnap.val();
+            sessionStorage.setItem('historicoCache', JSON.stringify(fullHistoryData));
+        }
+        if (petSnap.exists()) {
+            peticionesData = petSnap.val();
+            sessionStorage.setItem('peticionesCache', JSON.stringify(peticionesData));
+        }
+        if (estSnap.exists()) {
+            estanciasData = estSnap.val();
+            sessionStorage.setItem('estanciasCache', JSON.stringify(estanciasData));
+        }
         if (usersSnap.exists()) {
             usersData = usersSnap.val();
+            sessionStorage.setItem('usersCache', JSON.stringify(usersData));
             populateNameDropdown();
         }
         
         loadingOverlay.style.display = 'none';
+        
+        // Re-render quietly with fresh data
         if (typeof renderDashboard === 'function') renderDashboard();
         if (typeof renderPeticiones === 'function') renderPeticiones();
         if (typeof renderEstancias === 'function') renderEstancias();

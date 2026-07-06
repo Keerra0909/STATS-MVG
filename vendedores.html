@@ -36,7 +36,7 @@ window.alert = function(msg) {
         const lowerMsg = textMsg.toLowerCase();
         let iconType = 'info';
         if (lowerMsg.includes('error')) iconType = 'error';
-        else if (lowerMsg.includes('�xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        else if (lowerMsg.includes('éxito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
         
         Swal.fire({
             text: textMsg,
@@ -51,89 +51,17 @@ window.alert = function(msg) {
     }
 };
 </script>
+    <script src="components.js?v=1783373088"></script>
 </head>
 <body>
 
-    <div id="loadingOverlay" class="loading-overlay">
-        <div class="spinner"></div>
-        <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
-    </div>
+    
 
     <!-- MAIN CRM LAYOUT -->
     <div class="crm-layout">
         
         <!-- SIDEBAR -->
-        <aside class="crm-sidebar">
-            <div class="crm-sidebar-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h1 style="font-size: 1.5rem; margin: 0; white-space: nowrap; font-weight: 800; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">POWERLINE MVG</h1>
-                <button onclick="document.querySelector('.crm-sidebar').classList.toggle('collapsed')" style="background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0;" title="Ocultar/Mostrar Men?">&#8644;</button>
-            </div>
-            
-            <div class="crm-nav">
-                <div class="crm-nav-section">
-                    <div class="crm-nav-title">Vistas dashboard</div>
-                    <div class="crm-nav-link active" id="navPodio" onclick="togglePodioMenu()">
-                        <span>&#x1F3C6;</span> El Podio <span id="podioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="podioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink active" onclick="setCombinedFilter('podio', 'daily', this)">Diario</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'weekly', this)">Semanal</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('podio', 'monthly', this)">Mensual</div>
-                    </div>
-
-                    <div class="crm-nav-link" id="navResultados" onclick="toggleResultadosMenu()">
-                        <span>&#x1F4CA;</span> Resultados Generales <span id="resultadosArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="resultadosSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'daily', this)">Diario</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'weekly', this)">Semanal</div>
-                        <div class="crm-nav-sublink" onclick="setCombinedFilter('resultados', 'monthly', this)">Mensual</div>
-                    </div>
-                </div>
-
-                <div class="crm-nav-section">
-                    <div class="crm-nav-title">Recursos Humanos</div>
-                    <div class="crm-nav-link" id="navPeticionesMain" onclick="showView('peticiones')">
-                        <span>&#x1F4C5;</span> Peticiones
-                    </div>
-                    <div class="crm-nav-link" id="navEstanciaGroup" onclick="toggleEstanciaMenu()">
-                        <span>&#x1F3E8;</span> Estancia <span id="estanciaArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="estanciaSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" onclick="showEstancia('Day Pass', this)">&#x1F3DE;&#xFE0F; Day Pass</div>
-                        <div class="crm-nav-sublink" onclick="showEstancia('Noches', this)">&#x1F319; Noches</div>
-                    </div>
-
-                    <div class="crm-nav-link" id="navHorarioGroup" onclick="toggleHorarioMenu()">
-                        <span>&#x23F0;</span> Horario <span id="horarioArrow" style="margin-left: auto; transition: 0.3s;">&#x25BC;</span>
-                    </div>
-                    <div id="horarioSubMenu" style="display: none; flex-direction: column; padding-left: 0.75rem; margin-top: 0.5rem; gap: 0.5rem;">
-                        <div class="crm-nav-sublink" id="navHorarioVista" onclick="showHorario('Semanal', this)">&#x1F4C5; Horario Semanal</div>
-                    </div>
-                    
-                    <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
-                        <span>&#x1F3C6;</span> Mis Premios
-                    </div>
-                </div>
-            </div>
-
-            <div class="crm-sidebar-footer">
-                <div class="crm-nav-link" id="btnToggleTheme" style="padding: 0;">
-                    <span>&#x2600;&#xFE0F;</span> <span id="themeText">Modo Claro</span>
-                </div>
-                <div class="crm-user-profile" style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <div class="crm-avatar" id="sidebarAvatar">S</div>
-                        <div class="crm-user-info">
-                            <span class="crm-user-name" id="sidebarUserName">Supervisor</span>
-                            <span class="crm-user-role" id="sidebarUserRole">ADMIN</span>
-                        </div>
-                    </div>
-                    <button onclick="window.location.href='index.html'" title="Volver al Panel Principal" style="background: transparent; border: none; cursor: pointer; font-size: 1.5rem; color: var(--text-main); transition: 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">&#x1F3E0;</button>
-                </div>
-            </div>
-        </aside>
+        
 
         <!-- MAIN CONTENT -->
         <main class="crm-main-content">
@@ -200,7 +128,7 @@ window.alert = function(msg) {
                                     <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
-                                    <th style="color: #fb7185; padding: 1rem;">ARP�N</th>
+                                    <th style="color: #fb7185; padding: 1rem;">ARPÓN</th>
                                 </tr>
                             </thead>
                             <tbody id="dashTbody">
@@ -218,17 +146,17 @@ window.alert = function(msg) {
                         <div style="max-width: 600px; margin: 0 auto 2rem auto;">
                             <div style="margin-bottom: 1.5rem; text-align: left;">
                                 <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="peticionesTitle" class="neon-title">&#x1F4CB; Mis Peticiones</h2>
-                                <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de Días Libres y Vacaciones de manera r?pida.</p>
+                                <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestiona tus solicitudes de DÃ­as Libres y Vacaciones de manera r?pida.</p>
                             </div>
                             
                             <!-- Request Form Panel -->
                             <div class="premium-glass-card">
-                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva PeticiÃ³n</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de PeticiÃ³n</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
-                                        <option value="dia_libre">Día Libre</option>
+                                        <option value="dia_libre">DÃ­a Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
                                     </select>
                                 </div>
@@ -250,7 +178,7 @@ window.alert = function(msg) {
                                 </div>
                                 
                                 <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
-                                    <span>Enviar Petici�n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -293,7 +221,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle" class="neon-title">&#x1F3E8; Estancias</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -340,7 +268,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Mis Premios</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el p�dio.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Tu billetera de Day Passes ganados en el pódio.</p>
                         </div>
                     </div>
                     
@@ -386,112 +314,10 @@ window.alert = function(msg) {
     </div>
 
     <!-- MODAL SOLICITAR -->
-    <div id="vacationModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 450px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x2708;&#xFE0F; Nueva Solicitud</h2>
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
-                    <select id="vacType" class="modal-input" disabled>
-                        <option value="Días de descanso">Días de descanso</option>
-                        <option value="Vacaciones">Días de vacaciones</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tu Nombre:</label>
-                    <input type="text" id="vacName" class="modal-input" placeholder="Ej. Nancy">
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Inicio:</label>
-                        <input type="date" id="vacStart" class="modal-input">
-                    </div>
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Fecha de Fin:</label>
-                        <input type="date" id="vacEnd" class="modal-input">
-                    </div>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Raz?n (Opcional):</label>
-                    <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
-                </div>
-            </div>
-            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('vacationModal').style.display = 'none'">Cancelar</button>
-                <button id="btnSaveVacation" class="btn-modal btn-primary">Enviar Solicitud</button>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- MODAL SOLICITAR ESTANCIA -->
-    <div id="estanciaModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
-        <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; max-height: 90vh; overflow-y: auto;">
-            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F3E8; Nueva Solicitud Estancia</h2>
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Solicitud:</label>
-                    <select id="estType" class="modal-input" disabled onchange="window.updateEstanciaCost()">
-                        <option value="Noches">Noches</option>
-                        <option value="Day Pass">Day Pass</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Nombre del colaborador:</label>
-                    <input type="text" id="estName" class="modal-input" placeholder="Ej. Nancy" readonly style="background: var(--bg-elevated);">
-                </div>
-                <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Hotel:</label>
-                    <select id="estHotel" class="modal-input" onchange="window.updateEstanciaCost()">>
-                        <option value="NIZUC">NIZUC</option>
-                        <option value="THE GRAND">THE GRAND</option>
-                        <option value="SUNRISE">SUNRISE</option>
-                        <option value="BEACH PALACE">BEACH PALACE</option>
-                        <option value="SUN PALACE">SUN PALACE</option>
-                        <option value="LEBLANC">LEBLANC</option>
-                        <option value="COZUMEL">COZUMEL</option>
-                        <option value="PLAYACAR">PLAYACAR</option>
-                    </select>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label id="estDateStartLabel" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Llegada:</label>
-                        <input type="date" id="estDateStart" class="modal-input" onchange="window.updateEstanciaCost()">>
-                    </div>
-                    <div style="width: 100%;" id="estDateEndContainer">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Salida:</label>
-                        <input type="date" id="estDateEnd" class="modal-input" onchange="window.updateEstanciaCost()">>
-                    </div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M�todo de Pago:</label>
-                        <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
-                            <option value="Premio">Usar Premio Ganado</option>
-                            <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
-                        </select>
-                    </div>
-                    <div id="estWonWeekContainer" style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Semana ganada:</label>
-                        <select id="estWonWeek" class="modal-input">
-                            <option value="">Selecciona un premio disponible...</option>
-                        </select>
-                    </div>
-                    <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">N�mero de pax:</label>
-                        <input type="number" id="estPax" class="modal-input" placeholder="0">
-                    </div>
-                </div>
-                  <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci�n %:</label>
-                      <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
-                  </div>
-            </div>
-            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn-modal btn-cancel" onclick="document.getElementById('estanciaModal').style.display = 'none'">Cancelar</button>
-                <button id="btnSaveEstancia" class="btn-modal btn-primary">Enviar Solicitud</button>
-            </div>
-        </div>
-    </div>
+    
 
     <script>
 window.addEventListener("error", function(e) {
