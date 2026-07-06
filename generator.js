@@ -740,7 +740,7 @@ window.generateHorarioSemanal = async function() {
 
                 let peopleInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName);
                 
-                let wRules = vendorRules[workerName] || [];
+                wRules = vendorRules[workerName] || [];
                 for (let r of wRules) {
                     if (r.rule === 'SEPARAR' && peopleInLobby.some(p => p.name === r.targetVendor.toUpperCase())) return false;
                 }
