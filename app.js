@@ -1,4 +1,4 @@
-﻿// Inject SweetAlert2 Dark Mode styling globally
+// Inject SweetAlert2 Dark Mode styling globally
 var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
@@ -164,9 +164,7 @@ function sanitizeMainData() {
 
 
 // Real-time Firebase sync — fires instantly whenever ANY user saves a change
-function _attachFirebaseListeners() {
-    // ── Helper: patch one row's DOM from a data object ────────────────────────
-    function patchRow(i, row) {
+function patchRow(i, row) {
         if (!mainTbody) return;
         const tr = mainTbody.querySelector('tr:nth-child(' + (i + 1) + ')');
         if (!tr) return;
@@ -320,6 +318,8 @@ function _attachFirebaseListeners() {
         }
     }
 
+function _attachFirebaseListeners() {
+    // ── Helper: patch one row's DOM from a data object ────────────────────────
     // ── Render the table immediately (fast) then fill with Firebase data ───────
     initTables();
     windowIsApplyingRemote = true;
@@ -1385,7 +1385,7 @@ function initTables() {
                     }
                 }
 
-                const tr = document.querySelector('#mainTableBody tr:nth-child(' + (idx + 1) + ')') || e.target.closest('tr');
+                const tr = document.querySelector('#mainTableBody tr:nth-child(' + (parseInt(idx) + 1) + ')') || e.target.closest('tr');
                 applyLockVisuals(tr, true, mainData[idx].editRequested);
 
                 saveRowToFirebase(idx);
@@ -1426,10 +1426,12 @@ function initTables() {
             dropdownAutoWidth: true,
             minimumResultsForSearch: 0
         });
-        
-        // Listen to Select2 change event and trigger native change
-        // However, we already have a native change listener on .input-agency. 
-        // We just need to make sure Select2 triggers it. Select2 does this automatically!
+    }
+
+    if (typeof patchRow === 'function') {
+        for(let i = 0; i < MAIN_ROWS; i++) {
+            patchRow(i, mainData[i]);
+        }
     }
 }
 
