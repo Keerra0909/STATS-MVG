@@ -7,7 +7,7 @@
   fetch('version.txt?t=' + Date.now())
     .then(response => response.text())
     .then(version => {
-      var currentVersion = "1783309836201";
+      var currentVersion = "1783310116863";
       version = version.trim();
       if (version && version !== currentVersion) {
         if (!window.location.search.includes('v=' + version)) {

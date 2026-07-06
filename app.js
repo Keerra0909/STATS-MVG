@@ -2187,8 +2187,8 @@ window.openUserPickerForReport = function(repIdx) {
             Object.values(users).forEach(u => {
                 const name = (u.firstName || '').toUpperCase();
                 if (!name) return;
-                // Si la DB soporta u.active explicito
-                if (u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo') return;
+                // Si la DB soporta u.active o u.isActive explicito
+                if (u.isActive === false || u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo' || String(u.isActive).toLowerCase() === 'false') return;
                 
                 activeUsers.add(name);
             });

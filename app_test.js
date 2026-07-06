@@ -2134,26 +2134,13 @@ window.openUserPickerForReport = function(repIdx) {
             Object.values(users).forEach(u => {
                 const name = (u.firstName || '').toUpperCase();
                 if (!name) return;
-                if (u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo') {
-                    inactiveUsers.add(name);
-                } else {
-                    activeUsers.add(name);
-                }
+                // Si la DB soporta u.active o u.isActive explicito
+                if (u.isActive === false || u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo' || String(u.isActive).toLowerCase() === 'false') return;
+                
+                activeUsers.add(name);
             });
         }
 
-        const excs = excSnap.val();
-        if (excs) {
-            Object.values(excs).forEach(exc => {
-                if (exc.rule === 'FORZAR_RANGO' && exc.rankType === 'NOVATO' && exc.sellerName) {
-                    let n = exc.sellerName.toUpperCase();
-                    if (!inactiveUsers.has(n)) {
-                        activeUsers.add(n);
-                    }
-                }
-            });
-        }
-        
         let allNames = activeUsers;
         
         if (allNames.size === 0) {
