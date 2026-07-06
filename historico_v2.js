@@ -11,12 +11,12 @@ function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', 'dark');
         document.body.classList.add('dark-mode');
         if(themeText) themeText.textContent = 'Modo Claro';
-        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = 'â˜€ï¸';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '☀️';
     } else {
         document.documentElement.removeAttribute('data-theme');
         document.body.classList.remove('dark-mode');
         if(themeText) themeText.textContent = 'Modo Oscuro';
-        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = 'ðŸŒ™';
+        if(btnToggleTheme) btnToggleTheme.querySelector('span').textContent = '🌙';
     }
 }
 applyTheme(currentTheme);
@@ -229,7 +229,7 @@ window.showHorario = function(type, element) {
                         
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
                             <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem;">
-                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">âœ… Top Sellers Desactivado</p>
+                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Top Sellers Desactivado</p>
                                 <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">La asignación prioritaria de lobbies por volumen de ventas está deshabilitada temporalmente porque no hay estadísticas. Todos los vendedores compiten equitativamente por los lobbies bajo las reglas de máximo de días.</p>
                             </div>
                         </div>
@@ -243,11 +243,11 @@ window.showHorario = function(type, element) {
                                 </label>
                             </div>
                             <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.8rem; border-radius: 6px; margin-bottom: 0.5rem;">
-                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">âœ… Sistema por Descanso Dinámico</p>
+                                <p style="color: #10b981; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.3rem;">✅ Sistema por Descanso Dinámico</p>
                                 <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Los descansos se asignan dinámicamente con base en las necesidades de la operación:<br><br>
-                                â€¢ <b>Base Obligatoria:</b> Todos tienen mínimo 1 descanso garantizado.<br>
-                                â€¢ <b>Descansos Adicionales (2do y 3ero):</b> Se otorgan extra si el volumen de la operación es bajo (plantilla sobrante).<br>
-                                â€¢ <b>Prioridad:</b> En la asignación de descansos extra, los <b>Novatos</b> siempre tienen preferencia sobre los veteranos.</p>
+                                • <b>Base Obligatoria:</b> Todos tienen mínimo 1 descanso garantizado.<br>
+                                • <b>Descansos Adicionales (2do y 3ero):</b> Se otorgan extra si el volumen de la operación es bajo (plantilla sobrante).<br>
+                                • <b>Prioridad:</b> En la asignación de descansos extra, los <b>Novatos</b> siempre tienen preferencia sobre los veteranos.</p>
                             </div>
                         </div>
 
@@ -283,7 +283,7 @@ window.showHorario = function(type, element) {
                                 </div>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <span style="color: #64748b; font-size: 0.8rem; padding-left: 1rem;">â†³ Excluir al Top N:</span>
+                                <span style="color: #64748b; font-size: 0.8rem; padding-left: 1rem;">↳ Excluir al Top N:</span>
                                 <input type="number" id="limit6amExcluirTop" value="0" min="0" max="10" style="width: 45px; background: #141418; border: 1px solid #2D2D2D; color: var(--text-main); padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -865,7 +865,7 @@ window.initLocks = function() {
         
         lockBtn.onclick = function(e) {
             e.preventDefault();
-            const isLocked = lockBtn.innerHTML.includes('1F512') || lockBtn.innerHTML.includes('ðŸ”’');
+            const isLocked = lockBtn.innerHTML.includes('1F512') || lockBtn.innerHTML.includes('🔒');
             if (isLocked) {
                 lockBtn.innerHTML = '&#x1F513;'; 
                 lockBtn.style.filter = "none";
@@ -953,7 +953,7 @@ window.saveAll = function() {
     const weekInput = document.getElementById('horarioVariablesWeek') ? document.getElementById('horarioVariablesWeek').value : '';
     if (!weekInput) {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
-        alert('âš ï¸ Selecciona una semana en el panel superior antes de guardar.');
+        alert('⚠️ Selecciona una semana en el panel superior antes de guardar.');
         return;
     }
 
@@ -965,14 +965,14 @@ window.saveAll = function() {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         // Toast en lugar de alert bloqueante
         const toast = document.createElement('div');
-        toast.textContent = 'âœ… Todo guardado correctamente';
+        toast.textContent = '✅ Todo guardado correctamente';
         toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#10b981;color: var(--text-main);padding:1rem 1.5rem;border-radius:8px;font-weight:bold;font-size:1rem;z-index:9999;box-shadow:0 4px 20px rgba(16,185,129,0.4);transition:opacity 0.5s;';
         document.body.appendChild(toast);
         setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
     }).catch(err => {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
         console.error('Error al guardar:', err);
-        alert('âŒ Error al guardar: ' + err.message);
+        alert('❌ Error al guardar: ' + err.message);
     });
 };
 
@@ -1201,7 +1201,7 @@ window.addExcepcion = function() {
 };
 
 window.deleteExcepcion = function(key) {
-    Swal.fire({title: 'Â¿Est\u00e1s seguro de eliminar esta excepci\u00f3n?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Est\u00e1s seguro de eliminar esta excepci\u00f3n?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('horario_settings/excepciones/' + key).remove(); } });
 };
 
@@ -1523,7 +1523,7 @@ window.saveUserModal = function() {
 };
 
 window.deleteUser = function(uid) {
-    Swal.fire({title: 'Confirmar: Â¿Estás seguro de que quieres borrar a ' + uid + ' permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: 'Confirmar: ¿Estás seguro de que quieres borrar a ' + uid + ' permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('users/' + uid).remove(); } });
 };
 
@@ -1761,9 +1761,9 @@ document.querySelectorAll('#viewFilters .filter-btn').forEach(btn => {
         document.querySelectorAll('#viewFilters .filter-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         viewFilter = e.target.getAttribute('data-view');
-        if (viewFilter === 'vendedores') colNameHeader.textContent = 'ðŸ§‘â€ðŸ’¼ VENDEDOR';
-        else if (viewFilter === 'agencias') colNameHeader.textContent = 'ðŸ¢ AGENCIA';
-        else if (viewFilter === 'lobbies') colNameHeader.textContent = 'ðŸ“ LOBBY';
+        if (viewFilter === 'vendedores') colNameHeader.textContent = '🧑‍💼 VENDEDOR';
+        else if (viewFilter === 'agencias') colNameHeader.textContent = '🏢 AGENCIA';
+        else if (viewFilter === 'lobbies') colNameHeader.textContent = '📍 LOBBY';
         renderDashboard();
     });
 });
@@ -1903,7 +1903,7 @@ function renderDashboard() {
     resultsTitle.textContent = displayTitle;
     
     const podioTitleDisplay = document.getElementById('podioTitleDisplay');
-    if (podioTitleDisplay) podioTitleDisplay.textContent = `ðŸ† EL PODIO - ${lobbyFilter} (${timeFilter})`;
+    if (podioTitleDisplay) podioTitleDisplay.textContent = `🏆 EL PODIO - ${lobbyFilter} (${timeFilter})`;
 
     let resultsArray = Object.keys(aggregatedData).map(k => {
         const d = aggregatedData[k];
@@ -2077,7 +2077,7 @@ if (btnSaveVacation) {
         };
 
         db.ref('vacaciones').push(payload).then(() => {
-            alert('âœ… Solicitud enviada correctamente.');
+            alert('✅ Solicitud enviada correctamente.');
             vacationModal.style.display = 'none';
             // Reset form
             document.getElementById('vacName').value = '';
@@ -2237,7 +2237,7 @@ function renderVacaciones() {
 }
 
 window.deleteVacation = function(id) {
-    Swal.fire({title: 'Â¿Estás seguro de que deseas eliminar esta solicitud permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de que deseas eliminar esta solicitud permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -2254,7 +2254,7 @@ window.deleteVacation = function(id) {
 
 // Function to update vacation status
 window.updateVacationStatus = function(id, newStatus) {
-    Swal.fire({title: `Â¿Estás seguro de marcar esta solicitud como ${newStatus}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: `¿Estás seguro de marcar esta solicitud como ${newStatus}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -2318,7 +2318,7 @@ function renderPodium(container, topArray, isCierre) {
 }
 
 // ============================================================
-// EXPORT LOGIC â€” PDF (jsPDF + AutoTable) & EXCEL (SheetJS)
+// EXPORT LOGIC — PDF (jsPDF + AutoTable) & EXCEL (SheetJS)
 // ============================================================
 
 function getColorByCierre(pct) {
@@ -2396,7 +2396,7 @@ if (btnExportPDF) {
 
         // Totals row
         tableRows.push([
-            'â€”',
+            '—',
             'TOTALES',
             tShots,
             tVentas,
@@ -2501,7 +2501,7 @@ if (btnExportExcel) {
 
         if (!isAdvancedMode) {
              // Fallback for simple daily view
-             ws.addRow(['POWERLINE MVG â€” RESULTADOS GENERALES']).font = { bold: true };
+             ws.addRow(['POWERLINE MVG — RESULTADOS GENERALES']).font = { bold: true };
              ws.addRow([displayTitle]).font = { bold: true };
              ws.addRow([]);
              ws.addRow(['#', 'VENDEDOR', 'SHOTS', 'VENTAS', '% CIERRE', 'ADS', 'EXP.C', 'ARPÓN']);
@@ -2521,7 +2521,7 @@ if (btnExportExcel) {
              // Complex Excel Mode
             const dates = window.exportDatesList || [];
 
-            ws.addRow(['POWERLINE MVG â€” RESULTADOS GENERALES']).font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
+            ws.addRow(['POWERLINE MVG — RESULTADOS GENERALES']).font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
             ws.addRow([displayTitle]).font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
             ws.addRow([]); 
             
@@ -3421,7 +3421,7 @@ if (btnSaveEstancia) {
                         }
                     });
                 }
-                alert('Â¡Listo! Solicitud enviada correctamente.');
+                alert('¡Listo! Solicitud enviada correctamente.');
                 document.getElementById('estanciaModal').style.display = 'none';
                 db.ref('estancias').once('value').then(snap => {
                     if(snap.exists()) estanciasData = snap.val();
@@ -3871,7 +3871,7 @@ window.closeEditWalletModal = function() {
 };
 
 window.deleteDayPass = function(uid, pid) {
-    Swal.fire({title: 'Â¿Estás seguro de eliminar este Day Pass permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de eliminar este Day Pass permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
             // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
             openEditWalletModal(uid); });
@@ -3880,7 +3880,7 @@ window.deleteDayPass = function(uid, pid) {
 
 window.toggleDayPassStatus = function(uid, pid, currentStatus) {
     const newStatus = currentStatus === 'disponible' ? 'usado' : 'disponible';
-    Swal.fire({title: `Â¿Cambiar estado a ${newStatus.toUpperCase()}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: `¿Cambiar estado a ${newStatus.toUpperCase()}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('users/' + uid + '/wallet/day_passes/' + pid).update({ status: newStatus }).then(() => {
             openEditWalletModal(uid); });
     } });

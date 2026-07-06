@@ -1,5 +1,5 @@
 // =====================================================
-// AUTH.JS "” Login â†’ Lobby â†’ App
+// AUTH.JS "” Login → Lobby → App
 // Runs BEFORE app.js. Controls all gating.
 // =====================================================
 
@@ -36,7 +36,7 @@ function updateSidebarProfile() {
     if (role === 'supervisor' || role === 'gerente') {
         displayRole = 'ADMIN';
     } else if (role === 'mod') {
-        displayRole = 'VENDEDOR â­';
+        displayRole = 'VENDEDOR ⭐';
     } else {
         displayRole = role.toUpperCase();
     }
@@ -66,11 +66,11 @@ var regError     = document.getElementById('regError');
 // Both modals start hidden in HTML; we show the right one on load.
 window.addEventListener('DOMContentLoaded', () => {
     if (!currentUserData) {
-        // Not logged in â†’ show login modal
+        // Not logged in → show login modal
         if (authModal)   authModal.style.display   = 'flex';
         if (authWelcome) authWelcome.style.display  = 'none';
     } else {
-        // Logged in â†’ hide login, check lobby
+        // Logged in → hide login, check lobby
         if (authModal)   authModal.style.display   = 'none';
         
         // Show admin buttons if applicable
@@ -93,10 +93,10 @@ window.addEventListener('DOMContentLoaded', () => {
         updateSidebarProfile();
                           const savedLobby = localStorage.getItem('powerline_current_lobby');
         if (!savedLobby) {
-            // No lobby chosen yet â†’ show lobby picker
+            // No lobby chosen yet → show lobby picker
             if (authWelcome) authWelcome.style.display = 'flex';
         } else {
-            // Everything ready â†’ hide lobby picker, let app.js run
+            // Everything ready → hide lobby picker, let app.js run
             if (authWelcome) authWelcome.style.display = 'none';
             _appStart();
         }
