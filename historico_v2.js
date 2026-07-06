@@ -2007,20 +2007,11 @@ function renderDashboard() {
     const totalsTr = document.createElement('tr');
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
-    let tvStyle = '';
-    if (tVentas >= 15) {
-        tvStyle = 'color: #10b981; text-shadow: 0 0 15px rgba(16, 185, 129, 0.4); font-weight: 800;';
-    } else if (tVentas >= 9) {
-        tvStyle = 'color: #f59e0b; text-shadow: 0 0 15px rgba(245, 158, 11, 0.4); font-weight: 800;';
-    } else {
-        tvStyle = 'color: #ef4444; text-shadow: 0 0 15px rgba(239, 68, 68, 0.4); font-weight: 800;';
-    }
-
     totalsTr.innerHTML = `
         <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
-        <td style="${tvStyle}">${tVentas}</td>
-        <td><span class="premium-badge-${tCierre >= 15 ? 'green' : 'red'}">${tCierre}%</span></td>
+        <td class="neon-cyan" style="font-weight: 800;">${tVentas}</td>
+        <td><span class="status-pill ${tCierre >= 15 ? 'aprobada' : 'rechazada'}">${tCierre}%</span></td>
         <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
         <td style="color: #a855f7; font-weight: 800;">${tExp > 0 ? tExp : '0'}</td>
         <td style="color: #ef4444; text-shadow: 0 0 15px rgba(239, 68, 68, 0.4); font-weight: 800;">${tArpon}</td>
@@ -2028,20 +2019,11 @@ function renderDashboard() {
 
     resultsArray.forEach((r, index) => {
         const tr = document.createElement('tr');
-        let vStyle = '';
-        if (r.ventas >= 15) {
-            vStyle = 'color: #10b981; text-shadow: 0 0 15px rgba(16, 185, 129, 0.4); font-weight: bold;';
-        } else if (r.ventas >= 9) {
-            vStyle = 'color: #f59e0b; text-shadow: 0 0 15px rgba(245, 158, 11, 0.4); font-weight: bold;';
-        } else {
-            vStyle = 'color: #ef4444; text-shadow: 0 0 15px rgba(239, 68, 68, 0.4); font-weight: bold;';
-        }
-
         tr.innerHTML = `
             <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
               <td>${r.shots}</td>
-              <td style="${vStyle}">${r.ventas}</td>
-              <td><span class="premium-badge-${r.cierre >= 15 ? 'green' : 'red'}">${r.cierre.toFixed(1)}%</span></td>
+              <td class="neon-cyan" style="font-weight: bold;">${r.ventas}</td>
+              <td><span class="status-pill ${r.cierre >= 15 ? 'aprobada' : 'rechazada'}">${r.cierre.toFixed(1)}%</span></td>
               <td style="color: ${r.ads > 0 ? '#f59e0b' : 'var(--text-main)'};">${r.ads > 0 ? r.ads : '-'}</td>
               <td style="color: ${(r.exp || 0) > 0 ? '#a855f7' : 'var(--text-main)'};">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
               <td style="color: ${r.arpon > 0 ? '#ef4444' : 'var(--text-main)'};">${r.arpon > 0 ? r.arpon : '-'}</td>
