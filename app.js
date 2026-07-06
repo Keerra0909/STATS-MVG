@@ -1384,8 +1384,9 @@ function initTables() {
                     }
                 }
 
-                const tr = e.target.closest('tr');
+                const tr = document.querySelector('#mainTableBody tr:nth-child(' + (idx + 1) + ')') || e.target.closest('tr');
                 applyLockVisuals(tr, true, mainData[idx].editRequested);
+
                 saveRowToFirebase(idx);
             };
 
