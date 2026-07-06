@@ -1329,8 +1329,9 @@ function renderDashboard() {
     let tCierre = tShots > 0 ? (((tVentas + tArpon) / tShots) * 100).toFixed(1) : (tVentas+tArpon > 0 ? 100 : 0).toFixed(1);
 
     const totalsTr = document.createElement('tr');
-    totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
-    totalsTr.style.borderBottom = '2px solid var(--primary)';
+    totalsTr.style.background = 'transparent';
+    totalsTr.style.borderTop = '2px solid rgba(255, 255, 255, 0.1)';
+    totalsTr.style.borderBottom = 'none';
     totalsTr.innerHTML = `
         <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
@@ -1355,8 +1356,6 @@ function renderDashboard() {
         dashTbody.appendChild(tr);
     });
 
-    totalsTr.style.borderTop = '2px solid var(--primary)';
-    totalsTr.style.borderBottom = 'none';
     dashTbody.appendChild(totalsTr);
 }
 

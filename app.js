@@ -2011,7 +2011,7 @@ function renderReports() {
 
             // Group header
             const headerTr = document.createElement('tr');
-            headerTr.innerHTML = `<td colspan="4" style="background:rgba(59,130,246,0.12); color:var(--primary); font-weight:bold; font-size:0.75rem; letter-spacing:1px; padding:0.3rem 0.5rem; border-top:1px solid rgba(59,130,246,0.3);">${reason} (${items.length})</td>`;
+            headerTr.innerHTML = `<td colspan="4" style="background:transparent; color:var(--text-muted); font-weight:bold; font-size:0.75rem; letter-spacing:1px; padding:0.5rem; border-top:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.05);">${reason} (${items.length})</td>`;
             tbody.appendChild(headerTr);
 
             items.forEach(rep => {
@@ -2036,14 +2036,14 @@ function renderReports() {
                                 ${editBtn}
                                 ${delBtn}
                             </div>
-                            <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
+                            <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--text-main);font-size:0.75rem;padding:2px;">
                                 <option value="">- Contestó? -</option>
                                 <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestó</option>
                                 <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestó</option>
                             </select>
                             ${rep.respuesta === 'SI' ? `
                                 <div style="display:flex; gap:4px; align-items:center;">
-                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
+                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--text-main);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
                                         <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
                                         <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
                                         <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
@@ -2073,7 +2073,7 @@ function renderReports() {
                     actionCell = `
                         <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
                             <select onchange="saveCheckoutTime(${rep.originalIdx}, this.value)"
-                                style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
+                                style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--text-main);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
                                 title="Hora de salida del cliente">
                                 <option value="" ${timeVal === '' ? 'selected' : ''}>-</option>
                                 <option value="1:00 PM" ${timeVal === '1:00 PM' ? 'selected' : ''}>1:00 PM</option>

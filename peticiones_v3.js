@@ -367,7 +367,7 @@ function renderVendedorPeticiones() {
         const isVac = req.type === 'vacaciones';
         const typeHtml = isVac 
             ? '<span style="background:rgba(139, 92, 246, 0.15); color:#a78bfa; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-plane"></i> Vacaciones</span>'
-            : '<span style="background:rgba(59, 130, 246, 0.15); color:#60a5fa; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-umbrella-beach"></i> D\u00eda Libre</span>';
+            : '<span style="background:rgba(255, 255, 255, 0.1); color:#cbd5e1; padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;"><i class="fa-solid fa-umbrella-beach"></i> Día Libre</span>';
             
         let statusHtml = '';
         if (req.status === 'APROBADA') {
