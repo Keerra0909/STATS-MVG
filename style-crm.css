@@ -533,9 +533,9 @@ h1 {
     cursor: pointer;
     font-weight: 600;
 }
-.btn-primary { background: var(--primary); color: white; }
-.btn-secondary { background: var(--btn-secondary-bg); color: white; border: 1px solid var(--border-color); }
-.btn-danger { background: #ef4444; color: white; }
+.btn-primary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary { background: transparent; color: #9ca3af; border: 1px solid #9ca3af; }
+.btn-danger { background: transparent; color: #ef4444; border: 1px solid #ef4444; }
 
 .header-actions {
     display: flex;
@@ -1376,14 +1376,9 @@ table thead tr {
 }
 
 /* Á¢"â‚¬Á¢"â‚¬ Filter buttons always white text (colored backgrounds) Á¢"â‚¬Á¢"â‚¬ */
-.filter-btn {
-    color: white !important;
-}
+/* .filter-btn color removed so inline color works */
 /* View sub-filter buttons (POR VENDEDORES / AGENCIAS / LOBBIES) */
-#viewFilters .filter-btn {
-    color: var(--text-main) !important;
-    background: var(--secondary) !important;
-}
+#viewFilters .filter-btn { color: #9ca3af !important; background: transparent !important; border: 1px solid #9ca3af; }
 #viewFilters .filter-btn.active {
     border-color: var(--primary) !important;
 }

@@ -131,10 +131,10 @@
                 <div id="commonFilters" style="margin-bottom: 2rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
                         <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                            <button class="filter-btn active" data-lobby="ALL" style="background: var(--primary); font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F310; TODOS</button>
-                            <button class="filter-btn" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; NIZUC</button>
-                            <button class="filter-btn" data-lobby="SUNRISE" style="background: #3b82f6; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; SUNRISE</button>
-                            <button class="filter-btn" data-lobby="THE GRAND" style="background: #ec4899; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; THE GRAND</button>
+                            <button class="filter-btn active" data-lobby="ALL" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F310; TODOS</button>
+                            <button class="filter-btn" data-lobby="NIZUC" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #8b5cf6; border: 1px solid #8b5cf6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; NIZUC</button>
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; SUNRISE</button>
+                            <button class="filter-btn" data-lobby="THE GRAND" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; THE GRAND</button>
                         </div>
                         <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
                     </div>
@@ -160,9 +160,9 @@
                 <!-- ========================================== -->
                 <div id="viewResultados" class="hidden">
                     <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
-                        <button class="filter-btn active" data-view="vendedores" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F9D1;&#x200D;&#x1F4BC; POR VENDEDORES</button>
-                        <button class="filter-btn" data-view="agencias" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F3E2; POR AGENCIAS</button>
-                        <button class="filter-btn" data-view="lobbies" style="background: var(--secondary); font-size: 0.9rem; padding: 0.6rem 1rem; color: var(--text-main); border: 2px solid transparent; border-radius: 8px; cursor: pointer; font-weight: bold;">&#x1F4CD; POR LOBBIES</button>
+                        <button class="filter-btn active" data-view="vendedores" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F9D1;&#x200D;&#x1F4BC; POR VENDEDORES</button>
+                        <button class="filter-btn" data-view="agencias" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F3E2; POR AGENCIAS</button>
+                        <button class="filter-btn" data-view="lobbies" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F4CD; POR LOBBIES</button>
                     </div>
 
                     <!-- TABLE HEADER & SEARCH -->
@@ -336,8 +336,8 @@
                                     <button class="pet-tab" onclick="switchTabSupervisor('archivadas')">Archivadas</button>
                                 </div>
                                 <div style="display: flex; gap: 0.5rem;">
-                                    <button class="btn" style="background: var(--success); color: var(--text-main);" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
-                                    <button class="btn" style="background: var(--danger); color: var(--text-main);" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
+                                    <button class="btn" style="background: transparent; color: var(--success); border: 1px solid var(--success)" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
+                                    <button class="btn" style="background: transparent; color: var(--danger); border: 1px solid var(--danger)" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
                                 </div>
                             </div>
 
@@ -404,7 +404,7 @@
                         <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #06b6d4; color: #06b6d4; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
                             <button id="btnGenerarHorario" class="btn" style="background: transparent; border: 1px solid #eab308; color: #eab308; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x26A1; Generar Horario</button>
-                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: #10b981; color: #fff; font-weight: bold; display: none;">&#x1F4BE; Guardar Borrador</button>
+                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: transparent; color: #10b981; font-weight: bold; display: none; border: 1px solid #10b981">&#x1F4BE; Guardar Borrador</button>
                             <button id="btnPublicarHorario" onclick="saveAndPublishHorario()" class="btn" style="background: transparent; border: 1px solid #3b82f6; color: #3b82f6; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4E2; Publicar Horario</button>
                         </div>
                     </div>
@@ -431,7 +431,7 @@
                                 </h3>
                                 <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                                     <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
-                                    <button onclick="openUserModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Nuevo Usuario</button>
+                                    <button onclick="openUserModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Nuevo Usuario</button>
                                 </div>
                             </div>
                             
@@ -506,11 +506,11 @@
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
                                     <div style="display: none; align-items: center; gap: 0.5rem;" id="userModalDeleteSection">
                                         <button type="button" id="btnUnlockDeleteUser" onclick="toggleDeleteUserLock()" style="background: transparent; border: 1px solid #475569; border-radius: 6px; padding: 0.5rem; cursor: pointer; color: var(--text-muted);" title="Desbloquear Borrado">&#x1F512;</button>
-                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: #64748b; color: var(--text-muted); padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: not-allowed; transition: all 0.3s;">Eliminar Usuario</button>
+                                        <button type="button" id="btnDeleteUser" onclick="deleteUserFromModal()" disabled style="background: transparent; color: #64748b; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #64748b; cursor: not-allowed; transition: all 0.3s">Eliminar Usuario</button>
                                     </div>
                                     <div style="display: flex; gap: 1rem; justify-content: flex-end; flex: 1;">
-                                        <button onclick="closeUserModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
-                                        <button onclick="saveUserModal()" class="btn btn-primary" style="background: #3b82f6; padding: 0.6rem 1.2rem; border-radius: 6px;">Guardar</button>
+                                        <button onclick="closeUserModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cancelar</button>
+                                        <button onclick="saveUserModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #3b82f6; color: #3b82f6">Guardar</button>
                                     </div>
                                 </div>
                             </div>
@@ -540,7 +540,7 @@
                                     <input type="week" id="premiosWeekInput" style="background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
                                 </div>
                                 <div style="display: flex; align-items: flex-end; flex: 1;">
-                                    <button onclick="syncDayPasses()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto;">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
+                                    <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid #3b82f6; color: #3b82f6">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
                                 </div>
                             </div>
                             <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos históricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
@@ -551,7 +551,7 @@
                                 <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                                     &#x1F4CB; Billeteras de Vendedores
                                 </h3>
-                                <button onclick="openManualPassModal()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">&#x2795; Regalar Day Pass Manual</button>
+                                <button onclick="openManualPassModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Regalar Day Pass Manual</button>
                             </div>
                             
                             <div style="overflow-x: auto;">
@@ -600,8 +600,8 @@
                                 <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: -1rem; margin-bottom: 1.5rem;">La caducidad (6 meses) se medir? desde la Fecha de Inicio.</small>
                                 
                                 <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                                    <button onclick="closeManualPassModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cancelar</button>
-                                    <button onclick="saveManualPass()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.2rem; border-radius: 6px;">Otorgar Premio</button>
+                                    <button onclick="closeManualPassModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cancelar</button>
+                                    <button onclick="saveManualPass()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">Otorgar Premio</button>
                                 </div>
                             </div>
                         </div>
@@ -631,7 +631,7 @@
                                 </div>
                                 
                                 <div style="margin-top: 1.5rem; text-align: right;">
-                                    <button onclick="closeEditWalletModal()" class="btn" style="background: #475569; color: var(--text-main); padding: 0.6rem 1.2rem; border-radius: 6px;">Cerrar</button>
+                                    <button onclick="closeEditWalletModal()" class="btn" style="background: transparent; color: #475569; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #475569">Cerrar</button>
                                 </div>
                             </div>
                         </div>
@@ -839,8 +839,8 @@
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783354213792"></script>
-<script src="historico_v2.js?v=1783354213792"></script>
-    <script src="generator.js?v=1783354213792"></script>
+<script src="peticiones_v3.js?v=1783354594108"></script>
+<script src="historico_v2.js?v=1783354594108"></script>
+    <script src="generator.js?v=1783354594108"></script>
 </body>
 </html>

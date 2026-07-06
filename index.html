@@ -661,8 +661,8 @@ window.alert = function(msg) {
             
             <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
                 <button id="btnCancelWhatsapp" class="btn btn-secondary" style="padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancelar</button>
-                <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: #10b981; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;"><i class="fa fa-download"></i> Descargar Foto</button>
-                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem"><i class="fa fa-download"></i> Descargar Foto</button>
+                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: transparent; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: 600">Cerrar e Iniciar Nuevo Día</button>
             </div>
         </div>
     </div>
@@ -743,11 +743,11 @@ window.alert = function(msg) {
                     <div style="display:flex; align-items:center; gap: 10px;">
                         <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
                         <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
-                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: transparent; color: #b91c1c; border: 1px solid #b91c1c; border-radius: 5px; cursor: pointer; font-weight: bold">Cambiar Fecha</button>
                     </div>
                     <div style="display:flex; gap: 10px;">
                         <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
                     </div>
                 `;
                 document.body.prepend(h);
@@ -783,7 +783,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783354213792"></script>
+    <script src="auth.js?v=1783354594108"></script>
     <script type="module" src="/app.ts?v=1783205153206"></script>
 
     <script>
