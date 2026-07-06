@@ -746,15 +746,15 @@ window.alert = function(msg) {
                         <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: transparent; color: #b91c1c; border: 1px solid #b91c1c; border-radius: 5px; cursor: pointer; font-weight: bold">Cambiar Fecha</button>
                     </div>
                     <div style="display:flex; gap: 10px;">
-                        <button onclick="window.location.href='historico_v2.html?v=1783363342'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
+                        <button onclick="window.location.href='histórico_v2.html?v=1783363342'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
+                        <button id="btnGuardarHistóricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
                     </div>
                 `;
                 document.body.prepend(h);
 
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
-                    document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
+                    document.getElementById('btnGuardarHistóricoTop').addEventListener('click', () => {
                          if(confirm('¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
                             document.getElementById('btnGuardarProgreso').click();
                         }

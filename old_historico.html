@@ -35,7 +35,7 @@
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -95,11 +95,11 @@
                     </div>
                     
                     <div class="crm-nav-link" id="navUsuariosMain" onclick="showUsuarios(this)">
-                        <span>&#x1F465;</span> Gestión de Usuarios
+                        <span>&#x1F465;</span> GestiÃ³n de Usuarios
                     </div>
                     
                     <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
-                        <span>&#x1F3C6;</span> Gestión de Premios
+                        <span>&#x1F3C6;</span> GestiÃ³n de Premios
                     </div>
                 </div>
             </div>
@@ -240,7 +240,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gesti+n de Noches y Day Pass.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
                     </div>
@@ -288,7 +288,7 @@
                 <div id="viewUsuarios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gestión de Usuarios</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; GestiÃ³n de Usuarios</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
                         </div>
                     </div>
@@ -313,7 +313,7 @@
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Antig++edad</th>
+                                            
                                             <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
                                         </tr>
                                     </thead>
@@ -368,7 +368,7 @@
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Antig++edad (Meses)</label>
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">AntigÃ¼edad (Meses)</label>
                                     <input type="number" id="userModalAntiguedad" min="0" placeholder="Ej. 12" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
                                 
@@ -392,7 +392,7 @@
                 <div id="viewPremios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gestión de Premios (Day Passes)</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; GestiÃ³n de Premios (Day Passes)</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
                         </div>
                     </div>
@@ -412,7 +412,7 @@
                                     <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid #3b82f6; color: #3b82f6">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
                                 </div>
                             </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos históricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos histÃ³ricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
                         </div>
 
                         <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -638,7 +638,7 @@
             </div>
         </div>
     </div>
-                        <script src="historico.js?v=1783371233"></script>
+                        <script src="histÃ³rico.js?v=1783371233"></script>
     <script src="generator.js?v=1783371233"></script>
 </body>
 </html>
