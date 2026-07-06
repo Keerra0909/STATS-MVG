@@ -4,7 +4,7 @@
     --bg-card: #FFFFFF;
     --bg-elevated: #F9FAFB;   /* Para inputs y campos dentro de cards */
     --text-main: #0D0D12;
-    --text-muted: #6B7280;    /* SubtÃƒÂ­tulos, labels, texto secundario */
+    --text-muted: #6B7280;    /* SubtÁƒÂ­tulos, labels, texto secundario */
     --border-color: #E5E7EB;
     --primary: #1D4ED8;       /* Azul vibrante legible en claro y oscuro */
     --primary-hover: #1E40AF;
@@ -265,8 +265,8 @@ h1 {
 .data-table th:nth-child(5), .data-table td:nth-child(5) { width: 85px; } /* ROOM */
 .data-table th:nth-child(6), .data-table td:nth-child(6) { width: 100px; } /* AGENCY */
 .data-table th:nth-child(7), .data-table td:nth-child(7) { width: 50px; } /* VTS */
-.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÃƒÆ’Ã¢â‚¬Å“N */
-.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬â„¢ */
+.data-table th:nth-child(8), .data-table td:nth-child(8) { width: 160px; } /* ARPÁƒÆ’Á¢â‚¬Å“N */
+.data-table th:nth-child(9), .data-table td:nth-child(9) { width: 45px; } /* ÁƒÂ°Á…Â¸Á¢â‚¬ÂÁ¢â‚¬â„¢ */
 .data-table th:nth-child(10), .data-table td:nth-child(10) { width: 30px; }
 
 /* VENTAS DETALLE (TOP RIGHT) Widths */
@@ -283,7 +283,7 @@ h1 {
 #lobbyTable th:nth-child(3), #lobbyTable td:nth-child(3) { width: 35px; } /* SHOTS */
 #lobbyTable th:nth-child(4), #lobbyTable td:nth-child(4) { width: 35px; } /* VENTAS */
 #lobbyTable th:nth-child(5), #lobbyTable td:nth-child(5) { width: 35px; } /* ADS */
-#lobbyTable th:nth-child(6), #lobbyTable td:nth-child(6) { width: 35px; } /* ARPÃƒÆ’Ã¢â‚¬Å“N */
+#lobbyTable th:nth-child(6), #lobbyTable td:nth-child(6) { width: 35px; } /* ARPÁƒÆ’Á¢â‚¬Å“N */
 
 .small-table th, .small-table td {
     padding: 0.15rem;
@@ -383,7 +383,7 @@ h1 {
     color: #94a3b8;
     border: 1px solid #475569;
     border-radius: 4px;
-    width: 16px; /* AÃƒÆ’Ã‚Âºn mas chicos */
+    width: 16px; /* AÁƒÆ’Á‚Âºn mas chicos */
     height: 16px;
     cursor: pointer;
     font-size: 0.8rem;
@@ -509,7 +509,7 @@ h1 {
     border-bottom: 1px solid rgba(59,130,246,0.3);
 }
 .select-arpon-ventas {
-    width: 42px !important; /* Espacio para el nÃƒÆ’Ã‚Âºmero y la flecha nativa */
+    width: 42px !important; /* Espacio para el nÁƒÆ’Á‚Âºmero y la flecha nativa */
     padding: 0 !important;
     text-align: center;
     border: 1px solid var(--border-color);
@@ -868,7 +868,7 @@ input[type="checkbox"]:checked::before {
     transform: scale(1);
 }
 
-/* Permitir que los checkboxes con colores dinÃ¡micos (accent-color) usen el renderizado nativo del navegador para asegurar contraste en modo claro */
+/* Permitir que los checkboxes con colores dinámicos (accent-color) usen el renderizado nativo del navegador para asegurar contraste en modo claro */
 input[type="checkbox"][style*="accent-color"] {
     appearance: auto !important;
     border: none !important;
@@ -1313,43 +1313,43 @@ input[type=number] {
 }
 
 /* ====================================================
-   THEME CONSISTENCY Ã¢â‚¬â€ SURGICAL FIXES ONLY
+   THEME CONSISTENCY Á¢â‚¬" SURGICAL FIXES ONLY
    Auth modals (#authModal, #panelSelectionModal,
    #welcomeModal) are intentionally always dark and
    are NOT touched here.
 ==================================================== */
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Nav title labels Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Nav title labels Á¢"â‚¬Á¢"â‚¬ */
 .crm-nav-title {
     color: var(--text-muted);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Sidebar footer theme toggle text Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Sidebar footer theme toggle text Á¢"â‚¬Á¢"â‚¬ */
 #btnToggleTheme {
     color: var(--text-main);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ CRM user role badge Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ CRM user role badge Á¢"â‚¬Á¢"â‚¬ */
 .crm-user-role {
     color: var(--text-muted);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Row index numbers in main table Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Row index numbers in main table Á¢"â‚¬Á¢"â‚¬ */
 .row-index {
     color: var(--text-muted);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Vacation request date range text Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation request date range text Á¢"â‚¬Á¢"â‚¬ */
 .vr-dates {
     color: var(--text-muted);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Podium title Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Podium title Á¢"â‚¬Á¢"â‚¬ */
 .podium-title {
     color: var(--text-main);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Dash table (Resultados Generales) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Dash table (Resultados Generales) Á¢"â‚¬Á¢"â‚¬ */
 .dash-table th {
     color: var(--text-muted);
     background: var(--secondary);
@@ -1364,18 +1364,18 @@ table thead tr {
     border-bottom-color: var(--border-color) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Action bar border Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Action bar border Á¢"â‚¬Á¢"â‚¬ */
 .action-bar {
     border: 1px solid var(--border-color);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ CRM Header Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ CRM Header Á¢"â‚¬Á¢"â‚¬ */
 .crm-header {
     background: var(--bg-card);
     color: var(--text-main);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Filter buttons always white text (colored backgrounds) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Filter buttons always white text (colored backgrounds) Á¢"â‚¬Á¢"â‚¬ */
 .filter-btn {
     color: white !important;
 }
@@ -1388,7 +1388,7 @@ table thead tr {
     border-color: var(--primary) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ CRM search / date inputs (inside the CRM views, NOT auth) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ CRM search / date inputs (inside the CRM views, NOT auth) Á¢"â‚¬Á¢"â‚¬ */
 #userSearchInput,
 #searchInput {
     background: var(--modal-input) !important;
@@ -1403,7 +1403,7 @@ table thead tr {
     border-radius: 8px;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Modal inputs inside CRM modals (NOT #authModal) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Modal inputs inside CRM modals (NOT #authModal) Á¢"â‚¬Á¢"â‚¬ */
 /* modal-overlay .modal-content targets linkModal, reportModal, etc. */
 .modal-overlay .modal-content {
     background: var(--modal-bg);
@@ -1417,14 +1417,14 @@ table thead tr {
     color: var(--text-main) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ stat-input (modal dropdowns, Afectas input) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ stat-input (modal dropdowns, Afectas input) Á¢"â‚¬Á¢"â‚¬ */
 .stat-input {
     background: var(--modal-input);
     color: var(--text-main);
     border: 1px solid var(--border-color);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Historico inline modals Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Historico inline modals Á¢"â‚¬Á¢"â‚¬ */
 #userModal > div,
 #manualPassModal > div,
 #editWalletModal > div {
@@ -1448,20 +1448,20 @@ table thead tr {
     color: var(--text-muted) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ premios / usuarios container borders Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ premios / usuarios container borders Á¢"â‚¬Á¢"â‚¬ */
 #usuariosContent > div,
 #premiosContent > div {
     border-color: var(--border-color) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Premios week input Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Premios week input Á¢"â‚¬Á¢"â‚¬ */
 #premiosWeekInput {
     background: var(--modal-input) !important;
     border-color: var(--modal-input-border) !important;
     color: var(--text-main) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Vacation / estancia modal inputs (use .modal-input class) Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation / estancia modal inputs (use .modal-input class) Á¢"â‚¬Á¢"â‚¬ */
 #vacationModal .modal-content,
 #estanciaModal .modal-content,
 #descuentosModal .modal-content {
@@ -1474,13 +1474,13 @@ table thead tr {
     border: 1px solid var(--modal-input-border);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ estancia name select hardcoded bg Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ estancia name select hardcoded bg Á¢"â‚¬Á¢"â‚¬ */
 #estName {
     background: var(--modal-input) !important;
     color: var(--text-main) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Quote of the day input Ã¢â‚¬â€ amber, visible both themes Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Quote of the day input Á¢â‚¬" amber, visible both themes Á¢"â‚¬Á¢"â‚¬ */
 #inputQuote {
     color: #b45309 !important;
 }
@@ -1488,38 +1488,38 @@ table thead tr {
     color: #fbbf24 !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Confirm / done input in header Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Confirm / done input in header Á¢"â‚¬Á¢"â‚¬ */
 #inputConfirmDone {
     background: var(--modal-input) !important;
     border-color: var(--modal-input-border) !important;
     color: var(--text-main) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Header date text and user display Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Header date text and user display Á¢"â‚¬Á¢"â‚¬ */
 #currentDateDisplay {
     color: var(--text-muted) !important;
     border-left-color: var(--border-color) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Placeholder text Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Placeholder text Á¢"â‚¬Á¢"â‚¬ */
 ::placeholder {
     color: var(--text-muted);
     opacity: 0.8;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Select options Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Select options Á¢"â‚¬Á¢"â‚¬ */
 option {
     background: var(--modal-input);
     color: var(--text-main);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ month-card-body scrollbar Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ month-card-body scrollbar Á¢"â‚¬Á¢"â‚¬ */
 .month-card-body::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 4px;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Inline cancel buttons in historico modals Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Inline cancel buttons in historico modals Á¢"â‚¬Á¢"â‚¬ */
 #userModal .btn:not(.btn-primary),
 #manualPassModal .btn:not(.btn-primary),
 #editWalletModal .btn:not(.btn-primary) {
@@ -1527,7 +1527,7 @@ option {
     color: white;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Focus ring consistent everywhere Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Focus ring consistent everywhere Á¢"â‚¬Á¢"â‚¬ */
 input:focus,
 select:focus,
 textarea:focus {
@@ -1536,12 +1536,12 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Loading overlay always dark Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Loading overlay always dark Á¢"â‚¬Á¢"â‚¬ */
 .loading-overlay {
     background: rgba(0, 0, 0, 0.85) !important;
 }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ .date-picker class Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ .date-picker class Á¢"â‚¬Á¢"â‚¬ */
 .date-picker {
     background: var(--modal-input) !important;
     border-color: var(--modal-input-border) !important;
@@ -1554,7 +1554,7 @@ textarea:focus {
    so hardcoded dark hex values aren't needed.
 ==================================================== */
 
-/* Group header rows (GERENCIA, SUPERVISIÃ“N, etc.) */
+/* Group header rows (GERENCIA, SUPERVISIÁ“N, etc.) */
 .js-group-header-row {
     background: var(--secondary) !important;
 }
@@ -1686,7 +1686,7 @@ textarea:focus {
 }
 
 /* ====================================================
-   SCOPED OVERRIDE â€” CRM CONTENT AREAS
+   SCOPED OVERRIDE "” CRM CONTENT AREAS
    Forces theme-aware colors on ALL inputs/selects/divs
    inside CRM view containers. Inline styles have lower
    priority than !important. Auth modals NOT affected.

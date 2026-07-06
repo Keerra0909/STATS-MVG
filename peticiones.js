@@ -603,7 +603,7 @@
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
                     document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        Swal.fire({title: 'Ã‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+                        Swal.fire({title: 'Á‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
                             document.getElementById('btnGuardarProgreso').click(); } });
                     });
                 }, 500);

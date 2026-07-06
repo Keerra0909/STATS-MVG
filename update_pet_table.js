@@ -11,7 +11,7 @@ content = content.replace(
     '<div class="premium-table-wrapper" style="max-height: 85vh; display: flex; flex-direction: column; padding: 0;">'
 );
 content = content.replace(
-    '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronolÃ³gicamente"></i></th>',
+    '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronológicamente"></i></th>',
     '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #38bdf8;" title="Ordenado cronológicamente"></i></th>'
 );
 

@@ -1,5 +1,5 @@
 // =====================================================
-// AUTH.JS â€” Login â†’ Lobby â†’ App
+// AUTH.JS "” Login â†’ Lobby â†’ App
 // Runs BEFORE app.js. Controls all gating.
 // =====================================================
 
@@ -174,7 +174,7 @@ if (formLogin) {
                         if (u.role === 'supervisor' || u.role === 'mod' || u.role === 'admin' || u.role === 'gerente') {
                             if (u.password && u.password !== pwd) {
                                 if (loginError) {
-                                    loginError.textContent = 'ContraseÃ±a incorrecta para rol de administrador.';
+                                    loginError.textContent = 'Contraseña incorrecta para rol de administrador.';
                                     loginError.style.display = 'block';
                                 }
                                 btn.textContent = origText;
@@ -220,13 +220,13 @@ if (formLogin) {
                         }
                     } else {
                         if (loginError) {
-                            loginError.textContent = 'NÃºmero de empleado no registrado.';
+                            loginError.textContent = 'Número de empleado no registrado.';
                             loginError.style.display = 'block';
                         }
                     }
                 } else {
                     if (loginError) {
-                        loginError.textContent = 'NÃºmero de empleado no registrado.';
+                        loginError.textContent = 'Número de empleado no registrado.';
                         loginError.style.display = 'block';
                     }
                 }
@@ -303,7 +303,7 @@ if (formRegister) {
                     const newUser = { employeeId: emp, fullName: fullName, firstName: name };
                     firebase.database().ref('users/' + emp).set(newUser)
                         .then(() => {
-                            alert('Â¡Registro exitoso! Ahora inicia sesiÃ³n con tu nÃºmero de empleado.');
+                            alert('¡Registro exitoso! Ahora inicia sesión con tu número de empleado.');
                             if (document.getElementById('loginEmp')) {
                                 document.getElementById('loginEmp').value = emp;
                             }

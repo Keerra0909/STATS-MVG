@@ -4,7 +4,7 @@ let text = fs.readFileSync('app.js', 'utf8');
 // Fix specific known corruptions from PowerShell encoding
 text = text.replace(/ATE APUNTO\?/g, '¿TE APUNTO?');
 text = text.replace(/ADeseas volver/g, '¿Deseas volver');
-text = text.replace(/SÃ/g, 'SÍ');
+text = text.replace(/SÁ/g, 'SÍ');
 text = text.replace(/A\xef\xbf\xbdAtenciA3n!/g, '¡Atención!');
 text = text.replace(/A\xef\xbf\xbd,\?\?A\xef\xbf\xbd FATAL SYNC ERROR/g, '🚨 FATAL SYNC ERROR');
 text = text.replace(/SALIDA DE MAA\xef\xbf\xbd\?\~ANA/g, 'SALIDA DE MAÑANA');

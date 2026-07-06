@@ -10,7 +10,7 @@ Set-Content "version.txt" $ts -NoNewline -Encoding UTF8
 $jsFiles = @("app.js","auth.js","generator.js","historico_v2.js","peticiones_v3.js")
 
 Get-ChildItem -Filter "*.html" | ForEach-Object {
-    $content = Get-Content $_.FullName -Raw
+    $content = Get-Content $_.FullName -Raw -Encoding UTF8
     $changed = $false
     foreach ($js in $jsFiles) {
         $pattern = "($([regex]::Escape($js))\?v=)\d+"
