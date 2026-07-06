@@ -44,6 +44,108 @@ function updateSidebarProfile() {
     if (avatarEl) avatarEl.textContent = initial;
     if (nameEl) nameEl.textContent = displayName;
     if (roleEl) roleEl.textContent = displayRole;
+
+    // Role-based UI restrictions for Vendedores
+    const applyRestrictions = () => {
+        const nP = document.getElementById('navPodio');
+        // If sidebar is not yet injected by components.js, try again shortly
+        if (!nP && document.getElementById('sidebarContainer')) {
+            setTimeout(applyRestrictions, 100);
+            return;
+        }
+
+        if (role === 'user' || role === 'nuevo_ingreso' || role === 'vendedor') {
+            if (nP) {
+                nP.style.display = 'none';
+                if (nP.previousElementSibling && nP.previousElementSibling.classList.contains('crm-nav-title')) {
+                    nP.previousElementSibling.style.display = 'none';
+                }
+            }
+            const nR = document.getElementById('navResultados');
+            if (nR) nR.style.display = 'none';
+            
+            const nU = document.getElementById('navUsuariosMain');
+            if (nU) nU.style.display = 'none';
+
+            const nH = document.getElementById('navHorarioGroup');
+            const hArrow = document.getElementById('horarioArrow');
+            const hSub = document.getElementById('horarioSubMenu');
+            
+            if (nH) {
+                nH.removeAttribute('onclick');
+                nH.onclick = function() {
+                    window.location.href = 'horario_light_clasico.html';
+                };
+            }
+            if (hArrow) hArrow.style.display = 'none';
+            if (hSub) hSub.style.display = 'none';
+        } else {
+            // Restore visibility for admins/supervisors in case they switched accounts
+            if (nP) {
+                nP.style.display = 'flex';
+                if (nP.previousElementSibling && nP.previousElementSibling.classList.contains('crm-nav-title')) {
+                    nP.previousElementSibling.style.display = 'block';
+                }
+            }
+            const nR = document.getElementById('navResultados');
+            if (nR) nR.style.display = 'flex';
+            
+            const nU = document.getElementById('navUsuariosMain');
+            if (nU) nU.style.display = 'flex';
+            
+            const nH = document.getElementById('navHorarioGroup');
+            const hArrow = document.getElementById('horarioArrow');
+            if (nH) {
+                nH.removeAttribute('onclick');
+                nH.setAttribute('onclick', 'toggleHorarioMenu()');
+                nH.onclick = null;
+            }
+            if (hArrow) hArrow.style.display = 'inline-block';
+        }
+    };
+    
+    applyRestrictions();
+
+    // Override default view to peticiones instead of resultados
+    if (role === 'user' || role === 'nuevo_ingreso' || role === 'vendedor') {
+        let savedViewLive = localStorage.getItem('powerline_last_view_live');
+        if (!savedViewLive || savedViewLive === 'resultados' || savedViewLive === 'podio' || savedViewLive === 'usuarios' || savedViewLive === 'horario') {
+            localStorage.setItem('powerline_last_view_live', 'peticiones');
+        }
+        let savedViewHist = localStorage.getItem('powerline_last_view_admin');
+        if (!savedViewHist || savedViewHist === 'resultados' || savedViewHist === 'podio' || savedViewHist === 'usuarios' || savedViewHist === 'horario') {
+            localStorage.setItem('powerline_last_view_admin', 'peticiones');
+            localStorage.setItem('powerline_last_view_vend', 'peticiones');
+        }
+        
+        // If app is already running and we are on a hidden view, switch to peticiones
+        if (typeof currentDashboardView !== 'undefined' && (currentDashboardView === 'resultados' || currentDashboardView === 'podio' || currentDashboardView === 'usuarios' || currentDashboardView === 'horario')) {
+            if (typeof showView === 'function') showView('peticiones');
+        }
+    } else {
+        // Restore visibility for admins/supervisors in case they switched accounts
+        const nP = document.getElementById('navPodio');
+        if (nP) {
+            nP.style.display = 'flex';
+            if (nP.previousElementSibling && nP.previousElementSibling.classList.contains('crm-nav-title')) {
+                nP.previousElementSibling.style.display = 'block';
+            }
+        }
+        const nR = document.getElementById('navResultados');
+        if (nR) nR.style.display = 'flex';
+        
+        const nU = document.getElementById('navUsuariosMain');
+        if (nU) nU.style.display = 'flex';
+        
+        const nH = document.getElementById('navHorarioGroup');
+        const hArrow = document.getElementById('horarioArrow');
+        if (nH) {
+            nH.removeAttribute('onclick');
+            nH.setAttribute('onclick', 'toggleHorarioMenu()');
+            nH.onclick = null;
+        }
+        if (hArrow) hArrow.style.display = 'inline-block';
+    }
 }
 
 // ---- State ----
