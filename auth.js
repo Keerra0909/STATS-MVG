@@ -93,12 +93,7 @@ function updateSidebarProfile() {
             const nU = document.getElementById('navUsuariosMain');
             if (nU) nU.style.display = 'flex';
             
-            const nH = document.getElementById('navHorarioGroup');
             const hArrow = document.getElementById('horarioArrow');
-            if (nH) {
-                nH.removeAttribute('onclick');
-                nH.setAttribute('onclick', 'toggleHorarioMenu()');
-            }
             if (hArrow) hArrow.style.display = 'inline-block';
         }
     };
