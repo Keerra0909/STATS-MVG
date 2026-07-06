@@ -1407,7 +1407,7 @@ function initTables() {
         const _cRole = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.role || '').toLowerCase() : '';
         const _cName = (typeof currentUserData !== 'undefined' && currentUserData) ? (currentUserData.firstName || '').toUpperCase() : '';
         const isPrivileged = (_cRole === 'admin' || _cRole === 'gerente' || _cRole === 'supervisor' || _cRole === 'mod');
-        const isNameLocked = (!isPrivileged && rowName !== '' && rowName !== _cName);
+        const isNameLocked = false; // (!isPrivileged && rowName !== '' && rowName !== _cName);
         const disabledNameAttr = isNameLocked ? `disabled title="Solo ${rowName} o un moderador puede modificar este campo" style="opacity:0.8; cursor:not-allowed;"` : '';
 
         const tr = document.createElement('tr');
