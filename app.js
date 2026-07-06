@@ -1329,6 +1329,25 @@ function initTables() {
                 return;
             }
             
+            const applyLockVisuals = (tr, locked, editRequested) => {
+                const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
+                rowInputs.forEach(input => {
+                    input.disabled = locked;
+                    if (input.tagName === 'INPUT' || input.tagName === 'SELECT') {
+                        input.style.background = locked ? 'var(--bg-elevated)' : '';
+                        input.style.border     = locked ? '1px solid transparent' : '';
+                        input.style.color      = locked ? '#9ca3af' : '';
+                    }
+                    input.style.opacity = locked ? '0.8' : '1';
+                });
+                tr.style.opacity = locked ? '0.8' : '1';
+                const lockBtn = tr.querySelector('.btn-lock');
+                if (lockBtn) {
+                    lockBtn.textContent = locked ? (editRequested ? '⏳' : '🔒') : '💾';
+                    lockBtn.title = locked ? (editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
+                }
+            };
+
             const finalizeLock = () => {
                 mainData[idx].locked = true;
                 
@@ -1365,29 +1384,14 @@ function initTables() {
                     }
                 }
 
-                const isLocked = mainData[idx].locked;
                 const tr = e.target.closest('tr');
-                
-                // Apply locked visual immediately
-                const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
-                rowInputs.forEach(input => {
-                    input.disabled = isLocked;
-                    if (input.tagName === 'INPUT' || input.tagName === 'SELECT') {
-                        input.style.background = isLocked ? 'var(--bg-elevated)' : '';
-                        input.style.border     = isLocked ? '1px solid transparent' : '';
-                        input.style.color      = isLocked ? '#9ca3af' : '';
-                    }
-                    input.style.opacity = isLocked ? '0.8' : '1';
-                });
-                tr.style.opacity = isLocked ? '0.8' : '1';
-                
-                e.target.textContent = isLocked ? (mainData[idx].editRequested ? '⏳' : '🔒') : '💾';
-                e.target.title = isLocked ? (mainData[idx].editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
-                
+                applyLockVisuals(tr, true, mainData[idx].editRequested);
                 saveRowToFirebase(idx);
             };
 
             if (!mainData[idx].exp && mainData[idx].agency !== 'SALTO') {
+                // Snap visuals immediately — don't wait for dialogs
+                applyLockVisuals(e.target.closest('tr'), true, mainData[idx].editRequested);
                 Swal.fire({
                     title: '¿FUE EXP. C.?',
                     icon: 'question',
@@ -1407,6 +1411,8 @@ function initTables() {
                     askTeApunto(mainData[idx].name, finalizeLock);
                 });
             } else {
+                // Snap visuals immediately — don't wait for dialogs
+                applyLockVisuals(e.target.closest('tr'), true, mainData[idx].editRequested);
                 askTeApunto(mainData[idx].name, finalizeLock);
             }
         });
