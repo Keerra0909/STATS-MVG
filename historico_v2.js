@@ -1288,7 +1288,7 @@ window.loadUsersManagement = function() {
             
             if (u.isActive === false) {
                 if (!renderedHeaders['inactivo']) {
-                    html += `<tr style="height: 1.5rem;"><td colspan="7"></td></tr><tr class="js-group-header-row" onclick="toggleUsersCategory('inactivo')" style="cursor: pointer; user-select: none;"><td colspan="7" style="color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem; position: relative;">Inactivos <span id="icon-cat-inactivo" style="position: absolute; right: 2rem; font-size: 1rem;">&#9660;</span></td></tr>`;
+                    html += `<tr style="height: 1.5rem;"><td colspan="7"></td></tr><tr class="js-group-header-row" onclick="toggleUsersCategory('inactivo')" style="cursor: pointer; user-select: none;"><td colspan="7" style="color: #94a3b8; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem; position: relative;">Inactivos <span id="icon-cat-inactivo" style="position: absolute; right: 2rem; font-size: 1rem;">&#9654;</span></td></tr>`;
                     renderedHeaders['inactivo'] = true;
                 }
             } else {
@@ -1302,7 +1302,7 @@ window.loadUsersManagement = function() {
                         'nuevo_ingreso': { label: 'Nuevo Ingreso', color: '#06b6d4' }
                     };
                     const hl = headerLabels[roleKey] || headerLabels['user'];
-                    html += `<tr style="height: 1.5rem;"><td colspan="7"></td></tr><tr class="js-group-header-row" onclick="toggleUsersCategory('${roleKey}')" style="cursor: pointer; user-select: none;"><td colspan="7" style="color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem; position: relative;">${hl.label} <span id="icon-cat-${roleKey}" style="position: absolute; right: 2rem; font-size: 1rem;">&#9660;</span></td></tr>`;
+                    html += `<tr style="height: 1.5rem;"><td colspan="7"></td></tr><tr class="js-group-header-row" onclick="toggleUsersCategory('${roleKey}')" style="cursor: pointer; user-select: none;"><td colspan="7" style="color: ${hl.color}; font-weight: bold; text-align: center; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; padding: 1rem; position: relative;">${hl.label} <span id="icon-cat-${roleKey}" style="position: absolute; right: 2rem; font-size: 1rem;">&#9654;</span></td></tr>`;
                     renderedHeaders[roleKey] = true;
                 }
             }
@@ -1357,7 +1357,7 @@ window.loadUsersManagement = function() {
                 tierBadge = '<span style="color: #94a3b8; font-style: italic; font-size: 0.8rem;">-</span>';
             }
             
-            const rowOpacity = u.isActive === false ? 'opacity: 0.5;' : '';
+            const rowOpacity = (u.isActive === false ? 'opacity: 0.5; ' : '') + 'display: none;';
             
             html += `
                 <tr class="js-user-row user-row-cat-${u.isActive === false ? 'inactivo' : roleKey}" style="${rowOpacity}">
