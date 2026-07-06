@@ -493,8 +493,8 @@ window.showHorario = function(type, element) {
                                 <option value="">Seleccionar persona...</option>
                             </select>
                             <select id="excDaysAmount" class="js-select-wide" style="display: none; flex: 1; min-width: 180px;">
-                                <option value="1">1 D?a de Descanso</option>
-                                <option value="2">2 D?as de Descanso</option>
+                                <option value="1">1 Día de Descanso</option>
+                                <option value="2">2 Días de Descanso</option>
                             </select>
                             <select id="excRankType" class="js-select-wide" style="display: none; flex: 1; min-width: 180px;">
                                 <option value="VETERANO">Fuerte / Veterano</option>
@@ -1405,7 +1405,7 @@ window.updateAntiguedadText = function(val) {
     let years = Math.floor(total / 12);
     let months = total % 12;
     let text = '';
-    if (years > 0) text += `${years} a?o${years > 1 ? 's' : ''}`;
+    if (years > 0) text += `${years} año${years > 1 ? 's' : ''}`;
     if (years > 0 && months > 0) text += ', ';
     if (months > 0 || years === 0) text += `${months} mes${months !== 1 ? 'es' : ''}`;
     span.innerText = text;

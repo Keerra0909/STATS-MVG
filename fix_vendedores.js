@@ -16,9 +16,9 @@ const newHeader = \<div style="display: flex; justify-content: space-between; al
 
 html = html.replace(oldHeader, newHeader);
 html = html.replace(/\uFFFD/g, (match, offset, str) => {
-    // If it's D?a -> D?a
+    // If it's Día -> D?a
     if (str.substr(offset - 1, 3) === 'D\uFFFDba' || str.substr(offset - 1, 3) === 'D\uFFFDa' || str.substr(offset - 1, 4) === 'D\uFFFDa ') return '\u00ED';
-    // If it's Petici?n -> Petici?n
+    // If it's Petición -> Petición
     if (str.substr(offset - 6, 8) === 'Petici\uFFFDn' || str.substr(offset - 6, 8) === 'Petici\uFFFDn') return '\u00F3';
     
     // Hard replacement just in case
