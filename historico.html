@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783371233">
-    <link rel="stylesheet" href="peticiones.css?v=1783371233">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783376541">
+    <link rel="stylesheet" href="peticiones.css?v=1783376541">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -29,7 +29,7 @@
     </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=1783376216"></script>
+    <script src="html2canvas.min.js?v=1783376541"></script>
 <script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
@@ -211,7 +211,7 @@ window.alert = function(msg) {
                                     <th id="colNameHeader" style="text-align: left; padding: 1rem 0.5rem;">VENDEDOR</th>
                                     <th style="padding: 1rem 0.5rem;">SHOTS</th>
                                     <th style="padding: 1rem 0.5rem;">VENTAS</th>
-                                    <th style="padding: 1rem 0.5rem; color: #38bdf8;">% CIERRE</th>
+                                    <th style="padding: 1rem 0.5rem; color: #9ca3af;">% CIERRE</th>
                                     <th style="padding: 1rem 0.5rem;">ADS</th>
                                     <th style="padding: 1rem 0.5rem;">EXP.C</th>
                                     <th style="padding: 1rem 0.5rem;">ARPÓN</th>
@@ -282,7 +282,7 @@ window.alert = function(msg) {
                                     <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
-                                <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
+                                <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
                                     <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
@@ -354,7 +354,7 @@ window.alert = function(msg) {
                                     <button class="pill-tab" onclick="switchTabSupervisor('archivadas')" id="supTabArchivadas">Archivadas</button>
                                 </div>
                                 <div style="display: flex; gap: 0.5rem;">
-                                    <button class="btn" style="background: transparent; border: 1px solid #10b981; color: #10b981;" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
+                                    <button class="btn" style="background: transparent; border: 1px solid #10b981; color: #9ca3af;" onclick="approveSelectedRequests()"><i class="fa-solid fa-check-double"></i> Aprobar Seleccionadas</button>
                                     <button class="btn" style="background: transparent; border: 1px solid #ef4444; color: #ef4444;" onclick="rejectSelectedRequests()"><i class="fa-solid fa-ban"></i> Rechazar Seleccionadas</button>
                                 </div>
                             </div>
@@ -366,7 +366,7 @@ window.alert = function(msg) {
                                             <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
                                             <th>Vendedor</th>
                                             <th>Tipo</th>
-                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #38bdf8;" title="Ordenado cronológicamente"></i></th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #9ca3af;" title="Ordenado cronológicamente"></i></th>
                                             <th>Comentario del Vendedor</th>
                                             <th>Enviado el</th>
                                             <th>Estado</th>
@@ -422,7 +422,7 @@ window.alert = function(msg) {
                         <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #06b6d4; color: #06b6d4; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
                             <button id="btnGenerarHorario" class="btn" style="background: transparent; border: 1px solid #eab308; color: #eab308; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x26A1; Generar Horario</button>
-                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: transparent; color: #10b981; font-weight: bold; display: none; border: 1px solid #10b981">&#x1F4BE; Guardar Borrador</button>
+                            <button id="btnGuardarBorrador" onclick="saveDraftHorario()" class="btn" style="background: transparent; color: #9ca3af; font-weight: bold; display: none; border: 1px solid #10b981">&#x1F4BE; Guardar Borrador</button>
                             <button id="btnPublicarHorario" onclick="saveAndPublishHorario()" class="btn" style="background: transparent; border: 1px solid #3b82f6; color: #3b82f6; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4E2; Publicar Horario</button>
                         </div>
                     </div>
@@ -870,9 +870,9 @@ window.alert = function(msg) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783376216"></script>
-<script src="historico_v2.js?v=1783376216"></script>
-    <script src="generator.js?v=1783376216"></script>
-<script src="auth.js?v=1783376216"></script>
+<script src="peticiones_v3.js?v=1783376541"></script>
+<script src="historico_v2.js?v=1783376541"></script>
+    <script src="generator.js?v=1783376541"></script>
+<script src="auth.js?v=1783376541"></script>
 </body>
 </html>

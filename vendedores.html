@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Panel de Vendedores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783371233">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783376541">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -24,7 +24,7 @@
         </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=1783376216"></script>
+    <script src="html2canvas.min.js?v=1783376541"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
 .swal2-container { z-index: 99999 !important; }
@@ -51,7 +51,7 @@ window.alert = function(msg) {
     }
 };
 </script>
-    <script src="components.js?v=1783376216"></script>
+    <script src="components.js?v=1783376541"></script>
 </head>
 <body>
 
@@ -125,7 +125,7 @@ window.alert = function(msg) {
                                     <th id="colNameHeader" style="text-align: left; padding: 1rem;">&#x1F9D1;&#x200D;&#x1F4BC; VENDEDOR</th>
                                     <th style="padding: 1rem;">SHOTS</th>
                                     <th style="padding: 1rem;">VENTAS</th>
-                                    <th style="color: #10b981; padding: 1rem;">% CIERRE</th>
+                                    <th style="color: #9ca3af; padding: 1rem;">% CIERRE</th>
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
                                     <th style="color: #fb7185; padding: 1rem;">ARPÓN</th>
@@ -177,7 +177,7 @@ window.alert = function(msg) {
                                     <textarea id="reqComment" rows="3" placeholder="A?ade alg?n detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
-                                <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
+                                <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
                                     <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
@@ -275,8 +275,8 @@ window.alert = function(msg) {
                     <!-- Stats -->
                     <div class="premium-summary-grid" style="margin-bottom: 2rem;">
                         <div class="premium-glass-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)); border-color: rgba(16, 185, 129, 0.2);">
-                            <h4 style="color: #10b981;">Disponibles</h4>
-                            <p class="stat-value" id="walletStatDisponibles" style="color: #10b981;">0</p>
+                            <h4 style="color: #9ca3af;">Disponibles</h4>
+                            <p class="stat-value" id="walletStatDisponibles" style="color: #9ca3af;">0</p>
                         </div>
                         <div class="premium-glass-card">
     <h4>Usados</h4>
@@ -338,9 +338,9 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783376216"></script>
-<script src="historico_v2.js?v=1783376216"></script>
-<script src="generator.js?v=1783376216"></script>
-<script src="auth.js?v=1783376216"></script>
+<script src="peticiones_v3.js?v=1783376541"></script>
+<script src="historico_v2.js?v=1783376541"></script>
+<script src="generator.js?v=1783376541"></script>
+<script src="auth.js?v=1783376541"></script>
 </body>
 </html>

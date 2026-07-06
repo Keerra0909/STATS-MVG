@@ -1,7 +1,7 @@
 ﻿/* Peticiones CSS - Unified System */
 :root {
     --panel-bg: var(--bg-card, #ffffff);
-    --accent-blue: #3b82f6;
+    --accent-blue: var(--primary);
     --accent-hover: #2563eb;
     --success: #10b981;
     --warning: #f59e0b;
@@ -259,7 +259,7 @@
     color: #fff;
 }
 .action-btn-sm.edit {
-    background: #3b82f6;
+    background: var(--primary);
 }
 .action-btn-sm.edit:hover {
     background: #2563eb;

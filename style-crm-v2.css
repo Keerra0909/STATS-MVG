@@ -35,8 +35,8 @@
     --text-main: #EFEFEF;
     --text-muted: #9CA3AF;
     --border-color: #2D2D2D;
-    --primary: #3B82F6;
-    --primary-hover: #60A5FA;
+    --primary: #f8fafc;
+    --primary-hover: #e2e8f0;
     --secondary: #252525;
     --secondary-text: #E0E0E0;
     --highlight: #92400E;
@@ -197,7 +197,7 @@ h1 {
 
 .toggle-btn.active {
     background: var(--primary);
-    color: white;
+    color: var(--bg-main);
     border-color: var(--primary);
 }
 
@@ -569,9 +569,10 @@ h1 {
 }
 .btn-link {
     background: var(--primary);
+    color: var(--bg-main) !important;
 }
 .btn-link:hover {
-    background: #2563eb;
+    background: var(--primary-hover);
 }
 .btn-report {
     background: #ef4444;
@@ -883,12 +884,12 @@ input[type="checkbox"][style*="accent-color"]::before {
 }
 
 [data-theme="dark"] input[type="checkbox"] {
-    border-color: #3B82F6;
+    border-color: var(--primary);
     background-color: rgba(59,130,246,0.15);
 }
 
 [data-theme="dark"] input[type="checkbox"]:checked {
-    background-color: #3B82F6;
+    background-color: var(--primary);
 }
 
 /* Evitar que se pongan grises/borrosas cuando estan 'disabled' */
@@ -903,12 +904,12 @@ input[type="checkbox"]:checked:disabled {
     border-color: var(--primary) !important;
 }
 [data-theme="dark"] input[type="checkbox"]:disabled {
-    border: 0.15em solid #3B82F6 !important;
+    border: 0.15em solid var(--primary) !important;
     background-color: rgba(59,130,246,0.1) !important;
 }
 [data-theme="dark"] input[type="checkbox"]:checked:disabled {
-    background-color: #3B82F6 !important;
-    border-color: #3B82F6 !important;
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
 }
 
 /* Ocultar flechas en los inputs de tipo number */
@@ -1048,7 +1049,7 @@ input[type=number] {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--bg-main);
     font-weight: bold;
     font-size: 1.2rem;
 }
@@ -1170,7 +1171,7 @@ input[type=number] {
 
 .month-badge {
     background: var(--primary);
-    color: white;
+    color: var(--bg-main);
     border-radius: 50%;
     width: 24px;
     height: 24px;
@@ -1734,9 +1735,9 @@ textarea:focus {
     color: var(--text-main) !important;
 }
 
-/* Week header bar (has #0A0A0A bg + #3b82f6 border) */
-#horarioContent div[style*="border: 1px solid #3b82f6"],
-#horarioContent div[style*="border:1px solid #3b82f6"] {
+/* Week header bar (has #0A0A0A bg + var(--primary) border) */
+#horarioContent div[style*="border: 1px solid var(--primary)"],
+#horarioContent div[style*="border:1px solid var(--primary)"] {
     background: var(--bg-elevated) !important;
     border-color: var(--primary) !important;
 }
@@ -1933,8 +1934,8 @@ textarea:focus {
     cursor: default;
 }
 .calendar-day.selected {
-    background: #3b82f6;
-    color: white;
+    background: var(--primary);
+    color: var(--bg-main);
     font-weight: bold;
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
 }
@@ -1968,8 +1969,8 @@ textarea:focus {
     background: var(--border-color);
 }
 .pet-tab.active {
-    background: #3b82f6;
-    color: white;
+    background: var(--primary);
+    color: var(--bg-main);
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
@@ -2159,7 +2160,7 @@ h1, h2, h3, h4, h5, h6, .brand-logo, th {
 /* LOGIN REDESIGN CLASSES */
 .text-neon {
     color: transparent !important;
-    background: linear-gradient(90deg, #67e8f9, #22d3ee 40%, #3b82f6) !important;
+    background: linear-gradient(90deg, #f8fafc, #cbd5e1 40%, #94a3b8) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
 }
@@ -2269,7 +2270,7 @@ h1, h2, h3, h4, h5, h6, .brand-logo, th {
 .btn-outline-orange { background: var(--bg-card) !important; border: 1px solid #f97316 !important; color: #f97316 !important; transition: 0.2s; }
 .btn-outline-orange:hover { background: rgba(249,115,22,0.1) !important; box-shadow: 0 0 10px rgba(249,115,22,0.3); }
 
-.btn-outline-blue { background: var(--bg-card) !important; border: 1px solid #3b82f6 !important; color: #3b82f6 !important; transition: 0.2s; }
+.btn-outline-blue { background: var(--bg-card) !important; border: 1px solid var(--primary) !important; color: var(--primary) !important; transition: 0.2s; }
 .btn-outline-blue:hover { background: rgba(59,130,246,0.1) !important; box-shadow: 0 0 10px rgba(59,130,246,0.3); }
 
 .btn-outline-green { background: var(--bg-card) !important; border: 1px solid #10b981 !important; color: #10b981 !important; transition: 0.2s; }
@@ -2555,8 +2556,8 @@ select.premium-input {
     transition: background 0.1s, color 0.1s;
 }
 .custom-option:hover, .custom-option.selected {
-    background: #3b82f6; /* Accent color */
-    color: #ffffff;
+    background: var(--primary); /* Accent color */
+    color: var(--bg-main);
 }
 .custom-option-group {
     padding: 0.5rem 1rem;
@@ -2586,8 +2587,8 @@ select.premium-input {
    PREMIUM NEON STYLES (PETICIONES / ESTANCIAS)
    ========================================= */
 .neon-title {
-    color: #38bdf8;
-    text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    color: var(--text-main);
+    text-shadow: 0 0 12px rgba( 255, 255, 255, 0.2 );
     font-size: 1.8rem;
     font-weight: 700;
     margin-bottom: 0.2rem;
@@ -2663,8 +2664,8 @@ select.premium-input {
 }
 
 .pill-tab.active {
-    background: #3b82f6;
-    color: white;
+    background: var(--primary);
+    color: var(--bg-main);
     box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
 }
 
@@ -2823,16 +2824,16 @@ select.premium-input {
 }
 .action-btn-sm.revert { background: #475569; color: white; }
 .action-btn-sm.revert:hover { background: #64748b; }
-.action-btn-sm.edit { background: #3b82f6; color: white; }
-.action-btn-sm.edit:hover { background: #2563eb; }
+.action-btn-sm.edit { background: var(--primary); color: var(--bg-main); }
+.action-btn-sm.edit:hover { background: var(--primary-hover); }
 .action-btn-sm.delete { background: #ef4444; color: white; }
 .action-btn-sm.delete:hover { background: #dc2626; }
 
 .avatar-bubble {
     width: 28px;
     height: 28px;
-    background: #3b82f6;
-    color: white;
+    background: var(--primary);
+    color: var(--bg-main);
     border-radius: 50%;
     display: inline-flex;
     align-items: center;

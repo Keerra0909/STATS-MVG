@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Prototipo Interactivo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783371233">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783376541">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="html2canvas.min.js?v=1783376216"></script>
+    <script src="html2canvas.min.js?v=1783376541"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -174,14 +174,14 @@ window.alert = function(msg) {
                       <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(56, 189, 248, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);">
                           &#128202;
                       </div>
-                      <span style="color: #38bdf8; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Supervisores</span>
+                      <span style="color: #9ca3af; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Supervisores</span>
                   </div>
 
                   <div id="btnSelectVendedores" class="lobby-card" style="flex: 1; min-width: 150px; background: transparent; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 2rem 1rem; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
                       <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);">
                           &#129489;&#8205;&#128188;
                       </div>
-                      <span style="color: #10b981; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Vendedores</span>
+                      <span style="color: #9ca3af; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Vendedores</span>
                   </div>
               </div>
           </div>
@@ -661,7 +661,7 @@ window.alert = function(msg) {
             
             <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
                 <button id="btnCancelWhatsapp" class="btn btn-secondary" style="padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancelar</button>
-                <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem"><i class="fa fa-download"></i> Descargar Foto</button>
+                <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem"><i class="fa fa-download"></i> Descargar Foto</button>
                 <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: transparent; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: 600">Cerrar e Iniciar Nuevo Día</button>
             </div>
         </div>
@@ -671,7 +671,7 @@ window.alert = function(msg) {
     <div style="position: fixed; top: -9999px; left: -9999px; z-index: -100; opacity: 0; pointer-events: none; overflow: hidden; width: 0; height: 0;">
         <div id="export-container" style="background: #0f172a; color: #f8fafc; width: 800px; padding: 2.5rem; box-sizing: border-box; font-family: 'Inter', sans-serif; border-radius: 20px; border: 1px solid rgba(59,130,246,0.3);">
             <div style="text-align: center; margin-bottom: 2rem;">
-                <h1 id="export-lobby-title" style="color: #38bdf8; font-size: 2.5rem; font-weight: 900; margin: 0; letter-spacing: 2px;">LOBBY</h1>
+                <h1 id="export-lobby-title" style="color: #9ca3af; font-size: 2.5rem; font-weight: 900; margin: 0; letter-spacing: 2px;">LOBBY</h1>
                 <h2 id="export-date" style="color: #94a3b8; margin: 0.5rem 0 0 0; font-size: 1.1rem; font-weight: 500;">FECHA</h2>
             </div>
             
@@ -682,7 +682,7 @@ window.alert = function(msg) {
                 </div>
                 <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
                     <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">CONTACT</div>
-                    <div id="export-contactadas" style="color: #38bdf8; font-size: 1.8rem; font-weight: 900;">0</div>
+                    <div id="export-contactadas" style="color: #9ca3af; font-size: 1.8rem; font-weight: 900;">0</div>
                 </div>
                 <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
                     <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">NO CONT.</div>
@@ -747,7 +747,7 @@ window.alert = function(msg) {
                     </div>
                     <div style="display:flex; gap: 10px;">
                         <button onclick="window.location.href='historico_v2.html?v=1783363342'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
-                        <button id="btnGuardarHistóricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
+                        <button id="btnGuardarHistóricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
                     </div>
                 `;
                 document.body.prepend(h);
@@ -783,7 +783,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783376216"></script>
+    <script src="auth.js?v=1783376541"></script>
     <script type="module" src="/app.ts?v=1783205153206"></script>
 
     <script>
@@ -958,8 +958,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783376216"></script>
-<script src="app.js?v=1783376216"></script>
+<script src="auth.js?v=1783376541"></script>
+<script src="app.js?v=1783376541"></script>
 </body>
 
 </html>
