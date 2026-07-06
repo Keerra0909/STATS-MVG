@@ -9935,13 +9935,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             }
         });
         let arr = [];
-        if (counts.grand > 0) arr.push(`G: ${counts.grand}`);
-        if (counts.sunrise > 0) arr.push(`S: ${counts.sunrise}`);
-        if (counts.nizuc > 0) arr.push(`N: ${counts.nizuc}`);
-        if (counts.r6 > 0) arr.push(`6am: ${counts.r6}`);
-        if (counts.r7 > 0) arr.push(`7am: ${counts.r7}`);
-        if (counts.cierre > 0) arr.push(`C: ${counts.cierre}`);
-        if (counts.off > 0) arr.push(`D: ${counts.off}`);
+        arr.push(`G: ${counts.grand}`);
+        arr.push(`S: ${counts.sunrise}`);
+        arr.push(`N: ${counts.nizuc}`);
+        arr.push(`6am: ${counts.r6}`);
+        arr.push(`7am: ${counts.r7}`);
+        arr.push(`C: ${counts.cierre}`);
+        arr.push(`D: ${counts.off}`);
         
         sellerStats[s.name] = arr.length > 0 ? arr.join(' | ') : 'Sin turnos';
     });
