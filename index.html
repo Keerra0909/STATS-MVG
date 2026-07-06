@@ -7,7 +7,7 @@
   fetch('version.txt?t=' + Date.now())
     .then(response => response.text())
     .then(version => {
-      var currentVersion = "1783309231702";
+      var currentVersion = "1783309683419";
       version = version.trim();
       if (version && version !== currentVersion) {
         if (!window.location.search.includes('v=' + version)) {
@@ -259,7 +259,7 @@ window.alert = function(msg) {
   fetch('version.txt?t=' + Date.now())
     .then(response => response.text())
     .then(version => {
-      var currentVersion = "1783309231702";
+      var currentVersion = "1783309683419";
       version = version.trim();
       if (version && version !== currentVersion) {
         if (!window.location.search.includes('v=' + version)) {
@@ -995,8 +995,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783309231702"></script>
-<script src="app.js?v=1783309231702"></script>
+<script src="auth.js?v=1783309683419"></script>
+<script src="app.js?v=1783309683419"></script>
 </body>
 
 </html>

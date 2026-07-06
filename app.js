@@ -2180,25 +2180,35 @@ window.openUserPickerForReport = function(repIdx) {
     ]).then(([usersSnap, excSnap]) => {
         loading.style.display = 'none';
         
-        let allNames = new Set();
+        let activeUsers = new Set();
+        let inactiveUsers = new Set();
         
         const users = usersSnap.val();
         if (users) {
             Object.values(users).forEach(u => {
-					if (u.active === false) return;
-					const name = (u.firstName || '').toUpperCase();
-					if (name) allNames.add(name);
-				});
+                const name = (u.firstName || '').toUpperCase();
+                if (!name) return;
+                if (u.active === false || u.active === 'false' || String(u.active).toLowerCase() === 'inactivo') {
+                    inactiveUsers.add(name);
+                } else {
+                    activeUsers.add(name);
+                }
+            });
         }
 
         const excs = excSnap.val();
         if (excs) {
             Object.values(excs).forEach(exc => {
                 if (exc.rule === 'FORZAR_RANGO' && exc.rankType === 'NOVATO' && exc.sellerName) {
-                    allNames.add(exc.sellerName.toUpperCase());
+                    let n = exc.sellerName.toUpperCase();
+                    if (!inactiveUsers.has(n)) {
+                        activeUsers.add(n);
+                    }
                 }
             });
         }
+        
+        let allNames = activeUsers;
         
         if (allNames.size === 0) {
             list.innerHTML = '<p style="color: var(--text-muted);text-align:center;">No hay usuarios registrados.</p>';

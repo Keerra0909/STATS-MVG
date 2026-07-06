@@ -38,3 +38,8 @@ git add -A
 git commit -m "Deploy: bump cache-busters to $ts"
 git push origin main
 Write-Host "Done! All pages will load fresh JS."
+
+Write-Host "Deploying to Firebase..."
+$env:PATH += ";$PWD\node-v20.11.1-win-x64"
+npx firebase-tools deploy --only hosting
+Write-Host "Deployment to Firebase complete!"

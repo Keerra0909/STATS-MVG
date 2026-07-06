@@ -6,3 +6,5 @@
 Siempre que realices cambios en el código de este proyecto, debes ejecutar automáticamente el script desplegar_cambios.bat para subir los cambios a Firebase, y empujar los cambios a GitHub (git push). El usuario no debe hacer esto manualmente.
 
 - **JavaScript Variable Scoping & Code Injection**: When injecting new code or replacing file content in JavaScript, explicitly check the scope of the target function to ensure no let or const variables are being redeclared (which causes Uncaught SyntaxError). Always prefer unique, descriptive variable names (e.g., workerSpecificRules over wRules) to prevent accidental scope clobbering in large files.
+
+- **Deployment Rule**: ALL HTML/JS changes must be deployed using \deploy.ps1\. This script now handles cache busting, GitHub pushing, AND Firebase deployment. Do NOT run \desplegar_cambios.bat\ manually anymore, \deploy.ps1\ is the single source of truth for deployments.
