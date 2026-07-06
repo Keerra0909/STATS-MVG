@@ -2984,3 +2984,9 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
 .main-table-container, .top-right-table-container, .lobby-table-container, .table-container {
     overflow-y: auto !important;
 }
+
+/* CSS FLEXBOX OVERFLOW FIX */
+.main-table-container, .top-right-table-container, .lobby-table-container, .table-container {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+}
