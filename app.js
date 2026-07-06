@@ -1,4 +1,4 @@
-// Inject SweetAlert2 Dark Mode styling globally
+﻿// Inject SweetAlert2 Dark Mode styling globally
 var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
@@ -848,10 +848,11 @@ function openUserPickerModal(rowIdx, field = 'name') {
 
         Object.values(users)
             .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
-            .forEach(u => {
+.forEach(u => {
+					if (u.active === false) return;
                 const name = (u.firstName || '').toUpperCase();
-                if (!name) return;
-                const btn = document.createElement('button');
+					if (!name) return;
+					const btn = document.createElement('button');
                 btn.className = 'user-picker-btn';
                 btn.textContent = name;
                 btn.addEventListener('click', () => {
@@ -2159,9 +2160,10 @@ window.openUserPickerForReport = function(repIdx) {
         const users = usersSnap.val();
         if (users) {
             Object.values(users).forEach(u => {
-                const name = (u.firstName || '').toUpperCase();
-                if (name) allNames.add(name);
-            });
+					if (u.active === false) return;
+					const name = (u.firstName || '').toUpperCase();
+					if (name) allNames.add(name);
+				});
         }
 
         const excs = excSnap.val();
@@ -2968,4 +2970,6 @@ window._onAppReady = function() {
 if (window._authReady) {
     setTimeout(initSupervisorBellListeners, 1500);
 }
+
+
 

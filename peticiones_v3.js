@@ -656,7 +656,7 @@ window.populateManualModal = function() {
         if (sel) sel.innerHTML = '<option value="">Selecciona un vendedor...</option>';
         if (snap.exists()) {
             const usersObj = snap.val();
-            let usersArr = Object.entries(usersObj).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '');
+            let usersArr = Object.entries(usersObj).filter(([uid, u]) => u.firstName && u.firstName.trim() !== '' && u.active !== false);
             usersArr.sort((a, b) => {
                 const nameA = `${a[1].firstName} ${a[1].lastName || ''}`.trim().toUpperCase();
                 const nameB = `${b[1].firstName} ${b[1].lastName || ''}`.trim().toUpperCase();

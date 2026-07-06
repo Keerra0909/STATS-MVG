@@ -1347,6 +1347,7 @@ function openUserPickerModal(rowIdx, field = 'name') {
         Object.values(users)
             .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
             .forEach(u => {
+                if (u.active === false) return;
                 const name = (u.firstName || '').toUpperCase();
                 if (!name) return;
                 const btn = document.createElement('button');
@@ -2631,6 +2632,7 @@ window.openUserPickerForReport = function(repIdx) {
         const users = usersSnap.val();
         if (users) {
             Object.values(users).forEach(u => {
+                if (u.active === false) return;
                 const name = (u.firstName || '').toUpperCase();
                 if (name) allNames.add(name);
             });
