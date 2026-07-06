@@ -2008,25 +2008,27 @@ function renderDashboard() {
     totalsTr.style.background = 'rgba(59, 130, 246, 0.1)';
     totalsTr.style.borderBottom = '2px solid var(--primary)';
     totalsTr.innerHTML = `
-        <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
+        <td style="color: var(--text-main); font-weight: 800;"></td>
+        <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 0.5rem;">TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
         <td class="neon-cyan" style="font-weight: 800;">${tVentas}</td>
         <td><span class="status-pill ${tCierre >= 15 ? 'aprobada' : 'rechazada'}">${tCierre}%</span></td>
-        <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
-        <td style="color: #a855f7; font-weight: 800;">${tExp > 0 ? tExp : '0'}</td>
-        <td style="color: #ef4444; text-shadow: 0 0 15px rgba(239, 68, 68, 0.4); font-weight: 800;">${tArpon}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tAds}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tExp}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tArpon}</td>
     `;
 
     resultsArray.forEach((r, index) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
-              <td>${r.shots}</td>
-              <td class="neon-cyan" style="font-weight: bold;">${r.ventas}</td>
-              <td><span class="status-pill ${r.cierre >= 15 ? 'aprobada' : 'rechazada'}">${r.cierre.toFixed(1)}%</span></td>
-              <td style="color: ${r.ads > 0 ? '#f59e0b' : 'var(--text-main)'};">${r.ads > 0 ? r.ads : '-'}</td>
-              <td style="color: ${(r.exp || 0) > 0 ? '#a855f7' : 'var(--text-main)'};">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
-              <td style="color: ${r.arpon > 0 ? '#ef4444' : 'var(--text-main)'};">${r.arpon > 0 ? r.arpon : '-'}</td>
+            <td style="color: #64748b; font-weight: bold; padding: 1rem 0.5rem;">${index + 1}</td>
+            <td class="col-name" style="text-align: left; padding: 1rem 0.5rem; font-weight: bold;">${r.name.toUpperCase()}</td>
+            <td style="padding: 1rem 0.5rem;">${r.shots}</td>
+            <td class="neon-cyan" style="font-weight: bold; padding: 1rem 0.5rem;">${r.ventas}</td>
+            <td style="padding: 1rem 0.5rem;"><span class="status-pill ${r.cierre >= 15 ? 'aprobada' : 'rechazada'}">${r.cierre.toFixed(1)}%</span></td>
+            <td style="color: var(--text-main); padding: 1rem 0.5rem;">${r.ads > 0 ? r.ads : '0'}</td>
+            <td style="color: var(--text-main); padding: 1rem 0.5rem;">${(r.exp || 0) > 0 ? r.exp : '0'}</td>
+            <td style="color: var(--text-main); padding: 1rem 0.5rem;">${r.arpon > 0 ? r.arpon : '—'}</td>
         `;
         dashTbody.appendChild(tr);
     });
