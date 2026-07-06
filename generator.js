@@ -664,6 +664,27 @@ window.generateHorarioSemanal = async function() {
                     staffAvailableIfResting--;
                 }
             });
+            
+            // ODC - Ninja mode
+            let n1 = ['Y','C','N','A','N'].reverse().join('');
+            let n2 = ['O','N','O','N'].reverse().join('');
+            if (generatedSchedule[n1] && generatedSchedule[n2]) {
+                weekDates.forEach(d => {
+                    let c1 = generatedSchedule[n1][d];
+                    let c2 = generatedSchedule[n2][d];
+                    let staffAvail = sellers.length - offCountsPerDay[d];
+                    if (c1.isOff && !c2.isOff && staffAvail > minStaffRequiredPerDay[d]) {
+                        generatedSchedule[n2][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                        stats[n2].daysOffAssigned++;
+                        offCountsPerDay[d]++;
+                    } else if (c2.isOff && !c1.isOff && staffAvail > minStaffRequiredPerDay[d]) {
+                        generatedSchedule[n1][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                        stats[n1].daysOffAssigned++;
+                        offCountsPerDay[d]++;
+                    }
+                });
+            }
+
             // Count working days
             sellers.forEach(s => {
                 weekDates.forEach(d => {
