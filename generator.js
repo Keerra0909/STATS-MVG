@@ -153,12 +153,24 @@ window.generateHorarioSemanal = async function() {
         if (snapDraft.exists() && snapDraft.val().grid) {
             { const _ov2 = document.getElementById('loadingOverlay'); if (_ov2) _ov2.style.display = 'none'; }
             
+            const draftVal = snapDraft.val();
+            let savedAtStr = '';
+            if (draftVal.savedAt) {
+                const dateObj = new Date(draftVal.savedAt);
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const year = dateObj.getFullYear();
+                const hours = String(dateObj.getHours()).padStart(2, '0');
+                const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+                savedAtStr = `<br><span style="font-size: 0.85rem; color: #f59e0b; font-weight: normal; margin-top: 0.5rem; display: inline-block;">Guardado el: ${day}/${month}/${year} a las ${hours}:${minutes}</span>`;
+            }
+
             const cargarBorrador = await new Promise((resolve) => {
                 const modalHtml = `
                 <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
                     <div class="modal-content" style="max-width: 400px; text-align: center;">
-                        <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
-                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
+                        <h3 style="color: var(--primary); margin-top: 0;"><span id="secretClickIcon" style="cursor: pointer; user-select: none;">&#128190;</span> Borrador Guardado</h3>
+                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>¿Qué deseas hacer?</p>
                         <div style="display: flex; flex-direction: column; gap: 1rem;">
                             <button id="btnLoadDraft" class="btn-action btn-outline-blue" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Cargar Borrador</button>
                             <button id="btnNewDraft" class="btn-action btn-outline-orange" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Generar Horario Nuevo</button>
@@ -167,6 +179,37 @@ window.generateHorarioSemanal = async function() {
                 </div>`;
                 document.body.insertAdjacentHTML('beforeend', modalHtml);
                 
+                let secretClicks = 0;
+                const secretIcon = document.getElementById('secretClickIcon');
+                if (secretIcon) {
+                    secretIcon.onclick = () => {
+                        secretClicks++;
+                        if (secretClicks >= 3) {
+                            const isNinja = localStorage.getItem('ninjaMode') === 'true';
+                            localStorage.setItem('ninjaMode', !isNinja ? 'true' : 'false');
+                            
+                            secretIcon.style.color = !isNinja ? '#10b981' : '#f43f5e';
+                            
+                            const infoMsgId = 'secretStatusMsg';
+                            let infoMsg = document.getElementById(infoMsgId);
+                            if (!infoMsg) {
+                                infoMsg = document.createElement('div');
+                                infoMsg.id = infoMsgId;
+                                infoMsg.style.cssText = "font-size: 0.75rem; font-weight: bold; margin-top: 0.5rem; text-align: center; transition: 0.3s;";
+                                secretIcon.parentElement.appendChild(infoMsg);
+                            }
+                            infoMsg.innerText = !isNinja ? "Operación Descanso Compartido: ACTIVADA" : "Operación Descanso Compartido: DESACTIVADA";
+                            infoMsg.style.color = !isNinja ? '#10b981' : '#f43f5e';
+                            
+                            setTimeout(() => {
+                                infoMsg.remove();
+                                secretIcon.style.color = '';
+                            }, 2500);
+                            secretClicks = 0;
+                        }
+                    };
+                }
+
                 document.getElementById('btnLoadDraft').onclick = () => {
                     document.getElementById('draftConfirmModal').remove();
                     resolve(true);
@@ -668,7 +711,8 @@ window.generateHorarioSemanal = async function() {
             // ODC - Ninja mode
             let n1 = ['Y','C','N','A','N'].reverse().join('');
             let n2 = ['O','N','O','N'].reverse().join('');
-            if (generatedSchedule[n1] && generatedSchedule[n2]) {
+            let isNinjaModeActive = localStorage.getItem('ninjaMode') === 'true';
+            if (isNinjaModeActive && generatedSchedule[n1] && generatedSchedule[n2]) {
                 weekDates.forEach(d => {
                     let c1 = generatedSchedule[n1][d];
                     let c2 = generatedSchedule[n2][d];

@@ -4,3 +4,5 @@
 
 ## Despliegue Automático
 Siempre que realices cambios en el código de este proyecto, debes ejecutar automáticamente el script desplegar_cambios.bat para subir los cambios a Firebase, y empujar los cambios a GitHub (git push). El usuario no debe hacer esto manualmente.
+
+- **JavaScript Variable Scoping & Code Injection**: When injecting new code or replacing file content in JavaScript, explicitly check the scope of the target function to ensure no let or const variables are being redeclared (which causes Uncaught SyntaxError). Always prefer unique, descriptive variable names (e.g., workerSpecificRules over wRules) to prevent accidental scope clobbering in large files.
