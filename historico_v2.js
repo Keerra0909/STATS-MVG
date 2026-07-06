@@ -1243,6 +1243,7 @@ window.toggleUsersCategory = function(cat) {
     }
 };
 window.loadUsersManagement = function() {
+    db.ref('users').off('value');
     db.ref('users').on('value', snap => {
         const tbody = document.getElementById('usersTableBody');
         if (!tbody) return;
@@ -3757,6 +3758,7 @@ window.downloadEstanciaFormat = async function(id) {
 var currentPremiosUsers = {};
 
 window.loadPremiosManagement = function() {
+    db.ref('users').off('value');
     db.ref('users').on('value', snap => {
         const tbody = document.getElementById('walletTableBody');
         if (!tbody) return;
@@ -4315,6 +4317,12 @@ setTimeout(window.updateEstanciaCost, 100);
         }
         if (document.getElementById('podioSubMenu')) document.getElementById('podioSubMenu').style.display = 'flex';
         if (document.getElementById('podioArrow')) document.getElementById('podioArrow').style.transform = 'rotate(180deg)';
+    } else if (savedView === 'usuarios') {
+        let el = document.querySelector('.crm-nav-link[onclick="showUsuarios(this)"]');
+        if(window.showUsuarios) window.showUsuarios(el);
+    } else if (savedView === 'premios') {
+        let el = document.querySelector('.crm-nav-link[onclick="showPremios(this)"]');
+        if(window.showPremios) window.showPremios(el);
     } else {
         if(window.showView) window.showView(savedView);
     }
