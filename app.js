@@ -1284,7 +1284,6 @@ function initTables() {
                         if (badge) badge.remove();
                     }
                     
-                    const tr = e.target.closest('tr');
                     if (tr) applyLockVisuals(tr, false, false);
                     
                     saveRowToFirebase(idx);
