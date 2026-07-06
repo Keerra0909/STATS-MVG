@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,7 @@
             display: flex;
             justify-content: center;
             padding: 2rem;
-            font-family: 'Courier Prime', monospace; /* Para dar look de máquina de escribir/recibo */
+            font-family: 'Courier Prime', monospace; /* Para dar look de m�quina de escribir/recibo */
         }
         .paper-sheet {
             background: white;
@@ -163,7 +163,7 @@
                                 <th>SHOTS</th>
                                 <th>VENTA S</th>
                                 <th>ADS</th>
-                                <th>ARPÓN</th>
+                                <th>ARP�N</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -200,7 +200,7 @@
             let room = Math.floor(Math.random()*(99999-10000)+10000);
             let ag = agencies[Math.floor(Math.random()*agencies.length)];
             let venta = Math.random() > 0.5 ? (Math.random()>0.5?'$299':'$598') : '';
-            let check = venta ? '✓' : 'X';
+            let check = venta ? '?' : 'X';
             let color = venta ? 'handwritten' : 'handwritten-red';
             leftHtml += `<tr><td></td><td class="${color}">${check}</td><td>${i}</td><td class="handwritten">${v}</td><td class="handwritten">${room}</td><td class="handwritten">${ag}</td><td class="handwritten">${venta}</td></tr>`;
         }
