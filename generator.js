@@ -718,7 +718,16 @@ window.generateHorarioSemanal = async function() {
             
             // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC/GRAND
             function canBeInLobby(workerName, lobbyName, dayStr) {
-                if (workerName === 'NANCY') {
+                let wRules = vendorRules[workerName] || [];
+                let blocks6 = wRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am');
+                let blocks7 = wRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '7am');
+                let isConsorcio = wRules.some(r => r.rule === 'FORZAR_TURNO' && r.shift === 'Cierre');
+                let isMichelle = workerName === 'MICHELLE'; // hardcode due to current stats logic or legacy rules
+                
+                // If they can't do 6am AND 7am, or they are forced to Cierre (like Michelle/Consorcio), they enter at 8am.
+                let cannotEnterEarly = (blocks6 && blocks7) || isConsorcio || isMichelle || workerName === 'NANCY';
+
+                if (cannotEnterEarly) {
                     let currentlyInLobby = sellers.filter(s => generatedSchedule[s.name][dayStr] && generatedSchedule[s.name][dayStr].lobby === lobbyName).length;
                     let remainingNeeded = targetStaff[lobbyName] || 0;
                     if ((currentlyInLobby + remainingNeeded) <= 2) return false;
@@ -798,6 +807,14 @@ window.generateHorarioSemanal = async function() {
             for (let i = 0; i < lobbyPriority.length; i++) {
                 let l = lobbyPriority[i];
                 let minRequired = (vols[l] <= 10) ? 1 : 2;
+                
+                // REGLA: Tier D prioridad exacta de 1 vez en NIZUC antes que los demas
+                if (l === 'NIZUC' && preAssigned[l] < minRequired) {
+                    let dWorker = popBestFromTier('D', l, (wName) => canBeInLobby(wName, l, d) && (stats[wName].lobbies['NIZUC'] || 0) === 0);
+                    if (dWorker) {
+                        assignWorkerToLobby(l, dWorker);
+                    }
+                }
                 
                 while (preAssigned[l] < minRequired) {
                     let totalLeft = workersByTier['A'].length + workersByTier['B'].length + workersByTier['C'].length + workersByTier['D'].length;
