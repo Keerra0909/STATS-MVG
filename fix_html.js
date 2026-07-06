@@ -30,7 +30,7 @@ estanciaModal = estanciaModal.replace(/Ocupacin %/g, 'Ocupaci�n %');
     
     // Global fixes on the whole file
     html = html.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
-    html = html.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petici�n');
+    html = html.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petición');
 
     // Inject estanciaModal before descuentosModal
     html = html.replace('<!-- MODAL DESCUENTOS Y COMENTARIOS -->', estanciaModal + '\n\n    <!-- MODAL DESCUENTOS Y COMENTARIOS -->');

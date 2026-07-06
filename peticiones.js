@@ -54,7 +54,7 @@
                         <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required style="width: 100%; padding: 0.8rem; background: #2D2D2D; border: 1px solid #4b5563; border-radius: 8px; color: var(--text-main); margin-top: 0.2rem;">
                     </div>
                     <button type="submit" class="btn btn-primary" style="padding: 1rem; font-size: 1.1rem; margin-top: 1rem; width: 100%;">Registrar Cuenta</button>
-                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya est� registrado.</p>
+                    <p id="regError" style="color: #ef4444; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none;">Este empleado ya está registrado.</p>
                 </form>
             </div>
         </div>
@@ -115,7 +115,7 @@
             <button id="themeToggleBtn" class="btn btn-secondary" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2600;&#xFE0F;</button>
             <button id="btnSettings" class="btn btn-secondary" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 50%;">&#x2699;&#xFE0F;</button>
             <button id="btnLogout" class="btn btn-secondary" style="border-color: #ef4444; color: #ef4444; border-radius: 6px; font-size: 0.8rem; padding: 0.3rem 0.6rem;">&#x1F6AA; Salir</button>
-            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edici�n" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
+            <button id="btnSupervisorBell" class="btn btn-secondary" title="Peticiones de Edición" style="position: relative; border-radius: 6px; font-size: 1rem; padding: 0.2rem 0.5rem; display: none;">
                 &#x1F514;
                 <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: var(--text-main); border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
             </button>
@@ -484,7 +484,7 @@
     <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
     <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
         <div class="modal-content" style="max-width: 600px; text-align: center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border-color);">
-            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja est� Lista!</h2>
+            <h2 style="font-size: 1.8rem; color: #10b981; margin-bottom: 0.5rem;">&#x1F4F8; &iexcl;Tu Hoja está Lista!</h2>
             <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Hemos rellenado m�gicamente el formato Moon Vacation Getaway. Desc�rgalo y envíalo por tu grupo de WhatsApp.</p>
             
             <!-- Vista Previa de la Imagen Generada -->
@@ -550,7 +550,7 @@
             
 
             <div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
-                Generado autom�ticamente por Powerline MVG
+                Generado automáticamente por Powerline MVG
             </div>
         </div>
     </div>
@@ -603,7 +603,7 @@
                 // Bind top save button to existing save logic, but add confirmation
                 setTimeout(() => {
                     document.getElementById('btnGuardarHistoricoTop').addEventListener('click', () => {
-                        Swal.fire({title: 'Á‚¿Est�s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha hist�rica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+                        Swal.fire({title: 'Á‚¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha hist�rica?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
                             document.getElementById('btnGuardarProgreso').click(); } });
                     });
                 }, 500);
@@ -614,7 +614,7 @@
     <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
         <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edici�n</h2>
+                <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
                 <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
             </div>
             <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 0.8rem; max-height: 400px; overflow-y: auto;">

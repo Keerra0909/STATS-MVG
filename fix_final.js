@@ -8,7 +8,7 @@ const broken3 = '<div class="pet-header">';
 const broken4 = '<h1>Mis Peticiones</h1>';
 const broken5 = '<p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera r?pida.</p>';
 
-html = html.replace(new RegExp(broken1, 'g'), 'Tipo de Petici�n');
+html = html.replace(new RegExp(broken1, 'g'), 'Tipo de Petición');
 html = html.replace(new RegExp(broken2, 'g'), 'Día Libre');
 
 // Now the header replacement

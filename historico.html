@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=17833639723851">
-    <link rel="stylesheet" href="peticiones.css?v=17833639723851">
+    <link rel="stylesheet" href="style-crm-v2.css?v=178336406626428">
+    <link rel="stylesheet" href="peticiones.css?v=178336406626428">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -29,7 +29,7 @@
     </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=17833639723851"></script>
+    <script src="html2canvas.min.js?v=178336406626428"></script>
 <script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
@@ -42,7 +42,7 @@ window.alert = function(msg) {
         const lowerMsg = textMsg.toLowerCase();
         let iconType = 'info';
         if (lowerMsg.includes('error')) iconType = 'error';
-        else if (lowerMsg.includes('�xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        else if (lowerMsg.includes('éxito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
         
         Swal.fire({
             text: textMsg,
@@ -262,10 +262,10 @@ window.alert = function(msg) {
 
                             <!-- Request Form Panel -->
                             <div class="premium-glass-card">
-                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petici�n</h2>
+                                <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petici�n</label>
+                                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Tipo de Petición</label>
                                     <select class="form-control" id="reqType" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px;">
                                         <option value="dia_libre">Día Libre</option>
                                         <option value="vacaciones">Vacaciones</option>
@@ -283,7 +283,7 @@ window.alert = function(msg) {
                                 </div>
                                 
                                 <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
-                                    <span>Enviar Petici�n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -321,11 +321,11 @@ window.alert = function(msg) {
                     <div id="peticionesSupervisorView" style="display: none;">
                         <div class="pet-header">
                             <div>
-                                <h1 class="neon-title">Gesti�n de Peticiones</h1>
+                                <h1 class="neon-title">Gestión de Peticiones</h1>
                                 <p class="pet-header-subtitle">Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>
                             </div>
                             <button class="btn" onclick="try { window.populateManualModal(); } catch(e) { alert('Error: ' + e.message); }" style="padding: 0.75rem 1.5rem; background: transparent; border: 1px solid var(--text-main); color: var(--text-main);">
-                                <i class="fa-solid fa-plus"></i> Nueva Petici�n Manual
+                                <i class="fa-solid fa-plus"></i> Nueva Petición Manual
                             </button>
                         </div>
 
@@ -366,7 +366,7 @@ window.alert = function(msg) {
                                             <th style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleAllSupervisorChecks(this)"></th>
                                             <th>Vendedor</th>
                                             <th>Tipo</th>
-                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #9ca3af;" title="Ordenado cronol�gicamente"></i></th>
+                                            <th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #9ca3af;" title="Ordenado cronológicamente"></i></th>
                                             <th>Comentario del Vendedor</th>
                                             <th>Enviado el</th>
                                             <th>Estado</th>
@@ -574,7 +574,7 @@ window.alert = function(msg) {
                                     <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid var(--text-main); color: var(--text-main)">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
                                 </div>
                             </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscar� los datos histÃ³ricos de la semana seleccionada, encontrar� al Top 3, y les asignar� autom�ticamente 1 Day Pass a cada uno (retirando premios si el ranking cambi�).</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscar� los datos histÃ³ricos de la semana seleccionada, encontrar� al Top 3, y les asignar� automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambi�).</p>
                         </div>
 
                         <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -703,7 +703,7 @@ window.alert = function(msg) {
                     </div>
                 </div>
                 <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Raz�n (Opcional):</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Comentarios / Razón (Opcional):</label>
                     <textarea id="vacReason" class="modal-input" rows="3" style="resize: none;" placeholder="Ingresa un comentario..."></textarea>
                 </div>
             </div>
@@ -816,7 +816,7 @@ window.alert = function(msg) {
     <!-- Manual Request Modal -->
     <div id="manualModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: flex-start; padding: 1rem; background: rgba(0, 0, 0, 0.95); z-index: 100000; overflow-y: auto; box-sizing: border-box;">
         <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin: auto; display: flex; flex-direction: column;">
-            <h2 id="manualModalTitle" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F4DD; Crear Petici�n Manual</h2>
+            <h2 id="manualModalTitle" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0;">&#x1F4DD; Crear Petición Manual</h2>
             <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
                 <div>
                     <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Seleccionar Vendedor:</label>
@@ -825,7 +825,7 @@ window.alert = function(msg) {
                     </select>
                 </div>
                 <div>
-                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Petici�n:</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Tipo de Petición:</label>
                     <select id="manType" class="modal-input">
                         <option value="dia_libre">Día Libre</option>
                         <option value="vacaciones">Vacaciones</option>
@@ -850,7 +850,7 @@ window.alert = function(msg) {
             </div>
             <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
                 <button class="btn-modal btn-cancel" onclick="document.getElementById('manualModal').style.display = 'none'">Cancelar</button>
-                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petici�n</button>
+                <button onclick="submitManualReq()" class="btn-modal btn-primary">Guardar Petición</button>
             </div>
         </div>
     </div>
@@ -870,9 +870,9 @@ window.alert = function(msg) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=17833639723851"></script>
-<script src="historico_v2.js?v=17833639723851"></script>
-    <script src="generator.js?v=17833639723851"></script>
-<script src="auth.js?v=17833639723851"></script>
+<script src="peticiones_v3.js?v=178336406626428"></script>
+<script src="historico_v2.js?v=178336406626428"></script>
+    <script src="generator.js?v=178336406626428"></script>
+<script src="auth.js?v=178336406626428"></script>
 </body>
 </html>

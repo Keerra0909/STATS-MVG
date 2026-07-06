@@ -151,7 +151,7 @@ window.showHorario = function(type, element) {
                     <h3 style="color: white; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                         &#x1F4CA; Proyecci\u00f3n de Afectos (Salidas)
                     </h3>
-                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por d�a para cada lobby. Esto dictar\u00e1 cu\u00e1ntos vendedores se asignar\u00e1n a cada hotel.</p>
+                    <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictar\u00e1 cu\u00e1ntos vendedores se asignar\u00e1n a cada hotel.</p>
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;" id="afectosFormsContainer">
                         <!-- Generado por JS -->
@@ -190,7 +190,7 @@ window.showHorario = function(type, element) {
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #2D2D2D; padding-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">Tama�o del Top (ej. Top 5)</label>
+                                <label style="color: white; font-size: 0.9rem;">Tamaño del Top (ej. Top 5)</label>
                                 <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -438,7 +438,7 @@ window.showHorario = function(type, element) {
         if (typeof window.loadPublishedHorario === 'function') {
             window.loadPublishedHorario();
         } else {
-            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A�n no hay un horario publicado para esta semana.</h3>';
+            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
         }
     }
 };
@@ -1592,7 +1592,7 @@ function renderVacaciones() {
 }
 
 window.deleteVacation = function(id) {
-    Swal.fire({title: '¿Est�s seguro de que deseas eliminar esta solicitud permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de que deseas eliminar esta solicitud permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -1609,7 +1609,7 @@ window.deleteVacation = function(id) {
 
 // Function to update vacation status
 window.updateVacationStatus = function(id, newStatus) {
-    Swal.fire({title: `¿Est�s seguro de marcar esta solicitud como ${newStatus}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: `¿Estás seguro de marcar esta solicitud como ${newStatus}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -2884,7 +2884,7 @@ window.closeEditWalletModal = function() {
 };
 
 window.deleteDayPass = function(uid, pid) {
-    Swal.fire({title: '¿Est�s seguro de eliminar este Day Pass permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de eliminar este Day Pass permanentemente?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
             // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
             openEditWalletModal(uid); } }););

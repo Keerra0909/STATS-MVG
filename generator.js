@@ -61,7 +61,7 @@ window.loadPublishedHorario = function() {
             firebase.database().ref(`horario_settings/afectos_semana/${weekIdForAfectos}`).once('value').then(snapAfectos => {
                 let rawAfectos = snapAfectos.val() || {};
                 let normalizedAfectos = {};
-                const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Mi�rcoles', 'Jueves', 'Viernes', 'S�bado'];
+                const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
                 weekDates.forEach(dateStr => {
                     let dt = new Date(dateStr + 'T12:00:00');
                     let diaNombre = daysNameAfectos[dt.getDay()];
@@ -130,7 +130,7 @@ window.loadPublishedHorario = function() {
 };
 
 // Shared day name map used throughout the generator
-var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Mi�rcoles', 'Jueves', 'Viernes', 'S�bado'];
+var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 // The main function to calculate everything
 window.generateHorarioSemanal = async function() {
@@ -170,7 +170,7 @@ window.generateHorarioSemanal = async function() {
                 <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
                     <div class="modal-content" style="max-width: 400px; text-align: center;">
                         <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
-                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>¿Qu� deseas hacer?</p>
+                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>¿Qué deseas hacer?</p>
                         <div style="display: flex; flex-direction: column; gap: 1rem;">
                             <button id="btnLoadDraft" class="btn-action btn-outline-blue" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Cargar Borrador</button>
                             <button id="btnNewDraft" class="btn-action btn-outline-orange" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Generar Horario Nuevo</button>
@@ -470,7 +470,7 @@ window.generateHorarioSemanal = async function() {
         const canTakeDayOff = (sName, dateStr) => {
             let cell = generatedSchedule[sName][dateStr];
             if (cell.isException || cell.isOff) return false;
-            let todayStr = ['Domingo', 'Lunes', 'Martes', 'Mi�rcoles', 'Jueves', 'Viernes', 'S�bado'][new Date(dateStr + 'T12:00:00').getDay()];
+            let todayStr = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(dateStr + 'T12:00:00').getDay()];
             for (let r of vendorRules[sName] || []) {
                 if (r.rule === 'FORZAR_TRABAJO' && r.days && (r.days.includes(todayStr) || r.days.includes(todayStr.replace('Acr', '�r').replace('Ab', '�b')))) return false;
             }
@@ -508,7 +508,7 @@ window.generateHorarioSemanal = async function() {
                 // 1. Necesidad base matem�tica usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
                 let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
             
-                // 2. Descontar a los Supervisores que sí est�n trabajando ese día
+                // 2. Descontar a los Supervisores que sí están trabajando ese día
                 let workingSups = 0;
                 ['grand', 'sunrise', 'nizuc'].forEach(lk => {
                     if (!supDescansaHoy(lk, d)) workingSups++;
@@ -546,7 +546,7 @@ window.generateHorarioSemanal = async function() {
             sellers.forEach(s => {
                 let st = stats[s.name];
                 if (st.daysOffNeeded > 0 && st.daysOffAssigned === 0) {
-                    // Asignar en el d�a de menor volumen que no haya superado el cap equitativo
+                    // Asignar en el día de menor volumen que no haya superado el cap equitativo
                     let assigned = false;
                     for(let c of daysSortedByVolume) {
                         if (canTakeDayOff(s.name, c)) {
@@ -559,7 +559,7 @@ window.generateHorarioSemanal = async function() {
                             }
                         }
                     }
-                    // Si todos los d�as est\u00e1n topados, asigna en el de menor volumen igual
+                    // Si todos los días est\u00e1n topados, asigna en el de menor volumen igual
                     if (!assigned) {
                         for(let c of daysSortedByVolume) {
                             if (canTakeDayOff(s.name, c)) {
@@ -585,7 +585,7 @@ window.generateHorarioSemanal = async function() {
                 if (remainingOffs > 0) {
                     let currentOffs = weekDates.filter(d => generatedSchedule[s.name][d].isOff);
                 
-                    // Priorizar d�as adyacentes al descanso actual, y luego por menor volumen
+                    // Priorizar días adyacentes al descanso actual, y luego por menor volumen
                     let candidateDays = [...weekDates].sort((a,b) => {
                         let aAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(a) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
                         let bAdj = currentOffs.some(offD => Math.abs(weekDates.indexOf(b) - weekDates.indexOf(offD)) === 1) ? 0 : 1;
@@ -596,7 +596,7 @@ window.generateHorarioSemanal = async function() {
                     for(let c of candidateDays) {
                         if (remainingOffs === 0) break;
                         if (canTakeDayOff(s.name, c)) {
-                            // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del d�a?
+                            // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del día?
                             let staffAvailableIfResting = sellers.length - offCountsPerDay[c] - 1;
                             if (staffAvailableIfResting >= minStaffRequiredPerDay[c]) {
                                 generatedSchedule[s.name][c] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
@@ -1158,14 +1158,14 @@ window.generateHorarioSemanal = async function() {
         const getEffective6am = (name) =>
             (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0);
 
-        // Personas que f\u00edsicamente entran a las 6am en un lobby ese d�a
+        // Personas que f\u00edsicamente entran a las 6am en un lobby ese día
         const count6amInLobby = (lobby, d) =>
             sellers.filter(s => {
                 let c = generatedSchedule[s.name][d];
                 return !c.isOff && c.lobby === lobby && (c.role === '6am' || c.role === 'E');
             }).length;
 
-        // Cap m\u00e1ximo por volumen ese d�a en ese lobby
+        // Cap m\u00e1ximo por volumen ese día en ese lobby
         const getMax6amForDay = (lobby, d) => {
             let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
             let volRaw = 0, buffer = 0;
@@ -1178,7 +1178,7 @@ window.generateHorarioSemanal = async function() {
             return cap;
         };
 
-        // Puede este vendedor recibir el rol '6am' ese d�a?
+        // Puede este vendedor recibir el rol '6am' ese día?
         // Solo bloqueamos si ya ES el Encargado (ya est\u00e1 en 6am) o tiene BLOQUEAR_TURNO
         const canTake6am = (s, d) => {
             let cell = generatedSchedule[s.name][d];
@@ -1196,7 +1196,7 @@ window.generateHorarioSemanal = async function() {
         };
 
         // ── PASO 1: Intercambio por pares (mayor cede a menor) ──────────────
-        // Swap seg\u00faro: ambos cambian rol Y lobby ese d�a → el cap del lobby no cambia
+        // Swap seg\u00faro: ambos cambian rol Y lobby ese día → el cap del lobby no cambia
         let swapping = true;
         let swapIter = 0;
         while (swapping && swapIter++ < 400) {
@@ -1509,7 +1509,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         { key: '6am', label: '6:00 a.m.' },
         { key: '7am', label: '7:00 a.m.' },
         { key: '8am', label: '8:00 a.m.' },
-        { key: 'Arpon', label: 'Arp�n 🔱' }
+        { key: 'Arpon', label: 'Arpón 🔱' }
     ];
 
     let html = `
@@ -1554,7 +1554,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 <tr>
                     <th colspan="2">HORARIO OPERATIVO</th>`;
     
-    const daysName = ['Domingo', 'Lunes', 'Martes', 'Mi�rcoles', 'Jueves', 'Viernes', 'S�bado'];
+    const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     weekDates.forEach(d => {
         let dt = new Date(d + 'T12:00:00');
         let dVol = afectos[d] || {nizuc:0, sunrise:0, grand:0};
@@ -1892,7 +1892,7 @@ function injectEditModal() {
                 
                 <div id="editModalWarning" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
                     <span> </span>
-                    <span><strong>Atenci�n:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anular� el permiso en el horario generado.</span>
+                    <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anular� el permiso en el horario generado.</span>
                 </div>
                 
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
@@ -1919,7 +1919,7 @@ function injectEditModal() {
                             <option value="6am">6:00 a.m.</option>
                             <option value="7am">7:00 a.m.</option>
                             <option value="Normal">8:00 a.m. (Normal)</option>
-                              <option value="Arpon">Arp�n 🔱</option>
+                              <option value="Arpon">Arpón 🔱</option>
                             <option value="E">Encargado General (E)</option>
                             <option value="EA">Early Encargado (EA)</option>
                             <option value="Cierre">Cierre (*)</option>
@@ -2307,7 +2307,7 @@ function saveEditModal() {
 
 function exportarHorarioImagen() {
     if (typeof html2canvas === 'undefined') {
-        alert("html2canvas no est� cargado. Asegúrate de incluirlo en la vista.");
+        alert("html2canvas no está cargado. Asegúrate de incluirlo en la vista.");
         return;
     }
     
@@ -2458,7 +2458,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
                 return firebase.database().ref(`horario_settings/afectos_semana/${weekId}`).once('value').then(snapAf => {
                     let rawAfectos = snapAf.val() || {};
                     let normalizedAfectos = {};
-                    const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Mi�rcoles', 'Jueves', 'Viernes', 'S�bado'];
+                    const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
                     weekDates.forEach(dateStr => {
                         let dt = new Date(dateStr + 'T12:00:00');
                         let diaNombre = daysNameAfectos[dt.getDay()];

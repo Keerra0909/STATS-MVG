@@ -196,7 +196,7 @@ window.showHorario = function(type, element) {
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
                             <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #2D2D2D; padding-bottom: 0.5rem;">
-                                <label style="color: white; font-size: 0.9rem;">Tama�o del Top (ej. Top 5)</label>
+                                <label style="color: white; font-size: 0.9rem;">Tamaño del Top (ej. Top 5)</label>
                                 <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -413,7 +413,7 @@ window.showHorario = function(type, element) {
                         <h4 style="color: #60a5fa; margin-top: 0; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F46E; D\u00edas de Descanso de Supervisores
                         </h4>
-                        <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">El d�a que descanse el supervisor, el algoritmo asignar\u00e1 +1 vendedor a ese lobby. El supervisor <strong style="color: var(--text-muted);">nunca aparece</strong> en el horario pero s\u00ed cuenta como cuerpo en piso los d�as que trabaja.</p>
+                        <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">El día que descanse el supervisor, el algoritmo asignar\u00e1 +1 vendedor a ese lobby. El supervisor <strong style="color: var(--text-muted);">nunca aparece</strong> en el horario pero s\u00ed cuenta como cuerpo en piso los días que trabaja.</p>
                         
                         <div id="supDescansoContainer" style="display: flex; flex-direction: column; gap: 0.7rem;">
                             <div style="color: #64748b; font-size: 0.85rem; text-align: center;">Cargando...</div>
@@ -451,10 +451,10 @@ window.showHorario = function(type, element) {
                                 <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted);">
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Lunes" checked> Lu</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Martes" checked> Ma</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Mi�rcoles" checked> Mi</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Miércoles" checked> Mi</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Jueves" checked> Ju</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Viernes" checked> Vi</label>
-                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="S�bado"> Sa</label>
+                                    <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Sábado"> Sa</label>
                                     <label style="cursor:pointer;"><input type="checkbox" class="excDayChk" value="Domingo"> Do</label>
                                 </div>
                             </div>
@@ -502,7 +502,7 @@ window.showHorario = function(type, element) {
         if (typeof window.loadPublishedHorario === 'function') {
             window.loadPublishedHorario();
         } else {
-            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">A�n no hay un horario publicado para esta semana.</h3>';
+            if(contentEl) contentEl.innerHTML = '<h3 style="color: #9ca3af; text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
         }
     }
 };
@@ -1868,7 +1868,7 @@ function renderVacaciones() {
 }
 
 window.deleteVacation = function(id) {
-    if (confirm('¿Est�s seguro de que deseas eliminar esta solicitud permanentemente?')) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta solicitud permanentemente?')) {
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -1886,7 +1886,7 @@ window.deleteVacation = function(id) {
 
 // Function to update vacation status
 window.updateVacationStatus = function(id, newStatus) {
-    if (confirm(`¿Est�s seguro de marcar esta solicitud como ${newStatus}?`)) {
+    if (confirm(`¿Estás seguro de marcar esta solicitud como ${newStatus}?`)) {
         const loadingOverlay = document.getElementById('loadingOverlay');
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         
@@ -3191,7 +3191,7 @@ window.closeEditWalletModal = function() {
 };
 
 window.deleteDayPass = function(uid, pid) {
-    if (confirm('¿Est�s seguro de eliminar este Day Pass permanentemente?')) {
+    if (confirm('¿Estás seguro de eliminar este Day Pass permanentemente?')) {
         db.ref('users/' + uid + '/wallet/day_passes/' + pid).remove().then(() => {
             // refresh modal automatically handled by .on('value')? No, we might need to manually call openEditWalletModal again
             openEditWalletModal(uid);

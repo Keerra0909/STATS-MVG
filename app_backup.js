@@ -98,7 +98,7 @@ function initTables() {
                             <span class="arpon-stepper-val" data-index="${i}">${mainData[i].arponVentas || 1}</span>
                             <button class="btn-step-plus" data-index="${i}">+</button>
                         </div>
-                        <button class="btn-cancel-arpon" title="Cancelar Arp�n">×</button>
+                        <button class="btn-cancel-arpon" title="Cancelar Arpón">×</button>
                     </div>
                 </div>
             </td>
@@ -310,7 +310,7 @@ function initTables() {
     });
 }
 
-// Variables Globales de Exportaci�n
+// Variables Globales de Exportación
 let GLOBAL_REP_MAP = {};
 let GLOBAL_AGENCY_MAP = {};
 
@@ -660,7 +660,7 @@ function initDate() {
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el c�digo de acceso:");
+        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {
@@ -842,7 +842,7 @@ if (btnCancelLobby) {
 const btnAdminPanelWelcome = document.getElementById('btnAdminPanelWelcome');
 if (btnAdminPanelWelcome) {
     btnAdminPanelWelcome.addEventListener('click', () => {
-        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el c�digo de acceso:");
+        let pin = prompt("🔒 ACCESO RESTRINGIDO A SUPERVISORES.\n\nPor favor ingresa el código de acceso:");
         if (pin === "1234") {
             window.location.href = "historico.html";
         } else if (pin !== null) {

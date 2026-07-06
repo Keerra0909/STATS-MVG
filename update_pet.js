@@ -3,8 +3,8 @@ let content = fs.readFileSync('historico.html', 'utf8');
 
 // Replace Peticiones Title & Header
 content = content.replace(
-    '<h1>Gesti�n de Peticiones</h1>\n                                  <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>',
-    '<h1 class="neon-title">Gesti�n de Peticiones</h1>\n                                  <p class="pet-header-subtitle">Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>'
+    '<h1>Gestión de Peticiones</h1>\n                                  <p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>',
+    '<h1 class="neon-title">Gestión de Peticiones</h1>\n                                  <p class="pet-header-subtitle">Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>'
 );
 
 // Replace Summary Cards

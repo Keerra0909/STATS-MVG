@@ -3,8 +3,8 @@ let content = fs.readFileSync('historico.html', 'utf8');
 
 // Replace Estancias Title & Header
 content = content.replace(
-    '<h1>Gesti�n de Estancias</h1>',
-    '<h1 class="neon-title">Gesti�n de Estancias</h1>'
+    '<h1>Gestión de Estancias</h1>',
+    '<h1 class="neon-title">Gestión de Estancias</h1>'
 );
 content = content.replace(
     '<p>Administra los Day Passes, Noches y Accesos Generales de todo el equipo.</p>',

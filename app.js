@@ -287,7 +287,7 @@ function patchRow(i, row) {
             tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
             const td = tr.querySelector('.btn-lock')?.closest('td');
             if (td) {
-                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edici�n Solicitada</div>');
+                td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
             }
         } else {
             tr.style.backgroundColor = '';
@@ -518,7 +518,7 @@ function checkAutoLock(idx) {
         const finalizeAutoLock = () => {
             row.locked = true;
             
-            // Regla para EXP. C y # habitaci�n
+            // Regla para EXP. C y # habitación
             if (row.exp) {
                 const hasSpecialRoom = row.rooms.some(r => {
                     if (r === null || r === undefined) return false;
@@ -526,7 +526,7 @@ function checkAutoLock(idx) {
                     return str.startsWith('0') || str.length === 3;
                 });
                 if (hasSpecialRoom) {
-                    alert('¡Atenci�n! Has seleccionado EXP. C con un número de habitaci�n especial.');
+                    alert('¡Atención! Has seleccionado EXP. C con un número de habitación especial.');
                 }
             }
             
@@ -553,7 +553,7 @@ function checkAutoLock(idx) {
             const btnLock = document.querySelector(`.btn-lock[data-index="${idx}"]`);
             if (btnLock) {
                 btnLock.textContent = row.editRequested ? '⏳' : '🔒';
-                btnLock.title = row.editRequested ? 'Edici�n Solicitada' : 'Editar';
+                btnLock.title = row.editRequested ? 'Edición Solicitada' : 'Editar';
                 const tr = btnLock.closest('tr');
                 if (tr) {
                     tr.querySelectorAll('input, select, button:not(.btn-lock)').forEach(el => {
@@ -760,7 +760,7 @@ setInterval(() => {
         const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         const diff = diamMins - currentMins;
         if (diff <= 10 && diff > 0) {
-            alert(`¡Recordatorio! 💎 El diamante de la habitaci�n ${d.room} sale a las ${d.time}.`);
+            alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
             d.reminded = true;
             updated = true;
         }
@@ -1301,12 +1301,12 @@ function initTables() {
                     saveRowToFirebase(idx);
                     
                     e.target.textContent = '⏳';
-                    e.target.title = 'Edici�n Solicitada (clic para cancelar)';
+                    e.target.title = 'Edición Solicitada (clic para cancelar)';
                     const tr = e.target.closest('tr');
                     tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)';
                     const td = e.target.closest('td');
                     if (!td.querySelector('.edit-requested-badge')) {
-                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edici�n Solicitada</div>');
+                        td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
                     }
                 } else {
                     // Cancel the edit request
@@ -1341,14 +1341,14 @@ function initTables() {
                 const lockBtn = tr.querySelector('.btn-lock');
                 if (lockBtn) {
                     lockBtn.textContent = locked ? (editRequested ? '⏳' : '🔒') : '💾';
-                    lockBtn.title = locked ? (editRequested ? 'Edici�n Solicitada' : 'Editar') : 'Guardar';
+                    lockBtn.title = locked ? (editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
                 }
             };
 
             const finalizeLock = () => {
                 mainData[idx].locked = true;
                 
-                // Si lo bloquean, revisar la regla de EXP. C y # de habitaci�n
+                // Si lo bloquean, revisar la regla de EXP. C y # de habitación
                 if (mainData[idx].locked) {
                     if (mainData[idx].exp) {
                         const hasSpecialRoom = mainData[idx].rooms.some(r => {
@@ -1357,7 +1357,7 @@ function initTables() {
                             return str.startsWith('0') || str.length === 3;
                         });
                         if (hasSpecialRoom) {
-                            alert('Atenci�n! Has seleccionado EXP. C con un número de habitaci�n que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitaci�n virtual o del Palace.');
+                            alert('Atención! Has seleccionado EXP. C con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor, asegúrate de colocar esta venta en la Hoja Diaria Manual ya que es un "TO" con habitación virtual o del Palace.');
                         }
                     }
 
@@ -1431,7 +1431,7 @@ function initTables() {
     }
 }
 
-// Variables Globales de Exportaci�n
+// Variables Globales de Exportación
 var GLOBAL_REP_MAP = {};
 var GLOBAL_AGENCY_MAP = {};
 
@@ -2037,9 +2037,9 @@ function renderReports() {
                                 ${delBtn}
                             </div>
                             <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--text-main);font-size:0.75rem;padding:2px;">
-                                <option value="">- Contest�? -</option>
-                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contest�</option>
-                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contest�</option>
+                                <option value="">- Contestá? -</option>
+                                <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestá</option>
+                                <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestá</option>
                             </select>
                             ${rep.respuesta === 'SI' ? `
                                 <div style="display:flex; gap:4px; align-items:center;">
@@ -2248,7 +2248,7 @@ window.saveCheckoutTime = function(repIdx, time) {
     renderReports();
 };
 
-// Listener de Conexi�n de Firebase
+// Listener de Conexión de Firebase
 var connectionStatus = document.getElementById('connectionStatus');
 var connectionText = connectionStatus ? connectionStatus.querySelector('.status-text') : null;
 
@@ -2502,7 +2502,7 @@ if (btnAddMainRow) {
             if (btnCloseWhatsapp) {
                 btnCloseWhatsapp.onclick = () => {
                     Swal.fire({
-                        title: '¿Est�s seguro que quieres reiniciar el día?',
+                        title: '¿Estás seguro que quieres reiniciar el día?',
                         text: 'Esto archivar� la informaci�n y limpiar� tu tablero en vivo.',
                         icon: 'warning',
                         showCancelButton: true,
@@ -2585,7 +2585,7 @@ if (btnGuardarProgreso) {
                   row.locked = true;
                 row.autoLocked = true;
                 
-                // Regla para EXP. C y # de habitaci�n (igual que al auto-bloquear/bloquear manual)
+                // Regla para EXP. C y # de habitación (igual que al auto-bloquear/bloquear manual)
                 if (row.exp) {
                     const hasSpecialRoom = row.rooms.some(r => {
                         if (r === null || r === undefined) return false;
@@ -2593,7 +2593,7 @@ if (btnGuardarProgreso) {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('Atenci�n! Se seleccion� EXP. C en la fila ' + (i+1) + ' con un número de habitaci�n que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
+                        alert('Atención! Se seleccion� EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
                     }
                 }
 
@@ -2631,7 +2631,7 @@ if (btnGuardarProgreso) {
         if (lockedCount > 0) {
             alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
         } else {
-            alert('Todo est� al día. No hay filas pendientes de bloquear.');
+            alert('Todo está al día. No hay filas pendientes de bloquear.');
         }
     });
 }
@@ -2823,7 +2823,7 @@ function renderSupervisorEditsModal() {
     html += `
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-                <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0;">Solicitudes de Edici�n</h3>
+                <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0;">Solicitudes de Edición</h3>
                 <span style="background: rgba(255,255,255,0.05); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.1);">${allPendingEdits.length}</span>
             </div>
     `;

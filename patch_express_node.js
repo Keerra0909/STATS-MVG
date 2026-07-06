@@ -136,7 +136,7 @@ let newArponListener =         document.querySelectorAll('.select-arpon-ventas')
                     Swal.fire({
                         icon: 'warning',
                         title: '¡Falta Express Checkout!',
-                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar ventas de arp�n.',
+                        text: 'Debes indicar si es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar ventas de arpón.',
                         confirmButtonColor: '#f8fafc'
                     });
                     return;

@@ -204,9 +204,9 @@ window.submitReq = function() {
                         isActive: true
                     });
                 });
-                alert('✅ Petici�n guardada y aprobada autom�ticamente.');
+                alert('✅ Petición guardada y aprobada automáticamente.');
             } else {
-                alert('Petici�n enviada correctamente.');
+                alert('Petición enviada correctamente.');
             }
         }).catch(err => {
             if (window.loadingOverlay) window.loadingOverlay.style.display = 'none';
@@ -404,7 +404,7 @@ function renderVendedorPeticiones() {
 }
 
 window.deleteReq = function(id) {
-    Swal.fire({title: '¿Est�s seguro de cancelar esta petici�n?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de cancelar esta petición?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('peticiones/' + id).remove(); } });
 };
 
@@ -555,7 +555,7 @@ window.aproveReq = function(id, skipConfirm = false) {
         doApprove();
     } else {
         Swal.fire({
-            title: '¿Est�s seguro de aprobar esta petici�n? Se registrar�n las fechas como excepciones en el horario de este vendedor.',
+            title: '¿Estás seguro de aprobar esta petición? Se registrar�n las fechas como excepciones en el horario de este vendedor.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí',
@@ -573,7 +573,7 @@ window.aproveReq = function(id, skipConfirm = false) {
 };
 
 window.rejectReq = function(id) {
-    Swal.fire({title: '¿Est�s seguro de rechazar esta petici�n?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '¿Estás seguro de rechazar esta petición?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         db.ref('peticiones/' + id).update({ status: 'RECHAZADA' }); } });
 };
 
@@ -590,7 +590,7 @@ window.toggleAllSupervisorChecks = function(source) {
 window.approveSelectedRequests = function() {
     const checked = document.querySelectorAll('.pet-check:checked');
     if (checked.length === 0) {
-        alert('Selecciona al menos una petici�n.');
+        alert('Selecciona al menos una petición.');
         return;
     }
     Swal.fire({title: `¿Aprobar ${checked.length} peticiones seleccionadas?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
@@ -603,7 +603,7 @@ window.approveSelectedRequests = function() {
 window.rejectSelectedRequests = function() {
     const checked = document.querySelectorAll('.pet-check:checked');
     if (checked.length === 0) {
-        alert('Selecciona al menos una petici�n.');
+        alert('Selecciona al menos una petición.');
         return;
     }
     Swal.fire({title: `¿Rechazar ${checked.length} peticiones seleccionadas?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
@@ -632,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
 window.populateManualModal = function() {
     editingPeticionId = null;
     const title = document.getElementById('manualModalTitle');
-    if (title) title.innerHTML = '&#x1F4DD; Crear Petici�n Manual';
+    if (title) title.innerHTML = '&#x1F4DD; Crear Petición Manual';
 
     const manType = document.getElementById('manType');
     if (manType) manType.value = 'dia_libre';
@@ -730,7 +730,7 @@ window.submitManualReq = function() {
 
     if (editingPeticionId) {
         db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
-            alert('Petici�n actualizada con ?xito.');
+            alert('Petición actualizada con ?xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
@@ -742,7 +742,7 @@ window.submitManualReq = function() {
         payload.isManual = true;
         
         db.ref('peticiones').push().set(payload).then(() => {
-            alert('Petici�n manual creada con ?xito.');
+            alert('Petición manual creada con ?xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);

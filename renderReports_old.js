@@ -45,9 +45,9 @@ function renderReports() {
                             ${delBtn}
                         </div>
                         <select onchange="updateReportField(${rep.originalIdx}, 'respuesta', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-size:0.75rem;padding:2px;">
-                            <option value="">- Contest�? -</option>
-                            <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contest�</option>
-                            <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contest�</option>
+                            <option value="">- Contestá? -</option>
+                            <option value="SI" ${rep.respuesta === 'SI' ? 'selected' : ''}>Sí contestá</option>
+                            <option value="NO" ${rep.respuesta === 'NO' ? 'selected' : ''}>No contestá</option>
                         </select>
                         ${rep.respuesta === 'SI' ? `
                             <div style="display:flex; gap:4px; align-items:center;">
