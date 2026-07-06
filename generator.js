@@ -1662,7 +1662,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.tier && !isVend) {
                             let tc = '#1e293b'; // dark slate for D
                             if(w.tier === 'A') tc = '#f59e0b';
-                            if(w.tier === 'B') tc = '#f8fafc';
+                            if(w.tier === 'B') tc = '#3b82f6';
                             if(w.tier === 'C') tc = '#8b5cf6';
                             tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.65rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-left:6px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                         }
@@ -1746,7 +1746,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 if (w.tier && !isVendOff) {
                     let tc = '#1e293b'; // dark slate for D
                     if(w.tier === 'A') tc = '#f59e0b';
-                    if(w.tier === 'B') tc = '#f8fafc';
+                    if(w.tier === 'B') tc = '#3b82f6';
                     if(w.tier === 'C') tc = '#8b5cf6';
                     offTierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.6rem; font-weight:900; padding:1px 4px; border-radius:4px; margin-left:4px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                 }

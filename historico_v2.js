@@ -1345,7 +1345,7 @@ window.loadUsersManagement = function() {
             if (u.tier) {
                 let tierColors = {
                     'A': '#f59e0b',
-                    'B': '#f8fafc',
+                    'B': '#3b82f6',
                     'C': '#8b5cf6',
                     'D': '#64748b'
                 };
