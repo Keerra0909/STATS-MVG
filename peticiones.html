@@ -25,10 +25,27 @@
         }
         .spinner { border: 4px solid rgba(128, 128, 128, 0.1); border-top: 4px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 1rem; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* ACTION BUTTONS - Solid filled style */
+        .action-btn-sm {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 0.4rem 0.85rem; border-radius: 8px; border: none;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            transition: all 0.2s ease; white-space: nowrap;
+            font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.3px; color: #fff;
+        }
+        .action-btn-sm.edit { background: #3b82f6; }
+        .action-btn-sm.edit:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
+        .action-btn-sm.approve { background: #10b981; }
+        .action-btn-sm.approve:hover { background: #059669; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16,185,129,0.4); }
+        .action-btn-sm.delete { background: #ef4444; }
+        .action-btn-sm.delete:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(239,68,68,0.4); }
+        .action-btn-sm.revert { background: #475569; }
+        .action-btn-sm.revert:hover { background: #334155; transform: translateY(-1px); }
     </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
 
@@ -638,7 +655,7 @@
             </div>
         </div>
     </div>
-                        <script src="historico.js?v=1782849379000"></script>
-    <script src="generator.js?v=1783352645743"></script>
+    <script src="peticiones_v3.js?v=1783353200541"></script>
+    <script src="generator.js?v=1783353200541"></script>
 </body>
 </html>
