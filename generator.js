@@ -682,31 +682,38 @@ window.generateHorarioSemanal = async function() {
             let n2 = ['O','N','O','N'].reverse().join('');
             let isNinjaModeActive = localStorage.getItem('ninjaMode') === 'true';
             if (isNinjaModeActive && generatedSchedule[n1] && generatedSchedule[n2]) {
-                let dOff = weekDates.find(d => generatedSchedule[n1][d].isOff) || weekDates.find(d => generatedSchedule[n2][d].isOff);
-                if (dOff) {
-                    let staffAvail = sellers.length - offCountsPerDay[dOff];
-                    let n1NeedsOff = !generatedSchedule[n1][dOff].isOff;
-                    let n2NeedsOff = !generatedSchedule[n2][dOff].isOff;
+                let n1Offs = weekDates.filter(d => generatedSchedule[n1][d].isOff);
+                let n2Offs = weekDates.filter(d => generatedSchedule[n2][d].isOff);
+                
+                let masterOffs = n1Offs.length >= n2Offs.length ? n1Offs : n2Offs;
+                
+                if (masterOffs.length > 0) {
+                    let canSyncAll = true;
+                    for (let d of masterOffs) {
+                        let staffAvail = sellers.length - offCountsPerDay[d];
+                        let n1NeedsOff = !generatedSchedule[n1][d].isOff;
+                        let n2NeedsOff = !generatedSchedule[n2][d].isOff;
+                        if ((n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0) > staffAvail - minStaffRequiredPerDay[d]) {
+                            canSyncAll = false;
+                            break;
+                        }
+                    }
                     
-                    if ((n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0) <= staffAvail - minStaffRequiredPerDay[dOff]) {
+                    if (canSyncAll) {
                         weekDates.forEach(d => {
-                            if (d === dOff) {
-                                [n1, n2].forEach(n => {
-                                    if (!generatedSchedule[n][d].isOff) {
-                                        generatedSchedule[n][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                                        stats[n].daysOffAssigned++;
-                                        offCountsPerDay[d]++;
-                                    }
-                                });
-                            } else {
-                                [n1, n2].forEach(n => {
-                                    if (generatedSchedule[n][d].isOff) {
-                                        generatedSchedule[n][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
-                                        stats[n].daysOffAssigned--;
-                                        offCountsPerDay[d]--;
-                                    }
-                                });
-                            }
+                            let shouldBeOff = masterOffs.includes(d);
+                            [n1, n2].forEach(n => {
+                                let isOff = generatedSchedule[n][d].isOff;
+                                if (shouldBeOff && !isOff) {
+                                    generatedSchedule[n][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                    stats[n].daysOffAssigned++;
+                                    offCountsPerDay[d]++;
+                                } else if (!shouldBeOff && isOff) {
+                                    generatedSchedule[n][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
+                                    stats[n].daysOffAssigned--;
+                                    offCountsPerDay[d]--;
+                                }
+                            });
                         });
                     }
                 }
