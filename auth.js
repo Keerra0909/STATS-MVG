@@ -74,7 +74,17 @@ function updateSidebarProfile() {
             if (nH) {
                 nH.removeAttribute('onclick');
                 nH.onclick = function() {
-                    window.location.href = 'horario_light_clasico.html';
+                    if (document.getElementById('viewHorario')) {
+                        if (typeof showHorario === 'function') {
+                            showHorario('Generador', this);
+                        } else if (typeof showView === 'function') {
+                            showView('horario');
+                            if (typeof loadPublishedHorario === 'function') loadPublishedHorario();
+                        }
+                    } else {
+                        localStorage.setItem('powerline_last_view_vend', 'horario');
+                        window.location.href = 'vendedores.html';
+                    }
                 };
             }
             if (hArrow) hArrow.style.display = 'none';
