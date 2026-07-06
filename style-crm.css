@@ -2984,3 +2984,8 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
 .main-table-container {
     overflow-y: auto !important;
 }
+
+/* FIX FOR ALL TABLE OVERFLOWS */
+.main-table-container, .top-right-table-container, .lobby-table-container, .table-container {
+    overflow-y: auto !important;
+}
