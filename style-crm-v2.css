@@ -2407,9 +2407,9 @@ h1, h2, h3, h4, h5, h6, .brand-logo, th {
 
 .premium-input {
     width: 100%;
-    background: #141418 !important;
-    border: 1px solid #1a1a24 !important;
-    color: #f3f4f6 !important;
+    background: var(--modal-input) !important;
+    border: 1px solid var(--modal-input-border) !important;
+    color: var(--text-main) !important;
     border-radius: 12px !important;
     padding: 0.75rem 1rem !important;
     font-size: 1rem !important;
@@ -2449,7 +2449,7 @@ select.premium-input {
     transition: color 0.2s;
     font-size: 0.95rem;
 }
-.btn-premium-cancel:hover { color: #f3f4f6 !important; }
+.btn-premium-cancel:hover { color: var(--text-main) !important; }
 
 .btn-premium-action {
     border: none !important;
