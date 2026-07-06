@@ -1720,12 +1720,39 @@ function renderTopRightTable(rows) {
 function renderLobbyTable(lobbyMap) {
     lobbyTableBody.innerHTML = '';
     const getCierre = (d) => d.shots > 0 ? ((d.ventas) / d.shots) * 100 : ((d.ventas > 0) ? 100 : 0);
-    const sellers = Object.keys(lobbyMap).sort((a, b) => {
+    let sellers = Object.keys(lobbyMap).sort((a, b) => {
         const dataA = lobbyMap[a];
         const dataB = lobbyMap[b];
         if (dataB.ventas !== dataA.ventas) return dataB.ventas - dataA.ventas;
-        return getCierre(dataB) - getCierre(dataA);
+        const diffCierre = getCierre(dataB) - getCierre(dataA);
+        if (diffCierre !== 0) return diffCierre;
+        return Math.random() - 0.5;
     });
+
+    // Rule: NANCY and NONO should never be adjacent (pegados).
+    // If they are adjacent, ensure NANCY is higher, and separate them by swapping.
+    const iNancy = sellers.indexOf('NANCY');
+    const iNono = sellers.indexOf('NONO');
+    if (iNancy !== -1 && iNono !== -1 && Math.abs(iNancy - iNono) === 1) {
+        // Ensure Nancy is above Nono
+        if (iNono < iNancy) {
+            sellers[iNono] = 'NANCY';
+            sellers[iNancy] = 'NONO';
+        }
+        // Now Nancy is at j, Nono is at j+1
+        const j = sellers.indexOf('NANCY');
+        if (j + 1 < sellers.length - 1) {
+            // Push Nono down
+            const temp = sellers[j + 2];
+            sellers[j + 2] = 'NONO';
+            sellers[j + 1] = temp;
+        } else if (j > 0) {
+            // Push Nancy up
+            const temp = sellers[j - 1];
+            sellers[j - 1] = 'NANCY';
+            sellers[j] = temp;
+        }
+    }
     const maxRows = Math.max(1, sellers.length);
     
     for (let i = 0; i < maxRows; i++) {
