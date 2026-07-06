@@ -1,41 +1,43 @@
-﻿import re
+import glob
+import re
+import time
 
-with open('app.ts', 'r', encoding='utf-8') as f:
-    content = f.read()
-
-pattern = re.compile(r'    if \(canSeePeticiones\) \{.*?list\.innerHTML = html;\n\}', re.DOTALL)
-
-replacement = '''    if (canSeePeticiones) {
-        // --- SECCIÓN 2: PETICIONES PENDIENTES ---
-        const combinedPeticiones = getCombinedPendingPeticiones();
+for file in glob.glob('*.js'):
+    try:
+        with open(file, 'r', encoding='utf-8') as f:
+            content = f.read()
         
-        html += 
-            <div style="border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
-                <div>
-                    <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
-                    <div style="color: var(--text-muted); font-size: 0.8rem;"> sin resolver</div>
-                </div>
-                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: #06b6d4; background: rgba(6, 182, 212, 0.1); font-weight: 600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    Ir a Peticiones
-                </button>
-            </div>
-        ;
-    }
+        orig = content
+        
+        # 1. Remove FORZAR_RANGO options
+        content = re.sub(r'<option value="FORZAR_RANGO">Forzar Rango de Antig[^<]+</option>\s*', '', content)
+        content = re.sub(r'\'FORZAR_RANGO\': \{[^\}]+\},\s*', '', content)
+        
+        # 2. Filter inactive supervisors
+        content = content.replace(
+            "if (u.role === 'supervisor' || u.role === 'gerente' || u.role === 'admin') {",
+            "if ((u.role === 'supervisor' || u.role === 'gerente' || u.role === 'admin') && u.isActive !== false) {"
+        )
+        
+        # 3. Fix light mode visual: replace #cbd5e1 with var(--text-muted) in checkboxes
+        content = content.replace("color: #cbd5e1", "color: var(--text-muted)")
+        
+        if orig != content:
+            with open(file, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print('Updated', file)
+    except Exception as e:
+        print(e)
 
-    list.innerHTML = html;
-    
-    // Update footer name
-    const footerName = document.getElementById('supervisorEditsFooterName');
-    if (footerName && typeof currentUserData !== 'undefined' && currentUserData) {
-        footerName.textContent = (currentUserData.firstName || '').toUpperCase();
-    }
-}'''
-
-if pattern.search(content):
-    content = pattern.sub(replacement, content)
-    with open('app.ts', 'w', encoding='utf-8') as f:
-        f.write(content)
-    print("Replaced via regex successfully.")
-else:
-    print("Regex failed.")
+for file in glob.glob('*.html'):
+    try:
+        with open(file, 'r', encoding='utf-8') as f:
+            content = f.read()
+        orig = content
+        content = re.sub(r'(\.js\?v=)\d+', rf'\g<1>{int(time.time())}', content)
+        if orig != content:
+            with open(file, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print('Updated cache version in', file)
+    except:
+        pass

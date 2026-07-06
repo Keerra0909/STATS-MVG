@@ -171,7 +171,7 @@ window.showHorario = function(type, element) {
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Jerarqu\u00eda de Lobbies</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.5rem;">De mayor a menor prioridad para asignaci\u00f3n.</p>
                             <ol style="color: white; padding-left: 1.2rem; font-size: 0.95rem; margin: 0; margin-bottom: 1rem;">
                                 <li>The Grand</li>
@@ -179,7 +179,7 @@ window.showHorario = function(type, element) {
                                 <li>Nizuc</li>
                             </ol>
                             <div style="border-top: 1px solid #2D2D2D; padding-top: 0.8rem; margin-top: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Umbral para Invertir Prioridad</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Umbral para Invertir Prioridad</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitUmbralSalidas" value="40" min="0" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">diferencia de salidas</span>
@@ -188,27 +188,27 @@ window.showHorario = function(type, element) {
                         </div>
                         
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Asignaci\u00f3n al Top (Rendimiento)</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; border-bottom: 1px solid #2D2D2D; padding-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.9rem;">Tama\u00f1o del Top (ej. Top 5)</label>
                                 <input type="number" id="limitTopN" value="5" min="1" max="20" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en The Grand</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">D\u00edas en The Grand</label>
                                 <input type="number" id="limitTopGrand" value="3" min="0" max="7" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Sunrise</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">D\u00edas en Sunrise</label>
                                 <input type="number" id="limitTopSunrise" value="2" min="0" max="7" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">D\u00edas en Nizuc</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">D\u00edas en Nizuc</label>
                                 <input type="number" id="limitTopNizuc" value="1" min="0" max="7" style="width: 60px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                             </div>
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Política de Días de Descanso (Day Offs)</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Política de Días de Descanso (Day Offs)</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">Días libres asignados por el algoritmo según rendimiento semanal.</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -228,7 +228,7 @@ window.showHorario = function(type, element) {
                             </div>
 
                             <div style="border-top: 1px solid #2D2D2D; padding-top: 0.8rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem; display: block; margin-bottom: 0.3rem;">Rendimiento Bajo (Bottom)</label>
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <span style="color: #64748b; font-size: 0.8rem;">Considerar a los peores:</span>
                                     <input type="number" id="limitBottomN" value="5" min="0" style="width: 45px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
@@ -245,7 +245,7 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">L\u00edmites por Vendedor</h4>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="color: white; font-size: 0.9rem; flex: 1;">Turnos 6:00 a.m.</label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -285,11 +285,11 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 6:00 a.m. por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de 6:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol6am_1" value="15" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -299,7 +299,7 @@ window.showHorario = function(type, element) {
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol6am_2" value="30" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -309,7 +309,7 @@ window.showHorario = function(type, element) {
                             </div>
 
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol6am_3" value="50" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -320,11 +320,11 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 7:00 a.m. por Volumen</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos 7:00 a.m. por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de 7:00 a.m. se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol7am_1" value="15" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -334,7 +334,7 @@ window.showHorario = function(type, element) {
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol7am_2" value="30" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -344,7 +344,7 @@ window.showHorario = function(type, element) {
                             </div>
 
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVol7am_3" value="50" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -355,11 +355,11 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Turnos de Cierre (*) por Volumen</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Turnos de Cierre (*) por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuántos turnos de cierre se necesitan según las salidas que tenga el hotel?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVolCierre_1" value="50" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -369,7 +369,7 @@ window.showHorario = function(type, element) {
                             </div>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Si las salidas superan los:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Si las salidas superan los:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitVolCierre_2" value="120" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">&rarr;</span>
@@ -380,11 +380,11 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418; margin-top: 1.5rem;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
+                            <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">Regla: Ratio de Vendedores por Volumen</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 1rem;">ACuál es la proporción deseada de vendedores regulares por cantidad de salidas?</p>
                             
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                <label style="color: #cbd5e1; font-size: 0.85rem;">Por cada:</label>
+                                <label style="color: var(--text-muted); font-size: 0.85rem;">Por cada:</label>
                                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                                     <input type="number" id="limitRatioSalidas" value="10" style="width: 50px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px; border-radius: 4px; text-align: center;">
                                     <span style="color: #9ca3af; font-size: 0.8rem;">salidas &rarr; asignar</span>
@@ -402,7 +402,7 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="background: #0A0A0A; padding: 1.5rem; border-radius: 8px; border: 1px solid #141418; margin-top: 2rem;">
-                        <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <h4 style="color: var(--text-muted); margin-top: 0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F6A7; Excepciones (Casos Especiales)
                         </h4>
                         
@@ -481,7 +481,7 @@ window.renderAfectosForm = function() {
             const inputId = `afecto_${lobby.id}_${dia}`;
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <label style="color: #cbd5e1; font-size: 0.9rem;">${dia}</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem;">${dia}</label>
                     <input type="number" id="${inputId}" placeholder="0" min="0" style="width: 80px; background: #141418; border: 1px solid #2D2D2D; color: white; padding: 4px 8px; border-radius: 4px; text-align: center;">
                 </div>
             `;
@@ -1649,7 +1649,7 @@ function renderPodium(container, topArray, isCierre) {
                 </div>
                 <div style="margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;">
                     <span style="font-weight: 900; color: ${textcolor}; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 12px; font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.1);">${scoreVentas}</span>
-                    <span style="font-weight: bold; color: #cbd5e1; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 8px;">Cierre: ${scoreCierre}</span>
+                    <span style="font-weight: bold; color: var(--text-muted); font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 8px;">Cierre: ${scoreCierre}</span>
                 </div>
             </div>
         `;
@@ -2863,7 +2863,7 @@ window.openEditWalletModal = function(uid) {
                     <div style="font-weight: 500;">${dateStr}</div>
                     <div style="color: #9ca3af; font-size: 0.75rem;">${p.earned_dates || p.reason || 'Premio'}</div>
                 </td>
-                <td style="padding: 0.8rem; font-size: 0.85rem; color: #cbd5e1;">${expStr}</td>
+                <td style="padding: 0.8rem; font-size: 0.85rem; color: var(--text-muted);">${expStr}</td>
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
                 <td style="padding: 0.8rem; text-align: right;">
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
