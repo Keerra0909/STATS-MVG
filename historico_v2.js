@@ -632,7 +632,7 @@ window.renderSupDescanso = function() {
         const sups = [];
         Object.keys(usersData).forEach(uid => {
             const u = usersData[uid];
-            if ((u.role === 'supervisor' || u.role === 'gerente' || u.role === 'admin') && u.isActive !== false) {
+            if (u.role === 'supervisor' && u.isActive !== false) {
                 const name = (u.firstName || u.name || u.fullName || '').toUpperCase();
                 if (name) sups.push({ uid, name });
             }
