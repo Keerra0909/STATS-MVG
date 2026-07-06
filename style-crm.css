@@ -2979,3 +2979,8 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
     text-shadow: 0 2px 4px rgba(0,0,0,0.5) !important;
     letter-spacing: 0.5px !important;
 }
+
+/* FIX FOR MAIN TABLE OVERFLOW */
+.main-table-container {
+    overflow-y: auto !important;
+}
