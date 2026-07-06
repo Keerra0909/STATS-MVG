@@ -9919,7 +9919,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
     let sellerStats = {};
     sellers.forEach(s => {
-        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, off:0 };
+        let counts = { grand:0, sunrise:0, nizuc:0, r6:0, r7:0, cierre:0, off:0 };
         weekDates.forEach(d => {
             let cell = generatedSchedule[s.name] && generatedSchedule[s.name][d];
             if (cell) {
@@ -9929,6 +9929,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                     if (cell.lobby === 'SUNRISE') counts.sunrise++;
                     if (cell.lobby === 'NIZUC') counts.nizuc++;
                     if (cell.role === '6am' || cell.role === 'E') counts.r6++;
+                    if (cell.role === '7am' || cell.role === 'EA' || cell.role === 'EA_Cierre') counts.r7++;
+                    if (cell.role === 'Cierre' || cell.role === 'EA_Cierre') counts.cierre++;
                 }
             }
         });
@@ -9937,6 +9939,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         if (counts.sunrise > 0) arr.push(`S: ${counts.sunrise}`);
         if (counts.nizuc > 0) arr.push(`N: ${counts.nizuc}`);
         if (counts.r6 > 0) arr.push(`6am: ${counts.r6}`);
+        if (counts.r7 > 0) arr.push(`7am: ${counts.r7}`);
+        if (counts.cierre > 0) arr.push(`C: ${counts.cierre}`);
         if (counts.off > 0) arr.push(`D: ${counts.off}`);
         
         sellerStats[s.name] = arr.length > 0 ? arr.join(' | ') : 'Sin turnos';
