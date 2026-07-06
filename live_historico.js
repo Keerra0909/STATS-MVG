@@ -2010,7 +2010,7 @@ window.editEstancia = function(id) {
 };
 
 window.deleteEstancia = function(id) {
-    Swal.fire({title: '�Seguro que deseas eliminar esta solicitud de estancia?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
+    Swal.fire({title: '?Seguro que deseas eliminar esta solicitud de estancia?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No', background: 'var(--modal-bg)', color: 'var(--text-main)', confirmButtonColor: '#ef4444', cancelButtonColor: '#6B7280'}).then((result) => { if (result.isConfirmed) { 
         if(loadingOverlay) loadingOverlay.style.display = 'flex';
         db.ref('estancias/' + id).remove().then(() => {
             var est = estanciasData[id];
@@ -2210,7 +2210,7 @@ function renderEstancias() {
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
 
     filteredEstancias.forEach(req => {
-        // Si estamos en Vendedores, ocultar las peticiones de los dem�s
+        // Si estamos en Vendedores, ocultar las peticiones de los dem?s
         if (isVendedoresPage && currentUser && req.name.trim().toUpperCase() !== currentUser) {
             return;
         }

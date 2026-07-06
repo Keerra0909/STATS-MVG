@@ -369,7 +369,7 @@ var _btnLogout = document.getElementById('btnLogout');
 if (_btnLogout) {
     _btnLogout.addEventListener('click', () => {
         Swal.fire({
-            title: 'ACerrar sesión?',
+            title: '¿Cerrar sesión?',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí',

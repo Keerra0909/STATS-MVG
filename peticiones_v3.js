@@ -730,11 +730,11 @@ window.submitManualReq = function() {
 
     if (editingPeticionId) {
         db.ref('peticiones/' + editingPeticionId).update(payload).then(() => {
-            alert('Petición actualizada con �xito.');
+            alert('Petición actualizada con ?xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
-            alert('Error al actualizar la petici�n.');
+            alert('Error al actualizar la petici?n.');
         });
     } else {
         payload.status = 'PENDIENTE';
@@ -742,11 +742,11 @@ window.submitManualReq = function() {
         payload.isManual = true;
         
         db.ref('peticiones').push().set(payload).then(() => {
-            alert('Petición manual creada con �xito.');
+            alert('Petición manual creada con ?xito.');
             document.getElementById('manualModal').style.display = 'none';
         }).catch(err => {
             console.error(err);
-            alert('Error al crear la petici�n.');
+            alert('Error al crear la petici?n.');
         });
     }
 };
