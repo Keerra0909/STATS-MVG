@@ -2011,22 +2011,32 @@ function renderDashboard() {
         <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tVentas}</td>
-        <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
-        <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
-        <td style="color: #a78bfa; font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
-        <td style="color: #fb7185; font-weight: 800;">${tArpon}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tCierre}%</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tAds}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
+        <td style="color: var(--text-main); font-weight: 800;">${tArpon}</td>
     `;
 
     resultsArray.forEach((r, index) => {
         const tr = document.createElement('tr');
+        let vBg = '';
+        let vColor = '';
+        if (r.ventas >= 15) {
+            vBg = '#c6efce'; vColor = '#006100';
+        } else if (r.ventas >= 9) {
+            vBg = '#ffeb9c'; vColor = '#9c6500';
+        } else {
+            vBg = '#ffc7ce'; vColor = '#9c0006';
+        }
+
         tr.innerHTML = `
             <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
               <td>${r.shots}</td>
-              <td>${r.ventas}</td>
-              <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
-              <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
-              <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
-              <td style="color: #fb7185;">${r.arpon > 0 ? r.arpon : '-'}</td>
+              <td style="background-color: ${vBg}; color: ${vColor}; font-weight: bold;">${r.ventas}</td>
+              <td style="color: var(--text-main);">${r.cierre.toFixed(1)}%</td>
+              <td style="color: var(--text-main);">${r.ads > 0 ? r.ads : '-'}</td>
+              <td style="color: var(--text-main);">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
+              <td style="color: var(--text-main);">${r.arpon > 0 ? r.arpon : '-'}</td>
         `;
         dashTbody.appendChild(tr);
     });
