@@ -1,6 +1,24 @@
 ﻿<!DOCTYPE html>
 <html lang="es">
 <head>
+
+<!-- BEGIN CACHE BUSTER -->
+<script>
+  fetch('version.txt?t=' + Date.now())
+    .then(response => response.text())
+    .then(version => {
+      var currentVersion = "1783309231702";
+      version = version.trim();
+      if (version && version !== currentVersion) {
+        if (!window.location.search.includes('v=' + version)) {
+          console.log("New version detected: " + version + ", reloading...");
+          window.location.search = '?v=' + version;
+        }
+      }
+    }).catch(e => console.error("Cache buster error:", e));
+</script>
+<!-- END CACHE BUSTER -->
+
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -643,7 +661,7 @@
         </div>
     </div>
                         <script src="historico.js?v=1782849379000"></script>
-    <script src="generator.js?v=1783308651294"></script>
+    <script src="generator.js?v=1783309231702"></script>
 </body>
 </html>
 

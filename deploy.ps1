@@ -4,6 +4,9 @@
 $ts = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 Write-Host "Bumping all JS timestamps to $ts ..."
 
+# Create a version.txt file so browsers can detect new deploys
+Set-Content "version.txt" $ts -NoNewline -Encoding UTF8
+
 $jsFiles = @("app.js","auth.js","generator.js","historico_v2.js","peticiones_v3.js")
 
 Get-ChildItem -Filter "*.html" | ForEach-Object {
@@ -16,6 +19,13 @@ Get-ChildItem -Filter "*.html" | ForEach-Object {
             $changed = $true
         }
     }
+    
+    # Update the cache-buster script timestamp if it exists
+    if ($content -match 'var currentVersion = "[^"]+";') {
+        $content = $content -replace 'var currentVersion = "[^"]+";', "var currentVersion = `"$ts`";"
+        $changed = $true
+    }
+
     if ($changed) {
         Set-Content $_.FullName $content -NoNewline -Encoding UTF8
         Write-Host "  Updated $($_.Name)"
