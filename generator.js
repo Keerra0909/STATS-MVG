@@ -169,7 +169,7 @@ window.generateHorarioSemanal = async function() {
                 const modalHtml = `
                 <div id="draftConfirmModal" class="modal-overlay" style="z-index: 99999; display: flex;">
                     <div class="modal-content" style="max-width: 400px; text-align: center;">
-                        <h3 style="color: var(--primary); margin-top: 0;"><span id="secretClickIcon" style="cursor: pointer; user-select: none;">&#128190;</span> Borrador Guardado</h3>
+                        <h3 style="color: var(--primary); margin-top: 0;">&#128190; Borrador Guardado</h3>
                         <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>¿Qué deseas hacer?</p>
                         <div style="display: flex; flex-direction: column; gap: 1rem;">
                             <button id="btnLoadDraft" class="btn-action btn-outline-blue" style="padding: 1rem; font-weight: bold; border-radius: 8px;">Cargar Borrador</button>
@@ -178,37 +178,6 @@ window.generateHorarioSemanal = async function() {
                     </div>
                 </div>`;
                 document.body.insertAdjacentHTML('beforeend', modalHtml);
-                
-                let secretClicks = 0;
-                const secretIcon = document.getElementById('secretClickIcon');
-                if (secretIcon) {
-                    secretIcon.onclick = () => {
-                        secretClicks++;
-                        if (secretClicks >= 3) {
-                            const isNinja = localStorage.getItem('ninjaMode') === 'true';
-                            localStorage.setItem('ninjaMode', !isNinja ? 'true' : 'false');
-                            
-                            secretIcon.style.color = !isNinja ? '#10b981' : '#f43f5e';
-                            
-                            const infoMsgId = 'secretStatusMsg';
-                            let infoMsg = document.getElementById(infoMsgId);
-                            if (!infoMsg) {
-                                infoMsg = document.createElement('div');
-                                infoMsg.id = infoMsgId;
-                                infoMsg.style.cssText = "font-size: 0.75rem; font-weight: bold; margin-top: 0.5rem; text-align: center; transition: 0.3s;";
-                                secretIcon.parentElement.appendChild(infoMsg);
-                            }
-                            infoMsg.innerText = !isNinja ? "Operación Descanso Compartido: ACTIVADA" : "Operación Descanso Compartido: DESACTIVADA";
-                            infoMsg.style.color = !isNinja ? '#10b981' : '#f43f5e';
-                            
-                            setTimeout(() => {
-                                infoMsg.remove();
-                                secretIcon.style.color = '';
-                            }, 2500);
-                            secretClicks = 0;
-                        }
-                    };
-                }
 
                 document.getElementById('btnLoadDraft').onclick = () => {
                     document.getElementById('draftConfirmModal').remove();
@@ -713,20 +682,34 @@ window.generateHorarioSemanal = async function() {
             let n2 = ['O','N','O','N'].reverse().join('');
             let isNinjaModeActive = localStorage.getItem('ninjaMode') === 'true';
             if (isNinjaModeActive && generatedSchedule[n1] && generatedSchedule[n2]) {
-                weekDates.forEach(d => {
-                    let c1 = generatedSchedule[n1][d];
-                    let c2 = generatedSchedule[n2][d];
-                    let staffAvail = sellers.length - offCountsPerDay[d];
-                    if (c1.isOff && !c2.isOff && staffAvail > minStaffRequiredPerDay[d]) {
-                        generatedSchedule[n2][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                        stats[n2].daysOffAssigned++;
-                        offCountsPerDay[d]++;
-                    } else if (c2.isOff && !c1.isOff && staffAvail > minStaffRequiredPerDay[d]) {
-                        generatedSchedule[n1][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-                        stats[n1].daysOffAssigned++;
-                        offCountsPerDay[d]++;
+                let dOff = weekDates.find(d => generatedSchedule[n1][d].isOff) || weekDates.find(d => generatedSchedule[n2][d].isOff);
+                if (dOff) {
+                    let staffAvail = sellers.length - offCountsPerDay[dOff];
+                    let n1NeedsOff = !generatedSchedule[n1][dOff].isOff;
+                    let n2NeedsOff = !generatedSchedule[n2][dOff].isOff;
+                    
+                    if ((n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0) <= staffAvail - minStaffRequiredPerDay[dOff]) {
+                        weekDates.forEach(d => {
+                            if (d === dOff) {
+                                [n1, n2].forEach(n => {
+                                    if (!generatedSchedule[n][d].isOff) {
+                                        generatedSchedule[n][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+                                        stats[n].daysOffAssigned++;
+                                        offCountsPerDay[d]++;
+                                    }
+                                });
+                            } else {
+                                [n1, n2].forEach(n => {
+                                    if (generatedSchedule[n][d].isOff) {
+                                        generatedSchedule[n][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
+                                        stats[n].daysOffAssigned--;
+                                        offCountsPerDay[d]--;
+                                    }
+                                });
+                            }
+                        });
                     }
-                });
+                }
             }
 
             // Count working days
@@ -2489,6 +2472,35 @@ window.loadDraftHorario = function(weekId, weekStr) {
         console.error('Error cargando borrador:', err);
         return false;
     });
+};
+
+window.triggerNinjaMode = function(element) {
+    if (!window._ninjaClicks) window._ninjaClicks = 0;
+    window._ninjaClicks++;
+    if (window._ninjaClicks >= 3) {
+        const isNinja = localStorage.getItem('ninjaMode') === 'true';
+        localStorage.setItem('ninjaMode', !isNinja ? 'true' : 'false');
+        
+        // Visual indicator
+        element.style.filter = !isNinja ? 'hue-rotate(90deg)' : 'hue-rotate(-90deg)';
+        
+        let infoMsg = document.getElementById('ninjaStatusMsg');
+        if (!infoMsg) {
+            infoMsg = document.createElement('div');
+            infoMsg.id = 'ninjaStatusMsg';
+            infoMsg.style.cssText = "font-size: 0.75rem; font-weight: bold; margin-top: 0.5rem; text-align: center; transition: 0.3s; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);";
+            element.style.position = 'relative';
+            element.appendChild(infoMsg);
+        }
+        infoMsg.innerText = !isNinja ? "ON" : "OFF";
+        infoMsg.style.color = !isNinja ? '#10b981' : '#f43f5e';
+        
+        setTimeout(() => {
+            if(infoMsg) infoMsg.remove();
+            element.style.filter = '';
+        }, 2500);
+        window._ninjaClicks = 0;
+    }
 };
 
 

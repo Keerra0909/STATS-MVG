@@ -131,7 +131,7 @@ window.showHorario = function(type, element) {
     const btnDraft = document.getElementById('btnGuardarBorrador');
 
     if (type === 'Generador') {
-        if(titleEl) titleEl.innerHTML = '&#x1F4C5; Generador Semanal';
+        if(titleEl) titleEl.innerHTML = '<span onclick="if(window.triggerNinjaMode) window.triggerNinjaMode(this)" style="cursor: pointer; user-select: none; display: inline-block;">&#x1F4C5;</span> Generador Semanal';
         if(subEl) subEl.innerHTML = 'Crea y publica el horario de la pr\u00f3xima semana.';
         if(btnGen)   btnGen.style.display   = 'block';
         if(btnPub)   btnPub.style.display   = 'block';
