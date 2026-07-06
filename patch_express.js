@@ -72,7 +72,7 @@ let newVentasListener =     document.querySelectorAll('.input-ventas').forEach(s
                     icon: 'warning',
                     title: '¡Falta Express Checkout!',
                     text: 'Debes indicar si la venta es Express Checkout (Sí/No) marcando la casilla de EXP.C antes de registrar la cantidad.',
-                    confirmButtonColor: '#3b82f6'
+                    confirmButtonColor: '#f8fafc'
                 });
                 return;
             }

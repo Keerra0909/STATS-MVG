@@ -66,7 +66,7 @@
             <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Elige la sección a la que deseas ingresar.</p>
             
             <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
+                <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #f8fafc, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
                 <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: rgba(16, 185, 129, 0.05); background: transparent; border: 1px solid rgba(16, 185, 129, 0.05)">&#129489;&#8205;&#128188; Panel de Vendedores</button>
             </div>
             
@@ -517,15 +517,15 @@
                       </div>
                       <div>
                           <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">CONTACTADAS</div>
-                          <div id="export-contactadas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                          <div id="export-contactadas" style="color: #f8fafc; font-size: 1.5rem; font-weight: bold;">0</div>
                       </div>
                       <div>
                           <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">NO CONTABLES</div>
-                          <div id="export-nocontables" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                          <div id="export-nocontables" style="color: #f8fafc; font-size: 1.5rem; font-weight: bold;">0</div>
                       </div>
                       <div>
                           <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">VENTAS</div>
-                          <div id="export-ventas" style="color: #3b82f6; font-size: 1.5rem; font-weight: bold;">0</div>
+                          <div id="export-ventas" style="color: #f8fafc; font-size: 1.5rem; font-weight: bold;">0</div>
                       </div>
                       <div>
                           <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem;">% CIERRE</div>

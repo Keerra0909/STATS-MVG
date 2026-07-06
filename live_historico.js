@@ -158,7 +158,7 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAfectos()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #3b82f6; color: #3b82f6">
+                        <button onclick="saveAfectos()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #f8fafc; color: #f8fafc">
                             &#x1F4BE; Guardar Proyecciones
                         </button>
                     </div>
@@ -813,7 +813,7 @@ window.loadUsersManagement = function() {
             // El 'Usuario' (corto) lo hab\u00edamos guardado en firstName o name hist\u00f3ricamente
             let username = u.firstName || u.name || '<span style="color: #9ca3af; font-style: italic;">Sin usuario</span>';
             
-            const role = u.role === 'supervisor' ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
+            const role = u.role === 'supervisor' ? '<span style="background: #f8fafc; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>' : '<span style="background: #64748b; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Vendedor</span>';
             
             html += `
                 <tr style="border-bottom: 1px solid #141418; background: #0A0A0A;">
@@ -822,7 +822,7 @@ window.loadUsersManagement = function() {
                     <td style="padding: 0.8rem; color: #9ca3af;">${uid}</td>
                     <td style="padding: 0.8rem;">${role}</td>
                     <td style="padding: 0.8rem; text-align: right;">
-                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
+                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #f8fafc; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
                         <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
                     </td>
                 </tr>
@@ -1581,7 +1581,7 @@ function renderVacaciones() {
                 <h3 class="month-card-title" style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="font-size: 0.8rem; color: #9ca3af;">&#x25BC;</span> ${monthName}
                 </h3>
-                <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
+                <div class="month-badge" style="${reqs.length > 0 ? 'background: #f8fafc;' : 'background: #4b5563;'}">${reqs.length}</div>
             </div>
             <div class="month-card-body" style="display: ${reqs.length > 0 ? 'flex' : 'none'};">
                 ${bodyHtml}
@@ -2203,7 +2203,7 @@ function renderEstancias() {
     // Archive toggle button
     const toggleBtn = document.createElement('div');
     toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
-    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: transparent; color: #f8fafc; border: 1px solid #f8fafc; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
     grid.appendChild(toggleBtn);
 
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
@@ -2278,7 +2278,7 @@ function renderEstancias() {
                     <button onclick="editEstancia('${req.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Editar</button>
                     <button onclick="deleteEstancia('${req.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Borrar</button>
                     <button onclick="openDescuentosModal('${req.id}')" style="background: transparent; color: #10b981; border: 1px solid #10b981; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px">DESCUENTOS / COMENTARIOS</button>
-                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Descargar Formato</button>` : ''}
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: transparent; color: #f8fafc; border: 1px solid #f8fafc; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Descargar Formato</button>` : ''}
                     ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: transparent; color: #4b5563; border: 1px solid #4b5563; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Archivar</button>` : ''}
                     ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: transparent; color: #8b5cf6; border: 1px solid #8b5cf6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Desarchivar</button>` : ''}
                 </div>
@@ -2789,7 +2789,7 @@ window.loadPremiosManagement = function() {
                     <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
                     <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
                     <td style="padding: 1rem; text-align: right;">
-                        <button onclick="openEditWalletModal('${uid}')" style="background: transparent; border: 1px solid #3b82f6; color: #3b82f6; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem">Ver Pases</button>
+                        <button onclick="openEditWalletModal('${uid}')" style="background: transparent; border: 1px solid #f8fafc; color: #f8fafc; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem">Ver Pases</button>
                     </td>
                 </tr>
             `;

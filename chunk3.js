@@ -56,7 +56,7 @@ function renderVendedorPeticiones() {
         
         let actionsHtml = '<span style=\"color:#475569; font-size:0.8rem; font-style:italic;\">Inmodificable</span>';
         if (req.status === 'PENDIENTE') {
-            actionsHtml = '<button style=\"background:#3b82f6; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; margin-right:5px; transition:0.2s;\" onmouseover=\"this.style.background=\'#2563eb\'\" onmouseout=\"this.style.background=\'#3b82f6\'\" title=\"Editar\" onclick=\"editPeticion(\'' + req.id + '\')\">&#x270F;&#xFE0F;</button>' +
+            actionsHtml = '<button style=\"background:#f8fafc; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; margin-right:5px; transition:0.2s;\" onmouseover=\"this.style.background=\'#2563eb\'\" onmouseout=\"this.style.background=\'#f8fafc\'\" title=\"Editar\" onclick=\"editPeticion(\'' + req.id + '\')\">&#x270F;&#xFE0F;</button>' +
                           '<button style=\"background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; transition:0.2s;\" onmouseover=\"this.style.background=\'#dc2626\'\" onmouseout=\"this.style.background=\'#ef4444\'\" title=\"Eliminar\" onclick=\"deleteReq(\'' + req.id + '\')\">&#x274C;</button>';
         }
         

@@ -12,7 +12,7 @@ content = content.replace(
 );
 content = content.replace(
     '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: var(--accent-blue);" title="Ordenado cronológicamente"></i></th>',
-    '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #38bdf8;" title="Ordenado cronológicamente"></i></th>'
+    '<th>Fechas Solicitadas <i class="fa-solid fa-arrow-down-short-wide sort-icon" style="color: #f8fafc;" title="Ordenado cronológicamente"></i></th>'
 );
 
 fs.writeFileSync('historico.html', content, 'utf8');

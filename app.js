@@ -2430,7 +2430,7 @@ if (btnAddMainRow) {
                                 <td style="padding: 0.8rem; text-align: left; font-weight: bold; color: #f8fafc;">${cells[1].textContent}</td>
                                 <td style="padding: 0.8rem; color: #f8fafc;">${cells[2].textContent}</td>
                                 <td style="padding: 0.8rem; color: #34d399; font-weight: bold;">${cells[3].textContent}</td>
-                                <td style="padding: 0.8rem; color: #38bdf8; font-weight: bold;">${cells[4].textContent}</td>
+                                <td style="padding: 0.8rem; color: #f8fafc; font-weight: bold;">${cells[4].textContent}</td>
                                                             </tr>
                             `;
                         }
@@ -2442,7 +2442,7 @@ if (btnAddMainRow) {
                 // Build No Contables
                 let htmlNC = `
                 <div style="margin-top: 1.5rem; background: rgba(59,130,246,0.05); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(59,130,246,0.2);">
-                    <h3 style="color: #38bdf8; font-size: 1rem; margin: 0 0 1rem 0; text-align: left;">HABITACIONES NO CONTABLES</h3>
+                    <h3 style="color: #f8fafc; font-size: 1rem; margin: 0 0 1rem 0; text-align: left;">HABITACIONES NO CONTABLES</h3>
                     <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
                         <thead>
                             <tr style="color: #94a3b8; border-bottom: 1px solid rgba(59,130,246,0.2);">
@@ -2510,7 +2510,7 @@ if (btnAddMainRow) {
                         cancelButtonText: 'Cancelar',
                         background: 'var(--modal-bg)',
                         color: 'var(--text-main)',
-                        confirmButtonColor: '#38bdf8',
+                        confirmButtonColor: '#f8fafc',
                         cancelButtonColor: '#4b5563'
                     }).then((result) => {
                         if (result.isConfirmed) {
@@ -2578,7 +2578,7 @@ if (btnGuardarProgreso) {
                           icon: 'warning',
                           title: '¡Falta Express Checkout!',
                           text: 'Debes indicar si es Express Checkout (Sí/No) en la fila ' + (i+1) + ' antes de guardar.',
-                          confirmButtonColor: '#3b82f6'
+                          confirmButtonColor: '#f8fafc'
                       });
                       return;
                   }
@@ -2809,7 +2809,7 @@ function updateSupervisorBell() {
 
 var LOBBY_COLORS = {
     'THE GRAND': '#ec4899',
-    'SUNRISE':   '#3b82f6',
+    'SUNRISE':   '#f8fafc',
     'NIZUC':     '#8b5cf6'
 };
 
@@ -2878,7 +2878,7 @@ function renderSupervisorEditsModal() {
                     <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
                     <div style="color: var(--text-muted); font-size: 0.8rem;">${combinedPeticiones.length} sin resolver</div>
                 </div>
-                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: rgba(6, 182, 212, 0.1); background: transparent; font-weight: 600; border: 1px solid rgba(6, 182, 212, 0.1)">
+                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #f8fafc; color: rgba(6, 182, 212, 0.1); background: transparent; font-weight: 600; border: 1px solid rgba(6, 182, 212, 0.1)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     Ir a Peticiones
                 </button>

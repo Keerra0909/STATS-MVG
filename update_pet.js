@@ -39,7 +39,7 @@ const newSummaryCards = `<div class="premium-summary-grid">
                               </div>
                               <div class="premium-glass-card">
                                   <h4>Días Libres Aprobados</h4>
-                                  <div class="neon-number neon-cyan" id="statSupDias">0</div>
+                                  <div class="neon-number " id="statSupDias">0</div>
                               </div>
                               <div class="premium-glass-card">
                                   <h4>Vacaciones Aprobadas</h4>

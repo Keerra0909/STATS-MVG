@@ -148,7 +148,7 @@ window.showHorario = function(type, element) {
                     </h3>
                     <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 1.5rem;">Ingresa la cantidad de afectos proyectados por día para cada lobby. Esto dictará cuántos vendedores se asignarán a cada hotel.</p>
                     
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0A0A0A; border-radius: 8px; border: 1px solid #3b82f6; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #0A0A0A; border-radius: 8px; border: 1px solid #f8fafc; flex-wrap: wrap;">
                         <label style="color: #60a5fa; font-weight: bold; font-size: 0.9rem; white-space: nowrap;">&#x1F4C5; Semana a configurar:</label>
                         <input type="week" id="horarioVariablesWeek" style="background: #141418; border: 1px solid #2D2D2D; color: white; padding: 0.5rem 0.8rem; border-radius: 6px; flex: 1; min-width: 160px;" onchange="onVariablesWeekChange()">
                         <span id="horarioVariablesDateRange" style="color: #10b981; font-weight: bold; font-size: 0.95rem;"></span>
@@ -165,7 +165,7 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAll()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #3b82f6; color: #3b82f6">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #f8fafc; color: #f8fafc">
                             &#x1F4BE; Guardar Proyecciones y Reglas
                         </button>
                     </div>
@@ -409,7 +409,7 @@ window.showHorario = function(type, element) {
                         </div>
                     </div>
                     
-                    <div style="background: #0A0A0A; padding: 1.5rem; border-radius: 8px; border: 1px solid #3b82f6; margin-top: 1.5rem;">
+                    <div style="background: #0A0A0A; padding: 1.5rem; border-radius: 8px; border: 1px solid #f8fafc; margin-top: 1.5rem;">
                         <h4 style="color: #60a5fa; margin-top: 0; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
                             &#x1F46E; D\u00edas de Descanso de Supervisores
                         </h4>
@@ -444,7 +444,7 @@ window.showHorario = function(type, element) {
                             </select>
                             
                             <div id="excShiftOptions" style="display: flex; gap: 0.8rem; align-items: center; background: #141418; border: 1px solid #2D2D2D; padding: 0.4rem 0.8rem; border-radius: 6px; flex-wrap: wrap; flex: 2; min-width: 350px;">
-                                <select id="excShift" style="background: #0A0A0A; border: 1px solid #3b82f6; color: white; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
+                                <select id="excShift" style="background: #0A0A0A; border: 1px solid #f8fafc; color: white; padding: 0.3rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
                                     <option value="6am">6am</option>
                                     <option value="7am">7am</option>
                                 </select>
@@ -1051,7 +1051,7 @@ window.loadUsersManagement = function() {
             
             let roleBadge = '';
             if (u.role === 'supervisor') {
-                roleBadge = '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
+                roleBadge = '<span style="background: #f8fafc; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Supervisor</span>';
             } else if (u.role === 'mod') {
                 roleBadge = '<span style="background: #a855f7; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Moderador</span>';
             } else {
@@ -1080,7 +1080,7 @@ window.loadUsersManagement = function() {
                     <td style="padding: 0.8rem;">${roleBadge}</td>
                     <td style="padding: 0.8rem; color: #cbd5e1;">${currentAntiguedad} meses</td>
                     <td style="padding: 0.8rem; text-align: right;">
-                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #3b82f6; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
+                        <button onclick="editUser('${uid}')" style="background: transparent; border: none; color: #f8fafc; cursor: pointer; padding: 0.2rem 0.5rem;">&#x270F;&#xFE0F; Editar</button>
                         <button onclick="deleteUser('${uid}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0.2rem 0.5rem;">&#x1F5D1;&#xFE0F; Borrar</button>
                     </td>
                 </tr>
@@ -1857,7 +1857,7 @@ function renderVacaciones() {
                 <h3 class="month-card-title" style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="font-size: 0.8rem; color: #9ca3af;">&#x25BC;</span> ${monthName}
                 </h3>
-                <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
+                <div class="month-badge" style="${reqs.length > 0 ? 'background: #f8fafc;' : 'background: #4b5563;'}">${reqs.length}</div>
             </div>
             <div class="month-card-body" style="display: ${reqs.length > 0 ? 'flex' : 'none'};">
                 ${bodyHtml}
@@ -2489,7 +2489,7 @@ function renderEstancias() {
     // Archive toggle button
     const toggleBtn = document.createElement('div');
     toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
-    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: transparent; color: #f8fafc; border: 1px solid #f8fafc; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
     grid.appendChild(toggleBtn);
 
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
@@ -2564,7 +2564,7 @@ function renderEstancias() {
                     <button onclick="editEstancia('${req.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Editar</button>
                     <button onclick="deleteEstancia('${req.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Borrar</button>
                     <button onclick="openDescuentosModal('${req.id}')" style="background: transparent; color: #10b981; border: 1px solid #10b981; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px">DESCUENTOS / COMENTARIOS</button>
-                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Descargar Formato</button>` : ''}
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: transparent; color: #f8fafc; border: 1px solid #f8fafc; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Descargar Formato</button>` : ''}
                     ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: transparent; color: #4b5563; border: 1px solid #4b5563; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Archivar</button>` : ''}
                     ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: transparent; color: #8b5cf6; border: 1px solid #8b5cf6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Desarchivar</button>` : ''}
                 </div>
@@ -3096,7 +3096,7 @@ window.loadPremiosManagement = function() {
                     <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
                     <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
                     <td style="padding: 1rem; text-align: right;">
-                        <button onclick="openEditWalletModal('${uid}')" style="background: transparent; border: 1px solid #3b82f6; color: #3b82f6; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem">Ver Pases</button>
+                        <button onclick="openEditWalletModal('${uid}')" style="background: transparent; border: 1px solid #f8fafc; color: #f8fafc; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem">Ver Pases</button>
                     </td>
                 </tr>
             `;

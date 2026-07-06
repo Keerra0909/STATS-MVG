@@ -29,7 +29,7 @@ content = content.replace(
     '<div class="vendor-name-cell">'
 );
 content = content.replace(
-    /<div class="rep-avatar" style="background: #3b82f6;">\$\{init\}<\/div>/g,
+    /<div class="rep-avatar" style="background: #f8fafc;">\$\{init\}<\/div>/g,
     '<div class="avatar-bubble">${init}</div>'
 );
 content = content.replace(

@@ -536,7 +536,7 @@ function renderVacaciones() {
         card.innerHTML = `
             <div class="month-card-header">
                 <h3 class="month-card-title">${monthName}</h3>
-                <div class="month-badge" style="${reqs.length > 0 ? 'background: #3b82f6;' : 'background: #4b5563;'}">${reqs.length}</div>
+                <div class="month-badge" style="${reqs.length > 0 ? 'background: #f8fafc;' : 'background: #4b5563;'}">${reqs.length}</div>
             </div>
             <div class="month-card-body">
                 ${bodyHtml}

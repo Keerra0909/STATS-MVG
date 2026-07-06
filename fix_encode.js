@@ -41,7 +41,7 @@ const tabStyles = "\n" +
 "            background: rgba(255,255,255,0.05);\n" +
 "        }\n" +
 "        .pet-tab.active {\n" +
-"            background: #3b82f6;\n" +
+"            background: #f8fafc;\n" +
 "            color: white;\n" +
 "            box-shadow: 0 2px 4px rgba(0,0,0,0.2);\n" +
 "        }\n";

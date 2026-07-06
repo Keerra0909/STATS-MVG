@@ -67,7 +67,7 @@ const css =
     cursor: default;
 }
 .calendar-day.selected {
-    background: #3b82f6;
+    background: #f8fafc;
     color: white;
     font-weight: bold;
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);

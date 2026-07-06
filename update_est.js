@@ -43,7 +43,7 @@ const newEstCards = `<div class="premium-summary-grid">
                               </div>
                               <div class="premium-glass-card">
                                   <h4>Day Passes Aprobados</h4>
-                                  <div class="neon-number neon-cyan" id="statEstDayPasses">0</div>
+                                  <div class="neon-number " id="statEstDayPasses">0</div>
                               </div>
                               <div class="premium-glass-card">
                                   <h4>Noches Aprobadas</h4>

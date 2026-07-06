@@ -1530,8 +1530,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .name-badge:last-child { border-bottom: none; }
         .matrix-table .name-badge:hover { background: var(--border-color); }
         .matrix-table .drop-zone { min-height: 25px; transition: background 0.2s, border 0.2s; border: 1px dashed transparent; }
-        .matrix-table .drag-over { background: rgba(56, 189, 248, 0.2) !important; border: 1px dashed #38bdf8 !important; }
-        .matrix-table .drag-over-top { border-top: 3px solid #38bdf8 !important; border-top-left-radius: 0; border-top-right-radius: 0; }
+        .matrix-table .drag-over { background: rgba(56, 189, 248, 0.2) !important; border: 1px dashed #f8fafc !important; }
+        .matrix-table .drag-over-top { border-top: 3px solid #f8fafc !important; border-top-left-radius: 0; border-top-right-radius: 0; }
         .matrix-table .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
         
         .matrix-table .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.08); color: var(--text-main); }
@@ -1612,13 +1612,13 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         html += `</tr>`;
         
         html += `<tr class="row-${lData.class}">`;
-        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #38bdf8; font-size: 0.85rem;">VENDEDORES</td>`;
+        html += `<td class="afectos-row th-shift" style="background: rgba(0,0,0,0.4); color: #f8fafc; font-size: 0.85rem;">VENDEDORES</td>`;
         weekDates.forEach(d => {
             let totalWorkers = 0;
             shifts.forEach(shiftObj => {
                 totalWorkers += (matrix[lobbyName][shiftObj.key][d] || []).length;
             });
-            html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #38bdf8;">${totalWorkers}</td>`;
+            html += `<td class="afectos-row afectos-cell" style="background: rgba(0,0,0,0.4); color: #f8fafc;">${totalWorkers}</td>`;
         });
         html += `</tr>`;
         
@@ -1662,7 +1662,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                         if (w.tier && !isVend) {
                             let tc = '#1e293b'; // dark slate for D
                             if(w.tier === 'A') tc = '#f59e0b';
-                            if(w.tier === 'B') tc = '#3b82f6';
+                            if(w.tier === 'B') tc = '#f8fafc';
                             if(w.tier === 'C') tc = '#8b5cf6';
                             tierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.65rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-left:6px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                         }
@@ -1736,8 +1736,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 
                 let isRequestVisible = w.isRequest && !isReadonly;
                 let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'var(--bg-elevated)';
-                let borderColor = isRequestVisible ? '#38bdf8 !important' : 'var(--border-color)';
-                let textColor = isRequestVisible ? '#38bdf8 !important' : 'var(--text-main)';
+                let borderColor = isRequestVisible ? '#f8fafc !important' : 'var(--border-color)';
+                let textColor = isRequestVisible ? '#f8fafc !important' : 'var(--text-main)';
                 let fontWeight = isRequestVisible ? 'bold !important' : 'bold';
                 let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
@@ -1746,7 +1746,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 if (w.tier && !isVendOff) {
                     let tc = '#1e293b'; // dark slate for D
                     if(w.tier === 'A') tc = '#f59e0b';
-                    if(w.tier === 'B') tc = '#3b82f6';
+                    if(w.tier === 'B') tc = '#f8fafc';
                     if(w.tier === 'C') tc = '#8b5cf6';
                     offTierBadge = `<span data-html2canvas-ignore="true" style="display:inline-block; background:${tc}; color:#ffffff !important; font-size:0.6rem; font-weight:900; padding:1px 4px; border-radius:4px; margin-left:4px; line-height:1.5; flex-shrink:0; text-shadow: 0px 0px 2px rgba(0,0,0,0.5);">${w.tier}</span>`;
                 }
@@ -1856,7 +1856,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
                 <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
                 <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
-                <td style="padding: 0.6rem 0.8rem; color: ${counts.r6 > 2 ? '#38bdf8' : (counts.r6 === 0 ? '#475569' : 'var(--text-main)')};">${counts.r6}</td>
+                <td style="padding: 0.6rem 0.8rem; color: ${counts.r6 > 2 ? '#f8fafc' : (counts.r6 === 0 ? '#475569' : 'var(--text-main)')};">${counts.r6}</td>
                 <td style="padding: 0.6rem 0.8rem; ${r7Color}">${counts.r7}</td>
                 <td style="padding: 0.6rem 0.8rem; ${rCColor}">${counts.rC}</td>
                 <td style="padding: 0.6rem 0.8rem; border-left: 1px dotted #374151; ${offColor}">${counts.off}</td>
