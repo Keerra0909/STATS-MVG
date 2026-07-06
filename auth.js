@@ -80,7 +80,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const btnSupervisorBell = document.getElementById('btnSupervisorBell');
 
         if (r === 'supervisor' || r === 'admin' || r === 'gerente') {
-            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'flex';
             if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
         } else if (r === 'mod') {
             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
@@ -209,7 +209,7 @@ if (formLogin) {
                         const btnSupervisorBell = document.getElementById('btnSupervisorBell');
 
                         if (r2 === 'supervisor' || r2 === 'admin' || r2 === 'gerente') {
-                            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'block';
+                            if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'flex';
                             if (btnSupervisorBell) btnSupervisorBell.style.display = 'inline-block';
                         } else if (r2 === 'mod') {
                             if (btnSelectSupervisores) btnSelectSupervisores.style.display = 'none';
