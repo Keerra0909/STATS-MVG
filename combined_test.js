@@ -4442,9 +4442,9 @@ window.showHorario = function(type, element) {
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
-                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">&#x2696;&#xFE0F; Equilibrio por Antig&uuml;edad</h4>
+                            <h4 style="color: #cbd5e1; margin-top: 0; margin-bottom: 1rem;">&#x2696;&#xFE0F; Equilibrio por Antigüedad</h4>
                             <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0.8rem;">El sistema distribuye turnos equitativamente basándose en las asignaciones semanales.</p>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0;">En caso de empate (mismo número de turnos), el sistema utiliza la <strong style="color: #3b82f6;">Antig&uuml;edad</strong> (meses) registrada en el perfil del usuario para priorizar a los más veteranos.</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-bottom: 0;">En caso de empate (mismo número de turnos), el sistema utiliza la <strong style="color: #3b82f6;">Antigüedad</strong> (meses) registrada en el perfil del usuario para priorizar a los más veteranos.</p>
                         </div>
 
                         <div style="background: #0A0A0A; padding: 1rem; border-radius: 8px; border: 1px solid #141418;">
