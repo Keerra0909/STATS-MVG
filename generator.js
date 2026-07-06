@@ -1525,7 +1525,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
         .matrix-table .afectos-cell { padding: 0.2rem; border-bottom: 1px solid var(--table-border); }
         .matrix-table .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
         .matrix-table .headcount-badge { position: absolute; top: 4px; right: 4px; background: var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 700; padding: 2px 6px; border-radius: 12px; letter-spacing: 0.5px; }
-        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: 500; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: bold; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
         .matrix-table .name-badge:active { cursor: grabbing; }
         .matrix-table .name-badge:last-child { border-bottom: none; }
         .matrix-table .name-badge:hover { background: var(--border-color); }
@@ -1738,7 +1738,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'var(--bg-elevated)';
                 let borderColor = isRequestVisible ? '#38bdf8 !important' : 'var(--border-color)';
                 let textColor = isRequestVisible ? '#38bdf8 !important' : 'var(--text-main)';
-                let fontWeight = isRequestVisible ? 'bold !important' : '600';
+                let fontWeight = isRequestVisible ? 'bold !important' : 'bold';
                 let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
                 let offTierBadge = '';
@@ -1851,8 +1851,8 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
             let isTop = s.ranking <= excluirTopN;
             let displayName = isTop ? `${s.name} <span style="font-size: 0.85rem; color: #eab308; margin-left: 4px;">&#x1F451; Top</span>` : s.name;
             
-            html += `<tr style="border-bottom: 1px solid var(--bg-elevated);">
-                <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: 500; background: var(--bg-main);">${displayName}</td>
+            html += `<tr style="border-bottom: 1px solid var(--bg-elevated); font-weight: bold;">
+                <td style="text-align: left; padding: 0.6rem 0.8rem; border-right: 1px solid #374151; font-weight: bold; background: var(--bg-main);">${displayName}</td>
                 <td style="padding: 0.6rem 0.8rem; ${grandColor}">${counts.grand}</td>
                 <td style="padding: 0.6rem 0.8rem; ${sunColor}">${counts.sunrise}</td>
                 <td style="padding: 0.6rem 0.8rem; ${nizucColor} border-right: 1px solid #374151;">${counts.nizuc}</td>
