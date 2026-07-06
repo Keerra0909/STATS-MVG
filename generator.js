@@ -739,10 +739,10 @@ window.generateHorarioSemanal = async function() {
             
             // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC/GRAND
             function canBeInLobby(workerName, lobbyName, dayStr) {
-                let wRules = vendorRules[workerName] || [];
-                let blocks6 = wRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am');
-                let blocks7 = wRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '7am');
-                let isConsorcio = wRules.some(r => r.rule === 'FORZAR_TURNO' && r.shift === 'Cierre');
+                let workerSpecificRules = vendorRules[workerName] || [];
+                let blocks6 = workerSpecificRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '6am');
+                let blocks7 = workerSpecificRules.some(r => r.rule === 'BLOQUEAR_TURNO' && r.shift === '7am');
+                let isConsorcio = workerSpecificRules.some(r => r.rule === 'FORZAR_TURNO' && r.shift === 'Cierre');
                 let isMichelle = workerName === 'MICHELLE'; // hardcode due to current stats logic or legacy rules
                 
                 // If they can't do 6am AND 7am, or they are forced to Cierre (like Michelle/Consorcio), they enter at 8am.
