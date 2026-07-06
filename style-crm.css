@@ -457,7 +457,8 @@ h1 {
     align-items: center;
     gap: 6px;
     font-size: 0.8rem;
-    background: rgba(0,0,0,0.3);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     padding: 6px 12px;
     border-radius: 20px;
     font-weight: 600;
