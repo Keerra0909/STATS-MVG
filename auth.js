@@ -474,7 +474,7 @@ function _appStart() {
         </div>`;
         const pill = badge.querySelector('.header-lobby-pill');
         if (lobby === 'NIZUC') {
-            pill.style.borderColor = '#f8fafc'; pill.style.color = '#f8fafc'; pill.style.boxShadow = '0 0 10px rgba(56,189,248,0.2)';
+            pill.style.borderColor = '#38bdf8'; pill.style.color = '#38bdf8'; pill.style.boxShadow = '0 0 10px rgba(56,189,248,0.2)';
         } else if (lobby === 'SUNRISE') {
             pill.style.borderColor = '#fb7185'; pill.style.color = '#fb7185'; pill.style.boxShadow = '0 0 10px rgba(251,113,133,0.2)';
         } else if (lobby === 'THE GRAND') {
