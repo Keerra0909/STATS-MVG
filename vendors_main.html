@@ -253,8 +253,8 @@ window.alert = function(msg) {
                                     <textarea id="reqComment" rows="3" placeholder="A?ade alg?n detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
-                                <button class="btn btn-primary" onclick="submitReq()" style="width: 100%; justify-content: center; padding: 0.875rem;">
-                                    <span>Enviar Petici+?n</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                                <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
+                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
                                 </button>
                             </div>
                         </div>
@@ -329,7 +329,7 @@ window.alert = function(msg) {
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Consulta el horario grupal publicado.</p>
                         </div>
                         <div style="display: flex; gap: 0.5rem;">
-                            <button id="btnDescargarHorario" class="btn btn-primary" style="font-size: 1rem; padding: 0.6rem 1.2rem; background: #6b7280; display: none;">&#x1F4E4; DESCARGAR</button>
+                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #06b6d4; color: #06b6d4; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
                         </div>
                     </div>
                     
@@ -516,9 +516,9 @@ window.addEventListener("error", function(e) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=1783354014446"></script>
-<script src="historico_v2.js?v=1783354014446"></script>
-<script src="generator.js?v=1783354014446"></script>
+<script src="peticiones_v3.js?v=1783354213792"></script>
+<script src="historico_v2.js?v=1783354213792"></script>
+<script src="generator.js?v=1783354213792"></script>
 <script src="auth.js"></script>
 </body>
 </html>
