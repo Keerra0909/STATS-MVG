@@ -1689,7 +1689,7 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
             if (cachedPet) peticionesData = JSON.parse(cachedPet);
             
             populateNameDropdown();
-            loadingOverlay.style.display = 'none';
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
             if (typeof renderDashboard === 'function') renderDashboard();
             if (typeof renderPeticiones === 'function') renderPeticiones();
             if (typeof renderEstancias === 'function') renderEstancias();
@@ -1706,7 +1706,7 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
 
 Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
     try {
-        let isFirstLoad = (loadingOverlay.style.display !== 'none');
+        let isFirstLoad = (loadingOverlay && loadingOverlay.style.display !== 'none');
 
         if (histSnap.exists()) {
             fullHistoryData = histSnap.val();
@@ -1726,19 +1726,19 @@ Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
             populateNameDropdown();
         }
         
-        loadingOverlay.style.display = 'none';
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
         
         // Re-render quietly with fresh data
         if (typeof renderDashboard === 'function') renderDashboard();
         if (typeof renderPeticiones === 'function') renderPeticiones();
         if (typeof renderEstancias === 'function') renderEstancias();
     } catch (e) {
-        document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
+        if (loadingOverlay) document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
     }
 }).catch(err => {
     console.error(err);
-    document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
-    loadingOverlay.style.display = 'none'; // Ensure overlay is removed even on error
+    if (loadingOverlay) document.getElementById("loadingOverlay").innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
+    if (loadingOverlay) loadingOverlay.style.display = 'none'; // Ensure overlay is removed even on error
 });
 
 function populateNameDropdown() {
