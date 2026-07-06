@@ -240,67 +240,52 @@
     border-color: var(--accent-blue);
 }
 /* ============================================
-   ACTION BUTTONS - Pill style with icons
+   ACTION BUTTONS - Solid filled style (v2)
    ============================================ */
 .action-btn-sm {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 0.35rem 0.75rem;
-    border-radius: 20px;
-    border: 1px solid transparent;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    border: none;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
     font-family: 'Inter', sans-serif;
     letter-spacing: 0.3px;
+    color: #fff;
 }
 .action-btn-sm.edit {
-    background: rgba(59, 130, 246, 0.12);
-    border-color: rgba(59, 130, 246, 0.35);
-    color: #60a5fa;
+    background: #3b82f6;
 }
 .action-btn-sm.edit:hover {
-    background: rgba(59, 130, 246, 0.25);
-    border-color: rgba(59, 130, 246, 0.6);
-    color: #93c5fd;
+    background: #2563eb;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(59, 130, 246, 0.25);
+    box-shadow: 0 4px 12px rgba(59,130,246,0.4);
 }
 .action-btn-sm.approve {
-    background: rgba(16, 185, 129, 0.12);
-    border-color: rgba(16, 185, 129, 0.35);
-    color: #34d399;
+    background: #10b981;
 }
 .action-btn-sm.approve:hover {
-    background: rgba(16, 185, 129, 0.25);
-    border-color: rgba(16, 185, 129, 0.6);
-    color: #6ee7b7;
+    background: #059669;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+    box-shadow: 0 4px 12px rgba(16,185,129,0.4);
 }
 .action-btn-sm.delete {
-    background: rgba(239, 68, 68, 0.12);
-    border-color: rgba(239, 68, 68, 0.35);
-    color: #f87171;
+    background: #ef4444;
 }
 .action-btn-sm.delete:hover {
-    background: rgba(239, 68, 68, 0.25);
-    border-color: rgba(239, 68, 68, 0.6);
-    color: #fca5a5;
+    background: #dc2626;
     transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.25);
+    box-shadow: 0 4px 12px rgba(239,68,68,0.4);
 }
 .action-btn-sm.revert {
-    background: rgba(100, 116, 139, 0.12);
-    border-color: rgba(100, 116, 139, 0.35);
-    color: #94a3b8;
+    background: #475569;
 }
 .action-btn-sm.revert:hover {
-    background: rgba(100, 116, 139, 0.25);
-    border-color: rgba(100, 116, 139, 0.6);
-    color: #cbd5e1;
+    background: #334155;
     transform: translateY(-1px);
 }
