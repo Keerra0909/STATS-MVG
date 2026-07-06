@@ -2878,7 +2878,7 @@ function renderSupervisorEditsModal() {
                     <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
                     <div style="color: var(--text-muted); font-size: 0.8rem;">${combinedPeticiones.length} sin resolver</div>
                 </div>
-                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: #06b6d4; background: rgba(6, 182, 212, 0.1); font-weight: 600;">
+                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: rgba(6, 182, 212, 0.1); background: transparent; font-weight: 600; border: 1px solid rgba(6, 182, 212, 0.1)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     Ir a Peticiones
                 </button>

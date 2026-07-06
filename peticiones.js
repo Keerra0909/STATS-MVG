@@ -67,7 +67,7 @@
             
             <div style="display: flex; flex-direction: column; gap: 1rem;">
                 <button id="btnSelectSupervisores" class="btn btn-primary" style="display: none; padding: 1.2rem; font-size: 1.1rem; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none;">&#128202; Panel de Supervisores</button>
-                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.05);">&#129489;&#8205;&#128188; Panel de Vendedores</button>
+                <button id="btnSelectVendedores" class="btn btn-secondary" style="padding: 1.2rem; font-size: 1.1rem; border-color: #10b981; color: rgba(16, 185, 129, 0.05); background: transparent; border: 1px solid rgba(16, 185, 129, 0.05)">&#129489;&#8205;&#128188; Panel de Vendedores</button>
             </div>
             
             <div style="margin-top: 2rem;">
@@ -83,9 +83,9 @@
             <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 1.1rem;">Selecciona tu locación para desbloquear el sistema.</p>
             
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: #ec4899; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY THE GRAND</button>
-                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: var(--primary); font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY SUNRISE</button>
-                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: #8b5cf6; font-size: 1.2rem; padding: 1rem; color: var(--text-main); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;">&#x1F4CD; LOBBY NIZUC</button>
+                                <button class="btn btn-lobby-select" data-lobby="THE GRAND" style="background: transparent; font-size: 1.2rem; padding: 1rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; LOBBY THE GRAND</button>
+                <button class="btn btn-lobby-select" data-lobby="SUNRISE" style="background: transparent; font-size: 1.2rem; padding: 1rem; color: var(--primary); border: 1px solid var(--primary); border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; LOBBY SUNRISE</button>
+                <button class="btn btn-lobby-select" data-lobby="NIZUC" style="background: transparent; font-size: 1.2rem; padding: 1rem; color: #8b5cf6; border: 1px solid #8b5cf6; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; LOBBY NIZUC</button>
             </div>
             
             <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem;">
@@ -141,7 +141,7 @@
             <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
                 <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
                 <button id="btnOpenReportModal" class="btn-action btn-report">&#x1F6A9; Reportar Habitaci&#xF3;n</button>
-                <button id="btnOpenDiamanteModal" class="btn-action" style="background-color: #9333ea; color: var(--text-main); border: none;">&#x1F48E; Diamantes</button>
+                <button id="btnOpenDiamanteModal" class="btn-action" style="color: #9333ea; border: 1px solid #9333ea; background: transparent">&#x1F48E; Diamantes</button>
             </div>
         </div>
         <!-- POWERLINE MVG como título de sección -->
@@ -444,7 +444,7 @@
             </div>
             <div class="modal-footer" style="margin-top: 1.5rem;">
                 <button id="btnCancelDiamante" class="btn-modal btn-cancel">Cancelar</button>
-                <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: #9333ea;">Guardar 💾</button>
+                <button id="btnSaveDiamante" class="btn-modal btn-save" style="background: transparent; border: 1px solid #9333ea; color: #9333ea">Guardar 💾</button>
             </div>
         </div>
     </div>
@@ -492,9 +492,9 @@
             <div id="loadingCapture" style="color: var(--text-main); font-size: 1.2rem; margin-bottom: 1.5rem;">Generando fotografía... &#x1F4F8;</div>
             
             <div style="display: flex; gap: 1rem; justify-content: center;">
-                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: #25d366; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">&#x1F4E5;</span> Descargar Foto (PNG)</button>
+                <button id="btnDownloadImage" style="padding: 1rem 2rem; font-size: 1.2rem; background: transparent; color: #25d366; border: 1px solid #25d366; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 0.5rem"><span style="font-size: 1.5rem;">&#x1F4E5;</span> Descargar Foto (PNG)</button>
                 <button id="btnCloseWhatsapp" class="btn btn-secondary" style="padding: 1rem 2rem;">Cerrar e Iniciar Nuevo Día</button>
-                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Cancelar</button>
+                <button id="btnCancelWhatsapp" style="padding: 1rem 2rem; background: transparent; color: #4b5563; border: 1px solid #4b5563; border-radius: 8px; cursor: pointer; font-weight: bold">Cancelar</button>
             </div>
         </div>
     </div>
@@ -591,11 +591,11 @@
                     <div style="display:flex; align-items:center; gap: 10px;">
                         <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
                         <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
-                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: #b91c1c; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;">Cambiar Fecha</button>
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: transparent; color: #b91c1c; border: 1px solid #b91c1c; border-radius: 5px; cursor: pointer; font-weight: bold">Cambiar Fecha</button>
                     </div>
                     <div style="display:flex; gap: 10px;">
                         <button onclick="window.location.href='historico_v2.html'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
-                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">&#128190; Guardar Cambios del Histórico</button>
+                        <button id="btnGuardarHistoricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
                     </div>
                 `;
                 document.body.prepend(h);

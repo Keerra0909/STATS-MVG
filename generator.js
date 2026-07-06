@@ -1870,7 +1870,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     
     if (container && !isReadonly) {
         html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #10b981; color: #10b981">
                 &#x1F4BE; Guardar y Publicar Horario
             </button>
         </div>`;
@@ -1929,8 +1929,8 @@ function injectEditModal() {
                 </div>
             </div>
             <div class="modal-footer" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
-                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Guardar Cambios</button>
+                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: transparent; color: #4b5563; border: 1px solid #4b5563; border-radius: 4px; cursor: pointer">Cancelar</button>
+                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 4px; cursor: pointer">Guardar Cambios</button>
             </div>
         </div>
     </div>
@@ -2420,8 +2420,8 @@ window.saveDraftHorario = function() {
             if (btn) {
                 const original = btn.innerHTML;
                 btn.innerHTML = '✅ Guardado';
-                btn.style.background = '#059669';
-                setTimeout(() => { btn.innerHTML = original; btn.style.background = '#10b981'; }, 2500);
+                btn.style.background = 'transparent'; btn.style.borderColor = '#059669'; btn.style.color = '#059669';
+                setTimeout(() => { btn.innerHTML = original; btn.style.background = 'transparent'; btn.style.borderColor = '#10b981'; btn.style.color = '#10b981'; }, 2500);
             }
         }).catch(err => {
             if (overlay) overlay.style.display = 'none';

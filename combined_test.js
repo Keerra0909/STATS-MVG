@@ -3320,7 +3320,7 @@ function renderSupervisorEditsModal() {
                     <h3 style="color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 0.2rem 0;">Peticiones pendientes</h3>
                     <div style="color: var(--text-muted); font-size: 0.8rem;">${combinedPeticiones.length} sin resolver</div>
                 </div>
-                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: #06b6d4; background: rgba(6, 182, 212, 0.1); font-weight: 600;">
+                <button class="btn btn-outline-cyan" onclick="document.getElementById('btnAdminPanel').click(); document.getElementById('btnCloseSupervisorEdits').click();" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 6px; border-color: #06b6d4; color: rgba(6, 182, 212, 0.1); background: transparent; font-weight: 600; border: 1px solid rgba(6, 182, 212, 0.1)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     Ir a Peticiones
                 </button>
@@ -3827,8 +3827,8 @@ function renderVendedorPeticiones() {
         
         let actionsHtml = '<span style="color:#475569; font-size:0.8rem; font-style:italic;">Inmodificable</span>';
         if (req.status === 'PENDIENTE') {
-            actionsHtml = '<button style="background:#3b82f6; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; margin-right:5px; transition:0.2s;" onmouseover="this.style.background=\'#2563eb\'" onmouseout="this.style.background=\'#3b82f6\'" title="Editar" onclick="editPeticion(\'' + req.id + '\')">&#x270F;&#xFE0F;</button>' +
-                          '<button style="background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem; transition:0.2s;" onmouseover="this.style.background=\'#dc2626\'" onmouseout="this.style.background=\'#ef4444\'" title="Eliminar" onclick="deleteReq(\'' + req.id + '\')">&#x274C;</button>';
+            actionsHtml = '<button style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; margin-right: 5px; transition: 0.2s" onmouseover="this.style.background=\'#2563eb\'" onmouseout="this.style.background=\'#3b82f6\'" title="Editar" onclick="editPeticion(\'' + req.id + '\')">&#x270F;&#xFE0F;</button>' +
+                          '<button style="background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: 0.2s" onmouseover="this.style.background=\'#dc2626\'" onmouseout="this.style.background=\'#ef4444\'" title="Eliminar" onclick="deleteReq(\'' + req.id + '\')">&#x274C;</button>';
         }
         
         tr.innerHTML = '<td style="padding:1rem 0.5rem;">' + typeHtml + '</td>' +
@@ -4389,7 +4389,7 @@ window.showHorario = function(type, element) {
                     </div>
 
                     <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAll()" class="btn btn-primary" style="background: #3b82f6; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #3b82f6; color: #3b82f6">
                             &#x1F4BE; Guardar Proyecciones y Reglas
                         </button>
                     </div>
@@ -4658,7 +4658,7 @@ window.showHorario = function(type, element) {
                     </div>
                     
                     <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                        <button onclick="saveAll()" class="btn btn-primary" style="background: #10b981; color: var(--text-main); padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4); display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <button onclick="saveAll()" class="btn btn-primary" style="background: transparent; color: #10b981; padding: 0.8rem 2rem; font-size: 1rem; border-radius: 8px; font-weight: bold; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; border: 1px solid #10b981">
                             &#x1F4BE; Aplicar Cambios al Algoritmo
                         </button>
                     </div>
@@ -4706,7 +4706,7 @@ window.showHorario = function(type, element) {
                                     <label style="cursor:pointer; display: flex; align-items: center; gap: 0.2rem;"><input type="checkbox" class="excDayChk" value="Domingo" style="accent-color: var(--primary); width: 16px; height: 16px;"> Do</label>
                                 </div>
                             </div>
-                            <button onclick="addExcepcion()" class="btn btn-primary" style="background: #10b981; padding: 0.6rem 1.5rem; border-radius: 6px;">&#x2795; Agregar</button>
+                            <button onclick="addExcepcion()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.5rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Agregar</button>
                         </div>
                         
                         <div id="excepcionesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
@@ -6334,24 +6334,24 @@ function renderVacaciones() {
                 if (!isVendedoresPage && r.status === 'PENDIENTE') {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
-                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'APROBADA')" style="background: transparent; color: #10b981; border: 1px solid #10b981; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem">Aprobar</button>
+                            <button onclick="updateVacationStatus('${r.id}', 'RECHAZADA')" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem">Rechazar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem">Borrar</button>
                         </div>
                     `;
                 } else if (!isVendedoresPage) {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Borrar</button>
                         </div>
                     `;
                 } else {
                     actionBtns = `
                         <div style="margin-top: 10px; display: flex; gap: 5px;">
-                            <button onclick="editVacation('${r.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                            <button onclick="deleteVacation('${r.id}')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
+                            <button onclick="editVacation('${r.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Editar</button>
+                            <button onclick="deleteVacation('${r.id}')" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Borrar</button>
                         </div>
                     `;
                 }
@@ -7190,7 +7190,7 @@ function renderEstancias() {
     // Archive toggle button
     const toggleBtn = document.createElement('div');
     toggleBtn.style.cssText = 'grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -0.5rem;';
-    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: ${showArchivedEstancias ? '#3b82f6' : '#2D2D2D'}; color: var(--text-main); border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
+    toggleBtn.innerHTML = `<button onclick="showArchivedEstancias = !showArchivedEstancias; renderEstancias();" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; font-weight: 600">&#x1F4C2; ${showArchivedEstancias ? 'Ver Activas' : 'Ver Archivados'}</button>`;
     grid.appendChild(toggleBtn);
 
     filteredEstancias.sort((a,b) => new Date(a.dateStart || a.date || 0) - new Date(b.dateStart || b.date || 0));
@@ -7277,27 +7277,27 @@ function renderEstancias() {
         if (!isVendedoresPage && req.status === 'PENDIENTE') {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="updateEstanciaStatus('${req.id}', 'APROBADA')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Aprobar</button>
-                    <button onclick="updateEstanciaStatus('${req.id}', 'RECHAZADA')" style="background: #ef4444; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem;">Rechazar</button>
-                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Editar</button>
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem;">Borrar</button>
+                    <button onclick="updateEstanciaStatus('${req.id}', 'APROBADA')" style="background: transparent; color: #10b981; border: 1px solid #10b981; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem">Aprobar</button>
+                    <button onclick="updateEstanciaStatus('${req.id}', 'RECHAZADA')" style="background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 5px 5px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.75rem">Rechazar</button>
+                    <button onclick="editEstancia('${req.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 5px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.75rem">Borrar</button>
                 </div>
             `;
         } else if (!isVendedoresPage) {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
-                    <button onclick="editEstancia('${req.id}')" style="background: #f59e0b; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Editar</button>
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Borrar</button>
-                    <button onclick="openDescuentosModal('${req.id}')" style="background: #10b981; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">DESCUENTOS / COMENTARIOS</button>
-                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: #3b82f6; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Descargar Formato</button>` : ''}
-                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: #4b5563; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Archivar</button>` : ''}
-                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: #8b5cf6; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px;">Desarchivar</button>` : ''}
+                    <button onclick="editEstancia('${req.id}')" style="background: transparent; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Editar</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Borrar</button>
+                    <button onclick="openDescuentosModal('${req.id}')" style="background: transparent; color: #10b981; border: 1px solid #10b981; padding: 5px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 0.8rem; margin-top: 5px">DESCUENTOS / COMENTARIOS</button>
+                    ${req.status === 'APROBADA' ? `<button onclick="downloadEstanciaFormat('${req.id}')" style="background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Descargar Formato</button>` : ''}
+                    ${(req.status === 'APROBADA' && !req.archived) ? `<button onclick="archiveEstancia('${req.id}')" style="background: transparent; color: #4b5563; border: 1px solid #4b5563; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Archivar</button>` : ''}
+                    ${req.archived ? `<button onclick="unarchiveEstancia('${req.id}')" style="background: transparent; color: #8b5cf6; border: 1px solid #8b5cf6; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem; margin-top: 5px">Desarchivar</button>` : ''}
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'PENDIENTE') {
             actionBtns = `
                 <div style="margin-top: 10px; display: flex; gap: 5px;">
-                    <button onclick="deleteEstancia('${req.id}')" style="background: #6b7280; color: var(--text-main); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem;">Cancelar Solicitud</button>
+                    <button onclick="deleteEstancia('${req.id}')" style="background: transparent; color: #6b7280; border: 1px solid #6b7280; padding: 5px 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; font-size: 0.8rem">Cancelar Solicitud</button>
                 </div>
             `;
         } else if (isVendedoresPage && req.status === 'APROBADA') {
@@ -7932,7 +7932,7 @@ window.loadPremiosManagement = function() {
                     <td style="padding: 1rem; color: #64748b; text-align: center;">${usados}</td>
                     <td style="padding: 1rem; color: #ef4444; text-align: center;">${expirados}</td>
                     <td style="padding: 1rem; text-align: right;">
-                        <button onclick="openEditWalletModal('${uid}')" style="background: #3b82f6; border: none; color: var(--text-main); padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Ver Pases</button>
+                        <button onclick="openEditWalletModal('${uid}')" style="background: transparent; border: 1px solid #3b82f6; color: #3b82f6; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem">Ver Pases</button>
                     </td>
                 </tr>
             `;
@@ -8010,8 +8010,8 @@ window.openEditWalletModal = function(uid) {
                 <td style="padding: 0.8rem; font-size: 0.85rem; color: ${statusColor}; text-transform: capitalize;">${p.status}</td>
                 <td style="padding: 0.8rem; text-align: right;">
                     <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: ${isDisponible ? '#f59e0b' : '#10b981'}; border: none; color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
-                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: #ef4444; border: none; color: var(--text-main); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer;" title="Eliminar Pase">&#x1F5D1;</button>
+                        ${isUsado ? '' : `<button onclick="toggleDayPassStatus('${uid}', '${pid}', '${p.status}')" style="background: transparent; border: 1px solid #10b981; color: #10b981; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer" title="Marcar como ${isDisponible ? 'Usado' : 'Disponible'}">${isDisponible ? 'Gastar' : 'Restaurar'}</button>`}
+                        <button onclick="deleteDayPass('${uid}', '${pid}')" style="background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer" title="Eliminar Pase">&#x1F5D1;</button>
                     </div>
                 </td>
             </tr>
@@ -8638,7 +8638,7 @@ window.generateHorarioSemanal = async function() {
                         <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana. ¿Qué deseas hacer?</p>
                         <div style="display: flex; flex-direction: column; gap: 1rem;">
                             <button id="btnLoadDraft" class="btn-modal btn-primary" style="padding: 1rem;">Cargar Borrador</button>
-                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; background-color: #374151; color: white; border: none;">Generar Horario Nuevo</button>
+                            <button id="btnNewDraft" class="btn-modal btn-cancel" style="padding: 1rem; color: #9ca3af; border: 1px solid #9ca3af; background: transparent">Generar Horario Nuevo</button>
                         </div>
                     </div>
                 </div>`;
@@ -10293,7 +10293,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
     
     if (container && !isReadonly) {
         html += `<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: #10b981; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px;">
+            <button onclick="saveAndPublishHorario()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 2rem; font-size: 1.1rem; border-radius: 8px; border: 1px solid #10b981; color: #10b981">
                 &#x1F4BE; Guardar y Publicar Horario
             </button>
         </div>`;
@@ -10352,8 +10352,8 @@ function injectEditModal() {
                 </div>
             </div>
             <div class="modal-footer" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: flex-end;">
-                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: #4b5563; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Cancelar</button>
-                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: #10b981; color: var(--text-main); border: none; border-radius: 4px; cursor: pointer;">Guardar Cambios</button>
+                <button onclick="closeEditModal()" class="btn-modal btn-cancel" style="padding: 0.5rem 1rem; background: transparent; color: #4b5563; border: 1px solid #4b5563; border-radius: 4px; cursor: pointer">Cancelar</button>
+                <button onclick="saveEditModal()" class="btn-modal btn-save" style="padding: 0.5rem 1rem; background: transparent; color: #10b981; border: 1px solid #10b981; border-radius: 4px; cursor: pointer">Guardar Cambios</button>
             </div>
         </div>
     </div>
@@ -10843,8 +10843,8 @@ window.saveDraftHorario = function() {
             if (btn) {
                 const original = btn.innerHTML;
                 btn.innerHTML = '✅ Guardado';
-                btn.style.background = '#059669';
-                setTimeout(() => { btn.innerHTML = original; btn.style.background = '#10b981'; }, 2500);
+                btn.style.background = 'transparent'; btn.style.borderColor = '#059669'; btn.style.color = '#059669';
+                setTimeout(() => { btn.innerHTML = original; btn.style.background = 'transparent'; btn.style.borderColor = '#10b981'; btn.style.color = '#10b981'; }, 2500);
             }
         }).catch(err => {
             if (overlay) overlay.style.display = 'none';
