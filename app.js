@@ -439,44 +439,57 @@ function _attachFirebaseListeners() {
             return;
         }
 
-        // Merge incoming data and patch any changed rows
+        // Merge incoming data — iterate ALL keys Firebase returned, not just 0..MAIN_ROWS
         windowIsApplyingRemote = true;
         try {
-            for (let i = 0; i < MAIN_ROWS; i++) {
-                if (!data[i]) continue;
-                // Sanitize
-                data[i].name        = data[i].name        || '';
-                data[i].nameEnteredBy = data[i].nameEnteredBy || '';
-                if (Array.isArray(data[i].rooms)) {
-                    // It's already an array
-                } else if (typeof data[i].rooms === 'object' && data[i].rooms !== null) {
-                    data[i].rooms = Object.values(data[i].rooms);
-                } else {
-                    data[i].rooms = [''];
-                }
-                if (data[i].rooms.length === 0) data[i].rooms = [''];
-                data[i].agency      = data[i].agency      || '';
-                data[i].arpon       = data[i].arpon       || '';
-                data[i].arponEnteredBy = data[i].arponEnteredBy || '';
-                data[i].arponVentas = data[i].arponVentas || 0;
-                data[i].ventas      = data[i].ventas      !== undefined ? data[i].ventas : '';
-                data[i].exp         = data[i].exp    || false;
-                data[i].locked      = data[i].locked || false;
-                data[i].autoLocked  = data[i].autoLocked || false;
-                data[i].bb          = data[i].bb     || false;
-                data[i].editRequested = data[i].editRequested || false;
-                data[i].editRequestedBy = data[i].editRequestedBy || '';
-                data[i].editRequestedLobby = data[i].editRequestedLobby || '';
+            const firebaseKeys = Object.keys(data).map(k => parseInt(k, 10)).filter(k => !isNaN(k));
+            const maxKey = firebaseKeys.length > 0 ? Math.max(...firebaseKeys) : -1;
 
-                // Always merge Firebase data into mainData fully — this ensures
-                // localStorage / calculateAll() always sees the latest values,
-                // even if a field is currently focused by the user.
-                mainData[i] = Object.assign({}, mainData[i], data[i]);
-
-                // Patch this row's DOM (respects focus so typing isn't interrupted)
-                if (saveTimeouts[i]) continue;
-                patchRow(i, data[i]);
+            // Expand MAIN_ROWS and mainData if Firebase has more rows than we expect
+            if (maxKey >= MAIN_ROWS) {
+                while (mainData.length <= maxKey) mainData.push(createEmptyRow());
+                MAIN_ROWS = maxKey + 1;
             }
+
+            for (const idx of firebaseKeys) {
+                const row = data[idx];
+                if (!row) continue;
+
+                // Sanitize
+                row.name          = row.name          || '';
+                row.nameEnteredBy = row.nameEnteredBy  || '';
+                if (Array.isArray(row.rooms)) {
+                    // already an array
+                } else if (typeof row.rooms === 'object' && row.rooms !== null) {
+                    row.rooms = Object.values(row.rooms);
+                } else {
+                    row.rooms = [''];
+                }
+                if (row.rooms.length === 0) row.rooms = [''];
+                row.agency             = row.agency             || '';
+                row.arpon              = row.arpon              || '';
+                row.arponEnteredBy     = row.arponEnteredBy     || '';
+                row.arponVentas        = row.arponVentas        || 0;
+                row.ventas             = row.ventas             !== undefined ? row.ventas : '';
+                row.exp                = row.exp    || false;
+                row.locked             = row.locked || false;
+                row.autoLocked         = row.autoLocked || false;
+                row.bb                 = row.bb     || false;
+                row.editRequested      = row.editRequested      || false;
+                row.editRequestedBy    = row.editRequestedBy    || '';
+                row.editRequestedLobby = row.editRequestedLobby || '';
+
+                // Merge Firebase row into mainData
+                if (!mainData[idx]) mainData[idx] = createEmptyRow();
+                mainData[idx] = Object.assign({}, mainData[idx], row);
+
+                // Patch DOM (skip rows being actively edited)
+                if (saveTimeouts[idx]) continue;
+                patchRow(idx, row);
+            }
+
+            // Re-render table if row count changed, then recalculate
+            initTables();
             calculateAll();
         } catch (err) {
             console.error('Firebase sync error:', err);
