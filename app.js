@@ -177,9 +177,10 @@ function patchRow(i, row) {
             mainData[i].nameEnteredBy = row.nameEnteredBy;
             if (typeof buildNameOptions === 'function') {
                 window._isProgrammaticNameUpdate = true;
+                if (window._nameUpdateTimeout) clearTimeout(window._nameUpdateTimeout);
                 selName.innerHTML = buildNameOptions(row.name);
                 selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
-                setTimeout(() => { window._isProgrammaticNameUpdate = false; }, 50);
+                window._nameUpdateTimeout = setTimeout(() => { window._isProgrammaticNameUpdate = false; }, 200);
             }
         }
         const lblName = tr.querySelector('.entered-by-label-name');
@@ -937,9 +938,10 @@ function openUserPickerModal(rowIdx, field = 'name') {
                         const sel = tr.querySelector(field === 'name' ? '.input-name' : '.input-arpon');
                         if (sel && typeof buildNameOptions === 'function') {
                             window._isProgrammaticNameUpdate = true;
+                            if (window._nameUpdateTimeout) clearTimeout(window._nameUpdateTimeout);
                             sel.innerHTML = buildNameOptions(name);
                             sel.value = name;
-                            setTimeout(() => { sel.blur(); window._isProgrammaticNameUpdate = false; }, 50);
+                            window._nameUpdateTimeout = setTimeout(() => { sel.blur(); window._isProgrammaticNameUpdate = false; }, 200);
                             
                             const lblClass = field === 'name' ? '.entered-by-label-name' : '.entered-by-label-arpon';
                             const lbl = tr.querySelector(lblClass);
