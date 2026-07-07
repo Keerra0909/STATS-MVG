@@ -1673,11 +1673,15 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
         Promise.resolve({ exists: () => false })  // mock users
     ];
 } else {
+    // Safe sessionStorage helper (iOS Safari Private Mode blocks sessionStorage)
+    function _safeGet(key) { try { return sessionStorage.getItem(key); } catch(e) { return null; } }
+    function _safeSet(key, val) { try { sessionStorage.setItem(key, val); } catch(e) {} }
+
     // Check Cache first for immediate rendering
-    let cachedHist = sessionStorage.getItem('historicoCache');
-    let cachedUsers = sessionStorage.getItem('usersCache');
-    let cachedEst = sessionStorage.getItem('estanciasCache');
-    let cachedPet = sessionStorage.getItem('peticionesCache');
+    let cachedHist = _safeGet('historicoCache');
+    let cachedUsers = _safeGet('usersCache');
+    let cachedEst = _safeGet('estanciasCache');
+    let cachedPet = _safeGet('peticionesCache');
     
     if (cachedHist && cachedUsers) {
         try {
@@ -1686,13 +1690,18 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
             if (cachedEst) estanciasData = JSON.parse(cachedEst);
             if (cachedPet) peticionesData = JSON.parse(cachedPet);
             
-            populateNameDropdown();
+            if (typeof populateNameDropdown === 'function') populateNameDropdown();
             let ovCache = document.getElementById('loadingOverlay');
             if (ovCache) ovCache.style.display = 'none';
             if (typeof renderDashboard === 'function') renderDashboard();
             if (typeof renderPeticiones === 'function') renderPeticiones();
             if (typeof renderEstancias === 'function') renderEstancias();
-        } catch(e) { console.error("Cache parsing error", e); }
+        } catch(e) {
+            console.error("Cache parsing error", e);
+            // Cache was corrupt — hide overlay anyway and load fresh from Firebase
+            let ovCache = document.getElementById('loadingOverlay');
+            if (ovCache) ovCache.style.display = 'none';
+        }
     }
 
     promises = [
@@ -1703,27 +1712,36 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
     ];
 }
 
+// Safety net: if Firebase takes > 10s on slow iPad connections, force-hide the overlay
+var _overlayTimeout = setTimeout(function() {
+    var ov = document.getElementById('loadingOverlay');
+    if (ov && ov.style.display !== 'none') {
+        console.warn('Overlay safety timeout fired — force-hiding after 10s');
+        ov.style.display = 'none';
+    }
+}, 10000);
+
 Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
+    clearTimeout(_overlayTimeout);
     try {
         let ov = document.getElementById('loadingOverlay');
-        let isFirstLoad = (ov && ov.style.display !== 'none');
 
         if (histSnap.exists()) {
             fullHistoryData = histSnap.val();
-            sessionStorage.setItem('historicoCache', JSON.stringify(fullHistoryData));
+            _safeSet('historicoCache', JSON.stringify(fullHistoryData));
         }
         if (petSnap.exists()) {
             peticionesData = petSnap.val();
-            sessionStorage.setItem('peticionesCache', JSON.stringify(peticionesData));
+            _safeSet('peticionesCache', JSON.stringify(peticionesData));
         }
         if (estSnap.exists()) {
             estanciasData = estSnap.val();
-            sessionStorage.setItem('estanciasCache', JSON.stringify(estanciasData));
+            _safeSet('estanciasCache', JSON.stringify(estanciasData));
         }
         if (usersSnap.exists()) {
             usersData = usersSnap.val();
-            sessionStorage.setItem('usersCache', JSON.stringify(usersData));
-            populateNameDropdown();
+            _safeSet('usersCache', JSON.stringify(usersData));
+            if (typeof populateNameDropdown === 'function') populateNameDropdown();
         }
         
         if (ov) ov.style.display = 'none';
@@ -1733,19 +1751,23 @@ Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
         if (typeof renderPeticiones === 'function') renderPeticiones();
         if (typeof renderEstancias === 'function') renderEstancias();
     } catch (e) {
+        console.error('Error in Promise.all then:', e);
+        // ALWAYS hide the overlay even if render fails
         let ov = document.getElementById('loadingOverlay');
-        if (ov) {
-            ov.style.display = 'flex';
-            ov.innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Error in Promise.all then: " + e.message + " at " + e.stack + "</div>";
-        }
+        if (ov) ov.style.display = 'none';
     }
 }).catch(err => {
-    console.error(err);
+    clearTimeout(_overlayTimeout);
+    console.error('Firebase load error:', err);
+    // Hide overlay and show a friendly toast instead of leaving the page frozen
     let ov = document.getElementById('loadingOverlay');
-    if (ov) {
-        ov.style.display = 'flex'; // Show overlay
-        ov.innerHTML += "<div style=\"color:red; font-size: 14px; background: white; padding: 10px; margin: 10px; z-index: 10000; position: relative;\">Firebase Error: " + err.message + "</div>";
-    }
+    if (ov) ov.style.display = 'none';
+    // Show a non-blocking error banner
+    var errBanner = document.createElement('div');
+    errBanner.style.cssText = 'position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#ef4444;color:#fff;padding:0.75rem 1.5rem;border-radius:8px;font-weight:700;font-size:0.9rem;z-index:99999;box-shadow:0 4px 20px rgba(239,68,68,0.4);';
+    errBanner.textContent = '⚠️ Error de conexión con Firebase: ' + err.message;
+    document.body.appendChild(errBanner);
+    setTimeout(() => errBanner.remove(), 8000);
 });
 
 function populateNameDropdown() {
