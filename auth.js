@@ -477,20 +477,25 @@ if (_btnLogout) {
 // ---- Name management helpers (used by app.js table) ----
 function buildNameOptions(selectedValue) {
     if (!currentUserData) return '<option value="">-</option>';
-    const myName = (currentUserData.firstName || '').toUpperCase();
     let html = '<option value="">-</option>';
 
-    // Always show the logged-in rep's own name first
-    html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
-
-    // If the saved value is someone else (not the logged-in rep), show them as selected so it renders correctly
-    if (selectedValue && selectedValue !== '' && selectedValue !== myName && selectedValue !== '__OTHER__') {
-        html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+    if (window.allActiveUsers && window.allActiveUsers.length > 0) {
+        window.allActiveUsers.forEach(name => {
+            html += `<option value="${name}" ${selectedValue === name ? 'selected' : ''}>${name}</option>`;
+        });
+        
+        // Ensure selected value exists even if it's inactive/missing
+        if (selectedValue && selectedValue !== '' && !window.allActiveUsers.includes(selectedValue)) {
+            html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+        }
+    } else {
+        const myName = (currentUserData.firstName || '').toUpperCase();
+        html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
+        if (selectedValue && selectedValue !== '' && selectedValue !== myName) {
+            html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+        }
     }
-
-    // Separator + Otro option
-    html += '<option disabled>----------</option>';
-    html += `<option value="__OTHER__">&#128101; Otro...</option>`;
+    
     return html;
 }
 
@@ -548,7 +553,33 @@ if (_btnSaveMyName) {
 
 // ---- _appStart: called once user is logged in AND lobby is selected ----
 // app.js exposes window._onAppReady which it sets on DOMContentLoaded.
+window.allActiveUsers = [];
+
 function _appStart() {
+    // Fetch all active users
+    if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('users').once('value').then(snap => {
+            const users = snap.val();
+            if (users) {
+                Object.values(users).forEach(u => {
+                    if (u.isActive !== false && u.firstName) {
+                        const n = u.firstName.toUpperCase().trim();
+                        if (!window.allActiveUsers.includes(n)) {
+                            window.allActiveUsers.push(n);
+                        }
+                    }
+                });
+                window.allActiveUsers.sort((a,b) => a.localeCompare(b));
+            }
+        }).catch(err => console.error("Error fetching users:", err)).finally(() => {
+            _continueAppStart();
+        });
+    } else {
+        _continueAppStart();
+    }
+}
+
+function _continueAppStart() {
     // Update lobby badge in header
     const badge = document.getElementById('lobbyBadge');
     const lobby = localStorage.getItem('powerline_current_lobby') || 'NIZUC';

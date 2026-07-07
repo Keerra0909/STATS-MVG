@@ -1,56 +1,193 @@
-import sys
+import os
+import re
 
-with open('app.js', 'r', encoding='utf-8') as f:
-    text = f.read()
+APP_JS = "app.js"
+AUTH_JS = "auth.js"
 
-# 1. Find function _attachFirebaseListeners() {
-start_idx = text.find('function _attachFirebaseListeners() {')
-if start_idx == -1:
-    print("Could not find _attachFirebaseListeners")
-    sys.exit(1)
+# --- AUTH.JS ---
+with open(AUTH_JS, "r", encoding="utf-8") as f:
+    auth_content = f.read()
 
-# 2. Find function patchRow(i, row) { inside it
-patch_start = text.find('    function patchRow(i, row) {', start_idx)
-if patch_start == -1:
-    print("Could not find patchRow")
-    sys.exit(1)
+# 1. Update _appStart to fetch users
+app_start_search = """function _appStart() {"""
+app_start_replace = """window.allActiveUsers = [];
 
-# 3. Find the end of patchRow
-# We know it ends at line 321, which is followed by:
-#     // ── Render the table immediately
-end_marker = '    // \u2500\u2500 Render the table immediately (fast) then fill with Firebase data \u2500\u2500'
-patch_end = text.find(end_marker, patch_start)
-if patch_end == -1:
-    print("Could not find end of patchRow")
-    # try another marker
-    end_marker = '    // \u2500'
-    patch_end = text.find('    initTables();', patch_start)
-    if patch_end == -1:
-        sys.exit(1)
+function _appStart() {
+    // Fetch all active users
+    if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('users').once('value').then(snap => {
+            const users = snap.val();
+            if (users) {
+                Object.values(users).forEach(u => {
+                    if (u.isActive !== false && u.firstName) {
+                        const n = u.firstName.toUpperCase().trim();
+                        if (!window.allActiveUsers.includes(n)) {
+                            window.allActiveUsers.push(n);
+                        }
+                    }
+                });
+                window.allActiveUsers.sort((a,b) => a.localeCompare(b));
+            }
+        }).catch(err => console.error("Error fetching users:", err)).finally(() => {
+            _continueAppStart();
+        });
+    } else {
+        _continueAppStart();
+    }
+}
+
+function _continueAppStart() {"""
+auth_content = auth_content.replace(app_start_search, app_start_replace)
+
+# 2. Update buildNameOptions
+build_name_search = """function buildNameOptions(selectedValue) {
+    if (!currentUserData) return '<option value="">-</option>';
+    const myName = (currentUserData.firstName || '').toUpperCase();
+    let html = '<option value="">-</option>';
+
+    // Always show the logged-in rep's own name first
+    html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
+
+    // If the saved value is someone else (not the logged-in rep), show them as selected so it renders correctly
+    if (selectedValue && selectedValue !== '' && selectedValue !== myName && selectedValue !== '__OTHER__') {
+        html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+    }
+
+    // Separator + Otro option
+    html += '<option disabled>----------</option>';
+    html += `<option value="__OTHER__">&#128101; Otro...</option>`;
+    return html;
+}"""
+build_name_replace = """function buildNameOptions(selectedValue) {
+    if (!currentUserData) return '<option value="">-</option>';
+    let html = '<option value="">-</option>';
+
+    if (window.allActiveUsers && window.allActiveUsers.length > 0) {
+        window.allActiveUsers.forEach(name => {
+            html += `<option value="${name}" ${selectedValue === name ? 'selected' : ''}>${name}</option>`;
+        });
+        
+        // Ensure selected value exists even if it's inactive/missing
+        if (selectedValue && selectedValue !== '' && !window.allActiveUsers.includes(selectedValue)) {
+            html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+        }
+    } else {
+        const myName = (currentUserData.firstName || '').toUpperCase();
+        html += `<option value="${myName}" ${selectedValue === myName ? 'selected' : ''}>${myName}</option>`;
+        if (selectedValue && selectedValue !== '' && selectedValue !== myName) {
+            html += `<option value="${selectedValue}" selected>${selectedValue}</option>`;
+        }
+    }
     
-    # backtrack to the end of the patchRow block
-    patch_end = text.rfind('    }', patch_start, patch_end) + 5
+    return html;
+}"""
+auth_content = auth_content.replace(build_name_search, build_name_replace)
 
-patch_func = text[patch_start:patch_end].strip()
+with open(AUTH_JS, "w", encoding="utf-8") as f:
+    f.write(auth_content)
 
-# Now remove it from _attachFirebaseListeners
-text = text[:patch_start] + text[patch_end:]
 
-# And insert it before _attachFirebaseListeners
-insert_pos = text.find('function _attachFirebaseListeners() {')
-text = text[:insert_pos] + patch_func + '\n\n' + text[insert_pos:]
+# --- APP.JS ---
+with open(APP_JS, "r", encoding="utf-8") as f:
+    app_content = f.read()
 
-# Now modify initTables
-init_end = text.find('function initTables() {')
-if init_end != -1:
-    end_init = text.find('}', text.find('jQuery(\'.input-agency\').select2', init_end))
-    if end_init != -1:
-        # We find the closing brace of initTables
-        # Actually it's better to just replace the last part
-        target = "    if (typeof jQuery !== 'undefined') {\n        jQuery('.input-agency').select2({\n            width: '100%',\n            dropdownAutoWidth: true,\n            minimumResultsForSearch: 0\n        });\n        \n        // Listen to Select2 change event and trigger native change\n        // However, we already have a native change listener on .input-agency. \n        // We just need to make sure Select2 triggers it. Select2 does this automatically!\n    }\n}"
-        replacement = "    if (typeof jQuery !== 'undefined') {\n        jQuery('.input-agency').select2({\n            width: '100%',\n            dropdownAutoWidth: true,\n            minimumResultsForSearch: 0\n        });\n    }\n\n    if (typeof patchRow === 'function') {\n        for(let i = 0; i < MAIN_ROWS; i++) {\n            patchRow(i, mainData[i]);\n        }\n    }\n}"
-        text = text.replace(target, replacement)
+# 1. Update initTables Select2 initialization
+init_select2_search = """        jQuery('.input-agency').select2({
+            width: '100%',
+            dropdownAutoWidth: true,
+            minimumResultsForSearch: 0
+        });"""
+init_select2_replace = """        jQuery('.input-agency').select2({
+            width: '100%',
+            dropdownAutoWidth: true,
+            minimumResultsForSearch: 0
+        });
+        jQuery('.input-name').select2({
+            width: '100%',
+            dropdownAutoWidth: true,
+            minimumResultsForSearch: 0
+        });"""
+app_content = app_content.replace(init_select2_search, init_select2_replace)
 
-with open('app.js', 'w', encoding='utf-8') as f:
-    f.write(text)
-print("Success")
+# 2. Update .input-name event listener
+name_listener_search = """    document.querySelectorAll('.input-name').forEach(select => {
+        let previousValue = select.value;
+        select.addEventListener('change', (e) => {
+            const idx = e.target.getAttribute('data-index');
+            const val = e.target.value;
+            
+            if (val === '__OTHER__') {
+                // Open Firebase user picker — revert the select immediately
+                e.target.value = previousValue;
+                openUserPickerModal(idx, 'name');
+                return;
+            } else {
+                mainData[idx].name = val;
+                trackEnteredBy(idx, 'name');
+            }
+            
+            const cell = e.target.closest('td');
+            if (cell) {
+                const lbl = cell.querySelector('.entered-by-label-name');
+                if (lbl) {
+                    lbl.textContent = mainData[idx].nameEnteredBy ? `(por ${mainData[idx].nameEnteredBy})` : '';
+                }
+            }
+            
+            previousValue = mainData[idx].name;
+            saveRowToFirebase(idx);
+            calculateAll();
+        });
+    });"""
+name_listener_replace = """    if (typeof jQuery !== 'undefined') {
+        jQuery('.input-name').on('select2:select', function(e) {
+            const select = this;
+            const idx = select.getAttribute('data-index');
+            const val = select.value;
+            
+            mainData[idx].name = val;
+            trackEnteredBy(idx, 'name');
+            
+            const cell = select.closest('td');
+            if (cell) {
+                const lbl = cell.querySelector('.entered-by-label-name');
+                if (lbl) {
+                    lbl.textContent = mainData[idx].nameEnteredBy ? `(por ${mainData[idx].nameEnteredBy})` : '';
+                }
+            }
+            
+            saveRowToFirebase(idx);
+            calculateAll();
+        });
+    }"""
+app_content = app_content.replace(name_listener_search, name_listener_replace)
+
+# 3. Update patchRow logic for input-name
+patch_row_search = """        const selName = tr.querySelector('.input-name');
+        if (selName && active !== selName) {
+            mainData[i].name = row.name;
+            mainData[i].nameEnteredBy = row.nameEnteredBy;
+            if (typeof buildNameOptions === 'function') {
+                selName.innerHTML = buildNameOptions(row.name);
+                selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+            }
+        }"""
+patch_row_replace = """        const selName = tr.querySelector('.input-name');
+        if (selName && active !== selName) {
+            mainData[i].name = row.name;
+            mainData[i].nameEnteredBy = row.nameEnteredBy;
+            if (typeof buildNameOptions === 'function') {
+                if (typeof jQuery !== 'undefined') {
+                    jQuery(selName).empty().html(buildNameOptions(row.name)).val(row.name).trigger('change.select2');
+                } else {
+                    selName.innerHTML = buildNameOptions(row.name);
+                }
+                selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+            }
+        }"""
+app_content = app_content.replace(patch_row_search, patch_row_replace)
+
+with open(APP_JS, "w", encoding="utf-8") as f:
+    f.write(app_content)
+
+print("Done refactoring auth.js and app.js")
