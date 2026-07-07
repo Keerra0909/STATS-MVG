@@ -231,7 +231,7 @@ window.generateHorarioSemanal = async function() {
             if (days.length === 0) return false;
             const dayOfWeek = new Date(dateStr + 'T12:00:00').getDay(); // 0=Dom,1=Lun...
             const isoDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // convert to Mon=0
-            return days.some(d => (diasMap[d] ?? -1) === isoDay);
+            return days.some(d => (diasMap[d] !== undefined ? diasMap[d] : -1) === isoDay);
         }
 
         // Calculate Days of the Week

@@ -188,9 +188,10 @@ function patchRow(i, row) {
         const selAgency = tr.querySelector('.input-agency');
         if (selAgency && active !== selAgency) {
             mainData[i].agency = row.agency;
-            selAgency.innerHTML = buildAgencyOptions(row.agency);
             if (typeof jQuery !== 'undefined') {
-                jQuery(selAgency).trigger('change.select2');
+                jQuery(selAgency).empty().html(buildAgencyOptions(row.agency)).val(row.agency).trigger('change.select2');
+            } else {
+                selAgency.innerHTML = buildAgencyOptions(row.agency);
             }
         }
 
@@ -285,7 +286,8 @@ function patchRow(i, row) {
         
         if (_canSeeEditRequest) {
             tr.style.backgroundColor = 'rgba(245, 158, 11, 0.15)'; // Yellow tint
-            const td = tr.querySelector('.btn-lock')?.closest('td');
+            const btnLock = tr.querySelector('.btn-lock');
+            const td = btnLock ? btnLock.closest('td') : null;
             if (td) {
                 td.insertAdjacentHTML('beforeend', '<div class="edit-requested-badge" style="color:#ef4444; font-size:0.6rem; font-weight:bold; margin-top:2px;">Edición Solicitada</div>');
             }
@@ -1128,29 +1130,41 @@ function initTables() {
         });
     });
 
-    document.querySelectorAll('.input-agency').forEach(select => {
-        let previousAgencyValue = select.value;
-        select.addEventListener('change', (e) => {
-            const idx = e.target.getAttribute('data-index');
-            const val = e.target.value;
+    if (typeof jQuery !== 'undefined') {
+        jQuery('.input-agency').on('change', function(e) {
+            const select = this;
+            const idx = select.getAttribute('data-index');
+            const val = select.value;
+            let previousAgencyValue = mainData[idx].agency || '';
+            
             if (val === 'OTHER') {
                 const customAgency = prompt('Escribe el nombre de la agencia:');
                 if (customAgency && customAgency.trim() !== '') {
                     mainData[idx].agency = customAgency.trim().toUpperCase();
+                    if (!jQuery(select).find("option[value='" + mainData[idx].agency + "']").length) {
+                        var newOption = new Option(mainData[idx].agency, mainData[idx].agency, true, true);
+                        jQuery(select).append(newOption);
+                    }
+                    jQuery(select).val(mainData[idx].agency).trigger('change.select2');
                 } else {
                     mainData[idx].agency = previousAgencyValue;
-                    e.target.value = previousAgencyValue;
+                    jQuery(select).val(previousAgencyValue).trigger('change.select2');
                     return;
                 }
             } else {
                 mainData[idx].agency = val;
             }
-            previousAgencyValue = mainData[idx].agency;
+            
             saveRowToFirebase(idx);
             calculateAll();
-            e.target.innerHTML = buildAgencyOptions(mainData[idx].agency);
         });
-    });
+        
+        jQuery('.input-agency').select2({
+            width: '100%',
+            dropdownAutoWidth: true,
+            minimumResultsForSearch: 0
+        });
+    }
 
     document.querySelectorAll('.select-arpon-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
@@ -1480,13 +1494,7 @@ function initTables() {
         });
     });
 
-    if (typeof jQuery !== 'undefined') {
-        jQuery('.input-agency').select2({
-            width: '100%',
-            dropdownAutoWidth: true,
-            minimumResultsForSearch: 0
-        });
-    }
+    // Select2 is now initialized in initTables()
 
     if (typeof patchRow === 'function') {
         for(let i = 0; i < MAIN_ROWS; i++) {
@@ -2640,7 +2648,8 @@ if (btnGuardarProgreso) {
               const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
               if (isComplete && !row.locked) {
                   if (row.exp == null && row.agency !== 'SALTO') {
-                      const td = document.querySelector('input[name="exp_' + i + '"]')?.closest('td');
+                      const expInput = document.querySelector('input[name="exp_' + i + '"]');
+                      const td = expInput ? expInput.closest('td') : null;
                       if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
                       Swal.fire({
                           icon: 'warning',

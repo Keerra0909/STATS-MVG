@@ -2670,7 +2670,8 @@ if (btnExportExcel) {
                 let rowData = [r.name.toUpperCase()];
                 
                 dates.forEach(d => {
-                    const dayData = window.dailyExportData[r.name.toUpperCase()]?.[d] || { shots: 0, ventas: 0 };
+                    const nameUpper = r.name.toUpperCase();
+                    const dayData = (window.dailyExportData[nameUpper] && window.dailyExportData[nameUpper][d]) ? window.dailyExportData[nameUpper][d] : { shots: 0, ventas: 0 };
                     rowData.push(dayData.shots || 0, dayData.ventas || 0);
                     dayTotals[d].shots += (dayData.shots || 0);
                     dayTotals[d].ventas += (dayData.ventas || 0);
