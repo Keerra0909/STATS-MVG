@@ -407,11 +407,33 @@ function _attachFirebaseListeners() {
         const data = snapshot.val();
 
         if (!data) {
-            // Firebase is empty — seed it and return
+            // Firebase has no data for this lobby yet.
+            // Try to restore from localStorage backup.
             const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-            if (saved) { try { mainData = JSON.parse(saved); } catch(e) {} }
+            let hasRealData = false;
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.some(r => r && r.name && r.name.trim() !== '')) {
+                        mainData = parsed;
+                        hasRealData = true;
+                    }
+                } catch(e) { console.warn('localStorage parse error', e); }
+            }
             sanitizeMainData();
-            dbRef.set(mainData);
+            // Only write to Firebase if we actually have real data to restore.
+            // NEVER seed Firebase with 100 blank rows — that wipes real data.
+            if (hasRealData) {
+                dbRef.set(mainData);
+            }
+            // Render whatever we have (either restored or empty)
+            windowIsApplyingRemote = true;
+            try {
+                initTables();
+                calculateAll();
+            } finally {
+                windowIsApplyingRemote = false;
+            }
             return;
         }
 
@@ -444,10 +466,12 @@ function _attachFirebaseListeners() {
                 data[i].editRequestedBy = data[i].editRequestedBy || '';
                 data[i].editRequestedLobby = data[i].editRequestedLobby || '';
 
-                // Always merge into mainData
-                // Update the DOM and merge non-focused fields into mainData safely
+                // Always merge Firebase data into mainData fully — this ensures
+                // localStorage / calculateAll() always sees the latest values,
+                // even if a field is currently focused by the user.
+                mainData[i] = Object.assign({}, mainData[i], data[i]);
 
-                // Patch this row's DOM
+                // Patch this row's DOM (respects focus so typing isn't interrupted)
                 if (saveTimeouts[i]) continue;
                 patchRow(i, data[i]);
             }
