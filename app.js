@@ -323,7 +323,9 @@ function _attachFirebaseListeners() {
     // ── Render the table immediately (fast) then fill with Firebase data ───────
     initTables();
     windowIsApplyingRemote = true;
-    calculateAll();
+    // NOTE: Do NOT call calculateAll() here — mainData is still empty at this point
+    // and calculateAll() saves to localStorage, which would destroy the backup.
+    // calculateAll() will be called once real Firebase data arrives.
     windowIsApplyingRemote = false;
     renderReports();
 
@@ -614,6 +616,23 @@ function checkAutoLock(idx) {
     }
 }
 
+// ── Visible save status indicator ────────────────────────────────────────────
+function _showSaveStatus(msg, color) {
+    var el = document.getElementById('_saveStatusBadge');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = '_saveStatusBadge';
+        el.style.cssText = 'position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);padding:0.4rem 1rem;border-radius:20px;font-size:0.78rem;font-weight:700;z-index:99999;pointer-events:none;transition:opacity 0.5s;letter-spacing:0.03em;box-shadow:0 2px 12px rgba(0,0,0,0.3);';
+        document.body.appendChild(el);
+    }
+    el.style.background = color;
+    el.style.color = '#fff';
+    el.style.opacity = '1';
+    el.textContent = msg;
+    clearTimeout(el._fadeTimer);
+    el._fadeTimer = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+}
+
 function saveRowToFirebase(idx) {
     if (windowIsApplyingRemote) return;
     
@@ -625,13 +644,24 @@ function saveRowToFirebase(idx) {
             const rowRef = isHistoricMode 
                 ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
                 : db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx);
-                
-            rowRef.set(mainData[idx]).catch(err => {
-                alert("🔥 FATAL SYNC ERROR (Row " + (parseInt(idx)+1) + "): " + err.message + "\nPor favor envíale una foto de este error al desarrollador.");
+
+            _showSaveStatus('💾 Guardando…', '#3b82f6');
+            rowRef.set(mainData[idx]).then(() => {
+                _showSaveStatus('✅ Guardado en Firebase', '#10b981');
+            }).catch(err => {
+                _showSaveStatus('❌ Error al guardar: ' + err.code, '#ef4444');
                 console.error("Firebase Sync Error on Row", idx, err);
+                // Show non-blocking banner instead of blocking alert
+                var banner = document.createElement('div');
+                banner.style.cssText = 'position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#ef4444;color:#fff;padding:0.75rem 1.5rem;border-radius:8px;font-weight:700;font-size:0.85rem;z-index:99999;box-shadow:0 4px 20px rgba(239,68,68,0.5);text-align:center;';
+                banner.innerHTML = '🔥 FIREBASE ERROR: ' + err.message + '<br><small>Ruta: sessions/' + GLOBAL_LOBBY + '/rows/' + idx + '</small>';
+                document.body.appendChild(banner);
+                setTimeout(() => banner.remove(), 10000);
             });
             delete saveTimeouts[idx];
         }, 300);
+    } else {
+        _showSaveStatus('⚠️ Sin conexión a Firebase', '#f59e0b');
     }
 }
 
@@ -1690,8 +1720,12 @@ function calculateAll() {
         updateSupervisorBell();
     }
     
-    // Auto-Save a LocalStorage especifico para el lobby
-    localStorage.setItem('powerline_current_session_' + GLOBAL_LOBBY, JSON.stringify(mainData));
+    // Auto-Save to localStorage — but ONLY when there is real data.
+    // Never overwrite with 100 blank rows (which would destroy the recovery backup).
+    var _hasRealRows = mainData.some(function(r) { return r && r.name && r.name.trim() !== ''; });
+    if (_hasRealRows) {
+        localStorage.setItem('powerline_current_session_' + GLOBAL_LOBBY, JSON.stringify(mainData));
+    }
 }
 
 function removeLinkUnit(name) {
