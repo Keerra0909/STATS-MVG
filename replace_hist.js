@@ -1,6 +1,6 @@
 ﻿const fs = require('fs');
 let content = fs.readFileSync('app.ts', 'utf8');
-const startStr = '// 1) Generar registro hist�rico en "history_sessions/"';
+const startStr = '// 1) Generar registro histórico en "history_sessions/"';
 const endStr = "db.ref('history_sessions/' + historyKey).set(historyPayload)";
 
 const startIdx = content.indexOf(startStr);
@@ -9,7 +9,7 @@ const endIdx = content.indexOf(endStr);
 if (startIdx !== -1 && endIdx !== -1) {
     const before = content.substring(0, startIdx);
     const after = content.substring(endIdx + endStr.length);
-    const replacement = `// 1) Generar registro hist�rico para el Dashboard
+    const replacement = `// 1) Generar registro histórico para el Dashboard
                             const historicoPayload = mainData.filter(r => r.name !== '');
                             db.ref('historico/' + currentLobby + '/' + todayStr).set(historicoPayload).catch(err => console.error(err));
                             

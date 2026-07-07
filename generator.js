@@ -222,7 +222,7 @@ window.generateHorarioSemanal = async function() {
 
         // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
         const diasMap = {'Lunes':0,'Martes':1,'Mi\u00e9rcoles':2,'Jueves':3,'Viernes':4,'S\u00e1bado':5,'Domingo':6};
-        // Funci�n para saber si el sup de un lobby descansa un día dado (fecha ISO)
+        // Función para saber si el sup de un lobby descansa un día dado (fecha ISO)
         // Ahora soporta múltiples días: supDescanso[lobbyKey].days = ['Lunes', 'Martes', ...]
         function supDescansaHoy(lobbyKey, dateStr) {
             const lobbyData = supDescanso[lobbyKey];
@@ -472,7 +472,7 @@ window.generateHorarioSemanal = async function() {
             if (cell.isException || cell.isOff) return false;
             let todayStr = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(dateStr + 'T12:00:00').getDay()];
             for (let r of vendorRules[sName] || []) {
-                if (r.rule === 'FORZAR_TRABAJO' && r.days && (r.days.includes(todayStr) || r.days.includes(todayStr.replace('Acr', '�r').replace('Ab', '�b')))) return false;
+                if (r.rule === 'FORZAR_TRABAJO' && r.days && (r.days.includes(todayStr) || r.days.includes(todayStr.replace('Acr', 'ér').replace('Ab', 'áb')))) return false;
             }
             return true;
         };
@@ -505,7 +505,7 @@ window.generateHorarioSemanal = async function() {
                 offCountsPerDay[d] = sellers.filter(s => generatedSchedule[s.name][d].isOff).length;
             
                 let vol = dailyVolume[d];
-                // 1. Necesidad base matem�tica usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
+                // 1. Necesidad base matemática usando el ratio MAX (esto nos da el número mínimo aceptable de personas para operar)
                 let rawNeeded = Math.ceil((vol / ratioSalidasMax) * ratioVendedores);
             
                 // 2. Descontar a los Supervisores que sí están trabajando ese día
@@ -525,7 +525,7 @@ window.generateHorarioSemanal = async function() {
                 let elasticThreshold = parseInt(limites.elasticThreshold) || 250;
             
                 if (elasticEnabled) {
-                    // Algoritmo el�stico: 
+                    // Algoritmo elástico: 
                     // Si el volumen total del día es menor al umbral (ej. día flojo), usamos el ratio MAX para dar MÁS descansos.
                     // Si el volumen total supera el umbral, usamos el ratio MIN para dar MENOS descansos.
                     if (vol < elasticThreshold) {
@@ -610,7 +610,7 @@ window.generateHorarioSemanal = async function() {
             });
 
             // PASO B.2: 3er Día de Descanso para Novatos (o quienes necesiten > 2)
-            // Para no beneficiar siempre a los primeros en orden alfab�tico, los ordenamos por menor antigüedad (novatos primero) y aleatorizamos empates.
+            // Para no beneficiar siempre a los primeros en orden alfabético, los ordenamos por menor antigüedad (novatos primero) y aleatorizamos empates.
             let sellersParaTercero = [...sellers].sort((a,b) => {
                 if (a.seniority !== b.seniority) return a.seniority - b.seniority;
                 return Math.random() - 0.5;
@@ -653,7 +653,7 @@ window.generateHorarioSemanal = async function() {
                     // Solo elegibles aquellos que aún NO han cumplido su meta de descansos (estricto)
                     let eligibleSellers = sellers.filter(s => {
                         if (!canTakeDayOff(s.name, d)) return false;
-                        // El m�ximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
+                        // El máximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
                         // a menos que tengan una regla fija de excepciones que dicte otra cantidad.
                         let maxAllowed = stats[s.name].hasFixedDaysOff ? stats[s.name].daysOffNeeded : 3;
                         return stats[s.name].daysOffAssigned < maxAllowed;
@@ -752,7 +752,7 @@ window.generateHorarioSemanal = async function() {
                 const ratioTarget = parseFloat(limites.ratioSalidasMin) || 13;
                 let needed = Math.ceil(baseVol / ratioTarget * (parseInt(limites.ratioVendedores) || 1));
                 
-                // Si el sup NO descansa hoy en este lobby, �l cubre un cupo → se necesita 1 menos
+                // Si el sup NO descansa hoy en este lobby, él cubre un cupo → se necesita 1 menos
                 if (!supDescansaHoy(lobbyKey, d)) {
                     needed = Math.max(0, needed - 1);
                 }
@@ -816,7 +816,7 @@ window.generateHorarioSemanal = async function() {
                 else workersByTier['D'].push(w); // Fallback
             });
             
-            // Funci�n para sacar al mejor trabajador de un Tier específico para un Lobby
+            // Función para sacar al mejor trabajador de un Tier específico para un Lobby
             // Se elige al que haya ido menos veces a ese lobby para equilibrar.
             let popBestFromTier = (tierKey, targetLobby, checkFn) => {
                 let tierList = workersByTier[tierKey];
@@ -843,7 +843,7 @@ window.generateHorarioSemanal = async function() {
                 return null;
             };
 
-            // Para cada lobby, llevaremos el control de qu� Tier le toca (Round-Robin)
+            // Para cada lobby, llevaremos el control de qué Tier le toca (Round-Robin)
             let nextTierForLobby = {
                 'NIZUC': 'A',
                 'SUNRISE': 'A',
@@ -1086,7 +1086,7 @@ window.generateHorarioSemanal = async function() {
                     if (count < neededCount) attemptAssign(false, true);  // Pass 2: Allow top sellers
                     if (count < neededCount) attemptAssign(false, false); // Pass 3: Allow exceeding maxL limit per week
                     
-                    // REGLA CIERRE NIZUC EXTENDIDA: Si fall� asignar Cierre a un 'Normal', intentar rob�rselo a alguien de 7am.
+                    // REGLA CIERRE NIZUC EXTENDIDA: Si falló asignar Cierre a un 'Normal', intentar robárselo a alguien de 7am.
                     if (roleName === 'Cierre' && count < neededCount && lobby === 'NIZUC') {
                         let pool7am = peopleToday.filter(p => generatedSchedule[p.name][d].role === '7am');
                         if (pool7am.length > 0) {
@@ -1107,7 +1107,7 @@ window.generateHorarioSemanal = async function() {
                 assignRole('7am', needed7am, 'max7am'); 
 
                 // REGLA: Si el lobby tiene exactamente 2 vendedores en total este día, 
-                // el que tiene rol EA (Early) absorbe tambi�n el Cierre.
+                // el que tiene rol EA (Early) absorbe también el Cierre.
                 let lobbyWorkers = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff);
                 if (lobbyWorkers.length === 2) {
                     let eaWorker = lobbyWorkers.find(s => generatedSchedule[s.name][d].role === 'EA');
@@ -1892,7 +1892,7 @@ function injectEditModal() {
                 
                 <div id="editModalWarning" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
                     <span> </span>
-                    <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anular� el permiso en el horario generado.</span>
+                    <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de request. Cambiarlo a "Trabajando" anulará el permiso en el horario generado.</span>
                 </div>
                 
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
@@ -2362,7 +2362,7 @@ window.saveAndPublishHorario = function() {
         alert('Primero genera el horario antes de publicarlo.');
         return;
     }
-    if (confirm('¿Deseas guardar y publicar este horario? Ser� visible para todos los vendedores.')) {
+    if (confirm('¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.')) {
         const weekId = `sem_${currentGeneratorWeekStr.substring(6)}_${currentGeneratorWeekStr.substring(0,4)}`;
         const overlay = document.getElementById('loadingOverlay');
         try {
@@ -2382,7 +2382,7 @@ window.saveAndPublishHorario = function() {
         } catch (syncErr) {
             if (overlay) overlay.style.display = 'none';
             console.error(syncErr);
-            alert('Error al preparar publicaci�n: ' + syncErr.message);
+            alert('Error al preparar publicación: ' + syncErr.message);
         }
     }
 };

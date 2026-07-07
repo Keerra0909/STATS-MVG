@@ -12,14 +12,14 @@ text = text.replace(/ADeseas volver/g, '¿Deseas volver');
 text = text.replace(/SA-/g, 'SÍ');
 text = text.replace(/dY" FATAL SYNC ERROR/g, '🚨 FATAL SYNC ERROR');
 text = text.replace(/envAale/g, 'envíale');
-text = text.replace(/CAlculo/g, 'C�lculo');
+text = text.replace(/CAlculo/g, 'Cálculo');
 text = text.replace(/Edición/g, 'Edición');
 text = text.replace(/MAA`ANA/g, 'MAÑANA');
 text = text.replace(/está al día/g, 'está al día');
 text = text.replace(/habitación/g, 'habitación');
 text = text.replace(/Exportación/g, 'Exportación');
 text = text.replace(/Conexión/g, 'Conexión');
-text = text.replace(/�Atención!/g, '¡Atención!');
+text = text.replace(/¡Atención!/g, '¡Atención!');
 text = text.replace(/AFUE EXP. C.\?/g, '¿FUE EXP. C.?');
 text = text.replace(/ASe guardaron/g, '¡Se guardaron');
 

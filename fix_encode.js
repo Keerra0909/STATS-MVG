@@ -9,8 +9,8 @@ html = html.replace(/Gestión/g, 'Gestin');
 html = html.replace(/rApida/g, 'rpida');
 html = html.replace(/Aún/g, 'An');
 html = html.replace(/¿Estás/g, 'Ests');
-html = html.replace(/selecciA3n/g, 'selección');
-html = html.replace(/acciA3n/g, 'acción');
+html = html.replace(/selección/g, 'selección');
+html = html.replace(/acción/g, 'acción');
 html = html.replace(/Petición/g, 'Peticin');
 
 // Tab Styling

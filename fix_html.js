@@ -1,39 +1,39 @@
 const fs = require('fs');
 
-let vend = fs.readFileSync('vendedores.html', 'utf8');
-let startIndex = vend.indexOf('<!-- MODAL SOLICITAR ESTANCIA -->');
-let endIndex = vend.indexOf('<script>', startIndex);
-let estanciaModal = vend.substring(startIndex, endIndex).trim();
+const htmlFiles = ['index.html','historico.html','historico_v2.html','live_historico.html','live_historico_check.html','old_historico.html','peticiones.html','preview_express.html'];
 
-// Strip out the "MODAL CANCELAR ESTANCIA" if it's there
-let cancelStart = estanciaModal.indexOf('<!-- MODAL CANCELAR ESTANCIA -->');
-if (cancelStart !== -1) {
-    estanciaModal = estanciaModal.substring(0, cancelStart).trim();
+const replacements = [
+    // "qu? lobby" -> "qué lobby"
+    [/qu\uFFFD /g, 'qué '],
+    [/qu\uFFFD\b/g, 'qué'],
+    // "aqu?" -> "aquí"
+    [/aqu\uFFFD\b/g, 'aquí'],
+    [/Aqu\uFFFD\b/g, 'Aquí'],
+    // "T?" -> "Tú"
+    [/\(T\uFFFD\)/g, '(Tú)'],
+    // Future tense verbs
+    [/buscar\uFFFD\b/g, 'buscará'],
+    [/encontrar\uFFFD\b/g, 'encontrará'],
+    [/encontr\uFFFD\b/g, 'encontró'],
+    [/asignar\uFFFD\b/g, 'asignará'],
+    [/cambi\uFFFD\b/g, 'cambió'],
+    [/dar\uFFFD\b/g, 'dará'],
+    [/Ser\uFFFD\b/g, 'Será'],
+    [/seguir\uFFFD\b/g, 'seguirá'],
+    [/anular\uFFFD\b/g, 'anulará'],
+    [/registrar\uFFFD\b/g, 'registrará'],
+    // Other
+    [/\b\uFFFDl\b/g, 'él'],
+    [/GestiA3n/g, 'Gestión'],
+];
+
+for (const f of htmlFiles) {
+    let c = fs.readFileSync(f, 'utf8');
+    const before = (c.match(/\uFFFD/g)||[]).length;
+    for (const [regex, replacement] of replacements) {
+        c = c.replace(regex, replacement);
+    }
+    const after = (c.match(/\uFFFD/g)||[]).length;
+    fs.writeFileSync(f, c, 'utf8');
+    if (before > 0 || after > 0) console.log(f, before, '->', after);
 }
-
-// Convert estName to a <select> for supervisors
-estanciaModal = estanciaModal.replace(
-    /<input type="text" id="estName".*?>/,
-    '<select id="estName" class="modal-input" style="background: #0A0A0A; width: 100%; padding: 0.5rem; border: 1px solid var(--border); color: var(--text-main); border-radius: 4px;"><option value="">Cargando vendedores...</option></select>'
-);
-
-// Fix diSabled to disabled
-estanciaModal = estanciaModal.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
-
-// Fix special characters
-estanciaModal = estanciaModal.replace(/M[^\x00-\x7F]*todo de Pago/g, 'M�todo de Pago');
-estanciaModal = estanciaModal.replace(/N[^\x00-\x7F]*mero de pax/g, 'Número de pax');
-estanciaModal = estanciaModal.replace(/Ocupacin %/g, 'Ocupaci�n %');
-
-['historico.html', 'historico_v2.html'].forEach(file => {
-    let html = fs.readFileSync(file, 'utf8');
-    
-    // Global fixes on the whole file
-    html = html.replace(/diS[^\x00-\x7F]*bled/g, 'disabled');
-    html = html.replace(/Nueva Petici[^\x00-\x7F]*n/g, 'Nueva Petición');
-
-    // Inject estanciaModal before descuentosModal
-    html = html.replace('<!-- MODAL DESCUENTOS Y COMENTARIOS -->', estanciaModal + '\n\n    <!-- MODAL DESCUENTOS Y COMENTARIOS -->');
-
-    fs.writeFileSync(file, html);
-});

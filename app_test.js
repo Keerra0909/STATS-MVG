@@ -18,7 +18,7 @@ const isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
-let MAIN_ROWS = 100; // Capacidad inicial, puede crecer din�micamente
+let MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
 const EARLY_ROWS = 5;
 
 // DOM Elements
@@ -77,7 +77,7 @@ if (typeof firebase !== 'undefined' && firebase.apps.length) {
 }
 let windowIsApplyingRemote = false;
 
-// Global Error Logger for Auto-Diagn�stico
+// Global Error Logger for Auto-diagnóstico
 window.addEventListener('error', function(event) {
     if (db) {
         const errorData = {
@@ -766,7 +766,7 @@ setInterval(() => {
     if (updated) saveDiamantesToFirebase();
 }, 60000);
 
-// Inicializaci�n de la Tabla Izquierda
+// Inicialización de la Tabla Izquierda
 function updateRoomData(idx, container) {
     const inputs = container.querySelectorAll('.input-room');
     mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
@@ -814,7 +814,7 @@ function buildAgencyOptions(selectedValue) {
     return html;
 }
 
-// Helper para registrar qui�n ingres� un nombre (si es diferente al usuario actual)
+// Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
 function trackEnteredBy(idx, field) {
     const val = mainData[idx][field];
     const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
@@ -928,7 +928,7 @@ function initTables() {
                         ${mainData[i].rooms.length > 0 ? mainData[i].rooms.map(r => `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="${r}">`).join('') : `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${i}" value="">`}
                     </div>
                     <div class="room-actions">
-                        <button class="btn-add-room" data-index="${i}" title="A�adir cuarto">+</button>
+                        <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
                         <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
                     </div>
                 </div>
@@ -1418,7 +1418,7 @@ function initTables() {
 let GLOBAL_REP_MAP = {};
 let GLOBAL_AGENCY_MAP = {};
 
-// Motor de C�lculo Principal
+// Motor de Cálculo Principal
 function calculateAll() {
     let topRRows = [];
     let lobbyMap = {}; 
@@ -1989,7 +1989,7 @@ function renderReports() {
                             </select>
                             ${rep.respuesta === 'SI' ? `
                                 <div style="display:flex; gap:4px; align-items:center;">
-                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajar�n">
+                                    <select onchange="updateReportField(${rep.originalIdx}, 'horaBajar', this.value)" style="background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:4px;color:var(--primary);font-weight:bold;padding:2px 4px;font-size:0.75rem;cursor:pointer;" title="Hora en que bajarán">
                                         <option value="" ${!rep.horaBajar ? 'selected' : ''}>--:--</option>
                                         <option value="7:00 AM" ${rep.horaBajar === '7:00 AM' ? 'selected' : ''}>7:00 AM</option>
                                         <option value="7:30 AM" ${rep.horaBajar === '7:30 AM' ? 'selected' : ''}>7:30 AM</option>
@@ -2263,7 +2263,7 @@ function initUser() {
     }
 }
 
-// Bot�n Panel de Control (Acceso Restringido)
+// Botón Panel de Control (Acceso Restringido)
 const btnAdminPanel = document.getElementById('btnAdminPanel');
 if (btnAdminPanel) {
     btnAdminPanel.addEventListener('click', () => {
@@ -2292,10 +2292,10 @@ if (btnSelectVendedores) {
     });
 }
 
-// Bot�n Empezar Nuevo Día
+// Botón Empezar Nuevo Día
 const btnNewDay = document.getElementById('btnNewDay');
 
-// Bot�n Agregar Fila Manual
+// Botón Agregar Fila Manual
 const btnAddMainRow = document.getElementById('btnAddMainRow');
 if (btnAddMainRow) {
     btnAddMainRow.addEventListener('click', () => {
@@ -2313,14 +2313,14 @@ if (btnAddMainRow) {
         });
         initTables(); // Renderizar y re-adjuntar listeners
         calculateAll(); // Refrescar stats
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll autom�tico hacia abajo
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); // Scroll automático hacia abajo
     });
 }
 
 ﻿if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         if (isHistoricMode) {
-            alert("❌ No puedes finalizar un día estando en Modo Hist�rico.");
+            alert("❌ No puedes finalizar un día estando en Modo Histórico.");
             return;
         }
 
@@ -2439,7 +2439,7 @@ if (btnAddMainRow) {
                 btnCloseWhatsapp.onclick = () => {
                     Swal.fire({
                         title: '¿Estás seguro que quieres reiniciar el día?',
-                        text: 'Esto archivar� la informaci�n y limpiar� tu tablero en vivo.',
+                        text: 'Esto archivará la información y limpiará tu tablero en vivo.',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonText: 'Sí, reiniciar día',
@@ -2459,7 +2459,7 @@ if (btnAddMainRow) {
                             const timestamp = Date.now();
                             const historyKey = `${currentLobby}_${todayStr}_${timestamp}`;
                             
-                            // Clonamos mainData omitiendo vac�as
+                            // Clonamos mainData omitiendo vacías
                             const historyRows = mainData.filter(r => r.name !== '');
                             // TambiAn copiamos stats generales
                             const finalAfectas = document.getElementById('inputAfectas') ? document.getElementById('inputAfectas').value : 0;
@@ -2477,7 +2477,7 @@ if (btnAddMainRow) {
                             // Guardamos en history
                             db.ref('history_sessions/' + historyKey).set(historyPayload)
                                 .then(() => {
-                                    // 2) Limpiamos la sesiA3n en vivo
+                                    // 2) Limpiamos la sesión en vivo
                                     const liveRef = db.ref('sessions/' + currentLobby);
                                     return liveRef.remove();
                                 })
@@ -2490,7 +2490,7 @@ if (btnAddMainRow) {
                                 })
                                 .catch(err => {
                                     console.error('[Firebase] Error finalizando día:', err);
-                                    alert("❌ Ocurri� un error al intentar finalizar el día.");
+                                    alert("❌ Ocurrió un error al intentar finalizar el día.");
                                 });
                         }
                     });
@@ -2540,7 +2540,7 @@ if (btnGuardarProgreso) {
                         return str.startsWith('0') || str.length === 3;
                     });
                     if (hasSpecialRoom) {
-                        alert('Atención! Se seleccion� EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
+                        alert('Atención! Se seleccionó EXP. C en la fila ' + (i+1) + ' con un número de habitación que comienza con 0 o tiene 3 dígitos.\n\nPor favor asegúrate de colocarla en la Hoja Diaria Manual ("TO").');
                     }
                 }
 
@@ -2845,7 +2845,7 @@ function renderSupervisorEditsModal() {
 
 window.approveEditRequest = function(lobby, rowIdx) {
     Swal.fire({
-        title: `AAutorizar la edici�n de Fila #${rowIdx + 1} en LOBBY ${lobby}?`,
+        title: `AAutorizar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}?`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Sí',
@@ -2879,7 +2879,7 @@ window.approveEditRequest = function(lobby, rowIdx) {
 
 window.rejectEditRequest = function(lobby, rowIdx) {
     Swal.fire({
-        title: `¿Rechazar la edici�n de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguir� bloqueada.`,
+        title: `¿Rechazar la edición de Fila #${rowIdx + 1} en LOBBY ${lobby}? La fila seguirá bloqueada.`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Sí',

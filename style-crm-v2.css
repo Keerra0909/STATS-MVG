@@ -870,7 +870,7 @@ input[type="checkbox"]:checked::before {
     transform: scale(1);
 }
 
-/* Permitir que los checkboxes con colores din�micos (accent-color) usen el renderizado nativo del navegador para asegurar contraste en modo claro */
+/* Permitir que los checkboxes con colores dinámicos (accent-color) usen el renderizado nativo del navegador para asegurar contraste en modo claro */
 input[type="checkbox"][style*="accent-color"] {
     appearance: auto !important;
     border: none !important;

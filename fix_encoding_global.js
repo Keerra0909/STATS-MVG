@@ -9,8 +9,8 @@ const replacements = [
     { regex: /petición/g, replacement: 'petición' },
     { regex: /Petición/g, replacement: 'Petición' },
     { regex: /Razón/g, replacement: 'Razón' },
-    { regex: /RazA\.A3n/g, replacement: 'Razón' },
-    { regex: /�rcoles/g, replacement: '�rcoles' },
+    { regex: /RazA\.ón/g, replacement: 'Razón' },
+    { regex: /ércoles/g, replacement: 'ércoles' },
     { regex: /Miércoles/g, replacement: 'Miércoles' },
     { regex: /día/g, replacement: 'día' },
     { regex: /d\\u00eda/g, replacement: 'día' },
@@ -34,7 +34,7 @@ const replacements = [
     { regex: /Exportación/g, replacement: 'Exportación' },
     { regex: /Conexión/g, replacement: 'Conexión' },
     { regex: /Conexión/g, replacement: 'Conexión' },
-    { regex: /�Atención/g, replacement: '�Atención' },
+    { regex: /¡Atención/g, replacement: '¡Atención' },
     { regex: /Atención/g, replacement: 'Atención' },
     { regex: /habitación/g, replacement: 'habitación' },
     { regex: /Sábado/g, replacement: 'Sábado' },
@@ -43,13 +43,13 @@ const replacements = [
     { regex: /d\?a/g, replacement: 'día' },
     { regex: /Categor\?a/g, replacement: 'Categoría' },
     { regex: /Categoría/g, replacement: 'Categoría' },
-    { regex: /�as/g, replacement: '�as' },
+    { regex: /ías/g, replacement: 'ías' },
     { regex: /versión/g, replacement: 'versión' },
-    { regex: /Configuraci�n/g, replacement: 'Configuraci�n' },
-    { regex: /Configuraci�n/g, replacement: 'Configuraci�n' },
+    { regex: /Configuración/g, replacement: 'Configuración' },
+    { regex: /Configuración/g, replacement: 'Configuración' },
     { regex: /Descripción/g, replacement: 'Descripción' },
     { regex: /estA al día/g, replacement: 'está al día' },
-    { regex: /A\xef\xbf\xbdAtención!/g, replacement: '�Atención!' }
+    { regex: /A\xef\xbf\xbdAtención!/g, replacement: '¡Atención!' }
 ];
 
 let totalFilesChanged = 0;

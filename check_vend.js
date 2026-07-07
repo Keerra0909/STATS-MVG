@@ -9,7 +9,7 @@ content = content.replace(
 // In case it has "Mis Peticiones" instead
 content = content.replace(
     /<h1>Mis Peticiones<\/h1>\s*<p>Gestiona tus solicitudes de D.*as Libres y Vacaciones de manera r.*pida\.<\/p>/g,
-    '<h1 class="neon-title">Mis Peticiones</h1>\n<p class="pet-header-subtitle">Gestiona tus solicitudes de Días Libres y Vacaciones de manera r�pida.</p>'
+    '<h1 class="neon-title">Mis Peticiones</h1>\n<p class="pet-header-subtitle">Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>'
 );
 
 

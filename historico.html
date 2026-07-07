@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | dashboard de Supervisores</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=178336406626428">
-    <link rel="stylesheet" href="peticiones.css?v=178336406626428">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783382826125">
+    <link rel="stylesheet" href="peticiones.css?v=1783382826125">
     <!-- Firebase JS SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -29,7 +29,7 @@
     </style>
     <!-- ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script src="html2canvas.min.js?v=178336406626428"></script>
+    <script src="html2canvas.min.js?v=1783382826125"></script>
 <script>window.onerror = function(msg, url, line) { alert('JS Error: ' + msg + '\nLine: ' + line); };</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
@@ -63,7 +63,7 @@ window.alert = function(msg) {
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
         <h3 style="color: var(--text-main); margin: 0;">Sincronizando Base de Datos...</h3>
-        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histÃ³rico completo de la empresa</p>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Cargando histórico completo de la empresa</p>
     </div>
 
     <!-- MAIN CRM LAYOUT -->
@@ -120,11 +120,11 @@ window.alert = function(msg) {
                     </div>
                     
                     <div class="crm-nav-link" id="navUsuariosMain" onclick="showUsuarios(this)">
-                        <span>&#x1F465;</span> GestiÃ³n de Usuarios
+                        <span>&#x1F465;</span> Gestión de Usuarios
                     </div>
                     
                     <div class="crm-nav-link" id="navPremiosMain" onclick="showPremios(this)">
-                        <span>&#x1F3C6;</span> GestiÃ³n de Premios
+                        <span>&#x1F3C6;</span> Gestión de Premios
                     </div>
                 </div>
             </div>
@@ -232,14 +232,14 @@ window.alert = function(msg) {
                         <div class="pet-header">
                             <div>
                                 <h1 class="neon-title">Mis Peticiones</h1>
-                                <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera r�pida.</p>
+                                <p>Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
                             </div>
                         </div>
 
                         <div class="dashboard-grid">
                             <!-- Calendar Panel -->
                             <div class="premium-glass-card">
-                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selecci�n</h2>
+                                <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Selección</h2>
                                 
                                 <div class="calendar-header">
                                     <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -256,7 +256,7 @@ window.alert = function(msg) {
                                     <!-- JS Will populate days -->
                                 </div>
                                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
-                                    * Selecciona uno o varios dÃ­as en el calendario para tu solicitud.
+                                    * Selecciona uno o varios días en el calendario para tu solicitud.
                                 </p>
                             </div>
 
@@ -279,7 +279,7 @@ window.alert = function(msg) {
                                 
                                 <div class="form-group" style="margin-bottom: 1.25rem;">
                                     <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">Comentario (Opcional)</label>
-                                    <textarea id="reqComment" rows="3" placeholder="A�ade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
+                                    <textarea id="reqComment" rows="3" placeholder="Añade algún detalle si es necesario..." style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.2); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 8px; resize: vertical;"></textarea>
                                 </div>
                                 
                                 <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
@@ -306,7 +306,7 @@ window.alert = function(msg) {
                                             <th>Fechas Solicitadas</th>
                                             <th>Comentario</th>
                                             <th>Estado</th>
-                                            <th>Acci�n</th>
+                                            <th>Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="vendedorPeticionesBody">
@@ -388,7 +388,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 class="neon-title" style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle" class="neon-title">&#x1F3E8; Estancias</h2>
-                            <p class="pet-header-subtitle" style="margin: 0.3rem 0 0 0;">GestiÃ³n de Noches y Day Pass.</p>
+                            <p class="pet-header-subtitle" style="margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
                         </div>
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;" onclick="window.openEstanciaModal()">+ SOLICITAR</button>
                     </div>
@@ -417,7 +417,7 @@ window.alert = function(msg) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuraci�n y generacin del horario semanal.</p>
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuración y generacin del horario semanal.</p>
                         </div>
                         <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
                             <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid var(--text-main); color: var(--text-main); font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
@@ -437,7 +437,7 @@ window.alert = function(msg) {
                 <div id="viewUsuarios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; GestiÃ³n de Usuarios</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gestión de Usuarios</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
                         </div>
                     </div>
@@ -525,7 +525,7 @@ window.alert = function(msg) {
                                 </div>
 
                                 <div style="margin-bottom: 1rem;">
-                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Contrase�a (S�lo Admin/Mod)</label>
+                                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Contraseña (Sólo Admin/Mod)</label>
                                     <input type="text" id="userModalPassword" placeholder="Dejar en blanco para no cambiar" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
@@ -554,7 +554,7 @@ window.alert = function(msg) {
                 <div id="viewPremios" class="hidden">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; GestiÃ³n de Premios (Day Passes)</h2>
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gestión de Premios (Day Passes)</h2>
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
                         </div>
                     </div>
@@ -574,7 +574,7 @@ window.alert = function(msg) {
                                     <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid var(--text-main); color: var(--text-main)">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
                                 </div>
                             </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscar� los datos histÃ³ricos de la semana seleccionada, encontrar� al Top 3, y les asignar� automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambi�).</p>
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos históricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
                         </div>
 
                         <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -621,7 +621,7 @@ window.alert = function(msg) {
                                         <option value="TOP 3">TOP 3</option>
                                         <option value="Otro">Otro (Especificar)</option>
                                     </select>
-                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempe�o / Compensaci�n" style="display: none; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
+                                    <input type="text" id="manualPassReason" placeholder="Ej. Excelente desempeño / Compensación" style="display: none; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px; box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 1.5rem;">
@@ -759,7 +759,7 @@ window.alert = function(msg) {
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; width: 100%;">
                     <div style="width: 100%;">
-                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">M�todo de Pago:</label>
+                        <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Método de Pago:</label>
                         <select id="estPaymentMethod" class="modal-input" onchange="window.togglePaymentMethod()">
                             <option value="Premio">Usar Premio Ganado</option>
                             <option value="Tarifa">Tarifa de Colaborador (Descuento)</option>
@@ -777,7 +777,7 @@ window.alert = function(msg) {
                     </div>
                 </div>
                   <div>
-                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupaci�n %:</label>
+                      <label style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Ocupación %:</label>
                       <input type="number" id="estOccupancy" class="modal-input" placeholder="Ej. 100">
                   </div>
             </div>
@@ -870,9 +870,9 @@ window.alert = function(msg) {
       firebase.initializeApp(firebaseConfig);
   }
 </script>
-<script src="peticiones_v3.js?v=178336406626428"></script>
-<script src="historico_v2.js?v=178336406626428"></script>
-    <script src="generator.js?v=178336406626428"></script>
-<script src="auth.js?v=178336406626428"></script>
+<script src="peticiones_v3.js?v=1783382826125"></script>
+<script src="historico_v2.js?v=1783382826125"></script>
+    <script src="generator.js?v=1783382826125"></script>
+<script src="auth.js?v=1783382826125"></script>
 </body>
 </html>

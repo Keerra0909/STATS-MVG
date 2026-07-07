@@ -555,7 +555,7 @@ window.aproveReq = function(id, skipConfirm = false) {
         doApprove();
     } else {
         Swal.fire({
-            title: '¿Estás seguro de aprobar esta petición? Se registrar�n las fechas como excepciones en el horario de este vendedor.',
+            title: '¿Estás seguro de aprobar esta petición? Se registrarán las fechas como excepciones en el horario de este vendedor.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí',
