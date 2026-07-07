@@ -440,7 +440,6 @@ function _attachFirebaseListeners() {
         }
 
         // Merge incoming data — iterate ALL keys Firebase returned, not just 0..MAIN_ROWS
-        windowIsApplyingRemote = true;
         try {
             const firebaseKeys = Object.keys(data).map(k => parseInt(k, 10)).filter(k => !isNaN(k));
             const maxKey = firebaseKeys.length > 0 ? Math.max(...firebaseKeys) : -1;
@@ -451,6 +450,7 @@ function _attachFirebaseListeners() {
                 MAIN_ROWS = maxKey + 1;
             }
 
+            windowIsApplyingRemote = true;
             for (const idx of firebaseKeys) {
                 const row = data[idx];
                 if (!row) continue;
@@ -487,13 +487,10 @@ function _attachFirebaseListeners() {
                 if (saveTimeouts[idx]) continue;
                 patchRow(idx, row);
             }
-
-            // Re-render table if row count changed, then recalculate
-            initTables();
+            windowIsApplyingRemote = false; // release BEFORE calculateAll so saves aren't blocked
             calculateAll();
         } catch (err) {
             console.error('Firebase sync error:', err);
-        } finally {
             windowIsApplyingRemote = false;
         }
     });
@@ -647,8 +644,8 @@ function _showSaveStatus(msg, color) {
 }
 
 function saveRowToFirebase(idx) {
-    if (windowIsApplyingRemote) return;
-    
+    // NOTE: We do NOT bail on windowIsApplyingRemote here.
+    // User edits must ALWAYS be saved to Firebase, even during sync.
     checkAutoLock(idx);
     
     if (db) {
