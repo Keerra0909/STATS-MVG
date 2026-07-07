@@ -176,8 +176,10 @@ function patchRow(i, row) {
             mainData[i].name = row.name;
             mainData[i].nameEnteredBy = row.nameEnteredBy;
             if (typeof buildNameOptions === 'function') {
+                window._isProgrammaticNameUpdate = true;
                 selName.innerHTML = buildNameOptions(row.name);
                 selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
+                setTimeout(() => { window._isProgrammaticNameUpdate = false; }, 50);
             }
         }
         const lblName = tr.querySelector('.entered-by-label-name');
@@ -934,9 +936,10 @@ function openUserPickerModal(rowIdx, field = 'name') {
                         const tr = tbody.children[rowIdx];
                         const sel = tr.querySelector(field === 'name' ? '.input-name' : '.input-arpon');
                         if (sel && typeof buildNameOptions === 'function') {
+                            window._isProgrammaticNameUpdate = true;
                             sel.innerHTML = buildNameOptions(name);
                             sel.value = name;
-                            sel.blur(); // Quitar foco para no interferir con patchRow
+                            setTimeout(() => { sel.blur(); window._isProgrammaticNameUpdate = false; }, 50);
                             
                             const lblClass = field === 'name' ? '.entered-by-label-name' : '.entered-by-label-arpon';
                             const lbl = tr.querySelector(lblClass);
@@ -1043,6 +1046,7 @@ function initTables() {
     document.querySelectorAll('.input-name').forEach(select => {
         let previousValue = select.value;
         select.addEventListener('change', (e) => {
+            if (window._isProgrammaticNameUpdate) return;
             const idx = e.target.getAttribute('data-index');
             const val = e.target.value;
             
@@ -1166,6 +1170,7 @@ function initTables() {
 
     document.querySelectorAll('.select-arpon-ventas').forEach(select => {
         select.addEventListener('change', (e) => {
+            if (window._isProgrammaticNameUpdate) return;
             const idx = e.target.getAttribute('data-index');
             const val = e.target.value;
             
