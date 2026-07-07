@@ -949,7 +949,6 @@ function openUserPickerModal(rowIdx, field = 'name') {
                     try {
                         saveRowToFirebase(rowIdx);
                         calculateAll();
-                        if (field === 'name' && typeof renderNameSelects === 'function') renderNameSelects();
                     } catch (err) {
                         console.error('Error actualizando variables tras seleccionar usuario:', err);
                     }
@@ -1068,7 +1067,6 @@ function initTables() {
             previousValue = mainData[idx].name;
             saveRowToFirebase(idx);
             calculateAll();
-            if (typeof renderNameSelects === 'function') renderNameSelects();
         });
     });
 
