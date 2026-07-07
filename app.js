@@ -1131,7 +1131,7 @@ function initTables() {
     });
 
     if (typeof jQuery !== 'undefined') {
-        jQuery('.input-agency').on('change', function(e) {
+        jQuery('.input-agency').on('select2:select', function(e) {
             const select = this;
             const idx = select.getAttribute('data-index');
             const val = select.value;
