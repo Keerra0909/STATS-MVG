@@ -176,11 +176,7 @@ function patchRow(i, row) {
             mainData[i].name = row.name;
             mainData[i].nameEnteredBy = row.nameEnteredBy;
             if (typeof buildNameOptions === 'function') {
-                if (typeof jQuery !== 'undefined') {
-                    jQuery(selName).empty().html(buildNameOptions(row.name)).val(row.name).trigger('change.select2');
-                } else {
-                    selName.innerHTML = buildNameOptions(row.name);
-                }
+                selName.innerHTML = buildNameOptions(row.name);
                 selName.title = row.nameEnteredBy ? `Capturado por: ${row.nameEnteredBy}` : '';
             }
         }
@@ -1044,16 +1040,23 @@ function initTables() {
     }
 
     // Event Listeners
-    if (typeof jQuery !== 'undefined') {
-        jQuery('.input-name').on('select2:select', function(e) {
-            const select = this;
-            const idx = select.getAttribute('data-index');
-            const val = select.value;
+    document.querySelectorAll('.input-name').forEach(select => {
+        let previousValue = select.value;
+        select.addEventListener('change', (e) => {
+            const idx = e.target.getAttribute('data-index');
+            const val = e.target.value;
             
-            mainData[idx].name = val;
-            trackEnteredBy(idx, 'name');
+            if (val === '__OTHER__') {
+                // Open Firebase user picker — revert the select immediately
+                e.target.value = previousValue;
+                openUserPickerModal(idx, 'name');
+                return;
+            } else {
+                mainData[idx].name = val;
+                trackEnteredBy(idx, 'name');
+            }
             
-            const cell = select.closest('td');
+            const cell = e.target.closest('td');
             if (cell) {
                 const lbl = cell.querySelector('.entered-by-label-name');
                 if (lbl) {
@@ -1061,10 +1064,11 @@ function initTables() {
                 }
             }
             
+            previousValue = mainData[idx].name;
             saveRowToFirebase(idx);
             calculateAll();
         });
-    }
+    });
 
     document.querySelectorAll('.input-room').forEach(input => {
         const updateRoom = (e) => {
@@ -1154,11 +1158,6 @@ function initTables() {
         });
         
         jQuery('.input-agency').select2({
-            width: '100%',
-            dropdownAutoWidth: true,
-            minimumResultsForSearch: 0
-        });
-        jQuery('.input-name').select2({
             width: '100%',
             dropdownAutoWidth: true,
             minimumResultsForSearch: 0
