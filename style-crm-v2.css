@@ -2813,21 +2813,62 @@ select.premium-input {
 }
 
 .action-btn-sm {
-    border-radius: 4px;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin: 0 0.2rem;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 0.35rem 0.8rem; border-radius: 7px;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    transition: all 0.18s ease; white-space: nowrap;
+    font-family: inherit; letter-spacing: 0.4px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    margin: 0;
 }
-.action-btn-sm.revert { background: #475569; color: white; }
-.action-btn-sm.revert:hover { background: #64748b; }
-.action-btn-sm.edit { background: var(--primary); color: var(--bg-main); }
-.action-btn-sm.edit:hover { background: var(--primary-hover); }
-.action-btn-sm.delete { background: #ef4444; color: white; }
-.action-btn-sm.delete:hover { background: #dc2626; }
+.action-btn-sm.revert {
+    background: rgba(100, 116, 139, 0.12);
+    border: 1px solid rgba(100, 116, 139, 0.4);
+    color: #94a3b8;
+}
+.action-btn-sm.revert:hover {
+    background: rgba(100, 116, 139, 0.25);
+    border-color: #64748b;
+    box-shadow: 0 0 10px rgba(100,116,139,0.25);
+    transform: translateY(-1px); color: #e2e8f0;
+}
+.action-btn-sm.edit {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #60a5fa;
+}
+.action-btn-sm.edit:hover {
+    background: rgba(59, 130, 246, 0.28);
+    border-color: #3b82f6;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    transform: translateY(-1px); color: #fff;
+}
+.action-btn-sm.approve {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #34d399;
+}
+.action-btn-sm.approve:hover {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: #10b981;
+    box-shadow: 0 0 12px rgba(16,185,129,0.35);
+    transform: translateY(-1px); color: #fff;
+}
+.action-btn-sm.delete {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #f87171;
+}
+.action-btn-sm.delete:hover {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: #ef4444;
+    box-shadow: 0 0 12px rgba(239,68,68,0.35);
+    transform: translateY(-1px); color: #fff;
+}
+.action-btn-group {
+    display: flex; gap: 0.4rem; align-items: center;
+    justify-content: flex-end; flex-wrap: nowrap;
+}
 
 .avatar-bubble {
     width: 28px;
