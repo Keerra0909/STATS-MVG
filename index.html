@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Powerline MVG | Prototipo Interactivo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783382826125">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783383193502">
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="html2canvas.min.js?v=1783382826125"></script>
+    <script src="html2canvas.min.js?v=1783383193502"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -93,6 +93,47 @@ window.alert = function(msg) {
 </script>
 </head>
 <body>
+
+    <!-- ===== LOADING OVERLAY (hides flash of empty content on refresh) ===== -->
+    <div id="pageLoadingOverlay" style="
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #0a0a0f;
+        z-index: 99999;
+        display: flex; flex-direction: column;
+        justify-content: center; align-items: center; gap: 1.5rem;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+    ">
+        <div style="position: relative; width: 64px; height: 64px;">
+            <svg style="width:64px;height:64px;animation:spin 1s linear infinite;" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="28" stroke="#1e293b" stroke-width="6"/>
+                <path d="M32 4 A28 28 0 0 1 60 32" stroke="url(#spinGrad)" stroke-width="6" stroke-linecap="round"/>
+                <defs>
+                    <linearGradient id="spinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#818cf8"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;">POWERLINE MVG</div>
+            <div style="color:#475569;font-size:0.85rem;margin-top:0.3rem;font-family:'Inter',sans-serif;">Cargando...</div>
+        </div>
+    </div>
+    <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    #pageLoadingOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    </style>
+    <script>
+    // Hide overlay once Firebase auth state is known (called by auth.js / app.js)
+    window._hidePageLoader = function() {
+        const el = document.getElementById('pageLoadingOverlay');
+        if (el) { el.classList.add('hidden'); setTimeout(() => el.remove(), 500); }
+    };
+    // Safety fallback: if nothing calls _hidePageLoader within 5s, hide anyway
+    setTimeout(window._hidePageLoader, 5000);
+    </script>
+
     <!-- MODAL DE AUTENTICACION -->
     <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: var(--bg-main); z-index: 10000; flex-direction: column; padding: 1.5rem; box-sizing: border-box;">
         
@@ -746,7 +787,7 @@ window.alert = function(msg) {
                         <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: transparent; color: #b91c1c; border: 1px solid #b91c1c; border-radius: 5px; cursor: pointer; font-weight: bold">Cambiar Fecha</button>
                     </div>
                     <div style="display:flex; gap: 10px;">
-                        <button onclick="window.location.href='historico_v2.html?v=1783382826125'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
+                        <button onclick="window.location.href='historico_v2.html?v=1783383193502'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Díashboard</button>
                         <button id="btnGuardarHistóricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
                     </div>
                 `;
@@ -783,8 +824,8 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783382826125"></script>
-    <script type="module" src="/app.ts?v=1783382826125"></script>
+    <script src="auth.js?v=1783383193502"></script>
+    <script type="module" src="/app.ts?v=1783383193502"></script>
 
     <script>
         // PREMIUM UI: Badge Sync
@@ -958,8 +999,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783382826125"></script>
-<script src="app.js?v=1783382826125"></script>
+<script src="auth.js?v=1783383193502"></script>
+<script src="app.js?v=1783383193502"></script>
 </body>
 
 </html>

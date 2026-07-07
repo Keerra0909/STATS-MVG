@@ -148,6 +148,9 @@ var regError     = document.getElementById('regError');
 // ---- Gate logic: hide everything until auth is resolved ----
 // Both modals start hidden in HTML; we show the right one on load.
 window.addEventListener('DOMContentLoaded', () => {
+    // Hide page loading overlay now that auth state is known
+    if (typeof window._hidePageLoader === 'function') window._hidePageLoader();
+
     if (!currentUserData) {
         // Not logged in → show login modal
         if (authModal)   authModal.style.display   = 'flex';
