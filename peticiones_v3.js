@@ -509,16 +509,16 @@ function renderSupervisorPeticiones() {
             <td>${req.reason || req.comment || '-'}</td>
             <td><span style="color:var(--text-muted); font-size: 0.85rem;">${reqDate}</span></td>
             <td><span class="${statusBadge}">${req.status}</span></td>
-            <td>
+            <td style="white-space: nowrap; text-align: right;">
                 ${!isResolved ? `
-                    <div style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                    <div class="action-btn-group">
                         <button class="action-btn-sm edit" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
                         <button class="action-btn-sm approve" onclick="aproveReq('${req.id}')" title="Aprobar"><i class="fa-solid fa-check"></i> Aprobar</button>
                         <button class="action-btn-sm delete" onclick="rejectReq('${req.id}')" title="Rechazar"><i class="fa-solid fa-xmark"></i> Rechazar</button>
                         <button class="action-btn-sm delete" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
                     </div>
                 ` : `
-                    <div style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                    <div class="action-btn-group">
                         <button class="action-btn-sm revert" onclick="revertReq('${req.id}')"><i class="fa-solid fa-rotate-left"></i> Revertir</button>
                         <button class="action-btn-sm edit" onclick="editPeticion('${req.id}')" title="Editar"><i class="fa-solid fa-pen"></i> Editar</button>
                         <button class="action-btn-sm delete" onclick="deleteReq('${req.id}')" title="Borrar"><i class="fa-solid fa-trash"></i> Borrar</button>
