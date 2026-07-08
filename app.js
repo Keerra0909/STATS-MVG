@@ -72,7 +72,7 @@ if (typeof firebase !== 'undefined' && firebase.apps.length) {
     if (isHistoricMode) {
         dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
     } else {
-        dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
+        dbRef = db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows');
     }
 }
 var windowIsApplyingRemote = false;
@@ -338,7 +338,7 @@ function _attachFirebaseListeners() {
 
     // ── Wire bottomStats ───────────────────────────────────────────────────────
     if (db) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').on('value', (snap) => {
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/bottomStats').on('value', (snap) => {
             if (!snap.exists()) return;
             const s = snap.val();
             if (s.noContables !== undefined) {
@@ -354,7 +354,7 @@ function _attachFirebaseListeners() {
             windowIsApplyingRemote = false;
         });
         
-        db.ref('sessions/' + GLOBAL_LOBBY + '/links').on('value', (snap) => {
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/links').on('value', (snap) => {
             // Normalize: Firebase can return object or array, always flatten to array
             let arr = snap.val() || [];
             if (!Array.isArray(arr)) arr = Object.values(arr);
@@ -365,7 +365,7 @@ function _attachFirebaseListeners() {
             if (typeof renderLinkList === 'function') renderLinkList();
         });
         
-        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').on('value', (snap) => {
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/reports').on('value', (snap) => {
             // Normalize: Firebase can return object or array, always flatten to array
             let arr = snap.val() || [];
             if (!Array.isArray(arr)) arr = Object.values(arr);
@@ -376,7 +376,7 @@ function _attachFirebaseListeners() {
             windowIsApplyingRemote = false;
         });
 
-        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').on('value', (snap) => {
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/diamantes').on('value', (snap) => {
             if (windowIsApplyingRemote) return; // skip if we triggered this ourselves
             // Normalize: Firebase can return object or array, always flatten to array
             let arr = snap.val() || [];
@@ -385,7 +385,7 @@ function _attachFirebaseListeners() {
             renderDiamantes();
         });
         
-        db.ref('sessions/' + GLOBAL_LOBBY + '/quote').on('value', (snap) => {
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/quote').on('value', (snap) => {
             const val = snap.val();
             let q = '';
             let author = '';
@@ -658,7 +658,7 @@ function saveRowToFirebase(idx) {
         saveTimeouts[idx] = setTimeout(() => {
             const rowRef = isHistoricMode 
                 ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
-                : db.ref('sessions/' + GLOBAL_LOBBY + '/rows/' + idx);
+                : db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows/' + idx);
 
             _showSaveStatus('💾 Guardando…', '#3b82f6');
             rowRef.set(mainData[idx]).then(() => {
@@ -689,7 +689,7 @@ var diamantesData = [];
 function saveBottomStatsToFirebase() {
     if (windowIsApplyingRemote) return;
     if (db) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/bottomStats').set({
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/bottomStats').set({
             noContables: noContables,
             parejasAfectasManual: parejasAfectasManual
         }).catch(err => {
@@ -717,7 +717,7 @@ if (typeof inputQuote !== 'undefined' && inputQuote) {
             } else if (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) {
                 authorName = currentUserData.firstName;
             }
-            db.ref('sessions/' + GLOBAL_LOBBY + '/quote').set({
+            db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/quote').set({
                 text: e.target.value,
                 author: authorName
             });
@@ -727,14 +727,14 @@ if (typeof inputQuote !== 'undefined' && inputQuote) {
 
 function saveLinksToFirebase() {
     if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/links').set(linksData)
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/links').set(linksData)
             .catch(err => console.error('[Firebase] Error saving links:', err));
     }
 }
 
 function saveReportsToFirebase() {
     if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/reports').set(reportsData)
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/reports').set(reportsData)
             .catch(err => console.error('[Firebase] Error saving reports:', err));
     }
 }
@@ -761,7 +761,7 @@ window.deleteDiamante = function(index) {
 
 function saveDiamantesToFirebase() {
     if (db && !windowIsApplyingRemote) {
-        db.ref('sessions/' + GLOBAL_LOBBY + '/diamantes').set(diamantesData)
+        db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/diamantes').set(diamantesData)
             .catch(err => console.error('[Firebase] Error saving diamantes:', err));
     }
 }
@@ -2612,7 +2612,7 @@ if (btnAddMainRow) {
                             Promise.resolve()
                                 .then(() => {
                                     // 2) Limpiamos la sesión en vivo
-                                    const liveRef = db.ref('sessions/' + currentLobby);
+                                    const liveRef = db.ref('sessions/' + (currentLobby === 'THE GRAND' ? 'THE GRAND V2' : currentLobby));
                                     return liveRef.remove();
                                 })
                                 .then(() => {
@@ -2743,7 +2743,7 @@ window._onAppReady = function() {
         if (isHistoricMode) {
             dbRef = db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate);
         } else {
-            dbRef = db.ref('sessions/' + GLOBAL_LOBBY + '/rows');
+            dbRef = db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows');
         }
     }
 
@@ -2782,7 +2782,7 @@ function initSupervisorBellListeners() {
 
     ALL_LOBBIES.forEach(lobbyName => {
         if (_bellLobbyListeners[lobbyName]) return; // already listening
-        const ref = db.ref('sessions/' + lobbyName + '/rows');
+        const ref = db.ref('sessions/' + (lobbyName === 'THE GRAND' ? 'THE GRAND V2' : lobbyName) + '/rows');
         ref.on('value', (snap) => {
             const data = snap.val();
             // Remove previous entries for this lobby
@@ -2992,7 +2992,7 @@ window.approveEditRequest = function(lobby, rowIdx) {
     }).then((result) => {
         if (result.isConfirmed) {
             if (typeof db !== 'undefined' && db) {
-                const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+                const ref = db.ref('sessions/' + (lobby === 'THE GRAND' ? 'THE GRAND V2' : lobby) + '/rows/' + rowIdx);
                 // autoLocked: true prevents checkAutoLock from immediately re-locking the row
                 ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '', locked: false, autoLocked: true })
                     .then(() => {
@@ -3026,7 +3026,7 @@ window.rejectEditRequest = function(lobby, rowIdx) {
     }).then((result) => {
         if (result.isConfirmed) {
             if (typeof db !== 'undefined' && db) {
-                const ref = db.ref('sessions/' + lobby + '/rows/' + rowIdx);
+                const ref = db.ref('sessions/' + (lobby === 'THE GRAND' ? 'THE GRAND V2' : lobby) + '/rows/' + rowIdx);
                 ref.update({ editRequested: false, editRequestedBy: '', editRequestedLobby: '' })
                     .then(() => {
                         if (lobby === GLOBAL_LOBBY && mainData[rowIdx]) {
@@ -3073,6 +3073,7 @@ window._onAppReady = function() {
 if (window._authReady) {
     setTimeout(initSupervisorBellListeners, 1500);
 }
+
 
 
 
