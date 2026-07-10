@@ -2609,6 +2609,11 @@ if (btnAddMainRow) {
                             if (typeof diamantesData !== 'undefined') db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData).catch(err => console.error(err));
                             if (typeof peticionesData !== 'undefined') db.ref('historico_peticiones/' + currentLobby + '/' + todayStr).set(peticionesData).catch(err => console.error(err));
                             
+                            // 1.5) Limpiamos el respaldo local ANTES de borrar Firebase
+                            // Esto evita que Firebase active un evento local 'value' null 
+                            // y nuestro código intente resucitar los datos desde el localStorage.
+                            localStorage.removeItem('powerline_current_session_' + currentLobby);
+                            
                             Promise.resolve()
                                 .then(() => {
                                     // 2) Limpiamos la sesión en vivo
@@ -2618,9 +2623,6 @@ if (btnAddMainRow) {
                                 .then(() => {
                                     // Limpiamos afectas tambiAn
                                     db.ref('sessions_bottom_stats/' + currentLobby).remove();
-                                    
-                                    // Limpiamos el respaldo local para evitar resurrección de datos
-                                    localStorage.removeItem('powerline_current_session_' + currentLobby);
                                     
                                     alert("✅ Día reiniciado correctamente.");
                                     location.reload();
