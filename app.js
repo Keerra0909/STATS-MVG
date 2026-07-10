@@ -2619,6 +2619,9 @@ if (btnAddMainRow) {
                                     // Limpiamos afectas tambiAn
                                     db.ref('sessions_bottom_stats/' + currentLobby).remove();
                                     
+                                    // Limpiamos el respaldo local para evitar resurrección de datos
+                                    localStorage.removeItem('powerline_current_session_' + currentLobby);
+                                    
                                     alert("✅ Día reiniciado correctamente.");
                                     location.reload();
                                 })
