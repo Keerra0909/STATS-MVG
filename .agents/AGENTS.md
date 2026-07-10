@@ -1,9 +1,9 @@
-# Reglas del Proyecto Powerline
+ï»¿# Reglas del Proyecto Powerline
 
 - DespuÃ©s de realizar cualquier cambio en el cÃ³digo y hacer el despliegue a Firebase, **DEBES** siempre hacer un commit y empujar los cambios a Github (`git add . ; git commit -m "..." ; git push`). Github es la fuente principal de la verdad para este proyecto.
 
-## Despliegue Automático
-Siempre que realices cambios en el código de este proyecto, debes ejecutar automáticamente el script desplegar_cambios.bat para subir los cambios a Firebase, y empujar los cambios a GitHub (git push). El usuario no debe hacer esto manualmente.
+## Despliegue Automï¿½tico
+Siempre que realices cambios en el cï¿½digo de este proyecto, debes ejecutar automï¿½ticamente el script desplegar_cambios.bat para subir los cambios a Firebase, y empujar los cambios a GitHub (git push). El usuario no debe hacer esto manualmente.
 
 - **JavaScript Variable Scoping & Code Injection**: When injecting new code or replacing file content in JavaScript, explicitly check the scope of the target function to ensure no let or const variables are being redeclared (which causes Uncaught SyntaxError). Always prefer unique, descriptive variable names (e.g., workerSpecificRules over wRules) to prevent accidental scope clobbering in large files.
 
@@ -11,4 +11,18 @@ Siempre que realices cambios en el código de este proyecto, debes ejecutar autom
 
 
 ## UTF-8 Encoding Rule (CRITICAL - Never Break This)
-- **ALWAYS** use `-Encoding UTF8` when reading OR writing files in PowerShell. Missing this causes Spanish characters (ñ, á, é, í, ó, ú, ¿, ¡) to corrupt into garbage like `ÃƒÆ'Ã‚Â³`.
+- **ALWAYS** use `-Encoding UTF8` when reading OR writing files in PowerShell. Missing this causes Spanish characters (ï¿½, ï¿½, ï¿½, ï¿½, ï¿½, ï¿½, ï¿½, ï¿½) to corrupt into garbage like `Ãƒï¿½'Ã‚Â³`.
+
+
+## Project Architecture Context
+- **Live Table:** Managed entirely by pp.js and displayed in index.html. Uses Firebase path sessions/ (Note: 'THE GRAND' live path maps to 'THE GRAND V2').
+- **Historical Data:** Handled by historico_v2.js and historico.html. Pulls from history_sessions/ and historico/.
+- **Generator:** generator.js handles automatic schedule building based on Afectos (volume) and Tiers. It uses round-robin assignment to balance lobbies.
+- **Requests:** peticiones_v3.js handles requests (days off, vacations).
+
+## End of Session Protocol
+At the end of every coding session, agents MUST:
+1. Ensure all changes are thoroughly tested.
+2. Run .\deploy.ps1 to deploy to Firebase and push to GitHub.
+3. Document any structural or architectural changes in this AGENTS.md file so future sessions have up-to-date context.
+

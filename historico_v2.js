@@ -2051,7 +2051,7 @@ function renderDashboard() {
     resultsArray.forEach((r, index) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="color: #64748b; font-weight: bold; padding: 1rem 0.5rem;">${index + 1}</td>
+            <td style="color: #64748b; font-size: 0.85em; font-weight: bold; padding: 1rem 0.5rem; text-align: center;">${index + 1}</td>
             <td class="col-name" style="text-align: left; padding: 1rem 0.5rem; font-weight: bold;">${r.name.toUpperCase()}</td>
             <td style="padding: 1rem 0.5rem;">${r.shots}</td>
             <td  style="font-weight: bold; padding: 1rem 0.5rem;">${r.ventas}</td>

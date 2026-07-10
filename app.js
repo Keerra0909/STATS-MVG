@@ -2591,7 +2591,7 @@ if (btnAddMainRow) {
                         cancelButtonText: 'Cancelar',
                         background: 'var(--modal-bg)',
                         color: 'var(--text-main)',
-                        confirmButtonColor: '#f8fafc',
+                        confirmButtonColor: '#ef4444',
                         cancelButtonColor: '#4b5563'
                     }).then((result) => {
                         if (result.isConfirmed) {
@@ -2660,7 +2660,7 @@ if (btnGuardarProgreso) {
                           icon: 'warning',
                           title: '¡Falta Express Checkout!',
                           text: 'Debes indicar si es Express Checkout (Sí/No) en la fila ' + (i+1) + ' antes de guardar.',
-                          confirmButtonColor: '#f8fafc'
+                          confirmButtonColor: '#3b82f6'
                       });
                       return;
                   }

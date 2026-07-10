@@ -346,7 +346,7 @@ if (formLogin) {
                         icon: 'info',
                         background: 'var(--bg-elevated, #141418)',
                         color: 'var(--text-main, #f8fafc)',
-                        confirmButtonColor: '#f8fafc'
+                        confirmButtonColor: '#3b82f6'
                     }).then(() => {
                         if (authModal) authModal.style.display = 'none';
                         updateSidebarProfile();
