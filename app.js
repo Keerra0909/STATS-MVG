@@ -407,6 +407,18 @@ function _attachFirebaseListeners() {
                 }
             }
         });
+
+        // ==========================================
+        // FORCE CACHE INVALIDATION FOR iOS PWAs
+        // ==========================================
+        db.ref('global_version').on('value', snap => {
+            const serverVersion = snap.val();
+            const currentClientVersion = '1.0.1'; // Update this string in future deployments to force reload
+            if (serverVersion && serverVersion !== currentClientVersion) {
+                // If the server tells us there's a new version, forcefully bypass the iOS PWA cache
+                window.location.href = window.location.pathname + '?v=' + serverVersion;
+            }
+        });
     }
 
     // ── Main rows listener: fires on load + every time any user makes a change ─
