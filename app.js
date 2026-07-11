@@ -2631,10 +2631,24 @@ if (btnAddMainRow) {
                                 .then(() => {
                                     // 2) Limpiamos la sesión en vivo
                                     const liveRef = db.ref('sessions/' + (currentLobby === 'THE GRAND' ? 'THE GRAND V2' : currentLobby));
-                                    return liveRef.remove();
+                                    
+                                    // TRUCO PARA VENCER A LOS IPADS FANTASMAS (CACHED CLIENTS):
+                                    // En lugar de hacer .remove() (que vuelve la data null y activa el código viejo de rescate),
+                                    // le mandamos explícitamente un arreglo de filas vacías.
+                                    let blankRows = [];
+                                    for(let i = 0; i < MAIN_ROWS; i++) blankRows.push(createEmptyRow());
+                                    
+                                    return liveRef.update({
+                                        rows: blankRows,
+                                        bottomStats: null,
+                                        links: null,
+                                        reports: null,
+                                        diamantes: null,
+                                        quote: null
+                                    });
                                 })
                                 .then(() => {
-                                    // Limpiamos afectas tambiAn
+                                    // Limpiamos afectas también
                                     db.ref('sessions_bottom_stats/' + currentLobby).remove();
                                     
                                     alert("✅ Día reiniciado correctamente.");
