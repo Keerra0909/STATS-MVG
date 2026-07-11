@@ -2731,9 +2731,21 @@ if (btnGuardarProgreso) {
         }
 
         if (lockedCount > 0) {
-            alert(`¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`);
+            Swal.fire({
+                icon: 'success',
+                title: '¡Guardado!',
+                text: `¡Se guardaron y bloquearon ${lockedCount} fila(s) pendiente(s)!`,
+                timer: 2500,
+                showConfirmButton: false
+            });
         } else {
-            alert('Todo está al día. No hay filas pendientes de bloquear.');
+            Swal.fire({
+                icon: 'info',
+                title: 'Al día',
+                text: 'No hay filas pendientes de bloquear.',
+                timer: 2000,
+                showConfirmButton: false
+            });
         }
     });
 }
