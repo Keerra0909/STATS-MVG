@@ -247,7 +247,7 @@ window.showHorario = function(type, element) {
                                 <p style="color: #94a3b8; font-size: 0.8rem; margin: 0;">Los descansos se asignan dinámicamente con base en las necesidades de la operación:<br><br>
                                 • <b>Base Obligatoria:</b> Todos tienen mínimo 1 descanso garantizado.<br>
                                 • <b>Descansos Adicionales (2do y 3ero):</b> Se otorgan extra si el volumen de la operación es bajo (plantilla sobrante).<br>
-                                • <b>Prioridad:</b> En la asignación de descansos extra, los <b>Novatos</b> siempre tienen preferencia sobre los veteranos.</p>
+                                • <b>Prioridad:</b> En la asignacin de descansos extra, la preferencia se basa en el <b>Tier</b> del usuario.</p>
                             </div>
                         </div>
 
