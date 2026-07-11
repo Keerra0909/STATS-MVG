@@ -320,7 +320,7 @@ function renderVendedorPeticiones() {
     
     if (!window.currentUser) return;
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
     
     // Filter for current user
     let myReqs = peticionesList.filter(r => {
@@ -438,7 +438,7 @@ function renderSupervisorPeticiones() {
     if (document.getElementById('statSupDias')) document.getElementById('statSupDias').textContent = aprobadasDL;
     if (document.getElementById('statSupVac')) document.getElementById('statSupVac').textContent = aprobadasVac;
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
     
     function parsePetDate(d) {
         if (!d) return "";

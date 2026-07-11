@@ -2824,7 +2824,7 @@ if (btnAddMainRow) {
             return;
         }
 
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
         const currentLobby = GLOBAL_LOBBY;
         
         const wModal = document.getElementById('whatsappModal');
@@ -3757,7 +3757,7 @@ function renderVendedorPeticiones() {
     
     if (!window.currentUser) return;
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
     
     // Filter for current user
     let myReqs = peticionesList.filter(r => {
@@ -3875,7 +3875,7 @@ function renderSupervisorPeticiones() {
     if (document.getElementById('statSupDias')) document.getElementById('statSupDias').textContent = aprobadasDL;
     if (document.getElementById('statSupVac')) document.getElementById('statSupVac').textContent = aprobadasVac;
     
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
     
     function parsePetDate(d) {
         if (!d) return "";
@@ -6509,7 +6509,7 @@ if (btnExportPDF) {
 
         let displayTitle = document.getElementById('resultsTitle').textContent;
         const today = new Date();
-        const exportDateStr = today.toISOString().slice(0,10);
+        const exportDateStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(today);
 
         // Header
         doc.setFillColor(15, 23, 42); // dark bg
@@ -6651,7 +6651,7 @@ if (btnExportExcel) {
 
         let displayTitle = document.getElementById('resultsTitle').textContent;
         const today = new Date();
-        const exportDateStr = today.toISOString().slice(0,10);
+        const exportDateStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(today);
 
         if (!isAdvancedMode) {
              // Fallback for simple daily view
@@ -8146,7 +8146,7 @@ window.syncDayPasses = function() {
     for(let i=0; i<7; i++){
         let d = new Date(monday);
         d.setDate(d.getDate() + i);
-        allDates.push(d.toISOString().split('T')[0]);
+        allDates.push(((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(d));
     }
     
     let userTotals = {};
@@ -8706,7 +8706,7 @@ window.generateHorarioSemanal = async function() {
         for(let i=0; i<7; i++) {
             let d = new Date(monday);
             d.setDate(d.getDate() + i);
-            weekDates.push(d.toISOString().split('T')[0]);
+            weekDates.push(((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(d));
         }
 
         // Normalizar Afectos desde el formato de DB (por lobby y da de la semana) 
@@ -8754,7 +8754,7 @@ window.generateHorarioSemanal = async function() {
             for(let i=0; i<7; i++){
                 let d = new Date(m);
                 d.setDate(d.getDate() + i);
-                dates.push(d.toISOString().split('T')[0]);
+                dates.push(((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(d));
             }
             return dates;
         }

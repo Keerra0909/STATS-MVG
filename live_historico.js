@@ -1710,7 +1710,7 @@ if (btnExportPDF) {
 
         let displayTitle = document.getElementById('resultsTitle').textContent;
         const today = new Date();
-        const exportDateStr = today.toISOString().slice(0,10);
+        const exportDateStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(today);
 
         // Header
         doc.setFillColor(15, 23, 42); // dark bg
@@ -1846,7 +1846,7 @@ if (btnExportExcel) {
 
         let displayTitle = document.getElementById('resultsTitle').textContent;
         const today = new Date();
-        const exportDateStr = today.toISOString().slice(0,10);
+        const exportDateStr = ((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(today);
 
         // Build worksheet data
         const wsData = [
@@ -3009,7 +3009,7 @@ window.syncDayPasses = function() {
     for(let i=0; i<7; i++){
         let d = new Date(monday);
         d.setDate(d.getDate() + i);
-        allDates.push(d.toISOString().split('T')[0]);
+        allDates.push(((d) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(d));
     }
     
     let userTotals = {};
