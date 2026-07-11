@@ -661,22 +661,43 @@ function saveRowToFirebase(idx, immediate = false) {
         if (saveTimeouts[idx]) clearTimeout(saveTimeouts[idx]);
         
         const doSave = () => {
-            const rowRef = isHistoricMode 
-                ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
-                : db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows/' + idx);
+            const urlPath = isHistoricMode 
+                ? 'historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx
+                : 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows/' + idx;
+                
+            const rowRef = db.ref(urlPath);
 
             _showSaveStatus('💾 Guardando…', '#3b82f6');
+            
+            // Promise race or dual-save to ensure it reaches Firebase despite iOS WebSocket freeze
+            let isSaved = false;
+            
+            // 1. Standard WebSocket Save
             rowRef.set(mainData[idx]).then(() => {
-                _showSaveStatus('✅ Guardado en Firebase', '#10b981');
+                if (!isSaved) {
+                    isSaved = true;
+                    _showSaveStatus('✅ Guardado en Firebase', '#10b981');
+                }
             }).catch(err => {
-                _showSaveStatus('❌ Error al guardar: ' + err.code, '#ef4444');
-                console.error("Firebase Sync Error on Row", idx, err);
-                var banner = document.createElement('div');
-                banner.style.cssText = 'position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#ef4444;color:#fff;padding:0.75rem 1.5rem;border-radius:8px;font-weight:700;font-size:0.85rem;z-index:99999;box-shadow:0 4px 20px rgba(239,68,68,0.5);text-align:center;';
-                banner.innerHTML = '🔥 FIREBASE ERROR: ' + err.message + '<br><small>Ruta: sessions/' + GLOBAL_LOBBY + '/rows/' + idx + '</small>';
-                document.body.appendChild(banner);
-                setTimeout(() => banner.remove(), 10000);
+                if (!isSaved) {
+                    _showSaveStatus('❌ Error al guardar: ' + err.code, '#ef4444');
+                    console.error("Firebase save error:", err);
+                }
             });
+
+            // 2. REST API Fallback (Guaranteed HTTP Request for iOS)
+            const restUrl = 'https://powerline-mvg-default-rtdb.firebaseio.com/' + urlPath + '.json';
+            fetch(restUrl, {
+                method: 'PUT',
+                body: JSON.stringify(mainData[idx]),
+                headers: { 'Content-Type': 'application/json' }
+            }).then(res => {
+                if (res.ok && !isSaved) {
+                    isSaved = true;
+                    _showSaveStatus('✅ Guardado (REST)', '#10b981');
+                }
+            }).catch(e => console.error("REST Fallback error:", e));
+            
             delete saveTimeouts[idx];
         };
 
