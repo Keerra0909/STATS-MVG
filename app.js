@@ -2061,7 +2061,16 @@ var _btnOpenReportModal = document.getElementById('btnOpenReportModal');
 if (_btnOpenReportModal) _btnOpenReportModal.addEventListener('click', () => {
     inputReportRoom.value = '';
     if (inputReportId) inputReportId.value = '';
-    selectReportReason.value = '';
+    selectReportReason.value = 'COLGADOS';
+    reportModal.classList.remove('hidden');
+    inputReportRoom.focus();
+});
+
+var _btnOpenNoContablesModal = document.getElementById('btnOpenNoContablesModal');
+if (_btnOpenNoContablesModal) _btnOpenNoContablesModal.addEventListener('click', () => {
+    inputReportRoom.value = '';
+    if (inputReportId) inputReportId.value = '';
+    selectReportReason.value = 'BENEFICIARIO';
     reportModal.classList.remove('hidden');
     inputReportRoom.focus();
 });

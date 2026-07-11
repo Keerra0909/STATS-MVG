@@ -345,8 +345,7 @@ window.alert = function(msg) {
             <!-- Botones de accion a la derecha -->
             <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
                 <button id="btnOpenLinkModal" class="btn-action btn-outline-cyan" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F517; Venta Link</button>
-                <button id="btnOpenReportModal" class="btn-action btn-outline-yellow" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F6A9; Reportar</button>
-                <button id="btnOpenDiamanteModal" class="btn-action btn-outline-purple" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F48E; Diamante</button>
+                
             </div>
         </div>
         <!-- POWERLINE MVG como tÃ­tulo de secciÃ³n -->
@@ -462,6 +461,7 @@ window.alert = function(msg) {
           <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
               <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
                   <span style="color: #ef4444; font-size: 1.2rem;">&#9888;&#65039;</span> NO CONTABLES
+                  <button id="btnOpenNoContablesModal" class="btn-action btn-outline-red" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #ef4444; color: #ef4444; background: transparent;">&#10133; Agregar</button>
               </h3>
               <div id="badge-nocontables-main" class="summary-badge badge-red" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
               
@@ -484,6 +484,7 @@ window.alert = function(msg) {
           <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
               <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
                   <span style="color: #fbbf24; font-size: 1.2rem;">&#128681;</span> REPORTADAS
+                  <button id="btnOpenReportModal" class="btn-action btn-outline-yellow" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #fbbf24; color: #fbbf24; background: transparent;">&#10133; Agregar</button>
               </h3>
               <div id="badge-reportadas-main" class="summary-badge badge-yellow" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
               
@@ -506,6 +507,7 @@ window.alert = function(msg) {
           <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
               <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
                   <span style="color: #22d3ee; font-size: 1.2rem;">&#128142;</span> DIAMANTES
+                  <button id="btnOpenDiamanteModal" class="btn-action btn-outline-cyan" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #22d3ee; color: #22d3ee; background: transparent;">&#10133; Agregar</button>
               </h3>
               <div id="badge-diamantes-main" class="summary-badge badge-cyan" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
               
@@ -856,7 +858,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783810376406"></script>
+    <script src="auth.js?v=1783810714315"></script>
     <script type="module" src="/app.ts?v=1783447640000"></script>
 
     <script>
@@ -1031,8 +1033,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783810376406"></script>
-<script src="app.js?v=1783810376406"></script>
+<script src="auth.js?v=1783810714315"></script>
+<script src="app.js?v=1783810714315"></script>
 <script src="patch-modals.js?v=1783451467000"></script>
 </body>
 </html>
