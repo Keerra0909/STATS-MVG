@@ -996,14 +996,209 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     document.querySelectorAll('.modal-overlay').forEach(modal => {
+                    });
+                }, 500);
+            }
+        }
+    </script>
+    <!-- Modal Supervisor Edits (global, outside any hidden container) -->
+    <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box; backdrop-filter: blur(4px);">
+        <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 16px; max-width: 600px; width: 95%; padding: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                    &#x1F514; Panel de Supervisor
+                </h2>
+                <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1; transition: color 0.2s;">&times;</button>
+            </div>
+            
+            <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 1.5rem; max-height: 500px; overflow-y: auto;">
+                <!-- JS injected list here -->
+            </div>
+            
+            <div id="supervisorEditsFooter" style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding-top: 1rem; border-top: 1px solid var(--border-color); margin-top: 0.5rem;">
+                Aprobando como <span id="supervisorEditsFooterName" style="font-weight: 700;"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js?v=1783447640000"></script>
+    <script type="module" src="/app.ts?v=1783447640000"></script>
+
+    <script>
+        // PREMIUM UI: Badge Sync
+        setInterval(() => {
+            // Stats
+            const statsTable = document.querySelector('#export-lobby-stats table');
+            const elStats = document.getElementById('badge-stats');
+            if (elStats && statsTable) {
+                const rows = statsTable.querySelectorAll('tr');
+                elStats.textContent = rows.length > 1 ? (rows.length - 1) : 0;
+            }
+            
+            // Reportadas
+            const reportadas = document.getElementById('reportsTable');
+            const elReportadas = document.getElementById('badge-reportadas');
+            if (elReportadas) elReportadas.textContent = reportadas ? Array.from(reportadas.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // Ventas
+            const ventas = document.getElementById('linksTable');
+            const elVentas = document.getElementById('badge-ventas');
+            if (elVentas) elVentas.textContent = ventas ? ventas.children.length : 0;
+            
+            // No contables
+            const nocontables = document.getElementById('nocontablesTable');
+            const elNoContables = document.getElementById('badge-nocontables');
+            if (elNoContables) elNoContables.textContent = nocontables ? Array.from(nocontables.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // Diamantes
+            const diamantes = document.getElementById('diamantesTable');
+            const elDiamantes = document.getElementById('badge-diamantes');
+            if (elDiamantes) elDiamantes.textContent = diamantes ? Array.from(diamantes.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // MAIN BADGES UPDATE
+            const rTableLeft = document.getElementById('reportsTableLeft');
+            const bNoContablesMain = document.getElementById('badge-nocontables-main');
+            if(bNoContablesMain) bNoContablesMain.textContent = rTableLeft ? Array.from(rTableLeft.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            const rTableRight = document.getElementById('reportsTableRight');
+            const bReportadasMain = document.getElementById('badge-reportadas-main');
+            if(bReportadasMain) bReportadasMain.textContent = rTableRight ? Array.from(rTableRight.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            const bDiamantesMain = document.getElementById('badge-diamantes-main');
+            if(bDiamantesMain) bDiamantesMain.textContent = diamantes ? Array.from(diamantes.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+        }, 1000);
+    </script>
+
+<script>
+// Convert premium selects to custom beautiful dropdowns
+function initCustomSelects() {
+    const selects = document.querySelectorAll('select.premium-input');
+    selects.forEach(select => {
+        // Only init once
+        if (select.nextElementSibling && select.nextElementSibling.classList.contains('custom-select-wrapper')) return;
+        
+        // Hide original select
+        select.style.display = 'none';
+        
+        // Create wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = 'custom-select-wrapper';
+        
+        // Create trigger
+        const trigger = document.createElement('div');
+        trigger.className = 'custom-select-trigger';
+        
+        const triggerText = document.createElement('span');
+        triggerText.textContent = select.options[select.selectedIndex]?.text || '-- Selecciona --';
+        
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        
+        trigger.appendChild(triggerText);
+        trigger.appendChild(arrow);
+        
+        // Create options container
+        const optionsContainer = document.createElement('div');
+        optionsContainer.className = 'custom-options';
+        
+        // Populate options
+        Array.from(select.children).forEach(child => {
+            if (child.tagName.toLowerCase() === 'optgroup') {
+                const groupLabel = document.createElement('div');
+                groupLabel.className = 'custom-option-group';
+                groupLabel.textContent = child.label;
+                optionsContainer.appendChild(groupLabel);
+                
+                Array.from(child.children).forEach(opt => {
+                    createCustomOption(opt, optionsContainer, select, triggerText, trigger, optionsContainer);
+                });
+            } else {
+                if (child.disabled) {
+                    const separator = document.createElement('div');
+                    separator.className = 'custom-option-group';
+                    separator.textContent = child.text;
+                    optionsContainer.appendChild(separator);
+                } else {
+                    createCustomOption(child, optionsContainer, select, triggerText, trigger, optionsContainer);
+                }
+            }
+        });
+        
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(optionsContainer);
+        select.parentNode.insertBefore(wrapper, select.nextSibling);
+        
+        // Toggle open/close
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Close all others first
+            document.querySelectorAll('.custom-options').forEach(opt => {
+                if(opt !== optionsContainer) {
+                    opt.classList.remove('open');
+                    opt.previousElementSibling.classList.remove('open');
+                }
+            });
+            optionsContainer.classList.toggle('open');
+            trigger.classList.toggle('open');
+        });
+        
+        // Keep updated if select changes externally
+        select.addEventListener('change', () => {
+            triggerText.textContent = select.options[select.selectedIndex]?.text || '';
+        });
+    });
+    
+    // Close on click outside
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.custom-options').forEach(opt => opt.classList.remove('open'));
+        document.querySelectorAll('.custom-select-trigger').forEach(trig => trig.classList.remove('open'));
+    });
+}
+
+function createCustomOption(opt, container, originalSelect, triggerText, trigger, optionsContainer) {
+    const customOpt = document.createElement('div');
+    customOpt.className = 'custom-option';
+    if(opt.value === "") customOpt.style.color = "#9ca3af";
+    customOpt.textContent = opt.text;
+    customOpt.dataset.value = opt.value;
+    
+    customOpt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        originalSelect.value = opt.value;
+        triggerText.textContent = opt.text;
+        
+        // trigger change event on original select
+        const event = new Event('change');
+        originalSelect.dispatchEvent(event);
+        
+        optionsContainer.classList.remove('open');
+        trigger.classList.remove('open');
+    });
+    
+    container.appendChild(customOpt);
+}
+
+// Ensure it runs after modal is shown or periodically if dynamic
+document.addEventListener('DOMContentLoaded', () => {
+    initCustomSelects();
+    // Also run it when any modal is opened (in case of dynamic content)
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.target.classList && !mutation.target.classList.contains('hidden')) {
+                initCustomSelects();
+            }
+        });
+    });
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
         observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
     });
 });
 </script>
 
-<script src="auth.js?v=1783451459000"></script>
-<script src="app.js?v=1783451459000"></script>
-<script src="patch-modals.js?v=1783451459000"></script>
+<script src="auth.js?v=1783451460000"></script>
+<script src="app.js?v=1783451460000"></script>
+<script src="patch-modals.js?v=1783451460000"></script>
 </body>
 
 </html>

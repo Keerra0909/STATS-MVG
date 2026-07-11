@@ -437,12 +437,17 @@ function _attachFirebaseListeners() {
             const maxKey = firebaseKeys.length > 0 ? Math.max(...firebaseKeys) : -1;
 
             // Expand MAIN_ROWS and mainData if Firebase has more rows than we expect
+            let expanded = false;
             if (maxKey >= MAIN_ROWS) {
                 while (mainData.length <= maxKey) mainData.push(createEmptyRow());
                 MAIN_ROWS = maxKey + 1;
+                expanded = true;
             }
 
             windowIsApplyingRemote = true;
+            if (expanded) {
+                initTables();
+            }
             for (const idx of firebaseKeys) {
                 const row = data[idx];
                 if (!row) continue;
