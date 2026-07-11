@@ -68,6 +68,36 @@
     background-color: #93c5fd !important; /* light blue */
     color: #1e3a8a !important; /* dark blue text */
 }
+        /* Live Lock Styles */
+        .live-locked {
+            pointer-events: none !important;
+            opacity: 0.6 !important;
+            filter: grayscale(80%);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .live-locked td:first-child::before {
+            content: "ðŸ”’ " attr(data-locked-by);
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+            animation: pulse-lock 1.5s infinite;
+        }
+        @keyframes pulse-lock {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
 </style>
 <script>
 window.alert = function(msg) {
@@ -826,7 +856,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783806922580"></script>
+    <script src="auth.js?v=1783809171416"></script>
     <script type="module" src="/app.ts?v=1783447640000"></script>
 
     <script>
@@ -1001,8 +1031,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783806922580"></script>
-<script src="app.js?v=1783806922580"></script>
+<script src="auth.js?v=1783809171416"></script>
+<script src="app.js?v=1783809171416"></script>
 <script src="patch-modals.js?v=1783451467000"></script>
 </body>
 </html>
