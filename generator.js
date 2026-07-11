@@ -1917,13 +1917,16 @@ function injectEditModal() {
                         <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Turno / Rol</label>
                         <select id="editModalRole" class="stat-input" style="width: 100%; cursor: pointer; background: #374151; color: var(--text-main); padding: 0.5rem; border-radius: 4px; border: 1px solid #4b5563;">
                             <option value="6am">6:00 a.m.</option>
-                            <option value="7am">7:00 a.m.</option>
-                            <option value="Normal">8:00 a.m. (Normal)</option>
-                              <option value="Arpon">Arpón 🔱</option>
                             <option value="E">Encargado General (E)</option>
-                            <option value="EA">Early Encargado (EA)</option>
-                            <option value="Cierre">Cierre (*)</option>
+                            <option disabled>──────────</option>
+                            <option value="7am">7:00 a.m.</option>
                             <option value="EA_Cierre">Early + Cierre (EA *)</option>
+                            <option value="EA">Early Encargado (EA)</option>
+                            <option disabled>──────────</option>
+                            <option value="Normal">8:00 a.m. (Normal)</option>
+                            <option value="Cierre">Cierre (*)</option>
+                            <option disabled>──────────</option>
+                            <option value="Arpon">Arpón 🔱</option>
                         </select>
                     </div>
                 </div>
