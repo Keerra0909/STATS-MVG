@@ -540,7 +540,7 @@ function _attachFirebaseListeners() {
             calculateAll();
         });
     });
-}}
+}
 
 
 
@@ -2522,9 +2522,8 @@ if (btnAddMainRow) {
         });
     });
 }
-}
 
-﻿if (btnNewDay) {
+if (btnNewDay) {
     btnNewDay.addEventListener('click', () => {
         if (isHistoricMode) {
             alert("❌ No puedes finalizar un día estando en Modo Histórico.");
@@ -2895,7 +2894,7 @@ var allPendingPeticiones = [];
 // Firebase listeners per lobby (to avoid duplicates on re-init)
 var _bellLobbyListeners = {};
 
-﻿function _isPrivilegedUser() {
+function _isPrivilegedUser() {
     if (typeof currentUserData === 'undefined' || !currentUserData) return false;
     const r = currentUserData.role;
     return r === 'supervisor' || r === 'admin' || r === 'mod' || r === 'gerente';
