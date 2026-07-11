@@ -414,25 +414,12 @@ function _attachFirebaseListeners() {
         const data = snapshot.val();
 
         if (!data) {
-            // Firebase has no data for this lobby yet.
-            // Try to restore from localStorage backup.
-            const saved = localStorage.getItem('powerline_current_session_' + GLOBAL_LOBBY);
-            let hasRealData = false;
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.some(r => r && r.name && r.name.trim() !== '')) {
-                        mainData = parsed;
-                        hasRealData = true;
-                    }
-                } catch(e) { console.warn('localStorage parse error', e); }
-            }
+            // Firebase has no data (e.g., day was reset).
+            // Empty our local board to reflect the true state of the server.
+            mainData = [];
+            for (let i = 0; i < MAIN_ROWS; i++) mainData.push(createEmptyRow());
+            
             sanitizeMainData();
-            // Only write to Firebase if we actually have real data to restore.
-            // NEVER seed Firebase with 100 blank rows — that wipes real data.
-            if (hasRealData) {
-                dbRef.set(mainData);
-            }
             // Render whatever we have (either restored or empty)
             windowIsApplyingRemote = true;
             try {
