@@ -2555,10 +2555,36 @@ if (btnAddMainRow) {
                     img.style.display = 'block';
                     if (btnDownload) btnDownload.style.display = 'flex';
                     if (btnDownload) {
-                        btnDownload.onclick = () => {
+                        btnDownload.onclick = async () => {
+                            const dataUrl = canvas.toDataURL("image/png");
+                            const filename = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
+                            
+                            // Try native sharing first (Fix for iOS Standalone / Web App Mode)
+                            if (navigator.share) {
+                                try {
+                                    const res = await fetch(dataUrl);
+                                    const blob = await res.blob();
+                                    const file = new File([blob], filename, { type: 'image/png' });
+                                    
+                                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                                        await navigator.share({
+                                            files: [file],
+                                            title: filename
+                                        });
+                                        return; // Success, don't trigger regular download
+                                    }
+                                } catch (e) {
+                                    console.log("Share cancelled or failed", e);
+                                    // If it failed because user cancelled, we might just return. 
+                                    // But if it failed for another reason, let it fall through to fallback.
+                                    if (e.name !== 'AbortError') { /* fallback */ } else { return; }
+                                }
+                            }
+                            
+                            // Fallback for standard browsers
                             let a = document.createElement('a');
-                            a.href = canvas.toDataURL("image/png");
-                            a.download = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
+                            a.href = dataUrl;
+                            a.download = filename;
                             a.click();
                         };
                     }

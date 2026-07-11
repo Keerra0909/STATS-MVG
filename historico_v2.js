@@ -3766,10 +3766,32 @@ window.downloadEstanciaFormat = async function(id) {
         // Generate download
         const buffer = await workbook.xlsx.writeBuffer();
         const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const filename = `Formato_Estancia_${req.name}.xlsx`;
+        
+        if (navigator.share) {
+            try {
+                const file = new File([blob], filename, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: filename
+                    });
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                    return;
+                }
+            } catch (e) {
+                console.log("Share cancelled or failed", e);
+                if (e.name === 'AbortError') {
+                    if(loadingOverlay) loadingOverlay.style.display = 'none';
+                    return;
+                }
+            }
+        }
+        
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Formato_Estancia_${req.name}.xlsx`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
