@@ -2057,11 +2057,30 @@ var selectReportReason = document.getElementById('selectReportReason');
 
 var inputReportId = document.getElementById('inputReportId');
 
+const reportOptionsHTML = `
+    <option value="" disabled selected>Selecciona un motivo...</option>
+    <option value="COLGADOS">COLGADOS</option>
+    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+    <option value="CHECKED OUT">CHECKED OUT</option>
+    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
+`;
+
+const noContablesOptionsHTML = `
+    <option value="" disabled selected>Selecciona un motivo...</option>
+    <option value="BENEFICIARIO">BENEFICIARIO</option>
+    <option value="DOBLES">DOBLES</option>
+    <option value="EXT/TRANSFER">EXT/TRANSFER</option>
+    <option value="NEW MEMBER">NEW MEMBER</option>
+    <option value="REPETIDA">REPETIDA</option>
+    <option value="SOCIO">SOCIO</option>
+`;
+
 var _btnOpenReportModal = document.getElementById('btnOpenReportModal');
 if (_btnOpenReportModal) _btnOpenReportModal.addEventListener('click', () => {
     inputReportRoom.value = '';
     if (inputReportId) inputReportId.value = '';
-    selectReportReason.value = 'COLGADOS';
+    selectReportReason.innerHTML = reportOptionsHTML;
+    selectReportReason.value = '';
     reportModal.classList.remove('hidden');
     inputReportRoom.focus();
 });
@@ -2070,7 +2089,8 @@ var _btnOpenNoContablesModal = document.getElementById('btnOpenNoContablesModal'
 if (_btnOpenNoContablesModal) _btnOpenNoContablesModal.addEventListener('click', () => {
     inputReportRoom.value = '';
     if (inputReportId) inputReportId.value = '';
-    selectReportReason.value = 'BENEFICIARIO';
+    selectReportReason.innerHTML = noContablesOptionsHTML;
+    selectReportReason.value = '';
     reportModal.classList.remove('hidden');
     inputReportRoom.focus();
 });
