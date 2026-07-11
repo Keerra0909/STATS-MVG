@@ -2693,9 +2693,9 @@ if (btnGuardarProgreso) {
         let salidaDeMananaCount = 0;
         for (let i = 0; i < MAIN_ROWS; i++) {
             const row = mainData[i];
-              const isComplete = (row.name !== '' && row.rooms[0] !== '' && row.agency !== '' && row.ventas !== '');
-              if (isComplete && !row.locked) {
-                  if (row.exp == null && row.agency !== 'SALTO') {
+            const hasData = (row.name !== '' || (row.rooms && row.rooms[0] && String(row.rooms[0]).trim() !== ''));
+            if (hasData && !row.locked) {
+                if (row.exp == null && row.agency !== 'SALTO') {
                       const expInput = document.querySelector('input[name="exp_' + i + '"]');
                       const td = expInput ? expInput.closest('td') : null;
                       if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
