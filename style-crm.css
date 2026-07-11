@@ -2868,3 +2868,9 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
 .crm-sidebar {
     align-self: flex-start !important;
 }
+
+/* Mejora visibilidad de reps en la tabla */
+.matrix-table .name-badge, 
+.matrix-table .name-badge span {
+    font-weight: 800 !important;
+}
