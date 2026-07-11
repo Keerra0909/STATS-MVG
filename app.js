@@ -962,6 +962,26 @@ function openUserPickerModal(rowIdx, field = 'name') {
         if (e.target === modal) modal.classList.add('hidden');
     };
 }
+// Global helper to visually lock/unlock a row
+function applyLockVisuals(tr, locked, editRequested) {
+    if (!tr) return;
+    const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
+    rowInputs.forEach(input => {
+        input.disabled = locked;
+        if (input.tagName === 'INPUT' || input.tagName === 'SELECT') {
+            input.style.background = locked ? 'var(--bg-elevated)' : '';
+            input.style.border     = locked ? '1px solid transparent' : '';
+            input.style.color      = locked ? '#9ca3af' : '';
+        }
+        input.style.opacity = locked ? '0.8' : '1';
+    });
+    tr.style.opacity = locked ? '0.8' : '1';
+    const lockBtn = tr.querySelector('.btn-lock');
+    if (lockBtn) {
+        lockBtn.textContent = locked ? (editRequested ? '⏳' : '🔒') : '💾';
+        lockBtn.title = locked ? (editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
+    }
+}
 
 function initTables() {
     if (!mainTbody) return; // Prevent crash on pages without main table (e.g., vendedores.html)
@@ -1034,6 +1054,11 @@ function initTables() {
             </td>
         `;
         mainTbody.appendChild(tr);
+        
+        // Ensure previously locked rows remain visually locked after redraw
+        if (mainData[i].locked) {
+            applyLockVisuals(tr, true, mainData[i].editRequested);
+        }
     }
 
     // Event Listeners
@@ -1401,25 +1426,6 @@ function initTables() {
                 return;
             }
             
-            function applyLockVisuals(tr, locked, editRequested) {
-                const rowInputs = tr.querySelectorAll('input, select, button:not(.btn-lock)');
-                rowInputs.forEach(input => {
-                    input.disabled = locked;
-                    if (input.tagName === 'INPUT' || input.tagName === 'SELECT') {
-                        input.style.background = locked ? 'var(--bg-elevated)' : '';
-                        input.style.border     = locked ? '1px solid transparent' : '';
-                        input.style.color      = locked ? '#9ca3af' : '';
-                    }
-                    input.style.opacity = locked ? '0.8' : '1';
-                });
-                tr.style.opacity = locked ? '0.8' : '1';
-                const lockBtn = tr.querySelector('.btn-lock');
-                if (lockBtn) {
-                    lockBtn.textContent = locked ? (editRequested ? '⏳' : '🔒') : '💾';
-                    lockBtn.title = locked ? (editRequested ? 'Edición Solicitada' : 'Editar') : 'Guardar';
-                }
-            };
-
             const finalizeLock = () => {
                 mainData[idx].locked = true;
                 
