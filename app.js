@@ -1,4 +1,4 @@
-﻿// Inject SweetAlert2 Dark Mode styling globally
+// Inject SweetAlert2 Dark Mode styling globally
 var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
     body.dark-mode .swal2-popup, [data-theme="dark"] .swal2-popup {
@@ -473,9 +473,7 @@ function _attachFirebaseListeners() {
                 }
 
                 windowIsApplyingRemote = true;
-                if (expanded) {
-                    initTables();
-                }
+                initTables(); // Generar las filas base en el DOM SIEMPRE en la carga inicial
                 for (const idx of firebaseKeys) {
                     const row = data[idx];
                     if (!row) continue;
