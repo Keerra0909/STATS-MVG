@@ -2306,7 +2306,7 @@ function renderReports() {
 
 window.deleteReport = function(idx) {
     Swal.fire({
-        title: 'AEliminar este reporte?',
+        title: '¿Eliminar este reporte?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Sí',
