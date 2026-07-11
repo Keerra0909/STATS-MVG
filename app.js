@@ -2709,8 +2709,8 @@ if (btnGuardarProgreso) {
         let salidaDeMananaCount = 0;
         for (let i = 0; i < MAIN_ROWS; i++) {
             const row = mainData[i];
-            const hasData = (row.name !== '' || (row.rooms && row.rooms[0] && String(row.rooms[0]).trim() !== ''));
-            if (hasData && !row.locked) {
+            const isReadyToLock = (row.name !== '' && row.rooms && row.rooms[0] && String(row.rooms[0]).trim() !== '');
+            if (isReadyToLock && !row.locked) {
                 if (row.exp == null && row.agency !== 'SALTO') {
                       const expInput = document.querySelector('input[name="exp_' + i + '"]');
                       const td = expInput ? expInput.closest('td') : null;
