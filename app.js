@@ -640,14 +640,15 @@ function _showSaveStatus(msg, color) {
     el._fadeTimer = setTimeout(function() { el.style.opacity = '0'; }, 2500);
 }
 
-function saveRowToFirebase(idx) {
+function saveRowToFirebase(idx, immediate = false) {
     // NOTE: We do NOT bail on windowIsApplyingRemote here.
     // User edits must ALWAYS be saved to Firebase, even during sync.
     checkAutoLock(idx);
     
     if (db) {
         if (saveTimeouts[idx]) clearTimeout(saveTimeouts[idx]);
-        saveTimeouts[idx] = setTimeout(() => {
+        
+        const doSave = () => {
             const rowRef = isHistoricMode 
                 ? db.ref('historico/' + GLOBAL_LOBBY + '/' + historicDate + '/' + idx)
                 : db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows/' + idx);
@@ -658,7 +659,6 @@ function saveRowToFirebase(idx) {
             }).catch(err => {
                 _showSaveStatus('❌ Error al guardar: ' + err.code, '#ef4444');
                 console.error("Firebase Sync Error on Row", idx, err);
-                // Show non-blocking banner instead of blocking alert
                 var banner = document.createElement('div');
                 banner.style.cssText = 'position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#ef4444;color:#fff;padding:0.75rem 1.5rem;border-radius:8px;font-weight:700;font-size:0.85rem;z-index:99999;box-shadow:0 4px 20px rgba(239,68,68,0.5);text-align:center;';
                 banner.innerHTML = '🔥 FIREBASE ERROR: ' + err.message + '<br><small>Ruta: sessions/' + GLOBAL_LOBBY + '/rows/' + idx + '</small>';
@@ -666,7 +666,13 @@ function saveRowToFirebase(idx) {
                 setTimeout(() => banner.remove(), 10000);
             });
             delete saveTimeouts[idx];
-        }, 300);
+        };
+
+        if (immediate) {
+            doSave();
+        } else {
+            saveTimeouts[idx] = setTimeout(doSave, 300);
+        }
     } else {
         _showSaveStatus('⚠️ Sin conexión a Firebase', '#f59e0b');
     }
@@ -1121,7 +1127,7 @@ function initTables() {
             
             const updateRoom = () => {
                 updateRoomData(idx, container);
-                saveRowToFirebase(idx);
+                saveRowToFirebase(idx, true);
                 calculateAll();
             };
             input.addEventListener('input', updateRoom);
@@ -1465,7 +1471,7 @@ function initTables() {
                 const tr = document.querySelector('#mainTableBody tr:nth-child(' + (parseInt(idx) + 1) + ')') || e.target.closest('tr');
                 applyLockVisuals(tr, true, mainData[idx].editRequested);
 
-                saveRowToFirebase(idx);
+                saveRowToFirebase(idx, true);
             };
 
             if (!mainData[idx].exp && mainData[idx].agency !== 'SALTO') {
@@ -2712,7 +2718,7 @@ if (btnGuardarProgreso) {
                     });
                 }
 
-                saveRowToFirebase(i);
+                saveRowToFirebase(i, true);
                 
                 const tr = document.querySelector("#mainTableBody tr:nth-child(" + (i + 1) + ")");
                 if (tr) {
