@@ -2185,7 +2185,7 @@ function renderReports() {
     tbodyLeft.innerHTML = '';
     tbodyRight.innerHTML = '';
 
-    if (reportsData.length === 0) return;
+    // // if (reportsData.length === 0) return;
 
     const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
     const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
@@ -2301,7 +2301,14 @@ function renderReports() {
     };
 
     renderTable(LEFT_ORDER, tbodyLeft);
+    if (tbodyLeft.children.length === 0) {
+        tbodyLeft.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1rem;">Sin no contables registrados</td></tr>';
+    }
+
     renderTable(RIGHT_ORDER, tbodyRight);
+    if (tbodyRight.children.length === 0) {
+        tbodyRight.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1rem;">Sin reportadas registradas</td></tr>';
+    }
 }
 
 window.deleteReport = function(idx) {
