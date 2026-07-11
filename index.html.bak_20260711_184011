@@ -1,0 +1,1040 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Powerline MVG | Prototipo Interactivo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1783447640000">
+    <!-- Firebase JS SDK (v8) para mÃ¡xima compatibilidad web -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="html2canvas.min.js?v=1783447640000"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<style>
+.swal2-container { z-index: 99999 !important; }
+
+/* Select2 Dark Mode overrides */
+.select2-container--default .select2-selection--single {
+    background-color: transparent !important;
+    border: none !important;
+    color: #3b82f6 !important;
+    height: 100% !important;
+    display: flex;
+    align-items: center;
+    outline: none !important;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #3b82f6 !important;
+    font-size: 0.8rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+    width: 100%;
+    padding: 0;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    display: none;
+}
+.select2-dropdown {
+    background-color: #0d0d0d !important;
+    border: 1px solid #3b82f6 !important;
+    color: #3b82f6 !important;
+}
+.select2-search__field {
+    background-color: #1a1a1a !important;
+    color: #3b82f6 !important;
+    border: 1px solid #3b82f6 !important;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+.select2-results__option {
+    color: #3b82f6 !important;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+}
+.select2-results__group {
+    background-color: #ffffff;
+    color: #3b82f6;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #93c5fd !important; /* light blue */
+    color: #1e3a8a !important; /* dark blue text */
+}
+        /* Live Lock Styles */
+        .live-locked {
+            pointer-events: none !important;
+            opacity: 0.6 !important;
+            filter: grayscale(80%);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .live-locked td:first-child::before {
+            content: "🔒 " attr(data-locked-by);
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+            animation: pulse-lock 1.5s infinite;
+        }
+        @keyframes pulse-lock {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+</style>
+<script>
+window.alert = function(msg) {
+    if (typeof Swal !== 'undefined') {
+        const textMsg = String(msg || '');
+        const lowerMsg = textMsg.toLowerCase();
+        let iconType = 'info';
+        if (lowerMsg.includes('error')) iconType = 'error';
+        else if (lowerMsg.includes('Ã©xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        
+        Swal.fire({
+            text: textMsg,
+            icon: iconType,
+            confirmButtonText: 'OK',
+            background: 'var(--bg-elevated, #141418)',
+            color: 'var(--text-main, #f8fafc)',
+            confirmButtonColor: '#3b82f6'
+        });
+    } else {
+        console.warn('SweetAlert not loaded, fallback to native alert');
+    }
+};
+</script>
+</head>
+<body>
+
+    <!-- ===== LOADING OVERLAY (hides flash of empty content on refresh) ===== -->
+    <div id="pageLoadingOverlay" style="
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #0a0a0f;
+        z-index: 99999;
+        display: flex; flex-direction: column;
+        justify-content: center; align-items: center; gap: 1.5rem;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+    ">
+        <div style="position: relative; width: 64px; height: 64px;">
+            <svg style="width:64px;height:64px;animation:spin 1s linear infinite;" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="28" stroke="#1e293b" stroke-width="6"/>
+                <path d="M32 4 A28 28 0 0 1 60 32" stroke="url(#spinGrad)" stroke-width="6" stroke-linecap="round"/>
+                <defs>
+                    <linearGradient id="spinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#818cf8"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;">POWERLINE MVG</div>
+            <div style="color:#475569;font-size:0.85rem;margin-top:0.3rem;font-family:'Inter',sans-serif;">Cargando...</div>
+        </div>
+    </div>
+    <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    #pageLoadingOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    </style>
+    <script>
+    // Hide overlay once Firebase auth state is known (called by auth.js / app.js)
+    window._hidePageLoader = function() {
+        const el = document.getElementById('pageLoadingOverlay');
+        if (el) { el.classList.add('hidden'); setTimeout(() => el.remove(), 500); }
+    };
+    // Safety fallback: if nothing calls _hidePageLoader within 5s, hide anyway
+    setTimeout(window._hidePageLoader, 5000);
+    </script>
+
+    <!-- MODAL DE AUTENTICACION -->
+    <div id="authModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: var(--bg-main); z-index: 10000; flex-direction: column; padding: 1.5rem; box-sizing: border-box;">
+        
+        <!-- Lighning Logo & Header -->
+        <div style="text-align: center; margin-bottom: 2rem; z-index: 2;">
+            <div style="width: 70px; height: 70px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 20px; display: inline-flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(59, 130, 246, 0.15); margin-bottom: 1rem;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </div>
+            <h1 style="color: var(--text-main); font-family: 'Sora', sans-serif; font-weight: 800; font-size: 2.2rem; margin: 0; letter-spacing: 1px;">POWERLINE MVG</h1>
+            <p style="color: var(--text-muted); font-size: 1rem; margin-top: 0.5rem; font-family: 'Inter', sans-serif;">Moon Vacation Getaway</p>
+        </div>
+
+        <!-- Login Card Wrapper -->
+        <div style="position: relative; width: 100%; max-width: 450px; margin: 0 auto;">
+            <!-- Tilted Glow Background (STATIC) -->
+            
+
+            <!-- The Glass Form Card -->
+            <div class="modal-content glass-panel" style="position: relative; z-index: 2; width: 100%; max-width: 100%; margin: 0 auto; border-radius: 16px; overflow: hidden; padding: 0;">
+                <!-- Tabs -->
+                <div style="display: flex; border-bottom: 1px solid var(--border-color);">
+                    <button id="tabLogin" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: #3B82F6; font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid #3B82F6; transition: 0.3s; font-family: 'Inter', sans-serif;">Iniciar SesiÃ³n</button>
+                    <button id="tabRegister" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: var(--text-muted); font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; font-family: 'Inter', sans-serif;">Registrarse</button>
+                </div>
+                
+                <div style="padding: 2.5rem 2rem;">
+                    
+                    <!-- LOGIN FORM -->
+                    <form id="formLogin" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">NÃºmero de Empleado</label>
+                            <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required class="premium-input">
+                        </div>
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">ContraseÃ±a <span style="text-transform:none; font-weight:500;">(solo aplica para supervisor)</span></label>
+                            <input type="password" id="loginPassword" class="premium-input">
+                        </div>
+                        <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; font-weight: 600; border-radius: 8px; margin-top: 1rem; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                            Entrar
+                        </button>
+                        <p id="loginError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">NÃºmero de empleado no registrado.</p>
+                    </form>
+
+                    <!-- REGISTER FORM -->
+                    <form id="formRegister" style="display: none; flex-direction: column; gap: 1.5rem;">
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">Nombre Completo</label>
+                            <input type="text" id="regFullName" required class="premium-input">
+                        </div>
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">Usuario (Ej. ALEX, NANCY)</label>
+                            <input type="text" id="regName" required class="premium-input">
+                        </div>
+                        <div>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;"># Empleado (Tu Identificador)</label>
+                            <input type="text" pattern="[0-9]*" inputmode="numeric" id="regEmp" required class="premium-input">
+                        </div>
+                        <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; font-weight: 600; border-radius: 8px; margin-top: 1rem; width: 100%; cursor: pointer;">Registrar Cuenta</button>
+                        <p id="regError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Este empleado ya estÃ¡ registrado.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL DE SELECCIÃ“N DE PANEL -->
+    <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
+          <div class="modal-content" style="max-width: 500px; width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); padding: 2.5rem; text-align: center;">
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                  <h2 style="font-size: 1.4rem; color: #f8fafc; margin: 0; font-family: 'Sora', sans-serif;">&#128194; Selecciona un Panel</h2>
+                  <button id="btnClosePanelModal" class="btn" style="background: transparent; border: none; color: #64748b; font-size: 1.5rem; cursor: pointer; padding: 0;">&times;</button>
+              </div>
+
+              <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                  <div id="btnSelectSupervisores" class="lobby-card" style="display:none; flex: 1; min-width: 150px; background: transparent; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 2rem 1rem; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
+                      <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(56, 189, 248, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);">
+                          &#128202;
+                      </div>
+                      <span style="color: #9ca3af; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Supervisores</span>
+                  </div>
+
+                  <div id="btnSelectVendedores" class="lobby-card" style="flex: 1; min-width: 150px; background: transparent; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 2rem 1rem; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
+                      <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);">
+                          &#129489;&#8205;&#128188;
+                      </div>
+                      <span style="color: #9ca3af; font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">Vendedores</span>
+                  </div>
+              </div>
+          </div>
+      </div>
+      <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
+      <!-- MODAL DE BIENVENIDA OBLIGATORIO -->
+      <div id="welcomeModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999;">
+          <div class="modal-content glass-panel" style="max-width: 800px; width: 95%; max-height: 90vh; overflow-y: auto; text-align: center; padding: 2rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 16px; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 2rem;">
+                  <h2 style="font-size: 1.4rem; color: var(--text-main); margin: 0; font-family: 'Sora', sans-serif;">Â¿En quÃ© lobby vas a operar hoy?</h2>
+                  <button id="btnCancelLobby" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+              </div>
+              
+              <div style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 1.5rem; justify-content: center;">
+                  
+                  <!-- NIZUC -->
+                  <button class="btn-lobby-select lobby-card-modern lobby-card-nizuc" data-lobby="NIZUC">
+                      <div class="icon-circle icon-nizuc">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      </div>
+                      <span class="lobby-card-text text-nizuc">NIZUC</span>
+                  </button>
+
+                  <!-- SUNRISE -->
+                  <button class="btn-lobby-select lobby-card-modern lobby-card-sunrise" data-lobby="SUNRISE">
+                      <div class="icon-circle icon-sunrise">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      </div>
+                      <span class="lobby-card-text text-sunrise">SUNRISE</span>
+                  </button>
+
+                  <!-- THE GRAND -->
+                  <button class="btn-lobby-select lobby-card-modern lobby-card-grand" data-lobby="THE GRAND">
+                      <div class="icon-circle icon-grand">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      </div>
+                      <span class="lobby-card-text text-grand">THE GRAND</span>
+                  </button>
+
+              </div>
+              
+              <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; display: none;">
+                  <button id="btnAdminPanelWelcome" class="btn btn-secondary" style="display:none; padding: 1rem; border-color: #4b5563; color: var(--text-main);"> Ir a Paneles</button>
+              </div>
+          </div>
+      </div>
+
+    <header class="app-header" style="flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+            <h1 style="font-size: 1.5rem; margin: 0; white-space: nowrap; font-weight: 800; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">POWERLINE MVG</h1>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <button id="lobbyBadge" style="background: transparent; border: none; padding: 0; margin: 0; cursor: pointer; outline: none; display: none;"></button>
+                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexiÃ³n" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; ">
+                    <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
+                    <span class="status-text">Offline</span>
+                </div>
+                <!-- iOS PWA Refresh Button -->
+                <button onclick="location.reload()" title="Refrescar PÃ¡gina" style="background: transparent; border: none; font-size: 1.1rem; cursor: pointer; color: #94a3b8; padding: 0 0.3rem; outline: none; display: flex; align-items: center;">&#x21BB;</button>
+            </div>
+            <span id="currentDateDisplay" style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500; border-left: 1px solid #2D2D2D; padding-left: 0.8rem;"></span>
+            <span id="currentUserDisplay" title="Haz clic para cambiar de vendedor" style="color: #60a5fa; font-size: 0.85rem; font-weight: 700; border-left: 1px solid #2D2D2D; padding-left: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">&#x1F464; <span id="currentUserName">Vendedor</span></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <button id="themeToggleBtn" class="btn btn-outline-yellow" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.3rem; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center;">&#x1F319;</button>
+            <button id="btnSettings" class="btn btn-outline-purple" style="display: none !important;" title="Configuraci&#xF3;n" style="font-size: 1rem; padding: 0.3rem; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center;">&#x2699;&#xFE0F;</button>
+            <button id="btnLogout" class="btn btn-outline-red" style="border-radius: 6px; font-size: 0.8rem; padding: 0.4rem 0.8rem; font-weight: bold;">&#x1F6AA; Salir</button>
+            <button id="btnSupervisorBell" class="btn btn-outline-orange" title="Peticiones de Edici&#xF3;n" style="position: relative; border-radius: 50%; font-size: 1rem; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; padding: 0; display: none;">
+                &#x1F514;
+                <span id="supervisorBellBadge" style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; border-radius: 50%; font-size: 0.8rem; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-weight: bold; display: none;">0</span>
+            </button>
+            <button id="btnAdminPanel" class="btn btn-outline-yellow" style="border-radius: 6px; font-size: 0.8rem; padding: 0.4rem 0.8rem; font-weight: bold;">&#x1F4C2; Paneles</button>
+            <button id="btnGuardarProgreso" class="btn btn-outline-cyan" style="border-radius: 6px; font-size: 0.8rem; padding: 0.4rem 0.8rem;"><svg width="14" height="14" style="margin-right:5px;vertical-align:middle;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>Guardar</button>
+            <input type="text" id="inputConfirmDone" placeholder="Escribe DONE..." style="display: none; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; width: 100px; font-weight: bold; font-size: 0.8rem;">
+            <button id="btnNewDay" class="btn btn-solid-red" style="border-radius: 6px; font-size: 0.8rem; padding: 0.4rem 0.8rem;"><svg width="14" height="14" style="margin-right:5px;vertical-align:middle;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg>Finalizar D&#xED;a</button>
+        </div>
+    </header>
+    <main class="dashboard">
+        
+        <!-- BARRA DE ACCIÃ“N SUPERIOR -->
+        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
+            <!-- QUOTE OF THE DAY a la izquierda -->
+            <div style="flex: 1; min-width: 180px;">
+                <span style="color:#fcd34d; font-size: 0.85rem; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:0.2rem;">
+                    &#x1F4A1; QUOTE OF THE DAY
+                    <span id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.6rem; font-weight: normal; margin-left: 0.5rem; text-transform: none;"></span>
+                </span>
+                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:0.9rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
+            </div>
+            <!-- Botones de accion a la derecha -->
+            <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
+                <button id="btnOpenLinkModal" class="btn-action btn-outline-cyan" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F517; Venta Link</button>
+                
+            </div>
+        </div>
+        <!-- POWERLINE MVG como tÃ­tulo de secciÃ³n -->
+        <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
+            <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
+        </div>
+
+        <!-- STATS BOARD -->
+        <section class="left-col">
+            <!-- Tabla Principal -->
+            <div class="main-table-container">
+                <table class="data-table" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>EXP.C</th>
+                            <th>BB</th>
+                            <th>#</th>
+                            <th>NOMBRE</th>
+                            <th>ROOM</th>
+                            <th>AGENCY</th>
+                            <th>VTS</th>
+                            <th>ARPÓN</th>
+                            <th>&#128274;</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainTableBody">
+                        <!-- Filas generadas por JS -->
+                    </tbody>
+                </table>
+                <div style="text-align: center; margin-top: 1rem; margin-bottom: 1rem;">
+                    <button id="btnAddMainRow" class="btn btn-secondary" style="font-size: 1.2rem; padding: 0.5rem 2rem; border-radius: 8px;">&#10133; Agregar Fila Manual</button>
+                </div>
+            </div>
+
+            <!-- ESTADISTICAS (Movido aquÃ­) -->
+            <div style="display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                  <div class="stat-card-top">
+                      <div class="stat-title">PAREJAS AFECTAS</div>
+                      <input type="number" id="inputAfectas" class="stat-val stat-val-yellow" value="0" min="0" style="background:transparent; border:none; width:100%; text-align:center; padding:0; outline:none; font-family:'Sora', sans-serif; color: #fbbf24;">
+                  </div>
+                  <div class="stat-card-top">
+                      <div class="stat-title">CONTACTADAS</div>
+                      <div id="statContactadas" class="stat-val stat-val-cyan">0</div>
+                  </div>
+                  <div class="stat-card-top">
+                      <div class="stat-title">NO CONTABLES</div>
+                      <div id="statNoContables" class="stat-val stat-val-red">0</div>
+                  </div>
+                  <div class="stat-card-top">
+                      <div class="stat-title">VENTAS</div>
+                      <div id="statVentas" class="stat-val stat-val-green">0</div>
+                  </div>
+                  <div class="stat-card-top">
+                      <div class="stat-title">% CIERRE</div>
+                      <div id="statCierre" class="stat-val stat-val-purple">0.00%</div>
+                  </div>
+              </div>
+          </section>
+
+                  <!-- LADO DERECHO -->
+          <section class="side-tables-container" style="display:flex; flex-direction:column;">
+              
+              <!-- TABLA SUPERIOR DERECHA (MÃ¡s larga) -->
+            <div class="card-wrapper">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
+                <div class="top-right-table-container">
+                    <table class="data-table small-table" id="topRightTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>ADS</th>
+                                <th>LINK</th>
+                                <th>EXP.C</th>
+                                <th>ARP.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topRightTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLA LOBBY (BOTTOM RIGHT) -->
+            <div class="card-wrapper lobby-card">
+                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS / STATS</h3>
+                <div class="lobby-table-container">
+                    <table class="data-table small-table" id="lobbyTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>SHOTS</th>
+                                <th>VENTAS</th>
+                                <th>ADS</th>
+                                <th>ARPÓN</th>
+                                <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lobbyTableBody">
+                            <!-- Filas auto-generadas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA INFERIOR DE REPORTES -->
+        <div class="reports-section" style="display: flex; gap: 1.5rem; justify-content: center; width: 100%; max-width: 1400px; margin: 0 auto; margin-top: 2rem; flex-wrap: wrap;">
+          
+          <!-- NO CONTABLES -->
+          <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
+              <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="color: #ef4444; font-size: 1.2rem;">&#9888;&#65039;</span> NO CONTABLES
+                  <button id="btnOpenNoContablesModal" class="btn-action btn-outline-red" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #ef4444; color: #ef4444; background: transparent;">&#10133; Agregar</button>
+              </h3>
+              <div id="badge-nocontables-main" class="summary-badge badge-red" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
+              
+              <table class="data-table" style="width: 100%; margin-top: 1rem;">
+                  <thead>
+                      <tr>
+                          <th>#</th>
+                          <th>HAB / ID</th>
+                          <th>MOTIVO</th>
+                          <th>ACCION</th>
+                      </tr>
+                  </thead>
+                  <tbody id="reportsTableLeft">
+                      <!-- Llenado por JS -->
+                  </tbody>
+              </table>
+          </div>
+
+          <!-- REPORTADAS -->
+          <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
+              <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="color: #fbbf24; font-size: 1.2rem;">&#128681;</span> REPORTADAS
+                  <button id="btnOpenReportModal" class="btn-action btn-outline-yellow" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #fbbf24; color: #fbbf24; background: transparent;">&#10133; Agregar</button>
+              </h3>
+              <div id="badge-reportadas-main" class="summary-badge badge-yellow" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
+              
+              <table class="data-table" style="width: 100%; margin-top: 1rem;">
+                  <thead>
+                      <tr>
+                          <th>#</th>
+                          <th>HAB / ID</th>
+                          <th>MOTIVO</th>
+                          <th>ACCION</th>
+                      </tr>
+                  </thead>
+                  <tbody id="reportsTableRight">
+                      <!-- Llenado por JS -->
+                  </tbody>
+              </table>
+          </div>
+
+          <!-- DIAMANTES -->
+          <div class="summary-card" style="flex: 1; min-width: 320px; background: transparent !important; border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
+              <h3 class="summary-title" style="color: var(--text-main); font-size: 1.1rem; margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="color: #22d3ee; font-size: 1.2rem;">&#128142;</span> DIAMANTES
+                  <button id="btnOpenDiamanteModal" class="btn-action btn-outline-cyan" style="margin-left: auto; margin-right: 2.5rem; border-radius: 6px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; border: 1px solid #22d3ee; color: #22d3ee; background: transparent;">&#10133; Agregar</button>
+              </h3>
+              <div id="badge-diamantes-main" class="summary-badge badge-cyan" style="position: absolute; top: 1.2rem; right: 1.2rem; background: transparent;">0</div>
+              
+              <table class="data-table" style="width: 100%; margin-top: 1rem;">
+                  <thead>
+                      <tr>
+                          <th>#</th>
+                          <th>ROOM</th>
+                          <th>SALIDA</th>
+                          <th>ACCION</th>
+                      </tr>
+                  </thead>
+                  <tbody id="diamantesTable">
+                      <!-- Llenado por JS -->
+                  </tbody>
+              </table>
+          </div>
+          
+      </div>
+  </main>
+
+    <!-- MODALES -->
+    <div id="linkModal" class="modal-overlay hidden">
+        <div class="modal-content premium-modal">
+            <div class="premium-modal-header">
+                <h3 class="premium-modal-title" style="color:#f8fafc;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                    Agregar Venta Link
+                </h3>
+                <button class="premium-modal-close" onclick="document.getElementById('linkModal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="premium-modal-body">
+                <div class="premium-form-group">
+                    <label class="premium-label">Vendedor</label>
+                    <select id="inputLinkName" class="premium-input" style="cursor:pointer;">
+                        <option value="">-- Selecciona vendedor --</option>
+                    </select>
+                </div>
+                <div class="premium-form-group" style="margin-bottom:0;">
+                    <label class="premium-label">Cantidad de Ventas</label>
+                    <select id="valLinkQty" class="premium-input" style="cursor:pointer;">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+                
+                <div id="linkListContainer" style="margin-top: 1.5rem; display: none;">
+                    <label class="premium-label">Links Agregados</label>
+                    <div id="linkList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:150px; overflow-y:auto; background: var(--bg-elevated); border-radius:12px; padding:1rem; border: 1px solid var(--border-color);"></div>
+                </div>
+            </div>
+
+            <div class="premium-modal-footer">
+                <button id="btnCancelLink" class="btn-premium-cancel">Cancelar</button>
+                <button id="btnSaveLink" class="btn-premium-action btn-emerald-glow">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal-overlay hidden">
+        <div class="modal-content premium-modal">
+            <div class="premium-modal-header">
+                <h3 class="premium-modal-title" style="color:#f8fafc;">
+                    <span style="color:#ef4444; margin-right:4px;">&#x1F6A9;</span> Reportar Habitación
+                </h3>
+                <button class="premium-modal-close" onclick="document.getElementById('reportModal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="premium-modal-body">
+                <div class="premium-form-group">
+                    <label class="premium-label">Habitación</label>
+                    <input type="text" id="inputReportRoom" class="premium-input" placeholder="Ej. 1204, 1205, 1206">
+                </div>
+                <div class="premium-form-group" style="margin-bottom:0;">
+                    <label class="premium-label">Motivo</label>
+                    <select id="selectReportReason" class="premium-input" style="cursor:pointer;">
+                        <option value="">Selecciona un motivo...</option>
+                        <option value="COLGADOS">COLGADOS</option>
+                        <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+                        <option value="CHECKED OUT">CHECKED OUT</option>
+                        <option value="LATE CHECKOUT">LATE CHECKOUT</option>
+                        <option disabled>----------</option>
+                        <optgroup label="NO CONTABLES" style="background: var(--bg-elevated);">
+                            <option value="BENEFICIARIO">BENEFICIARIO</option>
+                            <option value="DOBLES">DOBLES</option>
+                            <option value="EXT/TRANSFER">EXT/TRANSFER</option>
+                            <option value="NEW MEMBER">NEW MEMBER</option>
+                            <option value="REPETIDA">REPETIDA</option>
+                            <option value="SOCIO">SOCIO</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            <div class="premium-modal-footer">
+                <button id="btnCancelReport" class="btn-premium-cancel">Cancelar</button>
+                <button id="btnSaveReport" class="btn-premium-action btn-amber-glow">Reportar</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- MODAL DIAMANTES -->
+    <div id="diamanteModal" class="modal-overlay hidden">
+        <div class="modal-content premium-modal">
+            <div class="premium-modal-header">
+                <h3 class="premium-modal-title" style="color:#f8fafc;">
+                    <span style="color:#22d3ee; margin-right:4px;">&#x1F48E;</span> Agregar Diamante
+                </h3>
+                <button class="premium-modal-close" onclick="document.getElementById('diamanteModal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="premium-modal-body">
+                <div class="premium-form-group">
+                    <label class="premium-label">Habitación</label>
+                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="diamanteRoom" class="premium-input" placeholder="Ej. 0812">
+                </div>
+                <div class="premium-form-group" style="margin-bottom:0;">
+                    <label class="premium-label">Hora de Salida</label>
+                    <select id="diamanteTime" class="premium-input" style="cursor:pointer;">
+                        <option value="">--:-- --</option>
+                        <option value="07:00">07:00 AM</option>
+                        <option value="07:15">07:15 AM</option>
+                        <option value="07:30">07:30 AM</option>
+                        <option value="07:45">07:45 AM</option>
+                        <option value="08:00">08:00 AM</option>
+                        <option value="08:15">08:15 AM</option>
+                        <option value="08:30">08:30 AM</option>
+                        <option value="08:45">08:45 AM</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="09:15">09:15 AM</option>
+                        <option value="09:30">09:30 AM</option>
+                        <option value="09:45">09:45 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="10:15">10:15 AM</option>
+                        <option value="10:30">10:30 AM</option>
+                        <option value="10:45">10:45 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="11:15">11:15 AM</option>
+                        <option value="11:30">11:30 AM</option>
+                        <option value="11:45">11:45 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="12:15">12:15 PM</option>
+                        <option value="12:30">12:30 PM</option>
+                        <option value="12:45">12:45 PM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="13:15">01:15 PM</option>
+                        <option value="13:30">01:30 PM</option>
+                        <option value="13:45">01:45 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="14:15">02:15 PM</option>
+                        <option value="14:30">02:30 PM</option>
+                        <option value="14:45">02:45 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="15:15">03:15 PM</option>
+                        <option value="15:30">03:30 PM</option>
+                        <option value="15:45">03:45 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="16:15">04:15 PM</option>
+                        <option value="16:30">04:30 PM</option>
+                        <option value="16:45">04:45 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="premium-modal-footer">
+                <button id="btnCancelDiamante" class="btn-premium-cancel">Cancelar</button>
+                <button id="btnSaveDiamante" class="btn-premium-action btn-cyan-glow">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SELECTOR DE USUARIO (Otro...) -->
+    <div id="userPickerModal" class="modal-overlay hidden" style="z-index:9999;">
+        <div class="modal-content" style="max-width:300px;">
+            <h3 style="color:var(--primary);margin-top:0;margin-bottom:1rem;"> Seleccionar Vendedor</h3>
+            <p id="userPickerLoading" style="color: var(--text-muted);text-align:center;display:none;">Cargando... ?</p>
+            <div id="userPickerList" style="display:flex;flex-direction:column;gap:0.4rem;max-height:300px;overflow-y:auto;"></div>
+            <div class="modal-footer" style="margin-top:1rem;">
+                <button class="btn-modal btn-cancel" onclick="document.getElementById('userPickerModal').classList.add('hidden')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE ADMINISTRACIÃ“N DE NOMBRES -->
+    <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
+        <div class="modal-content" style="max-width: 400px; padding: 2rem;">
+            <h3 style="color:var(--primary); margin-top:0;"> Administrar Nombres</h3>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Editar mi nombre -->
+                <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (TÃº)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="manageMyName" class="stat-input" style="width: 100%;">
+                        <button id="btnSaveMyName" class="btn btn-primary" style="padding: 0.5rem 1rem;">Guardar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top: 1.5rem;">
+                <button id="btnCloseManageNames" class="btn-modal btn-cancel">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DESCARGA DE IMAGEN PARA WHATSAPP -->
+    <div id="whatsappModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 9999; backdrop-filter: blur(10px);">
+        <div class="modal-content" style="width: 90%; max-width: 600px; text-align: center; padding: 2.5rem; background: #0f172a; border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 16px; box-shadow: 0 0 40px rgba(6, 182, 212, 0.15);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
+                <h2 style="font-size: 1.5rem; color: #fff; margin: 0; font-weight: 700;">Finalizar DÃ­a</h2>
+                <button onclick="document.getElementById('btnCancelWhatsapp').click()" style="background:none; border:none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem;">&times;</button>
+            </div>
+            
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; text-align: left;">
+                Â¡Tu hoja estÃ¡ lista! Revisa la vista previa generada. Puedes descargar la imagen para enviarla a tu grupo de WhatsApp y luego iniciar un nuevo dÃ­a.
+            </p>
+            
+            <!-- Vista Previa de la Imagen Generada -->
+            <div style="background: rgba(0,0,0,0.5); border-radius: 12px; padding: 1rem; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.05);">
+                <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 450px; object-fit: contain; display: none;">
+                <div id="loadingCapture" style="color: #06b6d4; font-size: 1.1rem; padding: 3rem 0; font-weight: bold; animation: pulse 1.5s infinite;">Generando fotografÃ­a... &#x1F4F8;</div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
+                <button id="btnCancelWhatsapp" class="btn btn-secondary" style="padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancelar</button>
+                <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem"><i class="fa fa-download"></i> Descargar Foto</button>
+                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: transparent; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: 600">Cerrar e Iniciar Nuevo DÃ­a</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR OCULTO PARA REPORTE DE WHATSAPP -->
+    <div style="position: fixed; top: -9999px; left: -9999px; z-index: -100; opacity: 0; pointer-events: none; overflow: hidden; width: 0; height: 0;">
+        <div id="export-container" style="background: #0f172a; color: #f8fafc; width: 800px; padding: 2.5rem; box-sizing: border-box; font-family: 'Inter', sans-serif; border-radius: 20px; border: 1px solid rgba(59,130,246,0.3);">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 id="export-lobby-title" style="color: #9ca3af; font-size: 2.5rem; font-weight: 900; margin: 0; letter-spacing: 2px;">LOBBY</h1>
+                <h2 id="export-date" style="color: #94a3b8; margin: 0.5rem 0 0 0; font-size: 1.1rem; font-weight: 500;">FECHA</h2>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 2.5rem;">
+                <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">AFECTAS</div>
+                    <div id="export-afectas" style="color: #fbbf24; font-size: 1.8rem; font-weight: 900;">0</div>
+                </div>
+                <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">CONTACT</div>
+                    <div id="export-contactadas" style="color: #9ca3af; font-size: 1.8rem; font-weight: 900;">0</div>
+                </div>
+                <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">NO CONT.</div>
+                    <div id="export-nocontables" style="color: #f87171; font-size: 1.8rem; font-weight: 900;">0</div>
+                </div>
+                <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">VENTAS</div>
+                    <div id="export-ventas" style="color: #34d399; font-size: 1.8rem; font-weight: 900;">0</div>
+                </div>
+                <div style="background: #1e293b; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; flex: 1; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="color: #94a3b8; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: 1px;">CIERRE</div>
+                    <div id="export-cierre" style="color: #c084fc; font-size: 1.8rem; font-weight: 900;">0.0%</div>
+                </div>
+            </div>
+
+            <div id="export-lobby-stats" style="margin-bottom: 2.5rem;">
+                <!-- Auto-populated from app.ts -->
+            </div>
+
+            <div id="export-reportadas">
+                <!-- Auto-populated from app.ts -->
+            </div>
+        </div>
+    </div>
+    <script>
+        const qs = new URLSearchParams(window.location.search);
+        const isReadonly = qs.get('readonly') === 'true';
+        if (qs.has('date') || isReadonly) {
+            const date = qs.get('date') || new Date().toISOString().split('T')[0];
+            const h = document.createElement('div');
+            h.style.background = isReadonly ? '#f59e0b' : '#dc2626';
+            h.style.color = 'white';
+            h.style.textAlign = 'center';
+            h.style.padding = '10px 20px';
+            h.style.fontWeight = 'bold';
+            h.style.fontSize = '1.1rem';
+            h.style.display = 'flex';
+            h.style.justifyContent = 'space-between';
+            h.style.alignItems = 'center';
+            h.style.flexWrap = 'wrap';
+            h.style.gap = '10px';
+            h.style.position = 'sticky';
+            h.style.top = '0';
+            h.style.zIndex = '99999';
+            
+            if (isReadonly) {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> MODO LECTURA: ESTÃS VISUALIZANDO LA HOJA DIARIA DEL DÃA: ${date}</span>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.close(); window.location.href='vendedores.html';" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+            } else {
+                h.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <span> ESTAS EN MODO HISTORICO - EDITANDO FECHA: </span>
+                        <input type="date" id="historicDatePicker" value="${date}" style="padding: 0.3rem; border-radius: 5px; border: none; font-family: inherit; font-weight: bold; color: black;">
+                        <button onclick="window.location.href='?date=' + document.getElementById('historicDatePicker').value" style="padding: 0.4rem 0.8rem; background: transparent; color: #b91c1c; border: 1px solid #b91c1c; border-radius: 5px; cursor: pointer; font-weight: bold">Cambiar Fecha</button>
+                    </div>
+                    <div style="display:flex; gap: 10px;">
+                        <button onclick="window.location.href='historico_v2.html?v=1783447640000'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al DÃ­ashboard</button>
+                        <button id="btnGuardarHistÃ³ricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del HistÃ³rico</button>
+                    </div>
+                `;
+                document.body.prepend(h);
+
+                // Bind top save button to existing save logic, but add confirmation
+                setTimeout(() => {
+                    document.getElementById('btnGuardarHistÃ³ricoTop').addEventListener('click', () => {
+                         if(confirm('Â¿EstÃ¡s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histÃ³rica?')) {
+                            document.getElementById('btnGuardarProgreso').click();
+                        }
+                    });
+                }, 500);
+            }
+        }
+    </script>
+    <!-- Modal Supervisor Edits (global, outside any hidden container) -->
+    <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box; backdrop-filter: blur(4px);">
+        <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 16px; max-width: 600px; width: 95%; padding: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                    &#x1F514; Panel de Supervisor
+                </h2>
+                <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1; transition: color 0.2s;">&times;</button>
+            </div>
+            
+            <div id="supervisorEditsList" style="display: flex; flex-direction: column; gap: 1.5rem; max-height: 500px; overflow-y: auto;">
+                <!-- JS injected list here -->
+            </div>
+            
+            <div id="supervisorEditsFooter" style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding-top: 1rem; border-top: 1px solid var(--border-color); margin-top: 0.5rem;">
+                Aprobando como <span id="supervisorEditsFooterName" style="font-weight: 700;"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js?v=1783812900491"></script>
+    <script type="module" src="/app.ts?v=1783447640000"></script>
+
+    <script>
+        // PREMIUM UI: Badge Sync
+        setInterval(() => {
+            // Stats
+            const statsTable = document.querySelector('#export-lobby-stats table');
+            const elStats = document.getElementById('badge-stats');
+            if (elStats && statsTable) {
+                const rows = statsTable.querySelectorAll('tr');
+                elStats.textContent = rows.length > 1 ? (rows.length - 1) : 0;
+            }
+            
+            // Reportadas
+            const reportadas = document.getElementById('reportsTable');
+            const elReportadas = document.getElementById('badge-reportadas');
+            if (elReportadas) elReportadas.textContent = reportadas ? Array.from(reportadas.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // Ventas
+            const ventas = document.getElementById('linksTable');
+            const elVentas = document.getElementById('badge-ventas');
+            if (elVentas) elVentas.textContent = ventas ? ventas.children.length : 0;
+            
+            // No contables
+            const nocontables = document.getElementById('nocontablesTable');
+            const elNoContables = document.getElementById('badge-nocontables');
+            if (elNoContables) elNoContables.textContent = nocontables ? Array.from(nocontables.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // Diamantes
+            const diamantes = document.getElementById('diamantesTable');
+            const elDiamantes = document.getElementById('badge-diamantes');
+            if (elDiamantes) elDiamantes.textContent = diamantes ? Array.from(diamantes.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            // MAIN BADGES UPDATE
+            const rTableLeft = document.getElementById('reportsTableLeft');
+            const bNoContablesMain = document.getElementById('badge-nocontables-main');
+            if(bNoContablesMain) bNoContablesMain.textContent = rTableLeft ? Array.from(rTableLeft.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            const rTableRight = document.getElementById('reportsTableRight');
+            const bReportadasMain = document.getElementById('badge-reportadas-main');
+            if(bReportadasMain) bReportadasMain.textContent = rTableRight ? Array.from(rTableRight.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+            const bDiamantesMain = document.getElementById('badge-diamantes-main');
+            if(bDiamantesMain) bDiamantesMain.textContent = diamantes ? Array.from(diamantes.children).filter(tr => !tr.querySelector('td[colspan]')).length : 0;
+            
+        }, 1000);
+    </script>
+
+<script>
+// Convert premium selects to custom beautiful dropdowns
+function initCustomSelects() {
+    const selects = document.querySelectorAll('select.premium-input');
+    selects.forEach(select => {
+        // Only init once
+        if (select.nextElementSibling && select.nextElementSibling.classList.contains('custom-select-wrapper')) return;
+        
+        // Hide original select
+        select.style.display = 'none';
+        
+        // Create wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = 'custom-select-wrapper';
+        
+        // Create trigger
+        const trigger = document.createElement('div');
+        trigger.className = 'custom-select-trigger';
+        
+        const triggerText = document.createElement('span');
+        triggerText.textContent = select.options[select.selectedIndex]?.text || '-- Selecciona --';
+        
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        
+        trigger.appendChild(triggerText);
+        trigger.appendChild(arrow);
+        
+        // Create options container
+        const optionsContainer = document.createElement('div');
+        optionsContainer.className = 'custom-options';
+        
+        // Populate options
+        Array.from(select.children).forEach(child => {
+            if (child.tagName.toLowerCase() === 'optgroup') {
+                const groupLabel = document.createElement('div');
+                groupLabel.className = 'custom-option-group';
+                groupLabel.textContent = child.label;
+                optionsContainer.appendChild(groupLabel);
+                
+                Array.from(child.children).forEach(opt => {
+                    createCustomOption(opt, optionsContainer, select, triggerText, trigger, optionsContainer);
+                });
+            } else {
+                if (child.disabled) {
+                    const separator = document.createElement('div');
+                    separator.className = 'custom-option-group';
+                    separator.textContent = child.text;
+                    optionsContainer.appendChild(separator);
+                } else {
+                    createCustomOption(child, optionsContainer, select, triggerText, trigger, optionsContainer);
+                }
+            }
+        });
+        
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(optionsContainer);
+        select.parentNode.insertBefore(wrapper, select.nextSibling);
+        
+        // Toggle open/close
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Close all others first
+            document.querySelectorAll('.custom-options').forEach(opt => {
+                if(opt !== optionsContainer) {
+                    opt.classList.remove('open');
+                    opt.previousElementSibling.classList.remove('open');
+                }
+            });
+            optionsContainer.classList.toggle('open');
+            trigger.classList.toggle('open');
+        });
+        
+        // Keep updated if select changes externally
+        select.addEventListener('change', () => {
+            triggerText.textContent = select.options[select.selectedIndex]?.text || '';
+        });
+    });
+    
+    // Close on click outside
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.custom-options').forEach(opt => opt.classList.remove('open'));
+        document.querySelectorAll('.custom-select-trigger').forEach(trig => trig.classList.remove('open'));
+    });
+}
+
+function createCustomOption(opt, container, originalSelect, triggerText, trigger, optionsContainer) {
+    const customOpt = document.createElement('div');
+    customOpt.className = 'custom-option';
+    if(opt.value === "") customOpt.style.color = "#9ca3af";
+    customOpt.textContent = opt.text;
+    customOpt.dataset.value = opt.value;
+    
+    customOpt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        originalSelect.value = opt.value;
+        triggerText.textContent = opt.text;
+        
+        // trigger change event on original select
+        const event = new Event('change');
+        originalSelect.dispatchEvent(event);
+        
+        optionsContainer.classList.remove('open');
+        trigger.classList.remove('open');
+    });
+    
+    container.appendChild(customOpt);
+}
+
+// Ensure it runs after modal is shown or periodically if dynamic
+document.addEventListener('DOMContentLoaded', () => {
+    initCustomSelects();
+    // Also run it when any modal is opened (in case of dynamic content)
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.target.classList && !mutation.target.classList.contains('hidden')) {
+                initCustomSelects();
+            }
+        });
+    });
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    });
+});
+</script>
+
+<script src="auth.js?v=1783812900491"></script>
+<script src="app.js?v=1783812900491"></script>
+<script src="patch-modals.js?v=1783451467000"></script>
+</body>
+</html>
