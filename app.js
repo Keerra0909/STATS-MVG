@@ -18,7 +18,7 @@ var isReadOnly = readonlyUrlParams.get('readonly') === 'true';
 if (isReadOnly) document.body.classList.add('readonly-mode');
 
 // Constantes
-var MAIN_ROWS = 100; // Capacidad inicial, puede crecer dinámicamente
+var MAIN_ROWS = 150; // Capacidad inicial, puede crecer dinámicamente
 var EARLY_ROWS = 5;
 
 // DOM Elements
