@@ -2075,24 +2075,6 @@ const noContablesOptionsHTML = `
     <option value="SOCIO">SOCIO</option>
 `;
 
-const reportOptionsHTML = `
-    <option value="" disabled selected>Selecciona un motivo...</option>
-    <option value="COLGADOS">COLGADOS</option>
-    <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
-    <option value="CHECKED OUT">CHECKED OUT</option>
-    <option value="LATE CHECKOUT">LATE CHECKOUT</option>
-`;
-
-const noContablesOptionsHTML = `
-    <option value="" disabled selected>Selecciona un motivo...</option>
-    <option value="BENEFICIARIO">BENEFICIARIO</option>
-    <option value="DOBLES">DOBLES</option>
-    <option value="EXT/TRANSFER">EXT/TRANSFER</option>
-    <option value="NEW MEMBER">NEW MEMBER</option>
-    <option value="REPETIDA">REPETIDA</option>
-    <option value="SOCIO">SOCIO</option>
-`;
-
 var _btnOpenReportModal = document.getElementById('btnOpenReportModal');
 if (_btnOpenReportModal) _btnOpenReportModal.addEventListener('click', () => {
     inputReportRoom.value = '';
