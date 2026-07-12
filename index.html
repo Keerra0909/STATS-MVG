@@ -347,7 +347,7 @@ window.alert = function(msg) {
             </div>
             <!-- Botones de accion a la derecha -->
             <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
-                <button id="btnOpenLinkModal" class="btn-action btn-outline-cyan" style="border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: bold;">&#x1F517; Venta Link</button>
+                
                 
             </div>
         </div>
@@ -413,7 +413,12 @@ window.alert = function(msg) {
               
               <!-- TABLA SUPERIOR DERECHA (MÃ¡s larga) -->
             <div class="card-wrapper">
-                <h3 class="section-title text-center" style="margin-top: 0;">VENTAS DETALLE</h3>
+                <h3 class="section-title text-center" style="margin-top: 0; display: flex; justify-content: center; align-items: center; position: relative;">
+    VENTAS DETALLE
+    <button id="btnOpenLinkModal" class="btn-action btn-outline-cyan" style="position: absolute; right: 0; border-radius: 50%; padding: 0; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 1rem;" title="Agregar Venta Link">
+        &#x1F517;
+    </button>
+</h3>
                 <div class="top-right-table-container">
                     <table class="data-table small-table" id="topRightTable">
                         <thead>
@@ -861,7 +866,7 @@ window.alert = function(msg) {
         </div>
     </div>
 
-    <script src="auth.js?v=1783814141097"></script>
+    <script src="auth.js?v=1783814537651"></script>
     <script type="module" src="/app.ts?v=1783447640000"></script>
 
     <script>
@@ -1036,8 +1041,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<script src="auth.js?v=1783814141097"></script>
-<script src="app.js?v=1783814141097"></script>
+<script src="auth.js?v=1783814537651"></script>
+<script src="app.js?v=1783814537651"></script>
 <script src="patch-modals.js?v=1783451467000"></script>
 </body>
 </html>

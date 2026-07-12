@@ -1287,6 +1287,11 @@ function initTables() {
                 let parsedVal = parseInt(val) || 0;
                 mainData[idx].arponVentas = parsedVal;
             }
+            if (mainData[idx].ventas > 0 || mainData[idx].arponVentas > 0) {
+                if (!mainData[idx].timestamp) mainData[idx].timestamp = Date.now();
+            } else {
+                mainData[idx].timestamp = null;
+            }
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -1296,6 +1301,11 @@ function initTables() {
         select.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
             mainData[idx].ventas = e.target.value === "" ? "" : parseInt(e.target.value);
+            if (mainData[idx].ventas > 0 && !mainData[idx].timestamp) {
+                mainData[idx].timestamp = Date.now();
+            } else if (!mainData[idx].ventas && !mainData[idx].arponVentas) {
+                mainData[idx].timestamp = null;
+            }
             saveRowToFirebase(idx);
             calculateAll();
         });
@@ -1342,6 +1352,7 @@ function initTables() {
             inputsContainer.querySelector('.input-arpon').focus();
             
             mainData[idx].arponVentas = 1;
+            if (!mainData[idx].timestamp) mainData[idx].timestamp = Date.now();
             inputsContainer.querySelector('.select-arpon-ventas').value = "1";
             saveRowToFirebase(idx);
             calculateAll();
@@ -1729,7 +1740,8 @@ function calculateAll() {
                     isAds: isAds,
                     isArpon: false,
                     exp: row.exp,
-                    enteredBy: row.nameEnteredBy || ''
+                    enteredBy: row.nameEnteredBy || '',
+                    timestamp: (row.timestamp || (idx * 10)) + (v * 0.001)
                 });
             }
         }
@@ -1773,7 +1785,8 @@ function calculateAll() {
                     isArpon: true,
                     exp: row.exp,
                     enteredBy: row.arponEnteredBy || '',
-                    arponeado: name
+                    arponeado: name,
+                    timestamp: (row.timestamp || (idx * 10)) + (v * 0.001) + 0.0005
                 });
             }
         }
@@ -1798,7 +1811,8 @@ function calculateAll() {
                 isAds: isAds,
                 isArpon: false,
                 exp: null,
-                isLink: true
+                isLink: true,
+                timestamp: (link.timestamp || 10000) + (v * 0.001)
             });
         }
     });
@@ -1808,6 +1822,7 @@ function calculateAll() {
     noContables = reportsData.filter(r => r && r.reason && !contables.includes(r.reason)).length;
     if (statNoContables) statNoContables.textContent = noContables || '0';
 
+    topRRows.sort((a, b) => a.timestamp - b.timestamp);
     renderTopRightTable(topRRows);
     renderLobbyTable(lobbyMap);
     renderStats(totalContactadas, totalVentas);
@@ -2035,12 +2050,7 @@ if (_btnSaveLink) _btnSaveLink.addEventListener('click', () => {
     let name = (inputLinkName.value || '').trim().toUpperCase();
     const qty = parseInt(valLinkQty.value) || 1;
     if (name) {
-        const existingIdx = linksData.findIndex(l => l.name === name);
-        if (existingIdx !== -1) {
-            linksData[existingIdx].amount += qty;
-        } else {
-            linksData.push({ name: name, amount: qty });
-        }
+        linksData.push({ name: name, amount: qty, timestamp: Date.now() });
         saveLinksToFirebase();
         calculateAll();
         renderLinkList();
