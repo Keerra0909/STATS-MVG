@@ -1735,9 +1735,9 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
                 let dragAttrs = isReadonly ? '' : `draggable="true" ondragstart="window.dragStart(event, '${w.name}', '${d}', 'OFF', 'OFF')" ondragend="window.dragEnd(event)" ondragover="window.allowDropName(event)" ondragleave="window.dragLeaveName(event)" ondrop="window.dropOnNameOff(event, '${w.name}', '${d}')"`;
                 
                 let isRequestVisible = w.isRequest && !isReadonly;
-                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.2) !important' : 'var(--bg-elevated)';
-                let borderColor = isRequestVisible ? '#f8fafc !important' : 'var(--border-color)';
-                let textColor = isRequestVisible ? '#f8fafc !important' : 'var(--text-main)';
+                let bgColor = isRequestVisible ? 'rgba(56, 189, 248, 0.15) !important' : 'var(--bg-elevated)';
+                let borderColor = isRequestVisible ? 'var(--primary) !important' : 'var(--border-color)';
+                let textColor = isRequestVisible ? 'var(--text-main) !important' : 'var(--text-main)';
                 let fontWeight = isRequestVisible ? 'bold !important' : 'bold';
                 let badgeTitle = sellerStats[w.name] ? `${displayName}&#10;${sellerStats[w.name]}` : displayName;
                 
