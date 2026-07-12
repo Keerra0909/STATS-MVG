@@ -1801,6 +1801,7 @@ function calculateAll() {
 
         lobbyMap[link.name].ventas += link.amount;
         lobbyMap[link.name].link = (lobbyMap[link.name].link || 0) + link.amount;
+        lobbyMap[link.name].link = (lobbyMap[link.name].link || 0) + link.amount;
         if (link.amount > 1) {
             lobbyMap[link.name].ads += (link.amount - 1);
         }
@@ -1870,9 +1871,11 @@ function renderTopRightTable(rows) {
                 displayName = `${row.name} <span style="font-size:0.45rem; font-weight:400; color: var(--text-muted); margin-left:4px;">(${row.arponeado})</span>`;
             }
 
+            let vtsCheck = (!row.isArpon && !row.isLink) ? checkIcon : "";
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
                 <td style="font-weight:600; color:var(--primary); line-height:1.2;">${displayName}</td>
+                <td>${vtsCheck}</td>
                 <td>${adsCheck}</td>
                 <td>${linkCheck}</td>
                 <td>${expCheck}</td>
@@ -1881,7 +1884,7 @@ function renderTopRightTable(rows) {
         } else {
             tr.innerHTML = `
                 <td class="row-index">${i + 1}</td>
-                <td></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td>
             `;
         }
         topRTableBody.appendChild(tr);
