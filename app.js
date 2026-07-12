@@ -1751,7 +1751,7 @@ function calculateAll() {
             const arponName = row.arpon || "PENDIENTE...";
 
             if (!lobbyMap[arponName]) {
-                lobbyMap[arponName] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0, isArpon: true };
+                lobbyMap[arponName] = { shots: 0, ventas: 0, ads: 0, bb: 0, arpon: 0, exp: 0, link: 0, isArpon: true };
             }
 
             lobbyMap[arponName].ventas += row.arponVentas;
@@ -1800,6 +1800,7 @@ function calculateAll() {
         }
 
         lobbyMap[link.name].ventas += link.amount;
+        lobbyMap[link.name].link = (lobbyMap[link.name].link || 0) + link.amount;
         if (link.amount > 1) {
             lobbyMap[link.name].ads += (link.amount - 1);
         }
