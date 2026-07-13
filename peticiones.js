@@ -128,15 +128,8 @@
     <main class="dashboard">
         
         <!-- BARRA DE ACCIÓN SUPERIOR -->
-        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap: 1rem; flex-wrap: wrap;">
-            <!-- QUOTE OF THE DAY a la izquierda -->
-            <div style="flex: 1; min-width: 180px;">
-                <span style="color:#fcd34d; font-size: 0.85rem; font-weight:bold; letter-spacing:1px; display:block; margin-bottom:0.2rem;">
-                    &#x1F4A1; QUOTE OF THE DAY
-                    <span id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.6rem; font-weight: normal; margin-left: 0.5rem; text-transform: none;"></span>
-                </span>
-                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:0.9rem; font-weight:bold; text-transform:uppercase; width:100%; outline:none; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">
-            </div>
+        <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap;">
+            
             <!-- Botones de accion a la derecha -->
             <div class="action-buttons" style="flex-shrink: 0; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:flex-end;">
                 <button id="btnOpenLinkModal" class="btn-action btn-link">&#x1F517; Agregar Venta Link</button>
@@ -144,6 +137,19 @@
                 <button id="btnOpenDiamanteModal" class="btn-action" style="color: #9333ea; border: 1px solid #9333ea; background: transparent">&#x1F48E; Diamantes</button>
             </div>
         </div>
+        <!-- QUOTE OF THE DAY (OPCION 3) -->
+        <div style="grid-column: 1 / -1; text-align: center; margin-bottom: 1rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px dashed rgba(251, 191, 36, 0.3);">
+            <div style="color:#fcd34d; font-size: 0.9rem; font-weight:bold; letter-spacing:2px; margin-bottom:0.5rem; display:flex; justify-content:center; align-items:center; gap:0.5rem;">
+                <span>&#x1F4A1;</span> QUOTE OF THE DAY <span>&#x1F4A1;</span>
+            </div>
+            <div style="position: relative; display: inline-block; width: 80%; max-width: 800px;">
+                <span style="position: absolute; left: -30px; top: -10px; font-size: 3rem; color: rgba(251, 191, 36, 0.2); font-family: serif;">"</span>
+                <input type="text" id="inputQuote" placeholder="ESCRIBE AQUI LA FRASE DEL DIA..." style="background:transparent; border:none; color:#fbbf24; font-size:1.8rem; font-weight:bold; font-style:italic; text-align:center; width:100%; outline:none; text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);">
+                <span style="position: absolute; right: -30px; bottom: -20px; font-size: 3rem; color: rgba(251, 191, 36, 0.2); font-family: serif;">"</span>
+            </div>
+            <div id="quoteAuthorDisplay" style="color: var(--text-muted); font-size: 0.8rem; font-weight: normal; margin-top: 0.5rem; font-style: italic;"></div>
+        </div>
+        
         <!-- POWERLINE MVG como título de sección -->
         <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
             <h2 style="color: var(--text-main); font-size: 1.6rem; font-weight: 800; margin: 0; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(59,130,246,0.5);">POWERLINE MVG</h2>
@@ -315,7 +321,7 @@
                 <select id="inputLinkName" class="stat-input" style="width:100%; margin-bottom:1rem; font-size:1rem; font-weight:600; cursor:pointer;">
                     <option value="">-- Selecciona vendedor --</option>
                 </select>
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:0.5rem;">
+                <div style="display:flex; align-items:center; justify-content: flex-end; margin-top:0.5rem;">
                     <span style="color: var(--text-main); font-size: 0.9rem;">Cantidad de Links:</span>
                     <select id="valLinkQty" class="stat-input" style="width:100px; font-size:1.1rem; font-weight:bold; text-align:center; cursor:pointer;">
                         <option value="1">1</option>
@@ -613,7 +619,7 @@
     <!-- Modal Supervisor Edits (global, outside any hidden container) -->
     <div id="supervisorEditsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 99999; align-items: flex-start; justify-content: center; padding-top: 5rem; box-sizing: border-box;">
         <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 12px; max-width: 500px; width: 95%; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem;">
                 <h2 style="font-size: 1.2rem; margin: 0; color: var(--text-main);">&#x1F514; Peticiones de Edición</h2>
                 <button id="btnCloseSupervisorEdits" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
             </div>
