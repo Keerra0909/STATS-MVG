@@ -377,6 +377,7 @@
                         <option value="BENEFICIARIO">BENEFICIARIO</option>
                         <option value="EXTENSIONS">EXTENSIONS</option>
                         <option value="NEW MEMBER">NEW MEMBER</option>
+                            <option value="NO SHOW">NO SHOW</option>
                         <option value="REPETIDA">REPETIDA</option>
                         <option value="SOCIO">SOCIO</option>
                     </optgroup>

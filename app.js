@@ -2085,6 +2085,7 @@ const noContablesOptionsHTML = `
     <option value="DOBLES">DOBLES</option>
     <option value="EXT/TRANSFER">EXT/TRANSFER</option>
     <option value="NEW MEMBER">NEW MEMBER</option>
+                            <option value="NO SHOW">NO SHOW</option>
     <option value="REPETIDA">REPETIDA</option>
     <option value="SOCIO">SOCIO</option>
 `;
@@ -2201,7 +2202,7 @@ function renderReports() {
 
     // // if (reportsData.length === 0) return;
 
-    const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
+    const LEFT_ORDER = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'NO SHOW', 'REPETIDA', 'SOCIO'];
     const RIGHT_ORDER = ['COLGADOS', 'EARLIES DE MAÑANA', 'CHECKED OUT', 'LATE CHECKOUT', 'SALIDA DE MAÑANA'];
 
         const groups = {};
@@ -2673,7 +2674,7 @@ if (btnNewDay) {
                         </thead>
                         <tbody>
                 `;
-                const ncReasons = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'REPETIDA', 'SOCIO'];
+                const ncReasons = ['BENEFICIARIO', 'EXTENSIONS', 'NEW MEMBER', 'NO SHOW', 'REPETIDA', 'SOCIO'];
                 let foundNC = false;
                 if (typeof reportsData !== 'undefined') {
                     const ncItems = reportsData.filter(r => ncReasons.includes(r.reason));
