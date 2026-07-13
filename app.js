@@ -2082,7 +2082,6 @@ const reportOptionsHTML = `
 const noContablesOptionsHTML = `
     <option value="" disabled selected>Selecciona un motivo...</option>
     <option value="BENEFICIARIO">BENEFICIARIO</option>
-    <option value="DOBLES">DOBLES</option>
     <option value="EXT/TRANSFER">EXT/TRANSFER</option>
     <option value="NEW MEMBER">NEW MEMBER</option>
                             <option value="NO SHOW">NO SHOW</option>
