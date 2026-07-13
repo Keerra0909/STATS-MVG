@@ -1704,7 +1704,8 @@ if (typeof isVendedoresPage !== 'undefined' && isVendedoresPage) {
         db.ref('historico').once('value'),
         db.ref('peticiones').once('value'),
         db.ref('estancias').once('value'),
-        db.ref('users').once('value')
+        db.ref('users').once('value'),
+        db.ref('historico_links').once('value')
     ];
 }
 
@@ -1717,15 +1718,39 @@ var _overlayTimeout = setTimeout(function() {
     }
 }, 10000);
 
-Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap]) => {
+Promise.all(promises).then(([histSnap, petSnap, estSnap, usersSnap, linksSnap]) => {
     clearTimeout(_overlayTimeout);
     try {
         let ov = document.getElementById('loadingOverlay');
 
         if (histSnap.exists()) {
             fullHistoryData = histSnap.val();
-            _safeSet('historicoCache', JSON.stringify(fullHistoryData));
+        } else {
+            fullHistoryData = {};
         }
+        
+        if (linksSnap && linksSnap.exists()) {
+            const linksDataObj = linksSnap.val();
+            for (let lobby in linksDataObj) {
+                if (!fullHistoryData[lobby]) fullHistoryData[lobby] = {};
+                for (let date in linksDataObj[lobby]) {
+                    if (!fullHistoryData[lobby][date]) fullHistoryData[lobby][date] = [];
+                    let linkArr = linksDataObj[lobby][date];
+                    if (Array.isArray(linkArr)) {
+                        linkArr.forEach(l => {
+                            fullHistoryData[lobby][date].push({
+                                name: l.name,
+                                ventas: l.amount,
+                                isLink: true,
+                                agency: 'VENTA LINK'
+                            });
+                        });
+                    }
+                }
+            }
+        }
+        
+        _safeSet('historicoCache', JSON.stringify(fullHistoryData));
         if (petSnap.exists()) {
             peticionesData = petSnap.val();
             _safeSet('peticionesCache', JSON.stringify(peticionesData));
@@ -1922,7 +1947,7 @@ function renderDashboard() {
                     const isSdmPitchada = (row.agency === 'SDM (PITCHADA)');
                     const hasSale = (row.ventas > 0 || row.arponVentas > 0);
                     const hasRoom = (row.rooms && row.rooms.length > 0 && String(row.rooms[0]).trim() !== '');
-                    const countsAsShot = ((!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale)) && hasRoom;
+                    const countsAsShot = (!row.isLink) && ((!isFreeShot && !isSalto && !isSdmPitchada) || (isFreeShot && hasSale)) && hasRoom;
 
                     if (countsAsShot) {
                         let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
@@ -4083,11 +4108,31 @@ window.syncDayPasses = function() {
     
     let userTotals = {};
     
-    db.ref('historico').once('value').then(snap => {
+    Promise.all([db.ref('historico').once('value'), db.ref('historico_links').once('value')]).then(([snap, linksSnap]) => {
         if (!snap.exists()) {
             alert('No hay datos historicos para calcular.'); return;
         }
         const hData = snap.val();
+        if (linksSnap && linksSnap.exists()) {
+            const linksDataObj = linksSnap.val();
+            for (let lobby in linksDataObj) {
+                if (!hData[lobby]) hData[lobby] = {};
+                for (let date in linksDataObj[lobby]) {
+                    if (!hData[lobby][date]) hData[lobby][date] = [];
+                    let linkArr = linksDataObj[lobby][date];
+                    if (Array.isArray(linkArr)) {
+                        linkArr.forEach(l => {
+                            hData[lobby][date].push({
+                                name: l.name,
+                                ventas: l.amount,
+                                isLink: true,
+                                agency: 'VENTA LINK'
+                            });
+                        });
+                    }
+                }
+            }
+        }
         
         lobbies.forEach(lobby => {
             if(!hData[lobby]) return;

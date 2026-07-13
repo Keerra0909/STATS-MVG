@@ -1047,10 +1047,32 @@ if (savedView === 'usuarios') {
 Promise.all([
     db.ref('historico').once('value'),
     db.ref('peticiones').once('value'),
-    db.ref('users').once('value')
-]).then(([histSnap, petSnap, usersSnap]) => {
+    db.ref('users').once('value'),
+    db.ref('historico_links').once('value')
+]).then(([histSnap, petSnap, usersSnap, linksSnap]) => {
     try {
         if (histSnap.exists()) fullHistoryData = histSnap.val();
+        if (!fullHistoryData) fullHistoryData = {};
+        if (linksSnap && linksSnap.exists()) {
+            const linksDataObj = linksSnap.val();
+            for (let lobby in linksDataObj) {
+                if (!fullHistoryData[lobby]) fullHistoryData[lobby] = {};
+                for (let date in linksDataObj[lobby]) {
+                    if (!fullHistoryData[lobby][date]) fullHistoryData[lobby][date] = [];
+                    let linkArr = linksDataObj[lobby][date];
+                    if (Array.isArray(linkArr)) {
+                        linkArr.forEach(l => {
+                            fullHistoryData[lobby][date].push({
+                                name: l.name,
+                                ventas: l.amount,
+                                isLink: true,
+                                agency: 'VENTA LINK'
+                            });
+                        });
+                    }
+                }
+            }
+        }
         if (petSnap.exists()) peticionesData = petSnap.val();
         if (usersSnap.exists()) {
             usersData = usersSnap.val();
@@ -1222,7 +1244,7 @@ function renderDashboard() {
                     const isFreeShot = (row.agency === 'FREE SHOT' || row.agency === 'BENEFICIARIO' || row.agency === 'TO EU');
                     const isSalto = (row.agency === 'SALTO');
                     const hasSale = (row.ventas > 0 || row.arponVentas > 0);
-                    const countsAsShot = (!isFreeShot && !isSalto) || (isFreeShot && hasSale);
+                    const countsAsShot = (!row.isLink) && ((!isFreeShot && !isSalto) || (isFreeShot && hasSale));
 
                     if (countsAsShot) {
                         let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
@@ -3014,11 +3036,31 @@ window.syncDayPasses = function() {
     
     let userTotals = {};
     
-    db.ref('historico').once('value').then(snap => {
+    Promise.all([db.ref('historico').once('value'), db.ref('historico_links').once('value')]).then(([snap, linksSnap]) => {
         if (!snap.exists()) {
             alert('No hay datos historicos para calcular.'); return;
         }
         const hData = snap.val();
+        if (linksSnap && linksSnap.exists()) {
+            const linksDataObj = linksSnap.val();
+            for (let lobby in linksDataObj) {
+                if (!hData[lobby]) hData[lobby] = {};
+                for (let date in linksDataObj[lobby]) {
+                    if (!hData[lobby][date]) hData[lobby][date] = [];
+                    let linkArr = linksDataObj[lobby][date];
+                    if (Array.isArray(linkArr)) {
+                        linkArr.forEach(l => {
+                            hData[lobby][date].push({
+                                name: l.name,
+                                ventas: l.amount,
+                                isLink: true,
+                                agency: 'VENTA LINK'
+                            });
+                        });
+                    }
+                }
+            }
+        }
         
         lobbies.forEach(lobby => {
             if(!hData[lobby]) return;
