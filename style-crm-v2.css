@@ -1262,7 +1262,7 @@ input[type=number] {
     color: #38bdf8 !important; background: rgba(56,189,248,0.1) !important; border: 1.5px solid rgba(56,189,248,0.45) !important;
 }
 #lobbyFilters .filter-btn[data-lobby="SUNRISE"] {
-    color: #f8fafc !important; background: rgba(255,255,255,0.07) !important; border: 1.5px solid rgba(255,255,255,0.3) !important;
+    color: #fb923c !important; background: rgba(251,146,60,0.1) !important; border: 1.5px solid rgba(251,146,60,0.45) !important;
 }
 #lobbyFilters .filter-btn[data-lobby="THE GRAND"] {
     color: #f472b6 !important; background: rgba(236,72,153,0.1) !important; border: 1.5px solid rgba(236,72,153,0.45) !important;
@@ -1278,8 +1278,8 @@ input[type=number] {
     border-color: #38bdf8 !important; box-shadow: 0 0 18px rgba(56,189,248,0.65), 0 4px 14px rgba(0,0,0,0.35) !important; transform: scale(1.06) translateY(-1px);
 }
 #lobbyFilters .filter-btn[data-lobby="SUNRISE"].active {
-    background: linear-gradient(135deg,#94a3b8,#f1f5f9) !important; color: #0f172a !important;
-    border-color: #f1f5f9 !important; box-shadow: 0 0 18px rgba(241,245,249,0.5), 0 4px 14px rgba(0,0,0,0.35) !important; transform: scale(1.06) translateY(-1px);
+    background: linear-gradient(135deg,#ea580c,#fb923c) !important; color: #fff !important;
+    border-color: #fb923c !important; box-shadow: 0 0 18px rgba(251,146,60,0.65), 0 4px 14px rgba(0,0,0,0.35) !important; transform: scale(1.06) translateY(-1px);
 }
 #lobbyFilters .filter-btn[data-lobby="THE GRAND"].active {
     background: linear-gradient(135deg,#be185d,#ec4899) !important; color: #fff !important;

@@ -1358,7 +1358,7 @@ function renderDashboard() {
         <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 1.5rem;">&#x1F4CA; TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tVentas}</td>
-        <td style="color: #10b981; font-weight: 800;">${tCierre}%</td>
+        <td style="font-weight:800;">${(() => { const c=parseFloat(tCierre); const col=c>=30?'#10b981':c>=20?'#eab308':'#ef4444'; const bg=c>=30?'rgba(16,185,129,0.12)':c>=20?'rgba(234,179,8,0.12)':'rgba(239,68,68,0.12)'; return '<span style="background:'+bg+';color:'+col+';padding:3px 10px;border-radius:12px;font-weight:700;font-size:0.88rem;border:1px solid '+col+'40;">'+tCierre+'%</span>'; })()}</td>
         <td style="color: #f59e0b; font-weight: 800;">${tAds}</td>
         <td style="color: #a78bfa; font-weight: 800;">${tExp > 0 ? tExp : '-'}</td>
         <td style="color: #fb7185; font-weight: 800;">${tArpon}</td>
