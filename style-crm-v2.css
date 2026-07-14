@@ -1243,10 +1243,14 @@ input[type=number] {
     transition: all 0.2s ease;
 }
 .filter-btn.active {
-    border-color: #ffffff !important;
     transform: scale(1.05);
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
+/* Lobby buttons: fill with their own color when active */
+#lobbyFilters .filter-btn[data-lobby="ALL"].active    { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
+#lobbyFilters .filter-btn[data-lobby="NIZUC"].active  { background: #38bdf8 !important; color: #000 !important; border-color: #38bdf8 !important; }
+#lobbyFilters .filter-btn[data-lobby="SUNRISE"].active { background: #e2e8f0 !important; color: #000 !important; border-color: #e2e8f0 !important; }
+#lobbyFilters .filter-btn[data-lobby="THE GRAND"].active { background: #ec4899 !important; color: #fff !important; border-color: #ec4899 !important; }
 
 
 .month-card-body {
@@ -1368,24 +1372,26 @@ table thead tr {
     border-bottom-color: var(--border-color) !important;
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Action bar border Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢" â‚¬Á¢" â‚¬ Action bar border Á¢" â‚¬Á¢" â‚¬ */
 .action-bar {
     border: 1px solid var(--border-color);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ CRM Header Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢" â‚¬Á¢" â‚¬ CRM Header Á¢" â‚¬Á¢" â‚¬ */
 .crm-header {
     background: var(--bg-card);
     color: var(--text-main);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Filter buttons always white text (colored backgrounds) Á¢"â‚¬Á¢"â‚¬ */
-/* .filter-btn color removed so inline color works */
-/* View sub-filter buttons (POR VENDEDORES / AGENCIAS / LOBBIES) */
-#viewFilters .filter-btn { color: #9ca3af !important; background: transparent !important; border: 1px solid #9ca3af; }
-#viewFilters .filter-btn.active {
-    border-color: var(--primary) !important;
-}
+
+/* ★★ View sub-filter buttons (POR VENDEDORES / AGENCIAS / LOBBIES) each gets its own color ★★ */
+#viewFilters .filter-btn[data-view="vendedores"] { color: #34d399 !important; background: transparent !important; border: 1px solid #34d399 !important; }
+#viewFilters .filter-btn[data-view="agencias"]   { color: #f59e0b !important; background: transparent !important; border: 1px solid #f59e0b !important; }
+#viewFilters .filter-btn[data-view="lobbies"]    { color: #a78bfa !important; background: transparent !important; border: 1px solid #a78bfa !important; }
+#viewFilters .filter-btn[data-view="vendedores"].active { background: #34d399 !important; color: #000 !important; }
+#viewFilters .filter-btn[data-view="agencias"].active   { background: #f59e0b !important; color: #000 !important; }
+#viewFilters .filter-btn[data-view="lobbies"].active    { background: #a78bfa !important; color: #000 !important; }
+
 
 /* Á¢"â‚¬Á¢"â‚¬ CRM search / date inputs (inside the CRM views, NOT auth) Á¢"â‚¬Á¢"â‚¬ */
 #userSearchInput,
