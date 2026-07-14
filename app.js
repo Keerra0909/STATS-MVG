@@ -884,7 +884,7 @@ function renderDiamantes() {
     if (exportTbody) exportTbody.innerHTML = exportHTML;
 }
 
-// ── 10-minute departure reminder (checks every 60 seconds) ───────────────────
+// ── 15-minute departure reminder (checks every 60 seconds) ───────────────────
 setInterval(() => {
     if (!diamantesData || diamantesData.length === 0) return;
     const now = new Date();
@@ -896,7 +896,7 @@ setInterval(() => {
         if (parts.length !== 2) return;
         const diamMins = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         const diff = diamMins - currentMins;
-        if (diff <= 10 && diff > 0) {
+        if (diff <= 15 && diff > 0) {
             alert(`¡Recordatorio! 💎 El diamante de la habitación ${d.room} sale a las ${d.time}.`);
             d.reminded = true;
             updated = true;
