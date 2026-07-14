@@ -3,9 +3,12 @@ window.getCurrentUserInitials = function() {
     try {
         let userData = JSON.parse(localStorage.getItem('powerline_current_user'));
         if (userData && userData.firstName) {
-            let first = userData.firstName.trim().charAt(0).toUpperCase();
-            let last = (userData.lastName || '').trim().charAt(0).toUpperCase();
-            return (first + last) || '';
+            let first = userData.firstName.trim().charAt(0).toLowerCase();
+            let last = (userData.lastName || '').trim().charAt(0).toLowerCase();
+            let initials = '';
+            if (first) initials += first + '.';
+            if (last) initials += last + '.';
+            return initials;
         }
     } catch (e) {}
     return '';
