@@ -2882,3 +2882,29 @@ html, body { height: auto !important; min-height: 0 !important; padding-bottom: 
 .matrix-table .name-badge span {
     font-weight: 800 !important;
 }
+
+
+/* QUOTE OF THE DAY LIGHT/DARK MODE FIX */
+.quote-container {
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+}
+.quote-header {
+    color: var(--text-main);
+}
+.quote-quotes {
+    color: var(--text-muted);
+    opacity: 0.3;
+}
+.quote-input {
+    color: var(--text-main) !important;
+}
+.quote-input::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+}
+body.light-mode .quote-input {
+    text-shadow: none !important;
+}
+body:not(.light-mode) .quote-input {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
