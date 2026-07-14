@@ -2063,7 +2063,7 @@ function renderDashboard() {
         <td class="col-name" style="color: var(--text-main); font-weight: 800; text-align: left; padding-left: 0.5rem;">TOTALES</td>
         <td style="color: var(--text-main); font-weight: 800;">${tShots}</td>
         <td  style="font-weight: 800;">${tVentas}</td>
-        <td><span class="status-pill ${tCierre >= 15 ? 'aprobada' : 'rechazada'}">${tCierre}%</span></td>
+        <td>${(() => { const c=parseFloat(tCierre); const col=c>=30?'#10b981':c>=20?'#eab308':'#ef4444'; const bg=c>=30?'rgba(16,185,129,0.12)':c>=20?'rgba(234,179,8,0.12)':'rgba(239,68,68,0.12)'; return '<span style="background:'+bg+';color:'+col+';padding:3px 10px;border-radius:12px;font-weight:700;font-size:0.88rem;border:1px solid '+col+'40;">'+tCierre+'%</span>'; })()}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tAds}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tExp}</td>
         <td style="color: var(--text-main); font-weight: 800;">${tArpon}</td>
@@ -2076,7 +2076,7 @@ function renderDashboard() {
             <td class="col-name" style="text-align: left; padding: 1rem 0.5rem; font-weight: bold;">${r.name.toUpperCase()}</td>
             <td style="padding: 1rem 0.5rem;">${r.shots}</td>
             <td  style="font-weight: bold; padding: 1rem 0.5rem;">${r.ventas}</td>
-            <td style="padding: 1rem 0.5rem;"><span class="status-pill ${r.cierre >= 15 ? 'aprobada' : 'rechazada'}">${r.cierre.toFixed(1)}%</span></td>
+            <td style="padding: 1rem 0.5rem;">${(() => { const c=r.cierre; const col=c>=30?'#10b981':c>=20?'#eab308':'#ef4444'; const bg=c>=30?'rgba(16,185,129,0.12)':c>=20?'rgba(234,179,8,0.12)':'rgba(239,68,68,0.12)'; return '<span style="background:'+bg+';color:'+col+';padding:3px 10px;border-radius:12px;font-weight:700;font-size:0.88rem;border:1px solid '+col+'40;">'+c.toFixed(1)+'%</span>'; })()}</td>
             <td style="color: var(--text-main); padding: 1rem 0.5rem;">${r.ads > 0 ? r.ads : '0'}</td>
             <td style="color: var(--text-main); padding: 1rem 0.5rem;">${(r.exp || 0) > 0 ? r.exp : '0'}</td>
             <td style="color: var(--text-main); padding: 1rem 0.5rem;">${r.arpon > 0 ? r.arpon : '—'}</td>
