@@ -2,9 +2,16 @@
 window.getCurrentUserInitials = function() {
     try {
         let userData = JSON.parse(localStorage.getItem('powerline_current_user'));
-        if (userData && userData.firstName) {
-            let first = userData.firstName.trim().charAt(0).toLowerCase();
-            let last = (userData.lastName || '').trim().charAt(0).toLowerCase();
+        let name = userData.fullName || userData.firstName || userData.name || '';
+        if (name) {
+            let parts = name.trim().split(/\s+/);
+            let first = parts[0] ? parts[0].charAt(0).toLowerCase() : '';
+            let last = parts.length > 1 ? parts[1].charAt(0).toLowerCase() : '';
+            
+            if (userData.lastName && userData.lastName.trim() !== '') {
+                last = userData.lastName.trim().charAt(0).toLowerCase();
+            }
+            
             let initials = '';
             if (first) initials += first + '.';
             if (last) initials += last + '.';
