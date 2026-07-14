@@ -1,3 +1,15 @@
+
+window.getCurrentUserInitials = function() {
+    try {
+        let userData = JSON.parse(localStorage.getItem('powerline_current_user'));
+        if (userData && userData.firstName) {
+            let first = userData.firstName.trim().charAt(0).toUpperCase();
+            let last = (userData.lastName || '').trim().charAt(0).toUpperCase();
+            return (first + last) || '';
+        }
+    } catch (e) {}
+    return '';
+};
 // Inject SweetAlert2 Dark Mode styling globally
 var _swalStyle = document.createElement('style');
 _swalStyle.innerHTML = `
@@ -868,7 +880,9 @@ function renderDiamantes() {
                 <td>${displayIndex + 1}</td>
                 <td style="font-weight:bold;color:#a855f7;">${d.room}</td>
                 <td style="color:#e5e7eb;">${d.time}</td>
-                <td><button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:0.85rem;padding:0.2rem 0.4rem;color:#fb7185;">&#x2715;</button></td>
+                <td>
+                ${d.addedBy ? `<span style="font-size:0.65rem; color:var(--text-muted); border:1px solid rgba(255,255,255,0.1); padding:1px 3px; border-radius:4px; margin-right:4px;" title="Agregado por">${d.addedBy}</span>` : ''}
+                <button class="btn-delete" onclick="deleteDiamante(${originalIndex})" style="background:transparent;border:none;cursor:pointer;font-size:0.85rem;padding:0.2rem 0.4rem;color:#fb7185;">&#x2715;</button></td>
             `;
             tbody.appendChild(tr);
 
@@ -2144,10 +2158,10 @@ if (_btnSaveReport) _btnSaveReport.addEventListener('click', () => {
         let rooms = roomStr.split(',').map(r => r.trim()).filter(r => r !== '');
         
         if (rooms.length === 0 && repId) {
-            reportsData.push({ room: '', id: repId, reason: reason });
+            reportsData.push({ room: '', id: repId, reason: reason, addedBy: window.getCurrentUserInitials() });
         } else {
             rooms.forEach(room => {
-                reportsData.push({ room: room, id: repId, reason: reason });
+                reportsData.push({ room: room, id: repId, reason: reason, addedBy: window.getCurrentUserInitials() });
             });
         }
         
@@ -2179,7 +2193,7 @@ if (_btnSaveDiamante) _btnSaveDiamante.addEventListener('click', () => {
     let room = diamanteRoom.value.trim();
     let time = diamanteTime.value;
     if (room && time) {
-        diamantesData.push({ room: room, time: time, reminded: false });
+        diamantesData.push({ room: room, time: time, reminded: false, addedBy: window.getCurrentUserInitials() });
         renderDiamantes(); // Render immediately for instant local feedback
         saveDiamantesToFirebase(); // Persist to Firebase (all other clients update via listener)
         diamanteModal.classList.add('hidden');
@@ -2268,6 +2282,7 @@ function renderReports() {
                     actionCell = `
                         <div style="display:flex; flex-direction:column; gap:6px; align-items:center; width:100%;">
                             <div style="display:flex; align-items:center; gap:6px;">
+                                ${rep.addedBy ? `<span style="font-size:0.65rem; color:var(--text-muted); border:1px solid rgba(255,255,255,0.1); padding:1px 3px; border-radius:4px; margin-right:4px;" title="Agregado por">${rep.addedBy}</span>` : ''}
                                 ${contactInfo}
                                 ${editBtn}
                                 ${delBtn}
@@ -2282,6 +2297,7 @@ function renderReports() {
                     const timeVal = rep.checkoutTime || '';
                     actionCell = `
                         <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
+                            ${rep.addedBy ? `<span style="font-size:0.65rem; color:var(--text-muted); border:1px solid rgba(255,255,255,0.1); padding:1px 3px; border-radius:4px; margin-right:4px;" title="Agregado por">${rep.addedBy}</span>` : ''}
                             <select onchange="saveCheckoutTime(${rep.originalIdx}, this.value)"
                                 style="background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:var(--text-main);font-weight:bold;padding:2px 4px;font-size:0.8rem;cursor:pointer;"
                                 title="Hora de salida del cliente">
@@ -2306,7 +2322,8 @@ function renderReports() {
                             ${delBtn}
                         </div>`;
                 } else {
-                    actionCell = `<div style="display:flex;align-items:center;gap:4px;justify-content:center;">${editBtn}${delBtn}</div>`;
+                    let authorBadge = rep.addedBy ? `<span style="font-size:0.65rem; color:var(--text-muted); border:1px solid rgba(255,255,255,0.1); padding:1px 3px; border-radius:4px; margin-right:4px;" title="Agregado por">${rep.addedBy}</span>` : '';
+                    actionCell = `<div style="display:flex;align-items:center;gap:4px;justify-content:center;">${authorBadge}${editBtn}${delBtn}</div>`;
                 }
 
                 let displayStr = rep.room || '';
