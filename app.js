@@ -2245,7 +2245,7 @@ function renderReports() {
                 const tr = document.createElement('tr');
                 tr.style.display = 'none'; // Collapsed by default
                 rowElements.push(tr);
-                const delBtn = `<button class="btn-remove-room"` onclick="deleteReport(${rep.originalIdx})" title="AEliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
+                const delBtn = `<button class="btn-remove-room" onclick="deleteReport(${rep.originalIdx})" title="AEliminar" style="width:20px;height:20px;font-size:0.85rem;font-weight:bold;border:none;background:transparent;color:#fb7185;cursor:pointer;">&#x2715;</button>`;
                 const editBtn = '';
 
                 let actionCell = '';
