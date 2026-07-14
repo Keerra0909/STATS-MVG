@@ -1370,7 +1370,12 @@ function renderDashboard() {
             <td class="col-name" style="text-align: left; padding-left: 1.5rem;"><span style="color: #64748b; font-size: 0.85em; font-weight: bold; margin-right: 0.5rem;">${index + 1}.</span>${r.name}</td>
               <td>${r.shots}</td>
               <td>${r.ventas}</td>
-              <td style="color: #10b981;">${r.cierre.toFixed(1)}%</td>
+              <td>${(() => {
+                const c = r.cierre;
+                const color = c >= 30 ? '#10b981' : c >= 20 ? '#eab308' : '#ef4444';
+                const bg = c >= 30 ? 'rgba(16,185,129,0.12)' : c >= 20 ? 'rgba(234,179,8,0.12)' : 'rgba(239,68,68,0.12)';
+                return `<span style="background:${bg};color:${color};padding:3px 10px;border-radius:12px;font-weight:700;font-size:0.88rem;border:1px solid ${color}40;">${c.toFixed(1)}%</span>`;
+              })()}</td>
               <td style="color: #f59e0b;">${r.ads > 0 ? r.ads : '-'}</td>
               <td style="color: #a78bfa;">${(r.exp || 0) > 0 ? r.exp : '-'}</td>
               <td style="color: #fb7185;">${r.arpon > 0 ? r.arpon : '-'}</td>
