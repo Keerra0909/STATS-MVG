@@ -1,21 +1,22 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <script>
-        var firebase = { apps: [1], database: function() { return { ref: function() { return { on: function(){}, once: function(){ return Promise.resolve({exists:()=>false}); }, push: function(){}, update: function(){ return Promise.resolve(); } }; } }; } };
-        var localStorage = { getItem: function(){ return null; }, setItem: function(){} };
-    </script>
-</head>
-<body>
-    <div id='manualModal'></div>
-    <div id='estanciaModal'></div>
-    <button id='btnSolicitarEstancia'></button>
-    <button id='btnSaveEstancia'></button>
-    <script src='peticiones_v2.js'></script>
-    <script src='histórico.js'></script>
-    <script>
-        console.log('Script load complete.');
-    </script>
-</body>
-</html>
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="color-scheme" content="light dark">
+    <meta charset='utf-8'>
+    <script>
+        var firebase = { apps: [1], database: function() { return { ref: function() { return { on: function(){}, once: function(){ return Promise.resolve({exists:()=>false}); }, push: function(){}, update: function(){ return Promise.resolve(); } }; } }; } };
+        var localStorage = { getItem: function(){ return null; }, setItem: function(){} };
+    </script>
+</head>
+<body>
+    <div id='manualModal'></div>
+    <div id='estanciaModal'></div>
+    <button id='btnSolicitarEstancia'></button>
+    <button id='btnSaveEstancia'></button>
+    <script src='peticiones_v2.js'></script>
+    <script src='histórico.js'></script>
+    <script>
+        console.log('Script load complete.');
+    </script>
+</body>
+</html>

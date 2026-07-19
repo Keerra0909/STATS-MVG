@@ -16,7 +16,7 @@ const fs = require('fs');
     html = html.replace(/Nmero/g, 'Número');
     html = html.replace(/Ocupacin/g, 'Ocupación');
 
-    // And also for any other stray ones:
+    // Aúnd also for any other stray ones:
     html = html.replace(/M[^\x00-\x7F]+todo/g, 'Método');
     html = html.replace(/N[^\x00-\x7F]+mero/g, 'Número');
     html = html.replace(/Ocupaci[^\x00-\x7F]+n/g, 'Ocupación');

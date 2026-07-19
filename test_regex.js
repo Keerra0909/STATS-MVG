@@ -5,10 +5,10 @@ const modalMatch = html.match(/id="manualModal"/);
 console.log('manualModal exists:', !!modalMatch);
 
 const btnMatch = html.match(/Nueva Petici/);
-console.log('Nueva Peticion manual text exists:', !!btnMatch);
+console.log('Nueva PeticiónMatch);
 
 // extract the button
-const btnRegex = /<button[^>]*>.*?Nueva Petici[^<]*<\/button>/gs;
+const btnRegex = /<button[^>]*>.*?Nueva Petición>/gs;
 const buttons = html.match(btnRegex);
 if (buttons) {
     buttons.forEach(b => {

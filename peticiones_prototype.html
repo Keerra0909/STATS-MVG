@@ -1,427 +1,856 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
+
 <html lang="es">
+
 <head>
+
+    <meta name="color-scheme" content="light dark">
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Prototipo: Peticiones Vendedor</title>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
+
         :root {
+
             --bg-dark: #0f172a;
+
             --panel-bg: rgba(30, 41, 59, 0.7);
+
             --border-color: rgba(255, 255, 255, 0.1);
+
             --accent-blue: var(--text-main);
+
             --accent-hover: #2563eb;
+
             --text-main: #f8fafc;
+
             --text-muted: #94a3b8;
+
             --success: #10b981;
+
             --warning: #f59e0b;
+
             --danger: #ef4444;
+
         }
+
+
 
         body {
+
             font-family: 'Inter', sans-serif;
+
             background-color: var(--bg-dark);
+
             color: var(--text-main);
+
             margin: 0;
+
             padding: 2rem;
+
             min-height: 100vh;
+
             background-image: radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.15), transparent 25%),
+
                               radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.1), transparent 25%);
+
         }
+
+
 
         .header {
+
             margin-bottom: 2rem;
+
         }
+
+
 
         .header h1 {
+
             font-size: 2rem;
+
             margin: 0;
+
             font-weight: 600;
+
         }
+
+
 
         .header p {
+
             color: var(--text-muted);
+
             margin-top: 0.5rem;
+
         }
+
+
 
         .dashboard-grid {
+
             display: grid;
+
             grid-template-columns: 1fr 350px;
+
             gap: 1.5rem;
+
             margin-bottom: 2rem;
+
         }
+
+
 
         .glass-panel {
+
             background: var(--panel-bg);
+
             backdrop-filter: blur(12px);
+
             -webkit-backdrop-filter: blur(12px);
+
             border: 1px solid var(--border-color);
+
             border-radius: 16px;
+
             padding: 1.5rem;
+
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+
         }
+
+
 
         .panel-title {
+
             font-size: 1.25rem;
+
             font-weight: 600;
+
             margin-top: 0;
+
             margin-bottom: 1.5rem;
+
             display: flex;
+
             align-items: center;
+
             gap: 0.5rem;
+
         }
+
+
 
         /* Calendar Styles */
+
         .calendar-header {
+
             display: flex;
+
             justify-content: space-between;
+
             align-items: center;
+
             margin-bottom: 1rem;
+
         }
+
         
+
         .calendar-header h3 { margin: 0; }
+
         
+
         .calendar-btn {
+
             background: transparent;
+
             border: 1px solid var(--border-color);
+
             color: var(--text-main);
+
             width: 32px;
+
             height: 32px;
+
             border-radius: 8px;
+
             cursor: pointer;
+
             transition: all 0.2s;
+
         }
+
         
+
         .calendar-btn:hover { background: rgba(255,255,255,0.1); }
 
+
+
         .calendar-grid {
+
             display: grid;
+
             grid-template-columns: repeat(7, 1fr);
+
             gap: 0.5rem;
+
         }
+
+
 
         .weekday {
+
             text-align: center;
+
             font-weight: 600;
+
             color: var(--text-muted);
+
             font-size: 0.85rem;
+
             padding-bottom: 0.5rem;
+
         }
+
+
 
         .day {
+
             aspect-ratio: 1;
+
             background: rgba(255,255,255,0.03);
+
             border: 1px solid var(--border-color);
+
             border-radius: 8px;
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
+
             cursor: pointer;
+
             transition: all 0.2s;
+
             font-weight: 500;
+
         }
+
+
 
         .day:hover {
+
             background: rgba(255,255,255,0.1);
+
             border-color: rgba(255,255,255,0.2);
+
         }
+
+
 
         .day.selected {
+
             background: var(--accent-blue);
+
             border-color: var(--accent-blue);
+
             color: white;
+
             box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+
         }
+
         
+
         .day.disabled {
+
             opacity: 0.3;
+
             cursor: not-allowed;
+
         }
+
+
 
         /* Form Styles */
+
         .form-group {
+
             margin-bottom: 1.25rem;
+
         }
+
+
 
         .form-label {
+
             display: block;
+
             margin-bottom: 0.5rem;
+
             font-size: 0.9rem;
+
             font-weight: 500;
+
             color: var(--text-muted);
+
         }
+
+
 
         .form-control {
+
             width: 100%;
+
             background: rgba(0,0,0,0.2);
+
             border: 1px solid var(--border-color);
+
             border-radius: 8px;
+
             padding: 0.75rem 1rem;
+
             color: var(--text-main);
+
             font-family: inherit;
+
             font-size: 1rem;
+
             box-sizing: border-box;
+
             transition: border-color 0.2s;
+
         }
+
         
+
         .form-control:focus {
+
             outline: none;
+
             border-color: var(--accent-blue);
+
         }
+
+
 
         select.form-control {
+
             appearance: none;
+
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+
             background-repeat: no-repeat;
+
             background-position: right 1rem center;
+
             background-size: 1rem;
+
         }
+
         
+
         textarea.form-control {
+
             resize: vertical;
+
             min-height: 80px;
+
         }
+
+
 
         .btn-submit {
+
             width: 100%;
+
             background: var(--accent-blue);
+
             color: white;
+
             border: none;
+
             border-radius: 8px;
+
             padding: 0.875rem;
+
             font-size: 1rem;
+
             font-weight: 600;
+
             cursor: pointer;
+
             transition: background 0.2s;
+
             display: flex;
+
             justify-content: center;
+
             align-items: center;
+
             gap: 0.5rem;
+
         }
+
+
 
         .btn-submit:hover {
+
             background: var(--accent-hover);
+
         }
+
+
 
         /* Table Styles */
+
         .table-responsive {
+
             overflow-x: auto;
+
         }
+
+
 
         .data-table {
+
             width: 100%;
+
             border-collapse: collapse;
+
             text-align: left;
+
         }
+
+
 
         .data-table th {
+
             padding: 1rem;
+
             border-bottom: 1px solid var(--border-color);
+
             color: var(--text-muted);
+
             font-weight: 600;
+
             font-size: 0.9rem;
+
         }
+
+
 
         .data-table td {
+
             padding: 1rem;
+
             border-bottom: 1px solid rgba(255,255,255,0.05);
+
             font-size: 0.95rem;
+
         }
+
+
 
         .data-table tr:hover td {
+
             background: rgba(255,255,255,0.02);
+
         }
+
+
 
         .badge {
+
             padding: 0.35rem 0.75rem;
+
             border-radius: 20px;
+
             font-size: 0.8rem;
+
             font-weight: 600;
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 0.4rem;
+
         }
+
+
 
         .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+
         .badge-approved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+
         .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
         .badge-type-dl { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
         .badge-type-vac { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); }
+
     </style>
+
 </head>
+
 <body>
 
+
+
     <div class="header">
+
         <h1>Mis Peticiones</h1>
-        <p>Gestiona tus solicitudes de Das Libres y Vacaciones de manera rpida.</p>
+
+        <p>Gestáiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>
+
     </div>
+
+
 
     <div class="dashboard-grid">
+
         <!-- Calendar Panel -->
+
         <div class="glass-panel">
+
             <h2 class="panel-title"><i class="fa-regular fa-calendar-days"></i> Calendario de Seleccin</h2>
+
             
+
             <div class="calendar-header">
+
                 <button class="calendar-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
+
                 <h3 id="currentMonthYear">Agosto 2026</h3>
+
                 <button class="calendar-btn" onclick="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
+
             </div>
+
             
+
             <div class="calendar-grid">
+
                 <div class="weekday">Dom</div>
+
                 <div class="weekday">Lun</div>
+
                 <div class="weekday">Mar</div>
+
                 <div class="weekday">Mi</div>
+
                 <div class="weekday">Jue</div>
+
                 <div class="weekday">Vie</div>
+
                 <div class="weekday">Sb</div>
+
                 
+
                 <!-- JS Will populate days -->
+
                 <div class="day disabled">28</div>
+
                 <div class="day disabled">29</div>
+
                 <div class="day disabled">30</div>
+
                 <div class="day disabled">31</div>
+
                 <div class="day" onclick="toggleDate(this)">1</div>
+
                 <div class="day" onclick="toggleDate(this)">2</div>
+
                 <div class="day" onclick="toggleDate(this)">3</div>
+
                 <div class="day" onclick="toggleDate(this)">4</div>
+
                 <div class="day selected" onclick="toggleDate(this)">5</div>
+
                 <div class="day" onclick="toggleDate(this)">6</div>
+
                 <div class="day" onclick="toggleDate(this)">7</div>
+
                 <div class="day" onclick="toggleDate(this)">8</div>
+
                 <div class="day" onclick="toggleDate(this)">9</div>
+
                 <div class="day" onclick="toggleDate(this)">10</div>
+
                 <div class="day" onclick="toggleDate(this)">11</div>
+
                 <div class="day" onclick="toggleDate(this)">12</div>
+
                 <div class="day" onclick="toggleDate(this)">13</div>
+
                 <div class="day" onclick="toggleDate(this)">14</div>
+
                 <div class="day" onclick="toggleDate(this)">15</div>
+
                 <div class="day" onclick="toggleDate(this)">16</div>
+
                 <div class="day" onclick="toggleDate(this)">17</div>
+
                 <div class="day" onclick="toggleDate(this)">18</div>
+
                 <div class="day" onclick="toggleDate(this)">19</div>
+
                 <div class="day" onclick="toggleDate(this)">20</div>
+
                 <div class="day" onclick="toggleDate(this)">21</div>
+
                 <div class="day" onclick="toggleDate(this)">22</div>
+
                 <div class="day" onclick="toggleDate(this)">23</div>
+
                 <div class="day" onclick="toggleDate(this)">24</div>
+
                 <div class="day" onclick="toggleDate(this)">25</div>
+
                 <div class="day" onclick="toggleDate(this)">26</div>
+
                 <div class="day" onclick="toggleDate(this)">27</div>
+
                 <div class="day" onclick="toggleDate(this)">28</div>
+
                 <div class="day" onclick="toggleDate(this)">29</div>
+
                 <div class="day" onclick="toggleDate(this)">30</div>
+
                 <div class="day" onclick="toggleDate(this)">31</div>
+
             </div>
+
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
+
                 * Selecciona uno o varios das en el calendario para tu solicitud.
+
             </p>
+
         </div>
 
-        <!-- Request Form Panel -->
+
+
+        <!-- Requestá Form Panel -->
+
         <div class="glass-panel">
-            <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Peticin</h2>
+
+            <h2 class="panel-title"><i class="fa-solid fa-paper-plane"></i> Nueva Petición</h2>
+
             
+
             <div class="form-group">
-                <label class="form-label">Tipo de Peticin</label>
+
+                <label class="form-label">Tipo de Petición</label>
+
                 <select class="form-control" id="reqType">
-                    <option value="dia_libre">Da Libre</option>
+
+                    <option value="dia_libre">Día Libre</option>
+
                     <option value="vacaciones">Vacaciones</option>
+
                 </select>
+
             </div>
+
             
+
             <div class="form-group">
+
                 <label class="form-label">Fechas Seleccionadas</label>
+
                 <input type="text" class="form-control" id="selectedDates" placeholder="Selecciona en el calendario..." readonly value="5 Ago 2026">
+
             </div>
+
             
+
             <div class="form-group">
+
                 <label class="form-label">Comentario (Opcional)</label>
-                <textarea class="form-control" placeholder="Aade algn detalle si es necesario..."></textarea>
+
+                <textarea class="form-control" placeholder="Añade algún detalle si es necesario..."></textarea>
+
             </div>
+
             
+
             <button class="btn" onclick="submitReq()" style="background: transparent; border: 1px solid #10b981; color: #9ca3af; font-weight: bold; width: 100%; justify-content: center; padding: 0.875rem; border-radius: 6px;">
-                                    <span>Enviar Petición</span> <i class="fa-solid fa-arrow-right" style="margin-left: 0.5rem;"></i>
+
+                                    <span>Enviar Petición-left: 0.5rem;"></i>
+
                                 </button>
+
         </div>
+
     </div>
+
+
 
     <!-- History Panel -->
+
     <div class="glass-panel">
+
         <h2 class="panel-title"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Peticiones</h2>
+
         <div class="table-responsive">
+
             <table class="data-table">
+
                 <thead>
+
                     <tr>
+
                         <th>Fecha de Solicitud</th>
+
                         <th>Tipo</th>
+
                         <th>Fechas Solicitadas</th>
+
                         <th>Comentario</th>
+
                         <th>Estado</th>
+
                         <th>Accin</th>
+
                     </tr>
+
                 </thead>
+
                 <tbody>
+
                     <tr>
+
                         <td>Hoy, 10:45 AM</td>
-                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Da Libre</span></td>
+
+                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Día Libre</span></td>
+
                         <td>5 Ago 2026</td>
+
                         <td>Consulta mdica</td>
+
                         <td><span class="badge badge-pending"><i class="fa-solid fa-hourglass-half"></i> Pendiente</span></td>
+
                         <td><button style="background:none;border:none;color:var(--danger);cursor:pointer;"><i class="fa-solid fa-trash"></i> Cancelar</button></td>
+
                     </tr>
+
                     <tr>
+
                         <td>12 Jul 2026</td>
+
                         <td><span class="badge badge-type-vac"><i class="fa-solid fa-umbrella-beach"></i> Vacaciones</span></td>
+
                         <td>20 Jul 2026 - 25 Jul 2026</td>
+
                         <td>Vacaciones de verano</td>
+
                         <td><span class="badge badge-approved"><i class="fa-solid fa-check"></i> Aprobado</span></td>
+
                         <td>-</td>
+
                     </tr>
+
                     <tr>
+
                         <td>01 Jun 2026</td>
-                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Da Libre</span></td>
+
+                        <td><span class="badge badge-type-dl"><i class="fa-solid fa-mug-hot"></i> Día Libre</span></td>
+
                         <td>15 Jun 2026</td>
+
                         <td>Sin comentarios</td>
+
                         <td><span class="badge badge-rejected"><i class="fa-solid fa-xmark"></i> Rechazado</span></td>
+
                         <td>-</td>
+
                     </tr>
+
                 </tbody>
+
             </table>
+
         </div>
+
     </div>
 
+
+
     <script>
+
         function toggleDate(el) {
+
             el.classList.toggle('selected');
+
             updateDatesInput();
+
         }
+
+
 
         function updateDatesInput() {
+
             const selected = document.querySelectorAll('.day.selected');
+
             const input = document.getElementById('selectedDates');
+
             if (selected.length === 0) {
+
                 input.value = '';
+
                 input.placeholder = 'Selecciona en el calendario...';
+
             } else {
+
                 input.value = `${selected.length} da(s) seleccionado(s)`;
+
             }
+
         }
 
+
+
         function submitReq() {
+
             const type = document.getElementById('reqType').value;
+
             const dates = document.getElementById('selectedDates').value;
+
             if (!dates) {
+
                 alert('Por favor selecciona al menos un da en el calendario.');
+
                 return;
+
             }
-            alert(`Peticin enviada:\nTipo: ${type === 'dia_libre' ? 'Da Libre' : 'Vacaciones'}\nDas: ${dates}`);
+
+            alert(`Petición enviada:\nTipo: ${type === 'dia_libre' ? 'Día Libre' : 'Vacaciones'}\nDías: ${dates}`);
+
         }
+
         
+
         function prevMonth() { alert('Funcin de prototipo'); }
+
         function nextMonth() { alert('Funcin de prototipo'); }
+
     </script>
+
 </body>
+
 </html>
+

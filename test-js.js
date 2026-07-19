@@ -6,7 +6,7 @@ global.window = {
 global.document = {
     addEventListener: () => {},
     getElementById: (id) => {
-        return { style: {}, innerHTML: '', value: '', addEventListener: () => {}, appendChild: () => {}, tagName: (id === 'estName' ? 'SELECT' : 'INPUT'), options: [] };
+        return { style: {}, innerHTML: '', value: '', addEventListener: () => {}, appendChild: () => {}, tagName: (id === 'estáName' ? 'SELECT' : 'INPUT'), options: [] };
     },
     querySelectorAll: () => [],
     createElement: () => ({})
@@ -35,7 +35,7 @@ try {
     require('./historico.js');
     console.log('Script loaded successfully');
     
-    // Test openEstanciaModal
+    // Testá openEstanciaModal
     global.window.openEstanciaModal();
     console.log('openEstanciaModal completed without errors.');
     

@@ -40,7 +40,7 @@ function processDirectory(directory) {
                 let original = content;
 
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

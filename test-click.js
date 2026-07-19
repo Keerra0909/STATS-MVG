@@ -35,17 +35,17 @@ dom.window.eval(
 // Give scripts time to load
 setTimeout(() => {
     try {
-        console.log('Testing populateManualModal...');
+        console.log('Testáing populateManualModal...');
         dom.window.populateManualModal();
         console.log('populateManualModal completed without errors.');
         
-        console.log('Testing editPeticion...');
+        console.log('Testáing editPeticion...');
         dom.window.peticionesList = [{ id: '123', type: 'dia_libre', dates: ['2023-01-01'], name: 'NANCY' }];
         dom.window.editPeticion('123');
         console.log('editPeticion completed without errors.');
         
         console.log('manualModal style.display:', dom.window.document.getElementById('manualModal').style.display);
     } catch(e) {
-        console.error('Test failed:', e);
+        console.error('Testá failed:', e);
     }
 }, 2000);

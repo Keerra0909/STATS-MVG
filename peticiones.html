@@ -1,389 +1,1560 @@
 ﻿<!DOCTYPE html>
+
+
+
 <html lang="es">
+
+
+
 <head>
+
+
+
+    <meta name="color-scheme" content="light dark">
+
+
+
     <meta charset="UTF-8">
+
+
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
     <title>Powerline MVG | Dashboard de Supervisores</title>
+
+
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style-crm-v2.css?v=1783383506255">
+
+
+
+    <link rel="stylesheet" href="style-crm-v2.css?v=1784228364384">
+
+
+
     <!-- Firebase JS SDK -->
+
+
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
+
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+
+
     <!-- jsPDF + AutoTable (free, open source) -->
+
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+
+
     <!-- SheetJS (free community edition) -->
+
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+
+
     <style>
+
+
+
         body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-main); color: var(--text-main); }
+
+
+
         .hidden { display: none !important; }
+
+
+
         
+
+
+
         /* Loading Overlay */
+
+
+
         .loading-overlay {
+
+
+
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);
+
+
+
             display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999;
+
+
+
         }
+
+
+
         .spinner { border: 4px solid rgba(128, 128, 128, 0.1); border-top: 4px solid var(--primary); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+
+
+
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+
+
+
+
+
+
         /* ACTION BUTTONS - Glass outline style (matches app theme) */
+
+
+
         .action-btn-sm {
+
+
+
             display: inline-flex; align-items: center; gap: 5px;
+
+
+
             padding: 0.35rem 0.8rem; border-radius: 7px;
+
+
+
             font-size: 0.75rem; font-weight: 700; cursor: pointer;
+
+
+
             transition: all 0.18s ease; white-space: nowrap;
+
+
+
             font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.4px;
+
+
+
             backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+
+
+
         }
+
+
+
         .action-btn-sm.edit {
+
+
+
             background: rgba(59, 130, 246, 0.12);
+
+
+
             border: 1px solid rgba(59, 130, 246, 0.45);
+
+
+
             color: #60a5fa;
+
+
+
         }
+
+
+
         .action-btn-sm.edit:hover {
+
+
+
             background: rgba(59, 130, 246, 0.28);
+
+
+
             border-color: #3b82f6;
+
+
+
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+
+
+
             transform: translateY(-1px); color: #fff;
+
+
+
         }
+
+
+
         .action-btn-sm.approve {
+
+
+
             background: rgba(16, 185, 129, 0.12);
+
+
+
             border: 1px solid rgba(16, 185, 129, 0.45);
+
+
+
             color: #34d399;
+
+
+
         }
+
+
+
         .action-btn-sm.approve:hover {
+
+
+
             background: rgba(16, 185, 129, 0.28);
+
+
+
             border-color: #10b981;
+
+
+
             box-shadow: 0 0 12px rgba(16,185,129,0.35);
+
+
+
             transform: translateY(-1px); color: #fff;
+
+
+
         }
+
+
+
         .action-btn-sm.delete {
+
+
+
             background: rgba(239, 68, 68, 0.12);
+
+
+
             border: 1px solid rgba(239, 68, 68, 0.45);
+
+
+
             color: #f87171;
+
+
+
         }
+
+
+
         .action-btn-sm.delete:hover {
+
+
+
             background: rgba(239, 68, 68, 0.28);
+
+
+
             border-color: #ef4444;
+
+
+
             box-shadow: 0 0 12px rgba(239,68,68,0.35);
+
+
+
             transform: translateY(-1px); color: #fff;
+
+
+
         }
+
+
+
         .action-btn-sm.revert {
+
+
+
             background: rgba(100, 116, 139, 0.12);
+
+
+
             border: 1px solid rgba(100, 116, 139, 0.4);
+
+
+
             color: #94a3b8;
+
+
+
         }
+
+
+
         .action-btn-sm.revert:hover {
+
+
+
             background: rgba(100, 116, 139, 0.25);
+
+
+
             border-color: #64748b;
+
+
+
             box-shadow: 0 0 10px rgba(100,116,139,0.25);
+
+
+
             transform: translateY(-1px); color: #e2e8f0;
+
+
+
         }
+
+
+
         /* Button group container */
+
+
+
         .action-btn-group {
+
+
+
             display: flex; gap: 0.4rem; align-items: center;
+
+
+
             justify-content: flex-end; flex-wrap: nowrap;
+
+
+
         }
+
+
+
     </style>
+
+
+
     <!-- ExcelJS -->
+
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="components.js?v=1783383506255"></script>
+
+
+
+    <script src="components.js?v=1784228364384"></script>
+
+
+
 </head>
+
+
+
 <body>
 
+
+
+
+
+
+
     
+
+
+
+
+
+
 
     <!-- MAIN CRM LAYOUT -->
+
+
+
     <div class="crm-layout">
+
+
+
         
+
+
+
         <!-- SIDEBAR -->
+
+
+
         
+
+
+
+
+
+
 
         <!-- MAIN CONTENT -->
+
+
+
         <main class="crm-main-content">
+
+
+
             
+
+
+
             <div class="crm-content-area" id="mainContentArea">
+
+
+
                 
-                <!-- ========================================== -->
-                <!-- COMMON FILTERS (LOBBYS & DATE)             -->
-                <!-- ========================================== -->
-                <div id="commonFilters" style="margin-bottom: 2rem;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                        <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                            <button class="filter-btn active" data-lobby="ALL" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F310; TODOS</button>
-                            <button class="filter-btn" data-lobby="NIZUC" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #8b5cf6; border: 1px solid #8b5cf6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; NIZUC</button>
-                            <button class="filter-btn" data-lobby="SUNRISE" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; SUNRISE</button>
-                            <button class="filter-btn" data-lobby="THE GRAND" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; THE GRAND</button>
-                        </div>
-                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
-                    </div>
-                </div>
+
+
 
                 <!-- ========================================== -->
-                <!-- VIEW 1: EL PODIO                           -->
+
+
+
+                <!-- COMMON FILTERS (LOBBYS & DATE)             -->
+
+
+
                 <!-- ========================================== -->
-                <div id="viewPodio">
-                      <div class="podium-section" style="margin-top: 0;">
-                          <h3 class="podium-title" id="podioTitleDisplay">&#x1F3C6; EL PODIO</h3>
-                          <div class="podium-card" style="width: 100%; max-width: 800px; margin: 0 auto; border: none; background: transparent;">
-                              <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
-                              <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
-                                  <!-- Dinamico -->
-                              </div>
-                          </div>
-                      </div>
+
+
+
+                <div id="commonFilters" style="margin-bottom: 2rem;">
+
+
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+
+
+
+                        <div class="filters-group" id="lobbyFilters" style="margin: 0; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+
+
+
+                            <button class="filter-btn active" data-lobby="ALL" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F310; TODOS</button>
+
+
+
+                            <button class="filter-btn" data-lobby="NIZUC" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #8b5cf6; border: 1px solid #8b5cf6; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; NIZUC</button>
+
+
+
+                            <button class="filter-btn" data-lobby="SUNRISE" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: var(--text-main); border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; SUNRISE</button>
+
+
+
+                            <button class="filter-btn" data-lobby="THE GRAND" style="background: transparent; font-size: 0.9rem; padding: 0.8rem 1.2rem; color: #ec4899; border: 1px solid #ec4899; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s">&#x1F4CD; THE GRAND</button>
+
+
+
+                        </div>
+
+
+
+                        <input type="date" id="datePicker" class="date-picker" style="font-size: 1.1rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
+
+
+
+                    </div>
+
+
+
                 </div>
+
+
+
+
+
+
+
+                <!-- ========================================== -->
+
+
+
+                <!-- VIEW 1: EL PODIO                           -->
+
+
+
+                <!-- ========================================== -->
+
+
+
+                <div id="viewPodio">
+
+
+
+                      <div class="podium-section" style="margin-top: 0;">
+
+
+
+                          <h3 class="podium-title" id="podioTitleDisplay">&#x1F3C6; EL PODIO</h3>
+
+
+
+                          <div class="podium-card" style="width: 100%; max-width: 800px; margin: 0 auto; border: none; background: transparent;">
+
+
+
+                              <h4 style="text-align: center; font-size: 1.5rem; margin-bottom: 0; text-transform: uppercase; color: var(--primary); text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);">&#x1F3C6; TOP 3 VENDEDORES</h4>
+
+
+
+                              <div id="podiumVentasList" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+
+
+
+                                  <!-- Dinamico -->
+
+
+
+                              </div>
+
+
+
+                          </div>
+
+
+
+                      </div>
+
+
+
+                </div>
+
+
+
+
+
+
 
                   <!-- ========================================== -->
+
+
+
                   <!-- VIEW 2: RESULTADOS GENERALES (TABLA)       -->
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <div id="viewResultados" class="hidden">
+
+
+
                     <div class="filters-group" id="viewFilters" style="justify-content: flex-start; margin-bottom: 2rem; display: flex; gap: 0.5rem;">
+
+
+
                         <button class="filter-btn active" data-view="vendedores" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F9D1;&#x200D;&#x1F4BC; POR VENDEDORES</button>
+
+
+
                         <button class="filter-btn" data-view="agencias" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F3E2; POR AGENCIAS</button>
+
+
+
                         <button class="filter-btn" data-view="lobbies" style="background: transparent; font-size: 0.9rem; padding: 0.6rem 1rem; color: #9ca3af; border: 1px solid #9ca3af; border-radius: 8px; cursor: pointer; font-weight: bold">&#x1F4CD; POR LOBBIES</button>
+
+
+
                     </div>
+
+
+
+
+
+
 
                     <!-- TABLE HEADER & SEARCH -->
+
+
+
                     <div class="results-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+
+
+
                         <h2 id="resultsTitle" class="results-title" style="color: var(--text-main); font-size: 1.6rem; margin: 0;">Resultados Generales</h2>
+
+
+
                         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+
+
+
                             <button id="btnEditDailySheet" class="btn btn-primary" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.95rem;">&#x270F;&#xFE0F; Abrir Hoja Diaria</button>
+
+
+
                             <input type="text" id="searchInput" class="search-bar" placeholder="&#x1F50D; Buscar nombre..." style="margin: 0; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);">
+
+
+
                             <button id="btnExportPDF" class="btn btn-action" style="background: linear-gradient(135deg,#dc2626,#b91c1c); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4C4; PDF</button>
+
+
+
                             <button id="btnExportExcel" class="btn btn-action" style="background: linear-gradient(135deg,#16a34a,#15803d); color: var(--text-main); border:none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: bold; cursor: pointer;">&#x1F4CA; Excel</button>
+
+
+
                         </div>
+
+
+
                     </div>
+
+
+
+
+
+
 
                     <!-- DATA TABLE -->
+
+
+
                     <div style="overflow-x: auto; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color);">
+
+
+
                         <table class="dash-table" style="border: none; width: 100%; text-align: center; border-collapse: collapse;">
+
+
+
                             <thead>
+
+
+
                                 <tr style="background: rgba(128, 128, 128, 0.05);">
+
+
+
                                     <th style="padding: 1rem; width: 40px; text-align: center;">#</th>
+
+
+
                                     <th id="colNameHeader" style="text-align: left; padding: 1rem;">&#x1F9D1;&#x200D;&#x1F4BC; VENDEDOR</th>
+
+
+
                                     <th style="padding: 1rem;">SHOTS</th>
+
+
+
                                     <th style="padding: 1rem;">VENTAS</th>
+
+
+
                                     <th style="color: #9ca3af; padding: 1rem;">% CIERRE</th>
+
+
+
                                     <th style="color: #f59e0b; padding: 1rem;">ADS</th>
+
+
+
                                     <th style="color: #a78bfa; padding: 1rem;">EXP.C</th>
+
+
+
                                     <th style="color: #fb7185; padding: 1rem;">ARPÓN</th>
+
+
+
                                 </tr>
+
+
+
                             </thead>
+
+
+
                             <tbody id="dashTbody">
+
+
+
                                 <tr><td colspan="6" style="padding: 3rem; color: var(--text-muted); text-align: center;">No hay datos para mostrar en este periodo.</td></tr>
+
+
+
                             </tbody>
+
+
+
                         </table>
+
+
+
                     </div>
+
+
+
                 </div>
 
+
+
+
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <!-- VIEW 3: GESTI+N DE VACACIONES              -->
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <div id="viewVacaciones" class="hidden">
+
+
+
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+
+
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Gesti+n de Vacaciones</h2>
+
+
+
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Gestái+n de Vacaciones</h2>
+
+
+
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Registro y control de periodos vacacionales.</p>
+
+
+
                         </div>
+
+
+
                         <button id="btnSolicitarVacaciones" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
+
+
+
                     </div>
+
+
+
+
+
+
 
                     <!-- Stats -->
+
+
+
                     <div class="vacation-stats">
+
+
+
                         <div class="stat-card">
+
+
+
                             <h4>Solicitudes Totales</h4>
+
+
+
                             <p class="stat-value" id="statTotalReq">0</p>
+
+
+
                         </div>
+
+
+
                         <div class="stat-card">
+
+
+
                             <h4>Mes de Mayor Carga</h4>
+
+
+
                             <p class="stat-value" id="statBusyMonth" style="color: var(--text-main);">---</p>
+
+
+
                         </div>
+
+
+
                         <div class="stat-card">
+
+
+
                             <h4>Pendientes</h4>
+
+
+
                             <p class="stat-value" id="statConflicts" style="color: #f59e0b;">0</p>
+
+
+
                         </div>
+
+
+
                     </div>
 
-                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Calendario Anual <span id="vacationYearDisplay" style="color: var(--primary);">2026</span></h3>
+
+
+
+
+
+
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">&#x1F4C5; Calendario Aúnual <span id="vacationYearDisplay" style="color: var(--primary);">2026</span></h3>
+
+
+
                     
+
+
+
                     <!-- 12 Month Grid -->
+
+
+
                     <div class="year-grid" id="yearGrid">
+
+
+
                         <!-- Generado por JS -->
+
+
+
                     </div>
+
+
+
                 </div>
+
+
+
+
+
+
 
                 <!-- VIEW 4: ESTANCIAS (Noches y Day Pass) -->
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <div id="viewEstancias" class="hidden">
+
+
+
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+
+
                         <div>
+
+
+
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="estanciasTitle">&#x1F3E8; Estancias</h2>
+
+
+
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Gestión de Noches y Day Pass.</p>
+
+
+
                         </div>
+
+
+
                         <button id="btnSolicitarEstancia" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 1.5rem;">+ SOLICITAR</button>
+
+
+
                     </div>
+
+
+
+
+
+
 
                     <!-- Stats -->
+
+
+
                     <div class="vacation-stats">
+
+
+
                         <div class="stat-card">
+
+
+
                             <h4>Solicitudes Totales</h4>
+
+
+
                             <p class="stat-value" id="statTotalEstancias">0</p>
+
+
+
                         </div>
+
+
+
                         <div class="stat-card">
+
+
+
                             <h4>Pendientes</h4>
+
+
+
                             <p class="stat-value" id="statPendingEstancias" style="color: #f59e0b;">0</p>
+
+
+
                         </div>
+
+
+
                     </div>
+
+
+
+
+
+
 
                     <!-- List Grid -->
+
+
+
                     <div class="year-grid" id="estanciasGrid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+
+
+
                         <!-- Generado por JS -->
+
+
+
                     </div>
+
+
+
                 </div>
+
+
+
+
+
+
 
                 <!-- VIEW 5: HORARIOS (Generador Semanal) -->
-                <!-- ========================================== -->
-                <div id="viewHorario" class="hidden">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                        <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuración y generacin del horario semanal.</p>
-                        </div>
-                        <div style="display: flex; gap: 1rem;">
-                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
-                            <button id="btnGenerarHorario" class="btn" style="background: transparent; border: 1px solid #eab308; color: #eab308; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x26A1; Generar Horario</button>
-                            <button id="btnPublicarHorario" onclick="saveAndPublishHorario()" class="btn" style="background: transparent; border: 1px solid #ec4899; color: #ec4899; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4E2; Publicar Horario</button>
-                        </div>
-                    </div>
-                    <div id="horarioContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <!-- Contenido din\u00e1mico -->
-                    </div>
-                </div>
+
+
 
                 <!-- ========================================== -->
-                <!-- VIEW 6: GESTION DE USUARIOS                -->
-                <!-- ========================================== -->
-                <div id="viewUsuarios" class="hidden">
+
+
+
+                <div id="viewHorario" class="hidden">
+
+
+
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+
+
                         <div>
-                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gestión de Usuarios</h2>
-                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
+
+
+
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;" id="horarioTitle">&#x23F0; Horario</h2>
+
+
+
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;" id="horarioSubtitle">Configuración y generacin del horario semanal.</p>
+
+
+
                         </div>
+
+
+
+                        <div style="display: flex; gap: 1rem;">
+
+
+
+                            <button id="btnDescargarHorario" onclick="exportarHorarioImagen()" class="btn" style="background: transparent; border: 1px solid #10b981; color: #10b981; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4F8; Exportar a WhatsApp</button>
+
+
+
+                            <button id="btnGenerarHorario" class="btn" style="background: transparent; border: 1px solid #eab308; color: #eab308; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x26A1; Generar Horario</button>
+
+
+
+                            <button id="btnPublicarHorario" onclick="saveAndPublishHorario()" class="btn" style="background: transparent; border: 1px solid #ec4899; color: #ec4899; font-weight: bold; display: none; padding: 0.5rem 1rem; border-radius: 6px;">&#x1F4E2; Publicar Horario</button>
+
+
+
+                        </div>
+
+
+
                     </div>
-                    <div id="usuariosContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                                    &#x1F4CB; Base de Datos
-                                </h3>
-                                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                                    <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
-                                    <button onclick="openUserModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Nuevo Usuario</button>
-                                </div>
-                            </div>
-                            
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
-                                    <thead>
-                                        <tr style="border-bottom: 2px solid #374151;">
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">#</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Nombre Completo</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
-                                            
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="usersTableBody">
-                                        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
+
+
+
+                    <div id="horarioContent" style="display: flex; flex-direction: column; gap: 1rem;">
+
+
+
+                        <!-- Contenido din\u00e1mico -->
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <!-- ========================================== -->
+
+
+
+                <!-- VIEW 6: GESTION DE USUARIOS                -->
+
+
+
+                <!-- ========================================== -->
+
+
+
+                <div id="viewUsuarios" class="hidden">
+
+
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+
+
+                        <div>
+
+
+
+                            <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F465; Gestión de Usuarios</h2>
+
+
+
+                            <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Administra los vendedores registrados en el sistema.</p>
+
+
+
                         </div>
+
+
+
+                    </div>
+
+
+
+                    <div id="usuariosContent" style="display: flex; flex-direction: column; gap: 1rem;">
+
+
+
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+
+
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+
+
+
+                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+
+
+
+                                    &#x1F4CB; Base de Datos
+
+
+
+                                </h3>
+
+
+
+                                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+
+
+
+                                    <input type="text" id="userSearchInput" onkeyup="filterUserTable()" placeholder="&#x1F50D; Buscar usuario..." style="background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.6rem 1rem; border-radius: 6px; font-size: 0.9rem; width: 250px; box-sizing: border-box;">
+
+
+
+                                    <button onclick="openUserModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Nuevo Usuario</button>
+
+
+
+                                </div>
+
+
+
+                            </div>
+
+
+
+                            
+
+
+
+                            <div style="overflow-x: auto;">
+
+
+
+                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
+
+
+
+                                    <thead>
+
+
+
+                                        <tr style="border-bottom: 2px solid #374151;">
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">#</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Nombre Completo</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Usuario</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;"># Empleado</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Rol</th>
+
+
+
+                                            
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
+
+
+
+                                        </tr>
+
+
+
+                                    </thead>
+
+
+
+                                    <tbody id="usersTableBody">
+
+
+
+                                        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">Cargando usuarios...</td></tr>
+
+
+
+                                    </tbody>
+
+
+
+                                </table>
+
+
+
+                            </div>
+
+
+
+                        </div>
+
+
+
+
+
+
 
                         
+
+
+
                     </div>
+
+
+
                 </div>
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <!-- VIEW 7: GESTION DE PREMIOS                 -->
+
+
+
                 <!-- ========================================== -->
+
+
+
                 <div id="viewPremios" class="hidden">
+
+
+
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+
+
+
                         <div>
+
+
+
                             <h2 style="font-size: 1.8rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">&#x1F3C6; Gestión de Premios (Day Passes)</h2>
+
+
+
                             <p style="color: var(--text-muted); margin: 0.3rem 0 0 0;">Asigna, visualiza y administra los Day Passes del equipo.</p>
-                        </div>
-                    </div>
-                    <div id="premiosContent" style="display: flex; flex-direction: column; gap: 1rem;">
-                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                                    &#x1F3DE;&#xFE0F; Sincronizar Premios Semanales
-                                </h3>
-                            </div>
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-                                <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
-                                    <label style="color: var(--text-muted); font-size: 0.9rem;">Elige una semana cerrada:</label>
-                                    <input type="week" id="premiosWeekInput" style="background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
-                                </div>
-                                <div style="display: flex; align-items: flex-end; flex: 1;">
-                                    <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid var(--text-main); color: var(--text-main)">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
-                                </div>
-                            </div>
-                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos históricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
+
+
+
                         </div>
 
+
+
+                    </div>
+
+
+
+                    <div id="premiosContent" style="display: flex; flex-direction: column; gap: 1rem;">
+
+
+
                         <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+
+
+
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+
+
+
                                 <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                                    &#x1F4CB; Billeteras de Vendedores
+
+
+
+                                    &#x1F3DE;&#xFE0F; Sincronizar Premios Semanales
+
+
+
                                 </h3>
-                                <button onclick="openManualPassModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Regalar Day Pass Manual</button>
+
+
+
                             </div>
-                            
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
-                                    <thead>
-                                        <tr style="border-bottom: 2px solid #374151;">
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Vendedor</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Disponibles</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Usados</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Expirados</th>
-                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="walletTableBody">
-                                        <tr><td colspan="5" style="text-align: center; padding: 2rem; color: #64748b;">Cargando billeteras...</td></tr>
-                                    </tbody>
-                                </table>
+
+
+
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+
+
+
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
+
+
+
+                                    <label style="color: var(--text-muted); font-size: 0.9rem;">Elige una semana cerrada:</label>
+
+
+
+                                    <input type="week" id="premiosWeekInput" style="background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.8rem; border-radius: 6px;">
+
+
+
+                                </div>
+
+
+
+                                <div style="display: flex; align-items: flex-end; flex: 1;">
+
+
+
+                                    <button onclick="syncDayPasses()" class="btn btn-primary" style="background: transparent; padding: 0.8rem 1.5rem; border-radius: 6px; height: 100%; margin-top: auto; border: 1px solid var(--text-main); color: var(--text-main)">&#x21BB; Calcular y Otorgar Day Passes al Top 3</button>
+
+
+
+                                </div>
+
+
+
                             </div>
+
+
+
+                            <p style="color: #64748b; font-size: 0.8rem; margin-top: 1rem;">Esto buscará los datos históricos de la semana seleccionada, encontrará al Top 3, y les asignará automáticamente 1 Day Pass a cada uno (retirando premios si el ranking cambió).</p>
+
+
+
                         </div>
+
+
+
+
+
+
+
+                        <div style="background: var(--bg-main); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+
+
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+
+
+
+                                <h3 style="color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+
+
+
+                                    &#x1F4CB; Billeteras de Vendedores
+
+
+
+                                </h3>
+
+
+
+                                <button onclick="openManualPassModal()" class="btn btn-primary" style="background: transparent; padding: 0.6rem 1.2rem; border-radius: 6px; border: 1px solid #10b981; color: #10b981">&#x2795; Regalar Day Pass Manual</button>
+
+
+
+                            </div>
+
+
+
+                            
+
+
+
+                            <div style="overflow-x: auto;">
+
+
+
+                                <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main);">
+
+
+
+                                    <thead>
+
+
+
+                                        <tr style="border-bottom: 2px solid #374151;">
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600;">Vendedor</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Disponibles</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Usados</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: center;">Expirados</th>
+
+
+
+                                            <th style="padding: 0.8rem; color: var(--text-muted); font-weight: 600; text-align: right;">Acciones</th>
+
+
+
+                                        </tr>
+
+
+
+                                    </thead>
+
+
+
+                                    <tbody id="walletTableBody">
+
+
+
+                                        <tr><td colspan="5" style="text-align: center; padding: 2rem; color: #64748b;">Cargando billeteras...</td></tr>
+
+
+
+                                    </tbody>
+
+
+
+                                </table>
+
+
+
+                            </div>
+
+
+
+                        </div>
+
+
+
+
+
+
 
                         <!-- Manual Award Modal -->
+
+
+
                         
+
+
+
+
+
+
 
                         <!-- Edit Wallet Modal -->
+
+
+
                         
 
+
+
+
+
+
+
                     </div>
+
+
+
                 </div>
 
+
+
+
+
+
+
             </div>
+
+
+
         </main>
+
+
+
     </div>
 
+
+
+
+
+
+
     <!-- MODAL SOLICITAR -->
+
+
+
     
+
+
+
+
+
+
 
     <!-- MODAL SOLICITAR ESTANCIA -->
+
+
+
     
 
+
+
+
+
+
+
     <!-- MODAL DESCUENTOS Y COMENTARIOS -->
+
+
+
     
-    <script src="peticiones_v3.js?v=1784072830196"></script>
-    <script src="generator.js?v=1784072830196"></script>
+
+
+
+    <script src="peticiones_v3.js?v=1784228364384"></script>
+
+
+
+    <script src="generator.js?v=1784228364384"></script>
+
+
+
 </body>
+
+
+
 </html>
+
+
+

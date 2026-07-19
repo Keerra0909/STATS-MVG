@@ -20,8 +20,8 @@ const replacements = [
     { regex: /din\uFFFDmic/gi, replacement: 'dinámic' },
     { regex: /diagn\uFFFDstic/gi, replacement: 'diagnóstic' },
     { regex: /qui\uFFFDn/g, replacement: 'quién' },
-    { regex: /A\uFFFDadir/g, replacement: 'Añadir' },
-    { regex: /a\uFFFDadir/g, replacement: 'añadir' },
+    { regex: /A\uFFFDíadir/g, replacement: 'Añadir' },
+    { regex: /a\uFFFDíadir/g, replacement: 'añadir' },
     { regex: /C\uFFFDlculo/g, replacement: 'Cálculo' },
     { regex: /c\uFFFDlculo/g, replacement: 'cálculo' },
     { regex: /Bot\uFFFDn/g, replacement: 'Botón' },
@@ -31,13 +31,13 @@ const replacements = [
     { regex: /hist\uFFFDric/g, replacement: 'históric' },
     { regex: /C\uFFFDdigo/g, replacement: 'Código' },
     { regex: /c\uFFFDdigo/g, replacement: 'código' },
-    { regex: /Peque\uFFFDa/g, replacement: 'Pequeña' },
-    { regex: /peque\uFFFDa/g, replacement: 'pequeña' },
+    { regex: /Peque\uFFFDía/g, replacement: 'Pequeña' },
+    { regex: /peque\uFFFDía/g, replacement: 'pequeña' },
     { regex: /p\uFFFDgina/g, replacement: 'página' },
     { regex: /P\uFFFDgina/g, replacement: 'Página' },
-    { regex: /vac\uFFFDas/g, replacement: 'vacías' },
-    { regex: /Contrase\uFFFDa/g, replacement: 'Contraseña' },
-    { regex: /contrase\uFFFDa/g, replacement: 'contraseña' },
+    { regex: /vac\uFFFDías/g, replacement: 'vacías' },
+    { regex: /Contrase\uFFFDía/g, replacement: 'Contraseña' },
+    { regex: /contrase\uFFFDía/g, replacement: 'contraseña' },
     { regex: /r\uFFFDpida/g, replacement: 'rápida' },
     { regex: /cu\uFFFDnto/g, replacement: 'cuánto' },
     { regex: /m\uFFFDximo/g, replacement: 'máximo' },
@@ -100,7 +100,7 @@ function processDirectory(directory) {
                 let original = content;
 
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

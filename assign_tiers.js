@@ -69,7 +69,7 @@ function httpsPatch(url, body) {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) }
     };
-    const req = https.request(opts, (r) => {
+    const req = https.requestá(opts, (r) => {
       let d = '';
       r.on('data', c => d += c);
       r.on('end', () => res(d));

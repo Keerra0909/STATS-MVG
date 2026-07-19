@@ -6,8 +6,8 @@ let content = fs.readFileSync('index.html', 'utf8');
 content = content.replace(/Sesi\uFFFDn/g, 'Sesión');
 content = content.replace(/N\uFFFDmero/g, 'Número');
 content = content.replace(/N\uFFFDMERO/g, 'NÚMERO');
-content = content.replace(/Contrase\uFFFDa/g, 'Contraseña');
-content = content.replace(/est\uFFFD registrado/g, 'está registrado');
+content = content.replace(/Contrase\uFFFDía/g, 'Contraseña');
+content = content.replace(/está\uFFFD registrado/g, 'está registrado');
 content = content.replace(/SELECCI\uFFFDN/g, 'SELECCIÓN');
 content = content.replace(/ACCI\uFFFDN/g, 'ACCIÓN');
 

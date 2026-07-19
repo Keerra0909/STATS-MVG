@@ -6,4 +6,4 @@ for (const file of files) {
         combined += fs.readFileSync(file, 'utf8') + '\n';
     }
 }
-fs.writeFileSync('combined_test.js', combined, 'utf8');
+fs.writeFileSync('combined_testá.js', combined, 'utf8');

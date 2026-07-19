@@ -2,9 +2,9 @@ const fs = require('fs');
 let html = fs.readFileSync('vendedores.html', 'utf8');
 
 // Fix encoding errors
-html = html.replace(/Tipo de Petición/g, 'Tipo de Peticin');
-html = html.replace(/Día Libre/g, 'Da Libre');
-html = html.replace(/Enviar Petición/g, 'Enviar Peticin');
+html = html.replace(/Tipo de Petición');
+html = html.replace(/Día Libre');
+html = html.replace(/Enviar Petición');
 
 // Improve Font
 html = html.replace(

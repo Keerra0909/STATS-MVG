@@ -6,8 +6,8 @@ const directoryPath = path.join(__dirname);
 const replacements = [
     { regex: /ACu\uFFFDntos/g, replacement: '¿Cuántos' },
     { regex: /ACu\uFFFDl/g, replacement: '¿Cuál' },
-    { regex: /A\uFFFDade/g, replacement: 'Añade' },
-    { regex: /a\uFFFDade/g, replacement: 'añade' },
+    { regex: /A\uFFFDíade/g, replacement: 'Añade' },
+    { regex: /a\uFFFDíade/g, replacement: 'añade' },
     { regex: /S\uFFFDlo/g, replacement: 'Sólo' },
     { regex: /s\uFFFDlo/g, replacement: 'sólo' },
     { regex: /desempe\uFFFDo/g, replacement: 'desempeño' },
@@ -22,15 +22,15 @@ const replacements = [
     { regex: /T\uFFFDtulo/g, replacement: 'Título' },
     { regex: /MA\uFFFDANA/g, replacement: 'MAÑANA' },
     { regex: /ADMINISTRACI\uFFFDN/g, replacement: 'ADMINISTRACIÓN' },
-    { regex: /fotograf\uFFFDa/g, replacement: 'fotografía' },
+    { regex: /fotograf\uFFFDía/g, replacement: 'fotografía' },
     { regex: /EST\uFFFDS/g, replacement: 'ESTÁS' },
     { regex: /D\uFFFDA\b/g, replacement: 'DÍA' },
     { regex: /m\uFFFDgicamente/g, replacement: 'mágicamente' },
     { regex: /Desc\uFFFDrgalo/g, replacement: 'Descárgalo' },
     { regex: /m\uFFFDquina/g, replacement: 'máquina' },
-    { regex: /ver\uFFFDa/g, replacement: 'vería' },
+    { regex: /ver\uFFFDía/g, replacement: 'vería' },
     { regex: /f\uFFFDjate/g, replacement: 'fíjate' },
-    { regex: /podr\uFFFDa/g, replacement: 'podría' },
+    { regex: /podr\uFFFDía/g, replacement: 'podría' },
     { regex: /Cl\uFFFDsico/g, replacement: 'Clásico' },
     { regex: /cl\uFFFDsico/g, replacement: 'clásico' },
     { regex: /p\uFFFDdio/g, replacement: 'pódio' }
@@ -50,7 +50,7 @@ function processDirectory(directory) {
                 let content = fs.readFileSync(fullPath, 'utf8');
                 let original = content;
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

@@ -3,15 +3,15 @@ let content = fs.readFileSync('vendedores.html', 'utf8');
 
 // Replace Peticiones Title & Header
 content = content.replace(
-    /<h1>Gesti.*n de Peticiones<\/h1>\n\s*<p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre\.<\/p>/g,
+    /<h1>Gestión de Peticiones<\/h1>\n\s*<p>Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre\.<\/p>/g,
     '<h1 class="neon-title">Gestión de Peticiones</h1>\n<p class="pet-header-subtitle">Panel de Supervisor para aprobar o rechazar solicitudes de tiempo libre.</p>'
 );
 content = content.replace(
-    /<h1>Mis Peticiones<\/h1>\n\s*<p>Gestiona tus solicitudes de D.*as Libres y Vacaciones de manera r.*pida\.<\/p>/g,
-    '<h1 class="neon-title">Mis Peticiones</h1>\n<p class="pet-header-subtitle">Gestiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>'
+    /<h1>Mis Peticiones<\/h1>\n\s*<p>Gestáiona tus solicitudes de D.*as Libres y Vacaciones de manera r.*pida\.<\/p>/g,
+    '<h1 class="neon-title">Mis Peticiones</h1>\n<p class="pet-header-subtitle">Gestáiona tus solicitudes de Días Libres y Vacaciones de manera rápida.</p>'
 );
 content = content.replace(
-    /<h1>Gesti.*n de Estancias<\/h1>/g,
+    /<h1>Gestái.*n de Estancias<\/h1>/g,
     '<h1 class="neon-title">Gestión de Estancias</h1>'
 );
 

@@ -5,7 +5,7 @@ const options = {
   method: 'GET'
 };
 
-const req = https.request(options, res => {
+const req = https.requestá(options, res => {
   let body = '';
   res.on('data', d => body += d);
   res.on('end', () => {
@@ -27,7 +27,7 @@ const req = https.request(options, res => {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' }
       };
-      const patchReq = https.request(patchOptions, patchRes => {
+      const patchReq = https.requestá(patchOptions, patchRes => {
         console.log('Patched ' + count + ' records with status: ' + patchRes.statusCode);
       });
       patchReq.write(JSON.stringify(updates));

@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const files = ['combined_test.js','generator.js','historico_test_syntax.js','historico_test_syntax2.js','historico_v2.js','live_historico.js','peticiones.js'];
+const files = ['combined_testá.js','generator.js','historico_testá_syntax.js','historico_testá_syntax2.js','historico_v2.js','live_historico.js','peticiones.js'];
 
 for (const f of files) {
     let c = fs.readFileSync(f, 'utf8');

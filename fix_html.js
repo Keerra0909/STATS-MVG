@@ -24,7 +24,7 @@ const replacements = [
     [/registrar\uFFFD\b/g, 'registrará'],
     // Other
     [/\b\uFFFDl\b/g, 'él'],
-    [/GestiA3n/g, 'Gestión'],
+    [/GestáiA3n/g, 'Gestión'],
 ];
 
 for (const f of htmlFiles) {

@@ -1,719 +1,720 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diseo de Horario - Vista Exacta</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #e0f2fe;
-            --surface-color: rgba(255, 255, 255, 0.7);
-            --surface-hover: rgba(255, 255, 255, 0.9);
-            --text-primary: #0f172a;
-            --text-secondary: #334155;
-            --border-color: rgba(255, 255, 255, 0.6);
-            
-            --grand-bg: rgba(194, 65, 12, 0.1);
-            --grand-border: #c2410c;
-            --sunrise-bg: rgba(190, 24, 93, 0.1);
-            --sunrise-border: #be185d;
-            --nizuc-bg: rgba(29, 78, 216, 0.1);
-            --nizuc-border: #1d4ed8;
-            --off-bg: rgba(71, 85, 105, 0.1);
-            --off-border: #475569;
-        }
-
-        body { 
-            font-family: 'Outfit', sans-serif; 
-            background: var(--bg-color); 
-            color: var(--text-primary); 
-            margin: 0; 
-            padding: 2rem; 
-        }
-
-        /* Ocultar botn al imprimir y forzar colores de fondo */
-        @media print {
-            body { padding: 0; margin: 0; background: #0f172a !important; color: #f8fafc !important; }
-            button { display: none !important; }
-            table { border-collapse: collapse !important; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        }
-
-        h1 { color: var(--text-primary); font-size: 1.5rem; margin-top: 0; }
-        .subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem; }
-
-        .table-container { 
-            background: var(--surface-color); 
-            border-radius: 12px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-            overflow: auto; 
-            border: 1px solid var(--border-color); 
-        }
-
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            text-align: center; 
-            min-width: 1200px; 
-        }
-
-        th { 
-            background: var(--bg-color); 
-            padding: 1rem; 
-            font-weight: 600; 
-            color: var(--text-primary); 
-            text-transform: uppercase; 
-            font-size: 0.85rem; 
-            letter-spacing: 1px; 
-            border: 1px solid var(--border-color);
-        }
-
-        .th-lobby { width: 40px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid var(--border-color); }
-        .th-shift { width: 90px; font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); position: sticky; left: 40px; z-index: 9; background: var(--surface-color); border-right: 1px solid var(--border-color); }
-
-        td { 
-            padding: 0; 
-            border: 1px solid var(--border-color); 
-            vertical-align: top;
-        }
-
-        tbody tr { border-bottom: 3px solid rgba(255, 255, 255, 0.15); }
-
-        .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.85rem; color: #cbd5e1; }
-        .afectos-cell { padding: 0.4rem; border-bottom: 2px solid var(--border-color); }
-
-        .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
-        .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--text-main); z-index: 20; }
-        
-        .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
-        
-        .headcount-badge {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            background: rgba(255,255,255,0.1);
-            color: #94a3b8;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 12px;
-            letter-spacing: 0.5px;
-        }
-
-        .name-badge { 
-            padding: 0.4rem; 
-            font-size: 0.85rem; 
-            font-weight: 500; 
-            border-bottom: 1px solid rgba(255,255,255,0.05); 
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .name-badge:last-child { border-bottom: none; }
-        .name-badge:hover { background: rgba(255,255,255,0.1); cursor: default; }
-        
-        .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
-
-        /* Colores distintivos por turno */
-        .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
-        .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
-        .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
-
-        .row-grand .th-lobby { background: var(--grand-bg); color: var(--grand-border); }
-        .row-grand td { background: rgba(245, 158, 11, 0.02); }
-        .row-sunrise .th-lobby { background: var(--sunrise-bg); color: var(--sunrise-border); }
-        .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
-        .row-nizuc .th-lobby { background: var(--nizuc-bg); color: var(--nizuc-border); }
-        .row-nizuc td { background: rgba(255, 255, 255, 0.02); }
-        .row-off .th-lobby { background: var(--off-bg); color: var(--off-border); }
-        .row-off td { background: rgba(148, 163, 184, 0.02); }
-
-    </style>
-</head>
-<body>
-    <div class="header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
-        <div>
-            <h1>Horario Operativo Semanal</h1>
-            <div class="subtitle">Semana del 15 al 21 de Junio, 2026 | Vista de Prueba Real</div>
-        </div>
-        <button onclick="window.print()" style="padding: 0.8rem 1.5rem; background: transparent; color: var(--text-main); font-weight: bold; font-family: inherit; font-size: 1rem; border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3)">??? Descargar como PDF</button>
-    </div>
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th colspan="2">15 AL 21 DE JUNIO 2026</th>
-                    <th>Lunes 15</th>
-                    <th>Martes 16</th>
-                    <th>Mircoles 17</th>
-                    <th>Jueves 18</th>
-                    <th>Viernes 19</th>
-                    <th>Sbado 20</th>
-                    <th>Domingo 21</th>
-                </tr>
-            </thead>
-            <tbody>
-<tr class="row-grand">
-  <th class="th-lobby" rowspan="4">GRAND</th>
-  <td class="afectos-row th-shift">AFECTOS ZM...</td>
-  <td class="afectos-row afectos-cell">137</td>
-  <td class="afectos-row afectos-cell">110</td>
-  <td class="afectos-row afectos-cell">87</td>
-  <td class="afectos-row afectos-cell">103</td>
-  <td class="afectos-row afectos-cell">100</td>
-  <td class="afectos-row afectos-cell">133</td>
-  <td class="afectos-row afectos-cell">112</td>
-</tr>
-<tr class="row-grand shift-6am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Antonio</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Andres A</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Rich</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Diego</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Ana</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Adrian</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Nancy</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Antonio</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Mich</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Chris</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-grand shift-7am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Adrin</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Mike</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Antonio</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Ricky</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Ana</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Erick</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>JJ</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Andres A</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Gina</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Andres G</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Gala</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Rich</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Josefina</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Anderson</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-grand shift-8am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Ana</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Andres G</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Erick</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Mike</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Adrian</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>JJ</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Sebastian</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Chris</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Diego</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Anderson</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-sunrise">
-  <th class="th-lobby" rowspan="4">SUNRISE</th>
-  <td class="afectos-row th-shift">AFECTOS ZM...</td>
-  <td class="afectos-row afectos-cell">99</td>
-  <td class="afectos-row afectos-cell">74</td>
-  <td class="afectos-row afectos-cell">69</td>
-  <td class="afectos-row afectos-cell">139</td>
-  <td class="afectos-row afectos-cell">93</td>
-  <td class="afectos-row afectos-cell">157</td>
-  <td class="afectos-row afectos-cell">196</td>
-</tr>
-<tr class="row-sunrise shift-6am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Sebastian</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Anderson</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Tony</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Andres G</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Anderson</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Diego</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Andres A</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Gina</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Sebastian</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Rich</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Patty</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-sunrise shift-7am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>JJ</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Sebastian</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Erick</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Alex</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Ana</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Chris</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Mike</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Nancy</span><span class="icons-span">??</span></div>
-      <div class="name-badge"><span>Adrian</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Antonio</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Diego</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-sunrise shift-8am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Chris</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Mich</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>JJ</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Paolo</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Andres G</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Sebastian</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Andres A</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Ricky</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Rich</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Nono</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Isa</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Erick</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>JJ</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Andres G</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Andres A</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Gala</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Mike</span><span class="icons-span">?</span></div>
-      <div class="name-badge"><span>Ana</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-nizuc">
-  <th class="th-lobby" rowspan="4">NIZUC</th>
-  <td class="afectos-row th-shift">AFECTOS ZM...</td>
-  <td class="afectos-row afectos-cell">52</td>
-  <td class="afectos-row afectos-cell">45</td>
-  <td class="afectos-row afectos-cell">21</td>
-  <td class="afectos-row afectos-cell">31</td>
-  <td class="afectos-row afectos-cell">45</td>
-  <td class="afectos-row afectos-cell">64</td>
-  <td class="afectos-row afectos-cell">34</td>
-</tr>
-<tr class="row-nizuc shift-6am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Ricky</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Erick</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Bonjo</span><span class="icons-span">???</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Chris</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Josefina</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>JJ</span><span class="icons-span">???</span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-nizuc shift-7am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Paolo</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Isa</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Alex</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Andres G</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Mich</span><span class="icons-span">??</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-</tr>
-<tr class="row-nizuc shift-8am">
-  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Rich</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Mike</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Nancy</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Andres A</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div class="name-badge"><span>Adrian</span><span class="icons-span"></span></div>
-      <div class="name-badge"><span>Tony</span><span class="icons-span">?</span></div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container">
-      <div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>
-    </div>
-  </td>
-</tr>
-<tr class="row-off">
-  <th class="th-lobby" rowspan="2">OFF</th>
-  <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
-</tr>
-<tr class="row-off">
-  <td class="th-shift">Da Libre</td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">6 off</div>
-      <div class="name-badge" style="justify-content: center;">Isa</div>
-      <div class="name-badge" style="justify-content: center;">Tony</div>
-      <div class="name-badge" style="justify-content: center;">Gina</div>
-      <div class="name-badge" style="justify-content: center;">Diego</div>
-      <div class="name-badge" style="justify-content: center;">Nono</div>
-      <div class="name-badge" style="justify-content: center;">JP</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">11 off</div>
-      <div class="name-badge" style="justify-content: center;">Josefina</div>
-      <div class="name-badge" style="justify-content: center;">Gonzalo</div>
-      <div class="name-badge" style="justify-content: center;">Adrian</div>
-      <div class="name-badge" style="justify-content: center;">Patty</div>
-      <div class="name-badge" style="justify-content: center;">Andres A</div>
-      <div class="name-badge" style="justify-content: center;">Diego</div>
-      <div class="name-badge" style="justify-content: center;">Nono</div>
-      <div class="name-badge" style="justify-content: center;">Chris</div>
-      <div class="name-badge" style="justify-content: center;">Anderson</div>
-      <div class="name-badge" style="justify-content: center;">JP</div>
-      <div class="name-badge" style="justify-content: center;">Tony</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">11 off</div>
-      <div class="name-badge" style="justify-content: center;">Paolo</div>
-      <div class="name-badge" style="justify-content: center;">Mich</div>
-      <div class="name-badge" style="justify-content: center;">Andres G</div>
-      <div class="name-badge" style="justify-content: center;">Sergio</div>
-      <div class="name-badge" style="justify-content: center;">Gala</div>
-      <div class="name-badge" style="justify-content: center;">JP</div>
-      <div class="name-badge" style="justify-content: center;">Rich</div>
-      <div class="name-badge" style="justify-content: center;">Gina</div>
-      <div class="name-badge" style="justify-content: center;">Chris</div>
-      <div class="name-badge" style="justify-content: center;">Anderson</div>
-      <div class="name-badge" style="justify-content: center;">Antonio</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">7 off</div>
-      <div class="name-badge" style="justify-content: center;">Nancy</div>
-      <div class="name-badge" style="justify-content: center;">Adrian</div>
-      <div class="name-badge" style="justify-content: center;">Mike</div>
-      <div class="name-badge" style="justify-content: center;">Diego</div>
-      <div class="name-badge" style="justify-content: center;">Anderson</div>
-      <div class="name-badge" style="justify-content: center;">Antonio</div>
-      <div class="name-badge" style="justify-content: center;">Ana</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">11 off</div>
-      <div class="name-badge" style="justify-content: center;">JJ</div>
-      <div class="name-badge" style="justify-content: center;">Bonjo</div>
-      <div class="name-badge" style="justify-content: center;">Ricky</div>
-      <div class="name-badge" style="justify-content: center;">Mike</div>
-      <div class="name-badge" style="justify-content: center;">Gala</div>
-      <div class="name-badge" style="justify-content: center;">Rich</div>
-      <div class="name-badge" style="justify-content: center;">Sebastian</div>
-      <div class="name-badge" style="justify-content: center;">Nono</div>
-      <div class="name-badge" style="justify-content: center;">Antonio</div>
-      <div class="name-badge" style="justify-content: center;">Patty</div>
-      <div class="name-badge" style="justify-content: center;">Erick</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">1 off</div>
-      <div class="name-badge" style="justify-content: center;">Sebastian</div>
-    </div>
-  </td>
-  <td>
-    <div class="names-container" style="padding-top: 1.5rem;">
-      <div class="headcount-badge">3 off</div>
-      <div class="name-badge" style="justify-content: center;">Alex</div>
-      <div class="name-badge" style="justify-content: center;">Gina</div>
-      <div class="name-badge" style="justify-content: center;">Erick</div>
-    </div>
-  </td>
-</tr>
-
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="color-scheme" content="light dark">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diseo de Horario - Vista Exacta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e0f2fe;
+            --surface-color: rgba(255, 255, 255, 0.7);
+            --surface-hover: rgba(255, 255, 255, 0.9);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --border-color: rgba(255, 255, 255, 0.6);
+            
+            --grand-bg: rgba(194, 65, 12, 0.1);
+            --grand-border: #c2410c;
+            --sunrise-bg: rgba(190, 24, 93, 0.1);
+            --sunrise-border: #be185d;
+            --nizuc-bg: rgba(29, 78, 216, 0.1);
+            --nizuc-border: #1d4ed8;
+            --off-bg: rgba(71, 85, 105, 0.1);
+            --off-border: #475569;
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-primary); 
+            margin: 0; 
+            padding: 2rem; 
+        }
+
+        /* Ocultar botn al imprimir y forzar colores de fondo */
+        @media print {
+            body { padding: 0; margin: 0; background: #0f172a !important; color: #f8fafc !important; }
+            button { display: none !important; }
+            table { border-collapse: collapse !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+        h1 { color: var(--text-primary); font-size: 1.5rem; margin-top: 0; }
+        .subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem; }
+
+        .table-container { 
+            background: var(--surface-color); 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            overflow: auto; 
+            border: 1px solid var(--border-color); 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: center; 
+            min-width: 1200px; 
+        }
+
+        th { 
+            background: var(--bg-color); 
+            padding: 1rem; 
+            font-weight: 600; 
+            color: var(--text-primary); 
+            text-transform: uppercase; 
+            font-size: 0.85rem; 
+            letter-spacing: 1px; 
+            border: 1px solid var(--border-color);
+        }
+
+        .th-lobby { width: 40px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 700; position: sticky; left: 0; z-index: 10; background: rgba(15, 23, 42, 0.9); border-right: 1px solid var(--border-color); }
+        .th-shift { width: 90px; font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); position: sticky; left: 40px; z-index: 9; background: var(--surface-color); border-right: 1px solid var(--border-color); }
+
+        td { 
+            padding: 0; 
+            border: 1px solid var(--border-color); 
+            vertical-align: top;
+        }
+
+        tbody tr { border-bottom: 3px solid rgba(255, 255, 255, 0.15); }
+
+        .afectos-row { background: rgba(0,0,0,0.3); font-weight: bold; font-size: 0.85rem; color: #cbd5e1; }
+        .afectos-cell { padding: 0.4rem; border-bottom: 2px solid var(--border-color); }
+
+        .today-col { background: rgba(56, 189, 248, 0.08) !important; position: relative; }
+        .today-col::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--text-main); z-index: 20; }
+        
+        .names-container { display: flex; flex-direction: column; height: 100%; position: relative; padding-top: 1.5rem; }
+        
+        .headcount-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(255,255,255,0.1);
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .name-badge { 
+            padding: 0.4rem; 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .name-badge:last-child { border-bottom: none; }
+        .name-badge:hover { background: rgba(255,255,255,0.1); cursor: default; }
+        
+        .icons-span { font-size: 0.85rem; display: flex; gap: 0.2rem; }
+
+        /* Colores distintivos por turno */
+        .shift-6am .name-badge { border-left: 3px solid #10b981; padding-left: 0.6rem; background: rgba(16, 185, 129, 0.05); }
+        .shift-7am .name-badge { border-left: 3px solid #8b5cf6; padding-left: 0.6rem; background: rgba(139, 92, 246, 0.05); }
+        .shift-8am .name-badge { border-left: 3px solid #0ea5e9; padding-left: 0.6rem; background: rgba(14, 165, 233, 0.05); }
+
+        .row-grand .th-lobby { background: var(--grand-bg); color: var(--grand-border); }
+        .row-grand td { background: rgba(245, 158, 11, 0.02); }
+        .row-sunrise .th-lobby { background: var(--sunrise-bg); color: var(--sunrise-border); }
+        .row-sunrise td { background: rgba(236, 72, 153, 0.02); }
+        .row-nizuc .th-lobby { background: var(--nizuc-bg); color: var(--nizuc-border); }
+        .row-nizuc td { background: rgba(255, 255, 255, 0.02); }
+        .row-off .th-lobby { background: var(--off-bg); color: var(--off-border); }
+        .row-off td { background: rgba(148, 163, 184, 0.02); }
+
+    </style>
+</head>
+<body>
+    <div class="header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+        <div>
+            <h1>Horario Operativo Semanal</h1>
+            <div class="subtitle">Semana del 15 al 21 de Junio, 2026 | Vista de Prueba Real</div>
+        </div>
+        <button onclick="window.print()" style="padding: 0.8rem 1.5rem; background: transparent; color: var(--text-main); font-weight: bold; font-family: inherit; font-size: 1rem; border: 1px solid var(--text-main); border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3)">??? Descargar como PDF</button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="2">15 AL 21 DE JUNIO 2026</th>
+                    <th>Lunes 15</th>
+                    <th>Martes 16</th>
+                    <th>Mircoles 17</th>
+                    <th>Jueves 18</th>
+                    <th>Viernes 19</th>
+                    <th>Sbado 20</th>
+                    <th>Domingo 21</th>
+                </tr>
+            </thead>
+            <tbody>
+<tr class="row-grand">
+  <th class="th-lobby" rowspan="4">GRAND</th>
+  <td class="afectos-row th-shift">AFECTOS ZM...</td>
+  <td class="afectos-row afectos-cell">137</td>
+  <td class="afectos-row afectos-cell">110</td>
+  <td class="afectos-row afectos-cell">87</td>
+  <td class="afectos-row afectos-cell">103</td>
+  <td class="afectos-row afectos-cell">100</td>
+  <td class="afectos-row afectos-cell">133</td>
+  <td class="afectos-row afectos-cell">112</td>
+</tr>
+<tr class="row-grand shift-6am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúntonio</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Rich</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Diego</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúna</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Adrian</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Nancy</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúntonio</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Mich</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Chris</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-grand shift-7am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Adrin</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Mike</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúntonio</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Ricky</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Aúna</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Erick</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>JJ</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Gina</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Gala</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Rich</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Josefina</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Aúnderson</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-grand shift-8am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúna</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Erick</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Mike</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Adrian</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>JJ</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Sebastian</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Chris</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Diego</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúnderson</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-sunrise">
+  <th class="th-lobby" rowspan="4">SUNRISE</th>
+  <td class="afectos-row th-shift">AFECTOS ZM...</td>
+  <td class="afectos-row afectos-cell">99</td>
+  <td class="afectos-row afectos-cell">74</td>
+  <td class="afectos-row afectos-cell">69</td>
+  <td class="afectos-row afectos-cell">139</td>
+  <td class="afectos-row afectos-cell">93</td>
+  <td class="afectos-row afectos-cell">157</td>
+  <td class="afectos-row afectos-cell">196</td>
+</tr>
+<tr class="row-sunrise shift-6am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Sebastian</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúnderson</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Tony</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Patty</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúnderson</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Diego</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Nono</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Gina</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Sebastian</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Rich</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Patty</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-sunrise shift-7am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>JJ</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Sebastian</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Erick</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Alex</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Tony</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúna</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Chris</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Mike</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Nancy</span><span class="icons-span">??</span></div>
+      <div class="name-badge"><span>Adrian</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Aúntonio</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Diego</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-sunrise shift-8am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Chris</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Mich</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>JJ</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Paolo</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Sebastian</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Josefina</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Ricky</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Rich</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Nono</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Mich</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Isa</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Nancy</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Ricky</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Sergio</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Erick</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Alex</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>JJ</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Gala</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Paolo</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Isa</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Mike</span><span class="icons-span">?</span></div>
+      <div class="name-badge"><span>Aúna</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>JP</span><span class="icons-span"></span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-nizuc">
+  <th class="th-lobby" rowspan="4">NIZUC</th>
+  <td class="afectos-row th-shift">AFECTOS ZM...</td>
+  <td class="afectos-row afectos-cell">52</td>
+  <td class="afectos-row afectos-cell">45</td>
+  <td class="afectos-row afectos-cell">21</td>
+  <td class="afectos-row afectos-cell">31</td>
+  <td class="afectos-row afectos-cell">45</td>
+  <td class="afectos-row afectos-cell">64</td>
+  <td class="afectos-row afectos-cell">34</td>
+</tr>
+<tr class="row-nizuc shift-6am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">6:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Ricky</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Erick</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gonzalo</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Bonjo</span><span class="icons-span">???</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Chris</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Josefina</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>JJ</span><span class="icons-span">???</span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-nizuc shift-7am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">7:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Paolo</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Isa</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Alex</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Gala</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúndres G</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Mich</span><span class="icons-span">??</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Sergio</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+</tr>
+<tr class="row-nizuc shift-8am">
+  <td class="th-shift" style="border-bottom: 1px solid #475569;">8:00 a.m.</td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Rich</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Mike</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Nancy</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Aúndres A</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div class="name-badge"><span>Adrian</span><span class="icons-span"></span></div>
+      <div class="name-badge"><span>Tony</span><span class="icons-span">?</span></div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container">
+      <div style="color: #475569; font-size: 0.8rem; font-style: italic; padding: 1rem 0;">- - -</div>
+    </div>
+  </td>
+</tr>
+<tr class="row-off">
+  <th class="th-lobby" rowspan="2">OFF</th>
+  <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
+</tr>
+<tr class="row-off">
+  <td class="th-shift">Día Libre</td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">6 off</div>
+      <div class="name-badge" style="justify-content: center;">Isa</div>
+      <div class="name-badge" style="justify-content: center;">Tony</div>
+      <div class="name-badge" style="justify-content: center;">Gina</div>
+      <div class="name-badge" style="justify-content: center;">Diego</div>
+      <div class="name-badge" style="justify-content: center;">Nono</div>
+      <div class="name-badge" style="justify-content: center;">JP</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">11 off</div>
+      <div class="name-badge" style="justify-content: center;">Josefina</div>
+      <div class="name-badge" style="justify-content: center;">Gonzalo</div>
+      <div class="name-badge" style="justify-content: center;">Adrian</div>
+      <div class="name-badge" style="justify-content: center;">Patty</div>
+      <div class="name-badge" style="justify-content: center;">Aúndres A</div>
+      <div class="name-badge" style="justify-content: center;">Diego</div>
+      <div class="name-badge" style="justify-content: center;">Nono</div>
+      <div class="name-badge" style="justify-content: center;">Chris</div>
+      <div class="name-badge" style="justify-content: center;">Aúnderson</div>
+      <div class="name-badge" style="justify-content: center;">JP</div>
+      <div class="name-badge" style="justify-content: center;">Tony</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">11 off</div>
+      <div class="name-badge" style="justify-content: center;">Paolo</div>
+      <div class="name-badge" style="justify-content: center;">Mich</div>
+      <div class="name-badge" style="justify-content: center;">Aúndres G</div>
+      <div class="name-badge" style="justify-content: center;">Sergio</div>
+      <div class="name-badge" style="justify-content: center;">Gala</div>
+      <div class="name-badge" style="justify-content: center;">JP</div>
+      <div class="name-badge" style="justify-content: center;">Rich</div>
+      <div class="name-badge" style="justify-content: center;">Gina</div>
+      <div class="name-badge" style="justify-content: center;">Chris</div>
+      <div class="name-badge" style="justify-content: center;">Aúnderson</div>
+      <div class="name-badge" style="justify-content: center;">Aúntonio</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">7 off</div>
+      <div class="name-badge" style="justify-content: center;">Nancy</div>
+      <div class="name-badge" style="justify-content: center;">Adrian</div>
+      <div class="name-badge" style="justify-content: center;">Mike</div>
+      <div class="name-badge" style="justify-content: center;">Diego</div>
+      <div class="name-badge" style="justify-content: center;">Aúnderson</div>
+      <div class="name-badge" style="justify-content: center;">Aúntonio</div>
+      <div class="name-badge" style="justify-content: center;">Aúna</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">11 off</div>
+      <div class="name-badge" style="justify-content: center;">JJ</div>
+      <div class="name-badge" style="justify-content: center;">Bonjo</div>
+      <div class="name-badge" style="justify-content: center;">Ricky</div>
+      <div class="name-badge" style="justify-content: center;">Mike</div>
+      <div class="name-badge" style="justify-content: center;">Gala</div>
+      <div class="name-badge" style="justify-content: center;">Rich</div>
+      <div class="name-badge" style="justify-content: center;">Sebastian</div>
+      <div class="name-badge" style="justify-content: center;">Nono</div>
+      <div class="name-badge" style="justify-content: center;">Aúntonio</div>
+      <div class="name-badge" style="justify-content: center;">Patty</div>
+      <div class="name-badge" style="justify-content: center;">Erick</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">1 off</div>
+      <div class="name-badge" style="justify-content: center;">Sebastian</div>
+    </div>
+  </td>
+  <td>
+    <div class="names-container" style="padding-top: 1.5rem;">
+      <div class="headcount-badge">3 off</div>
+      <div class="name-badge" style="justify-content: center;">Alex</div>
+      <div class="name-badge" style="justify-content: center;">Gina</div>
+      <div class="name-badge" style="justify-content: center;">Erick</div>
+    </div>
+  </td>
+</tr>
+
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

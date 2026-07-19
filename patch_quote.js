@@ -8,7 +8,7 @@ function applyOption3(content, isHtml) {
     content = content.replace(regexLeftQuote, '');
     
     // Then, insert the new Quote of the Day right before POWERLINE MVG
-    // In index.html it's <!-- POWERLINE MVG como tÃ-tulo de secciÃ³n -->
+    // In index.html it's <!-- POWERLINE MVG como tÃ-tulo de sección -->
     // In peticiones.js it's <!-- POWERLINE MVG como ttulo de seccin --> or similar
     const regexTitle = /(<!-- POWERLINE MVG como [^\n]+ -->)/;
     

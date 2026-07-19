@@ -26,3 +26,9 @@ At the end of every coding session, agents MUST:
 2. Run .\deploy.ps1 to deploy to Firebase and push to GitHub.
 3. Document any structural or architectural changes in this AGENTS.md file so future sessions have up-to-date context.
 
+
+
+## CRITICAL RULES
+- DO NOT PUSH ANYTHING LIVE UNTIL EXPLICITLY TOLD BY THE USER. ALL CHANGES MUST BE LOCAL ONLY.
+
+- IF ASKED TO FIX BUGS INVOLVING FIREBASE OR LOGIC THAT WRITES TO LIVE DATABASE, ALWAYS PROMPT THE USER WITH A WARNING BEFORE PROCEEDING.

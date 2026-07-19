@@ -48,7 +48,7 @@ const replacements = [
     { regex: /Configuración/g, replacement: 'Configuración' },
     { regex: /Configuración/g, replacement: 'Configuración' },
     { regex: /Descripción/g, replacement: 'Descripción' },
-    { regex: /estA al día/g, replacement: 'está al día' },
+    { regex: /está al día/g, replacement: 'está al día' },
     { regex: /A\xef\xbf\xbdAtención!/g, replacement: '¡Atención!' }
 ];
 
@@ -67,7 +67,7 @@ function processDirectory(directory) {
                 let original = content;
 
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

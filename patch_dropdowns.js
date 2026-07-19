@@ -3,7 +3,7 @@ const fs = require('fs');
 // 1. Fix text encoding in index.html
 let indexHtml = fs.readFileSync('index.html', 'utf8');
 indexHtml = indexHtml.replace(/HabitaciA3n/g, 'Habitación');
-indexHtml = indexHtml.replace(/HabitaciÃ³n/g, 'Habitación');
+indexHtml = indexHtml.replace(/Habitación/g, 'Habitación');
 indexHtml = indexHtml.replace(/EARLIES DE MAA`ANA/g, 'EARLIES DE MAÑANA');
 indexHtml = indexHtml.replace(/EARLIES DE MAÃ‘ANA/g, 'EARLIES DE MAÑANA');
 indexHtml = indexHtml.replace(/EARLIES DE MAANA/g, 'EARLIES DE MAÑANA');

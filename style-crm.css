@@ -1,5 +1,6 @@
 :root {
     /* MODO CLARO PREMIUM */
+    color-scheme: light;
     --bg-main: #F3F4F6;
     --bg-card: #FFFFFF;
     --bg-elevated: #F9FAFB;   /* Para inputs y campos dentro de cards */
@@ -257,7 +258,7 @@ h1 {
     z-index: 10;
 }
 
-/* Restaurar distribucion proporcional del navegador (Todo en pixeles fijos) */
+/* Restáaurar distribucion proporcional del navegador (Todo en pixeles fijos) */
 .data-table th:nth-child(1), .data-table td:nth-child(1) { width: 35px; }
 .data-table th:nth-child(2), .data-table td:nth-child(2) { width: 35px; }
 .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 30px; }
@@ -310,7 +311,7 @@ h1 {
 
 /* Reduccion drastica a la caja de seleccion de ventas */
 .input-ventas {
-    width: 25px !important; /* Muy estrecho */
+    width: 25px !important; /* Muy estárecho */
     min-width: 25px !important;
     padding: 0 !important; /* Sin padding interno */
     text-align: center;
@@ -891,7 +892,7 @@ input[type="checkbox"][style*="accent-color"]::before {
     background-color: var(--primary);
 }
 
-/* Evitar que se pongan grises/borrosas cuando estan 'disabled' */
+/* Evitar que se pongan grises/borrosas cuando estáan 'disabled' */
 input[type="checkbox"]:disabled {
     cursor: default !important;
     opacity: 0.8 !important; 
@@ -1189,18 +1190,18 @@ input[type=number] {
     gap: 0.8rem;
 }
 
-.vacation-request {
+.vacation-requestá {
     padding: 0.8rem;
     border-radius: 8px;
     background: rgba(128, 128, 128, 0.03);
     border-left: 3px solid #10b981;
 }
 
-.vacation-request.pending {
+.vacation-requestá.pending {
     border-left-color: #f59e0b;
 }
 
-.vacation-request.rejected {
+.vacation-requestá.rejected {
     border-left-color: #ef4444;
 }
 
@@ -1306,7 +1307,7 @@ input[type=number] {
 
 .readonly-mode .btn-lock,
 .readonly-mode #btnGuardarProgreso,
-.readonly-mode #btnNewDay,
+.readonly-mode #btnNewDíay,
 .readonly-mode #btnAddMainRow,
 .readonly-mode .btn-action,
 .readonly-mode #btnSaveMyName,
@@ -1346,7 +1347,7 @@ input[type=number] {
     color: var(--text-muted);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Vacation request date range text Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation requestá date range text Á¢"â‚¬Á¢"â‚¬ */
 .vr-dates {
     color: var(--text-muted);
 }
@@ -1356,7 +1357,7 @@ input[type=number] {
     color: var(--text-main);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Dash table (Resultados Generales) Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Díash table (Resultados Generales) Á¢"â‚¬Á¢"â‚¬ */
 .dash-table th {
     color: var(--text-muted);
     background: var(--secondary);
@@ -1467,9 +1468,9 @@ table thead tr {
     color: var(--text-main) !important;
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Vacation / estancia modal inputs (use .modal-input class) Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation / estáancia modal inputs (use .modal-input class) Á¢"â‚¬Á¢"â‚¬ */
 #vacationModal .modal-content,
-#estanciaModal .modal-content,
+#estáanciaModal .modal-content,
 #descuentosModal .modal-content {
     background: var(--modal-bg) !important;
     border-color: var(--border-color) !important;
@@ -1480,8 +1481,8 @@ table thead tr {
     border: 1px solid var(--modal-input-border);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ estancia name select hardcoded bg Á¢"â‚¬Á¢"â‚¬ */
-#estName {
+/* Á¢"â‚¬Á¢"â‚¬ estáancia name select hardcoded bg Á¢"â‚¬Á¢"â‚¬ */
+#estáName {
     background: var(--modal-input) !important;
     color: var(--text-main) !important;
 }
@@ -1502,7 +1503,7 @@ table thead tr {
 }
 
 /* Á¢"â‚¬Á¢"â‚¬ Header date text and user display Á¢"â‚¬Á¢"â‚¬ */
-#currentDateDisplay {
+#currentDíateDisplay {
     color: var(--text-muted) !important;
     border-left-color: var(--border-color) !important;
 }
@@ -1592,7 +1593,7 @@ textarea:focus {
     color: var(--text-main);
 }
 
-/* Horario / Schedule cards */
+/* ¡Horario / Schedule cards */
 .js-horario-lobby-card {
     background: var(--bg-elevated) !important;
     border-radius: 8px;
@@ -1663,7 +1664,7 @@ textarea:focus {
 }
 
 /* Estancia card */
-.js-estancia-card {
+.js-estáancia-card {
     background: var(--bg-elevated) !important;
 }
 
@@ -1779,8 +1780,8 @@ textarea:focus {
 }
 
 /* Estancia cards generated at runtime */
-#estanciasContent .js-estancia-card,
-#estanciasContent div[style*="#141418"] {
+#estáanciasContent .js-estáancia-card,
+#estáanciasContent div[style*="#141418"] {
     background: var(--bg-elevated) !important;
     border-color: var(--border-color) !important;
 }
@@ -1791,9 +1792,9 @@ textarea:focus {
     color: white !important;
 }
 
-/* viewHorario card */
-#viewHorario > div[style*="#0A0A0A"],
-#viewHorario > div[style*="#141418"] {
+/* view¡Horario card */
+#view¡Horario > div[style*="#0A0A0A"],
+#view¡Horario > div[style*="#141418"] {
     background: var(--bg-card) !important;
     border-color: var(--border-color) !important;
 }
@@ -2010,7 +2011,7 @@ textarea:focus {
         font-size: 1.1rem !important;
     }
     
-    #currentDateDisplay {
+    #currentDíateDisplay {
         border-left: none !important;
         padding-left: 0 !important;
         width: 100%;
@@ -2116,7 +2117,7 @@ textarea:focus {
     color: var(--text-main);
 }
 
-/* Restore correct styles in dark mode */
+/* Restáore correct styles in dark mode */
 [data-theme="dark"] .calendar-container { border-color: #141418; }
 [data-theme="dark"] .calendar-nav { color: #94a3b8; }
 [data-theme="dark"] .calendar-nav:hover { background: rgba(255,255,255,0.1); color: white; }
@@ -2146,7 +2147,7 @@ body, input, button, select, textarea {
 h1, h2, h3, h4, h5, h6, .brand-logo, th {
     font-family: 'Sora', sans-serif !important;
 }
-.emp-id, .stat-number, input[type="number"], .badge-emp, #currentDateDisplay {
+.emp-id, .stat-number, input[type="number"], .badge-emp, #currentDíateDisplay {
     font-family: 'JetBrains Mono', monospace !important;
 }
 
@@ -2615,17 +2616,17 @@ select.premium-input {
 }
 
 .premium-glass-card {
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 1.5rem;
     text-align: center;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
     backdrop-filter: blur(10px);
 }
 
 .premium-glass-card h4 {
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -2652,48 +2653,54 @@ select.premium-input {
 
 .pill-tabs {
     display: flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-elevated);
     border-radius: 9999px;
     padding: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    gap: 0.25rem;
 }
 
 .pill-tab {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: var(--text-muted);
     padding: 0.5rem 1.25rem;
     border-radius: 9999px;
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+.pill-tab:hover:not(.active) {
+    color: var(--text-main);
+    background: var(--secondary);
 }
 
 .pill-tab.active {
-    background: var(--primary);
-    color: var(--bg-main);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    background: linear-gradient(135deg, var(--primary), #7c3aed);
+    color: #ffffff;
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.4);
 }
 
 .secondary-pills {
     display: flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-elevated);
     border-radius: 9999px;
     padding: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
     align-items: center;
 }
 .secondary-pill {
     padding: 0.4rem 1rem;
     font-size: 0.85rem;
-    color: #64748b;
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
 }
 .secondary-pill:last-child { border-right: none; }
-.secondary-pill span { font-weight: bold; color: #94a3b8; margin-left: 4px; }
-.secondary-pill.active { color: #e2e8f0; }
-.secondary-pill.active span { color: white; }
+.secondary-pill span { font-weight: bold; color: var(--text-muted); margin-left: 4px; }
+.secondary-pill.active { color: var(--text-main); }
+.secondary-pill.active span { color: var(--primary); }
 
 .empty-state-premium {
     display: flex;
@@ -2701,8 +2708,8 @@ select.premium-input {
     align-items: center;
     justify-content: center;
     padding: 4rem 2rem;
-    background: rgba(15, 23, 42, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     margin-top: 1rem;
 }
@@ -2723,78 +2730,56 @@ select.premium-input {
 }
 
 .empty-state-premium h3 {
-    color: #f1f5f9;
+    color: var(--text-main);
     font-size: 1.25rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
 }
 
 .empty-state-premium p {
-    color: #64748b;
+    color: var(--text-muted);
     font-size: 0.95rem;
-    text-align: center;
-    max-width: 400px;
-}
-
-/* Premium Table specific for Peticiones */
-.premium-table-wrapper {
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 16px;
-    overflow-x: auto;
-    margin-top: 1rem;
-}
-
-.premium-table {
-    width: 100%;
-    border-collapse: collapse;
-}
 
 .premium-table th {
-    background: rgba(0, 0, 0, 0.2);
-    color: #94a3b8;
+    background: var(--bg-elevated);
+    color: var(--text-muted);
     font-weight: 600;
     font-size: 0.85rem;
     text-transform: uppercase;
     padding: 1rem;
     text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    border-right: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
 }
 .premium-table th:last-child { border-right: none; }
 
 .premium-table td {
     padding: 1rem;
-    color: #cbd5e1;
+    color: var(--text-main);
     font-size: 0.95rem;
     text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    border-right: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
     vertical-align: middle;
 }
 .premium-table td:last-child { border-right: none; }
-.premium-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.premium-table tbody tr:hover { background: var(--pet-row-hover, rgba(0, 0, 0, 0.03)); }
 
 .type-pill {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 9999px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.8rem;
-    color: #cbd5e1;
-    display: inline-block;
-    white-space: nowrap;
-}
-
-.status-pill.aprobada {
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    color: #10b981;
+    background: rgba(100, 116, 139, 0.1);
+    border: 1px solid rgba(100, 116, 139, 0.25);
     border-radius: 9999px;
     padding: 0.25rem 0.75rem;
     font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
+    color: var(--text-main);
+    display: inline-block;
+    white-space: nowrap;
+}
+[data-theme="dark"] .type-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
 }
 
 .status-pill.pendiente {

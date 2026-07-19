@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const files = ['historico_v2.js', 'combined_test.js'];
+const files = ['historico_v2.js', 'combined_testá.js'];
 
 files.forEach(file => {
     if (fs.existsSync(file)) {

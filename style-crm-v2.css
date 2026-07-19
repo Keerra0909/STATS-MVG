@@ -1,10 +1,11 @@
 :root {
     /* MODO CLARO PREMIUM */
+    color-scheme: light;
     --bg-main: #F3F4F6;
     --bg-card: #FFFFFF;
     --bg-elevated: #F9FAFB;   /* Para inputs y campos dentro de cards */
     --text-main: #0D0D12;
-    --text-muted: #6B7280;    /* SubtÁƒÂ­tulos, labels, texto secundario */
+    --text-muted: #6B7280;    /* Subtitulos, labels, texto secundario */
     --border-color: #E5E7EB;
     --primary: #1D4ED8;       /* Azul vibrante legible en claro y oscuro */
     --primary-hover: #1E40AF;
@@ -144,8 +145,12 @@ h1 {
     max-height: calc(100vh - 180px); /* Increased table view area */
 }
 
-.top-right-table-container, .lobby-table-container {
+.lobby-table-container {
     max-height: calc((100vh - 180px) / 2);
+}
+
+.top-right-table-container {
+    max-height: 1200px;
 }
 
 .card-wrapper {
@@ -257,7 +262,7 @@ h1 {
     z-index: 10;
 }
 
-/* Restaurar distribucion proporcional del navegador (Todo en pixeles fijos) */
+/* Restáaurar distribucion proporcional del navegador (Todo en pixeles fijos) */
 .data-table th:nth-child(1), .data-table td:nth-child(1) { width: 35px; }
 .data-table th:nth-child(2), .data-table td:nth-child(2) { width: 35px; }
 .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 30px; }
@@ -310,7 +315,7 @@ h1 {
 
 /* Reduccion drastica a la caja de seleccion de ventas */
 .input-ventas {
-    width: 25px !important; /* Muy estrecho */
+    width: 25px !important; /* Muy estárecho */
     min-width: 25px !important;
     padding: 0 !important; /* Sin padding interno */
     text-align: center;
@@ -819,9 +824,11 @@ tr.salto-row select {
         overflow-y: auto;
     }
     
-    .top-right-table-container, 
     .lobby-table-container {
         max-height: 45vh;
+    }
+    .top-right-table-container {
+        max-height: 1200px;
         overflow-y: auto;
     }
     
@@ -892,7 +899,7 @@ input[type="checkbox"][style*="accent-color"]::before {
     background-color: var(--primary);
 }
 
-/* Evitar que se pongan grises/borrosas cuando estan 'disabled' */
+/* Evitar que se pongan grises/borrosas cuando estáan 'disabled' */
 input[type="checkbox"]:disabled {
     cursor: default !important;
     opacity: 0.8 !important; 
@@ -1190,18 +1197,18 @@ input[type=number] {
     gap: 0.8rem;
 }
 
-.vacation-request {
+.vacation-requestá {
     padding: 0.8rem;
     border-radius: 8px;
     background: rgba(128, 128, 128, 0.03);
     border-left: 3px solid #10b981;
 }
 
-.vacation-request.pending {
+.vacation-requestá.pending {
     border-left-color: #f59e0b;
 }
 
-.vacation-request.rejected {
+.vacation-requestá.rejected {
     border-left-color: #ef4444;
 }
 
@@ -1341,7 +1348,7 @@ input[type=number] {
 
 .readonly-mode .btn-lock,
 .readonly-mode #btnGuardarProgreso,
-.readonly-mode #btnNewDay,
+.readonly-mode #btnNewDíay,
 .readonly-mode #btnAddMainRow,
 .readonly-mode .btn-action,
 .readonly-mode #btnSaveMyName,
@@ -1381,7 +1388,7 @@ input[type=number] {
     color: var(--text-muted);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Vacation request date range text Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation requestá date range text Á¢"â‚¬Á¢"â‚¬ */
 .vr-dates {
     color: var(--text-muted);
 }
@@ -1391,7 +1398,7 @@ input[type=number] {
     color: var(--text-main);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Dash table (Resultados Generales) Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Díash table (Resultados Generales) Á¢"â‚¬Á¢"â‚¬ */
 .dash-table th {
     color: var(--text-muted);
     background: var(--secondary);
@@ -1510,9 +1517,9 @@ table thead tr {
     color: var(--text-main) !important;
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ Vacation / estancia modal inputs (use .modal-input class) Á¢"â‚¬Á¢"â‚¬ */
+/* Á¢"â‚¬Á¢"â‚¬ Vacation / estáancia modal inputs (use .modal-input class) Á¢"â‚¬Á¢"â‚¬ */
 #vacationModal .modal-content,
-#estanciaModal .modal-content,
+#estáanciaModal .modal-content,
 #descuentosModal .modal-content {
     background: var(--modal-bg) !important;
     border-color: var(--border-color) !important;
@@ -1523,8 +1530,8 @@ table thead tr {
     border: 1px solid var(--modal-input-border);
 }
 
-/* Á¢"â‚¬Á¢"â‚¬ estancia name select hardcoded bg Á¢"â‚¬Á¢"â‚¬ */
-#estName {
+/* Á¢"â‚¬Á¢"â‚¬ estáancia name select hardcoded bg Á¢"â‚¬Á¢"â‚¬ */
+#estáName {
     background: var(--modal-input) !important;
     color: var(--text-main) !important;
 }
@@ -1545,7 +1552,7 @@ table thead tr {
 }
 
 /* Á¢"â‚¬Á¢"â‚¬ Header date text and user display Á¢"â‚¬Á¢"â‚¬ */
-#currentDateDisplay {
+#currentDíateDisplay {
     color: var(--text-muted) !important;
     border-left-color: var(--border-color) !important;
 }
@@ -1635,7 +1642,7 @@ textarea:focus {
     color: var(--text-main);
 }
 
-/* Horario / Schedule cards */
+/* ¡Horario / Schedule cards */
 .js-horario-lobby-card {
     background: var(--bg-elevated) !important;
     border-radius: 8px;
@@ -1706,7 +1713,7 @@ textarea:focus {
 }
 
 /* Estancia card */
-.js-estancia-card {
+.js-estáancia-card {
     background: var(--bg-elevated) !important;
 }
 
@@ -1822,8 +1829,8 @@ textarea:focus {
 }
 
 /* Estancia cards generated at runtime */
-#estanciasContent .js-estancia-card,
-#estanciasContent div[style*="#141418"] {
+#estáanciasContent .js-estáancia-card,
+#estáanciasContent div[style*="#141418"] {
     background: var(--bg-elevated) !important;
     border-color: var(--border-color) !important;
 }
@@ -1834,9 +1841,9 @@ textarea:focus {
     color: white !important;
 }
 
-/* viewHorario card */
-#viewHorario > div[style*="#0A0A0A"],
-#viewHorario > div[style*="#141418"] {
+/* view¡Horario card */
+#view¡Horario > div[style*="#0A0A0A"],
+#view¡Horario > div[style*="#141418"] {
     background: var(--bg-card) !important;
     border-color: var(--border-color) !important;
 }
@@ -2032,6 +2039,22 @@ textarea:focus {
 
 /* Mobile Responsiveness for App Header */
 @media (max-width: 768px) {
+    /* Mobile scrolling fix for menus and tables */
+    .filters-group, .crm-nav {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 5px;
+        justify-content: flex-start !important;
+    }
+    .filters-group::-webkit-scrollbar {
+        height: 4px;
+    }
+    .main-table-container, .side-tables-container, .top-right-table-container, .lobby-table-container, .table-responsive {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
     .app-header {
         flex-direction: column;
         align-items: center;
@@ -2053,7 +2076,7 @@ textarea:focus {
         font-size: 1.1rem !important;
     }
     
-    #currentDateDisplay {
+    #currentDíateDisplay {
         border-left: none !important;
         padding-left: 0 !important;
         width: 100%;
@@ -2159,7 +2182,7 @@ textarea:focus {
     color: var(--text-main);
 }
 
-/* Restore correct styles in dark mode */
+/* Restáore correct styles in dark mode */
 [data-theme="dark"] .calendar-container { border-color: #141418; }
 [data-theme="dark"] .calendar-nav { color: #94a3b8; }
 [data-theme="dark"] .calendar-nav:hover { background: rgba(255,255,255,0.1); color: white; }
@@ -2189,7 +2212,7 @@ body, input, button, select, textarea {
 h1, h2, h3, h4, h5, h6, .brand-logo, th {
     font-family: 'Sora', sans-serif !important;
 }
-.emp-id, .stat-number, input[type="number"], .badge-emp, #currentDateDisplay {
+.emp-id, .stat-number, input[type="number"], .badge-emp, #currentDíateDisplay {
     font-family: 'JetBrains Mono', monospace !important;
 }
 
@@ -2658,17 +2681,17 @@ select.premium-input {
 }
 
 .premium-glass-card {
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 1.5rem;
     text-align: center;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
     backdrop-filter: blur(10px);
 }
 
 .premium-glass-card h4 {
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -2695,48 +2718,54 @@ select.premium-input {
 
 .pill-tabs {
     display: flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-elevated);
     border-radius: 9999px;
     padding: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    gap: 0.25rem;
 }
 
 .pill-tab {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: var(--text-muted);
     padding: 0.5rem 1.25rem;
     border-radius: 9999px;
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+.pill-tab:hover:not(.active) {
+    color: var(--text-main);
+    background: var(--secondary);
 }
 
 .pill-tab.active {
-    background: var(--primary);
-    color: var(--bg-main);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+    background: linear-gradient(135deg, var(--primary), #7c3aed);
+    color: #ffffff;
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.4);
 }
 
 .secondary-pills {
     display: flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--bg-elevated);
     border-radius: 9999px;
     padding: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
     align-items: center;
 }
 .secondary-pill {
     padding: 0.4rem 1rem;
     font-size: 0.85rem;
-    color: #64748b;
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
 }
 .secondary-pill:last-child { border-right: none; }
-.secondary-pill span { font-weight: bold; color: #94a3b8; margin-left: 4px; }
-.secondary-pill.active { color: #e2e8f0; }
-.secondary-pill.active span { color: white; }
+.secondary-pill span { font-weight: bold; color: var(--text-muted); margin-left: 4px; }
+.secondary-pill.active { color: var(--text-main); }
+.secondary-pill.active span { color: var(--primary); }
 
 .empty-state-premium {
     display: flex;
@@ -2744,8 +2773,8 @@ select.premium-input {
     align-items: center;
     justify-content: center;
     padding: 4rem 2rem;
-    background: rgba(15, 23, 42, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     margin-top: 1rem;
 }
@@ -2766,14 +2795,14 @@ select.premium-input {
 }
 
 .empty-state-premium h3 {
-    color: #f1f5f9;
+    color: var(--text-main);
     font-size: 1.25rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
 }
 
 .empty-state-premium p {
-    color: #64748b;
+    color: var(--text-muted);
     font-size: 0.95rem;
     text-align: center;
     max-width: 400px;
@@ -2781,8 +2810,8 @@ select.premium-input {
 
 /* Premium Table specific for Peticiones */
 .premium-table-wrapper {
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     overflow-x: auto;
     margin-top: 1rem;
@@ -2794,39 +2823,120 @@ select.premium-input {
 }
 
 .premium-table th {
-    background: rgba(0, 0, 0, 0.2);
-    color: #94a3b8;
+    background: var(--bg-elevated);
+    color: var(--text-muted);
     font-weight: 600;
     font-size: 0.85rem;
     text-transform: uppercase;
     padding: 1rem;
     text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    border-right: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
 }
 .premium-table th:last-child { border-right: none; }
 
 .premium-table td {
     padding: 1rem;
-    color: #cbd5e1;
+    color: var(--text-main);
     font-size: 0.95rem;
     text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    border-right: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
     vertical-align: middle;
 }
 .premium-table td:last-child { border-right: none; }
-.premium-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.premium-table tbody tr:hover { background: rgba(29, 78, 216, 0.04); }
+.premium-table tbody tr:nth-child(even) { background: var(--bg-elevated); }
+[data-theme="dark"] .premium-table tbody tr:nth-child(even) { background: transparent; }
+[data-theme="dark"] .premium-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+/* ============================================================
+   PREMIUM CRM TABLE — reusable table with column dividers,
+   zebra rows and sticky tinted header. Light + dark ready.
+   ============================================================ */
+.crm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+.crm-table thead tr {
+    background: var(--bg-elevated);
+    border-bottom: 2px solid var(--border-color);
+}
+.crm-table th {
+    padding: 0.85rem 1rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-right: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevated);
+    z-index: 10;
+    white-space: nowrap;
+}
+.crm-table th:last-child { border-right: none; }
+.crm-table td {
+    padding: 0.8rem 1rem;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+.crm-table td:last-child { border-right: none; }
+.crm-table tbody tr:nth-child(even) { background: var(--bg-elevated); }
+.crm-table tbody tr:hover { background: rgba(29, 78, 216, 0.05); }
+[data-theme="dark"] .crm-table tbody tr:hover { background: rgba(255,255,255,0.04); }
+
+/* Premium Group Header Rows (e.g. GERENCIA, VENDEDORES) */
+.table-group-header td {
+    background: linear-gradient(90deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0) 100%);
+    border-top: 2px solid var(--border-color);
+    border-bottom: 2px solid var(--border-color);
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 1.25rem 1rem;
+    position: relative;
+    text-align: center;
+    color: var(--text-main) !important;
+}
+[data-theme="dark"] .table-group-header td {
+    background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+}
+.table-group-header:hover td {
+    background: var(--pet-row-hover, rgba(0, 0, 0, 0.04));
+}
+.table-group-header .group-icon {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+.table-group-header.inactivo-group td {
+    color: #94a3b8 !important;
+}
 
 .type-pill {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(100, 116, 139, 0.1);
+    border: 1px solid rgba(100, 116, 139, 0.25);
     border-radius: 9999px;
     padding: 0.25rem 0.75rem;
     font-size: 0.8rem;
-    color: #cbd5e1;
+    font-weight: 600;
+    color: var(--text-main);
     display: inline-block;
     white-space: nowrap;
+}
+[data-theme="dark"] .type-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
 }
 
 .status-pill.aprobada {
@@ -2901,7 +3011,7 @@ select.premium-input {
 .action-btn-sm.approve:hover {
     background: rgba(16, 185, 129, 0.28);
     border-color: #10b981;
-    box-shadow: 0 0 12px rgba(16,185,129,0.35);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     transform: translateY(-1px); color: #fff;
 }
 .action-btn-sm.delete {
@@ -2912,77 +3022,205 @@ select.premium-input {
 .action-btn-sm.delete:hover {
     background: rgba(239, 68, 68, 0.28);
     border-color: #ef4444;
-    box-shadow: 0 0 12px rgba(239,68,68,0.35);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
     transform: translateY(-1px); color: #fff;
 }
-.action-btn-group {
-    display: flex; gap: 0.4rem; align-items: center;
-    justify-content: flex-end; flex-wrap: nowrap;
+
+
+/* ----- NEON SIDEBAR REDESIGN ----- */
+
+.crm-sidebar {
+    width: 280px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+    position: sticky;
+    top: 0;
+    height: 100vh;
 }
 
-.avatar-bubble {
-    width: 28px;
-    height: 28px;
-    background: var(--primary);
-    color: var(--bg-main);
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: bold;
-    margin-right: 0.5rem;
-    vertical-align: middle;
-}
-
-.vendor-name-cell {
+.crm-sidebar-header {
+    padding: 2rem 1.5rem;
+    border-bottom: 1px solid transparent;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    text-align: left;
-    padding-left: 1.5rem !important;
+    gap: 1rem;
 }
 
-
-/* Force body to end strictly with content */
-html, body { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; overflow-y: auto; }
-
-
-/* CSS FLEXBOX OVERFLOW FIX */
-.main-table-container, .top-right-table-container, .lobby-table-container, .table-container {
-    min-height: 0 !important;
-    overflow-y: auto !important;
-}
-/* Force body to end strictly with content */
-html, body { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
-
-/* SIDEBAR STICKY FIX */
-.crm-sidebar {
-    align-self: flex-start !important;
+.sidebar-logo-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 229, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
 }
 
+.sidebar-logo-text {
+    display: flex;
+    flex-direction: column;
+}
 
-/* QUOTE OF THE DAY LIGHT/DARK MODE FIX */
-.quote-container {
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+.sidebar-logo-title {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
-.quote-header {
-    color: var(--text-main);
-}
-.quote-quotes {
+
+.sidebar-logo-subtitle {
     color: var(--text-muted);
-    opacity: 0.3;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
 }
-.quote-input {
+
+.crm-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.crm-nav::-webkit-scrollbar { width: 4px; }
+.crm-nav::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+.crm-nav-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.crm-nav-title {
+    padding: 0 1.8rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: 1.5px;
+}
+
+.crm-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    margin: 0 0.8rem;
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+}
+
+.crm-nav-link span:first-child {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+.crm-nav-link:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    transform: translateX(4px);
+}
+
+.crm-nav-link:hover span:first-child {
+    color: var(--primary);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+}
+
+.crm-nav-link.active {
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.1) 0%, rgba(0, 229, 255, 0.02) 100%);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: var(--primary);
+    box-shadow: inset 4px 0 0 var(--primary), 0 0 20px rgba(0, 229, 255, 0.1);
+}
+
+.crm-nav-link.active span:first-child {
+    color: var(--primary);
+    text-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+}
+
+.crm-nav-sublink {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 1.5rem 0.6rem 3.5rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+
+.crm-nav-sublink:hover {
+    color: var(--primary);
+    transform: translateX(4px);
+}
+
+.crm-nav-sublink.active {
+    color: var(--primary);
+    font-weight: bold;
+    background: transparent;
+    text-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+
+.crm-sidebar-footer {
+    padding: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+}
+
+.crm-user-role {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    letter-spacing: 1px;
+    display: inline-block;
+    background: rgba(0, 229, 255, 0.05);
+}
+/* Re-add active overriding for light mode if necessary */
+
+
+/* Fix visibility of disabled selects in the data table (e.g., Names/Arpon columns) */
+.data-table select:disabled, 
+.input-name:disabled, 
+.input-arpon:disabled {
     color: var(--text-main) !important;
-}
-.quote-input::placeholder {
-    color: var(--text-muted) !important;
-    opacity: 0.5;
-}
-body.light-mode .quote-input {
-    text-shadow: none !important;
-}
-body:not(.light-mode) .quote-input {
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: var(--text-main) !important;
+    cursor: default;
 }

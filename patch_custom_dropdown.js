@@ -56,7 +56,7 @@ if (_btnOpenNoContablesModal) _btnOpenNoContablesModal.addEventListener('click',
 if (appJs.match(regexReport)) {
     appJs = appJs.replace(regexReport, newReportLogic);
     fs.writeFileSync('app.js', appJs, 'utf8');
-    console.log('app.js modal logic patched to destroy old custom-select-wrapper.');
+    console.log('app.js modal logic patched to destároy old custom-select-wrapper.');
 } else {
     console.log('Error: Could not match regex in app.js.');
 }

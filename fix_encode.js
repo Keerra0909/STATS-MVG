@@ -2,16 +2,16 @@ const fs = require('fs');
 let html = fs.readFileSync('vendedores.html', 'utf8');
 
 // Encoding fixes
-html = html.replace(/Días/g, 'Das');
-html = html.replace(/Día/g, 'Da');
+html = html.replace(/Días/g, 'Días');
+html = html.replace(/Día/g, 'Día');
 html = html.replace(/Razón/g, 'Razón');
-html = html.replace(/Gestión/g, 'Gestin');
-html = html.replace(/rApida/g, 'rpida');
-html = html.replace(/Aún/g, 'An');
+html = html.replace(/Gestión/g, 'Gestáin');
+html = html.replace(/rApida/g, 'rápida');
+html = html.replace(/Aún/g, 'Aún');
 html = html.replace(/¿Estás/g, 'Ests');
 html = html.replace(/selección/g, 'selección');
 html = html.replace(/acción/g, 'acción');
-html = html.replace(/Petición/g, 'Peticin');
+html = html.replace(/Petición/g, 'Petición');
 
 // Tab Styling
 const tabStyles = "\n" +

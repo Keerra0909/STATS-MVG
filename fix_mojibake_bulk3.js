@@ -36,7 +36,7 @@ const replacements = [
     { regex: /\uFFFDEst/g, replacement: '¿Est' },
     { regex: /\uFFFDEn/g, replacement: '¿En' },
     { regex: /\uFFFDTu/g, replacement: '¡Tu' },
-    { regex: /\uFFFDas\b/g, replacement: 'ías' },
+    { regex: /\uFFFDías\b/g, replacement: 'ías' },
     // Short pronoun
     { regex: /\b\uFFFDl\b/g, replacement: 'él' },
     // qu? -> qué
@@ -45,8 +45,8 @@ const replacements = [
     // More words
     { regex: /ARP\uFFFD/g, replacement: 'ARPÓ' },
     { regex: /GESTI\uFFFD/g, replacement: 'GESTIÓ' },
-    { regex: /Gesti\uFFFD/g, replacement: 'Gestió' },
-    { regex: /gesti\uFFFD/g, replacement: 'gestió' },
+    { regex: /Gestái\uFFFD/g, replacement: 'Gestáió' },
+    { regex: /gestái\uFFFD/g, replacement: 'gestáió' },
     { regex: /Aqu\uFFFD\b/g, replacement: 'Aquí' },
     { regex: /aqu\uFFFD\b/g, replacement: 'aquí' },
     { regex: /inyectar\uFFFD/g, replacement: 'inyectará' },
@@ -72,7 +72,7 @@ function processDirectory(directory) {
                 let content = fs.readFileSync(fullPath, 'utf8');
                 let original = content;
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

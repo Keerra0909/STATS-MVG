@@ -1,533 +1,534 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diseo de Horario - Blanco y Negro</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #ffffff;
-            --surface-color: #ffffff;
-            --surface-hover: #f1f5f9;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --border-color: #0f172a; /* Bordes negros slidos */
-        }
-
-        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-color); color: var(--text-primary); margin: 0; padding: 2rem; }
-        .header { text-align: center; margin-bottom: 2rem; }
-        h1 { margin: 0; font-size: 1.8rem; font-weight: 700; color: #000; text-transform: uppercase; }
-        .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
-
-        .table-container { 
-            background: var(--surface-color); 
-            border-radius: 0; 
-            overflow: auto; 
-            border: 2px solid var(--border-color); 
-        }
-
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            text-align: center; 
-            min-width: 1200px; 
-        }
-
-        th { 
-            background: #e2e8f0; 
-            padding: 1rem; 
-            font-weight: 700; 
-            color: #000; 
-            text-transform: uppercase; 
-            font-size: 0.85rem; 
-            letter-spacing: 1px; 
-            border: 1px solid var(--border-color);
-        }
-
-        .th-lobby { width: 60px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 800; background: #e2e8f0; color: #000; border: 2px solid var(--border-color); }
-        th:first-child { width: 250px; position: sticky; left: 0; z-index: 10; border-right: 2px solid var(--border-color); }
-        .th-shift { width: 80px; font-weight: 700; font-size: 0.85rem; color: #000; background: #f8fafc; }
-
-        td { 
-            padding: 0; 
-            border: 1px solid var(--border-color); 
-            vertical-align: top;
-        }
-
-        /* Separacin visual gruesa entre filas de horarios */
-        tbody tr {
-            border-bottom: 2px solid var(--border-color);
-        }
-        
-        td:first-child { position: sticky; left: 0; z-index: 5; background: var(--surface-color); border-right: 2px solid var(--border-color); }
-
-        .afectos-row { background: #cbd5e1; font-weight: 800; font-size: 0.85rem; color: #000; }
-        .afectos-cell { padding: 0.4rem; border-bottom: 2px solid var(--border-color); }
-
-        .names-container { display: flex; flex-direction: column; height: 100%; }
-        .name-badge { 
-            padding: 0.4rem; 
-            font-size: 0.85rem; 
-            font-weight: 600; 
-            border-bottom: 1px dashed #94a3b8; 
-            color: #000;
-        }
-        .name-badge:last-child { border-bottom: none; }
-        .name-badge:hover { background: #e2e8f0; cursor: default; }
-
-        /* Estilos diferenciadores en B/N (Texturas o marcadores) */
-        .shift-6am .name-badge { font-weight: 700; }
-        .shift-6am .th-shift { background: #e2e8f0; } /* 6am ms oscuro */
-
-        .shift-7am .name-badge { font-weight: 500; font-style: italic; }
-        .shift-7am .th-shift { background: #f1f5f9; } /* 7am medio */
-
-        .shift-8am .name-badge { font-weight: 400; text-decoration: underline; }
-        .shift-8am .th-shift { background: #ffffff; } /* 8am claro */
-
-        .row-off .th-lobby { background: #94a3b8; color: #fff; }
-        .row-off td { background: #f8fafc; }
-
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>Horario Operativo Semanal (B&W)</h1>
-        <div class="subtitle">Semana del 15 al 21 de Junio, 2026 | Formato Impresin / Alto Contraste</div>
-    </div>
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th colspan="2">15 AL 21 DE JUNIO 2026</th>
-                    <th>Lunes 15</th>
-                    <th>Martes 16</th>
-                    <th>Mircoles 17</th>
-                    <th>Jueves 18</th>
-                    <th>Viernes 19</th>
-                    <th>Sbado 20</th>
-                    <th>Domingo 21</th>
-                </tr>
-            </thead>
-            <tbody>
-<tr class="row-lobby">
-  <th class="th-lobby" rowspan="4">GRAND</th>
-  <td class="afectos-row th-shift">AFECTOS ZMGR</td>
-  <td class="afectos-row afectos-cell">137</td>
-  <td class="afectos-row afectos-cell">110</td>
-  <td class="afectos-row afectos-cell">87</td>
-  <td class="afectos-row afectos-cell">103</td>
-  <td class="afectos-row afectos-cell">100</td>
-  <td class="afectos-row afectos-cell">133</td>
-  <td class="afectos-row afectos-cell">112</td>
-</tr>
-<tr class="row-lobby shift-6am">
-  <td class="th-shift">6:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Mich E EA</div>
-    <div class="name-badge">Nono</div>
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Ana E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Patty</div>
-    <div class="name-badge">Sebastian</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Antonio EA</div>
-    <div class="name-badge">JP E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Diego E</div>
-    <div class="name-badge">Josefina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Andres A E</div>
-    <div class="name-badge">Mike EA E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Sebastian</div>
-    <div class="name-badge">Alex</div>
-    <div class="name-badge">Gala</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Andres A E*</div>
-    <div class="name-badge">Ana</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-7am">
-  <td class="th-shift">7:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Diego E</div>
-    <div class="name-badge">Mike EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Patty</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gala EA</div>
-    <div class="name-badge">JP</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Mike EA EA</div>
-    <div class="name-badge">Rich E EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Andres A E*</div>
-    <div class="name-badge">Ana</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Ana*</div>
-    <div class="name-badge">Nono EA</div>
-    <div class="name-badge">Gina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Alex</div>
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Diego E</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-8am">
-  <td class="th-shift">8:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Diego E</div>
-    <div class="name-badge">Nono</div>
-    <div class="name-badge">Patty*</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Sebastian</div>
-    <div class="name-badge">Alex E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Ana EA</div>
-    <div class="name-badge">Chris</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Mich E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris E</div>
-    <div class="name-badge">Diego E</div>
-    <div class="name-badge">Adrian E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA EA</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Rich E</div>
-    <div class="name-badge">Adrian E*</div>
-  </div></td>
-</tr>
-<tr class="row-lobby">
-  <th class="th-lobby" rowspan="4">SUNRISE</th>
-  <td class="afectos-row th-shift">AFECTOS ZMSU</td>
-  <td class="afectos-row afectos-cell">99</td>
-  <td class="afectos-row afectos-cell">74</td>
-  <td class="afectos-row afectos-cell">69</td>
-  <td class="afectos-row afectos-cell">139</td>
-  <td class="afectos-row afectos-cell">93</td>
-  <td class="afectos-row afectos-cell">157</td>
-  <td class="afectos-row afectos-cell">196</td>
-</tr>
-<tr class="row-lobby shift-6am">
-  <td class="th-shift">6:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Gina EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Antonio E</div>
-    <div class="name-badge">Ana</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Diego E E</div>
-    <div class="name-badge">Patty</div>
-    <div class="name-badge">Sergio E EA</div>
-    <div class="name-badge">Rich E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Andres A E E</div>
-    <div class="name-badge">Gala</div>
-    <div class="name-badge">Chris E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Ana</div>
-    <div class="name-badge">Nono</div>
-    <div class="name-badge">Sergio E EA</div>
-    <div class="name-badge">Mike EA EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Gala EA</div>
-    <div class="name-badge">Diego E*</div>
-    <div class="name-badge">Mike EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Bonjo*</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-7am">
-  <td class="th-shift">7:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Gina E</div>
-    <div class="name-badge">Antonio</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris EA</div>
-    <div class="name-badge">Diego E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Josefina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Andres A E</div>
-    <div class="name-badge">Ana</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina EA</div>
-    <div class="name-badge">Patty*</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mich E</div>
-    <div class="name-badge">Mike EA E</div>
-    <div class="name-badge">Nono*</div>
-    <div class="name-badge">Chris</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-8am">
-  <td class="th-shift">8:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Chris</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Antonio</div>
-    <div class="name-badge">Mich E*</div>
-    <div class="name-badge">Diego E EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Sergio E E</div>
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Bonjo</div>
-    <div class="name-badge">Josefina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Sebastian</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina EA</div>
-    <div class="name-badge">JP E</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Mike EA*</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gala</div>
-    <div class="name-badge">Diego E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Patty</div>
-    <div class="name-badge">Alex E</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Sergio E*</div>
-  </div></td>
-</tr>
-<tr class="row-lobby">
-  <th class="th-lobby" rowspan="4">NIZUC</th>
-  <td class="afectos-row th-shift">AFECTOS ZMNI</td>
-  <td class="afectos-row afectos-cell">52</td>
-  <td class="afectos-row afectos-cell">45</td>
-  <td class="afectos-row afectos-cell">21</td>
-  <td class="afectos-row afectos-cell">31</td>
-  <td class="afectos-row afectos-cell">45</td>
-  <td class="afectos-row afectos-cell">64</td>
-  <td class="afectos-row afectos-cell">34</td>
-</tr>
-<tr class="row-lobby shift-6am">
-  <td class="th-shift">6:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Antonio</div>
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Ana</div>
-    <div class="name-badge">Gina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Patty E</div>
-    <div class="name-badge">Alex</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gala</div>
-    <div class="name-badge">Sergio E*</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Gina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Patty E</div>
-    <div class="name-badge">Mich E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Ana</div>
-    <div class="name-badge">Andres A E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Gina E</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-7am">
-  <td class="th-shift">7:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA E</div>
-    <div class="name-badge">Bonjo</div>
-    <div class="name-badge">Rich E</div>
-    <div class="name-badge">Alex</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA*</div>
-    <div class="name-badge">Bonjo</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Andres A E</div>
-    <div class="name-badge">Sebastian</div>
-    <div class="name-badge">Mike EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Ana E</div>
-    <div class="name-badge">Gala EA</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gala</div>
-    <div class="name-badge">Nono</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Adrian E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Sebastian E</div>
-    <div class="name-badge">Diego E</div>
-    <div class="name-badge">Chris</div>
-  </div></td>
-</tr>
-<tr class="row-lobby shift-8am">
-  <td class="th-shift">8:00 a.m.</td>
-  <td><div class="names-container">
-    <div class="name-badge">Bonjo E</div>
-    <div class="name-badge">Mich E</div>
-    <div class="name-badge">Sergio E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Diego E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Gala EA</div>
-    <div class="name-badge">Patty</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">JP</div>
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Andres A E*</div>
-    <div class="name-badge">Josefina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Sebastian</div>
-    <div class="name-badge">Andres A E EA</div>
-    <div class="name-badge">Bonjo</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Alex</div>
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Rich E</div>
-    <div class="name-badge">Diego E*</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA*</div>
-    <div class="name-badge">Bonjo</div>
-    <div class="name-badge">Sergio E</div>
-  </div></td>
-</tr>
-<tr class="row-off">
-  <th class="th-lobby" rowspan="2">OFF</th>
-  <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
-</tr>
-<tr class="row-off">
-  <td class="th-shift">Da Libre</td>
-  <td><div class="names-container">
-    <div class="name-badge">Mich E</div>
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Rich E</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Patty</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Antonio</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Nono</div>
-    <div class="name-badge">Alex</div>
-    <div class="name-badge">Ana</div>
-    <div class="name-badge">Mike EA</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Antonio</div>
-    <div class="name-badge">Gina</div>
-    <div class="name-badge">Rich E</div>
-    <div class="name-badge">Chris</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Mike EA</div>
-    <div class="name-badge">Rich E</div>
-    <div class="name-badge">Patty</div>
-    <div class="name-badge">Sebastian</div>
-    <div class="name-badge">Sergio E</div>
-    <div class="name-badge">Gina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">JP</div>
-    <div class="name-badge">Chris</div>
-    <div class="name-badge">Antonio</div>
-    <div class="name-badge">Adrian E</div>
-    <div class="name-badge">Josefina</div>
-  </div></td>
-  <td><div class="names-container">
-    <div class="name-badge">Josefina</div>
-    <div class="name-badge">Gala</div>
-    <div class="name-badge">JP</div>
-    <div class="name-badge">Rich E</div>
-  </div></td>
-</tr>
-
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="color-scheme" content="light dark">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diseo de Horario - Blanco y Negro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #ffffff;
+            --surface-hover: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #0f172a; /* Bordes negros slidos */
+        }
+
+        body { font-family: 'Outfit', sans-serif; background-color: var(--bg-color); color: var(--text-primary); margin: 0; padding: 2rem; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        h1 { margin: 0; font-size: 1.8rem; font-weight: 700; color: #000; text-transform: uppercase; }
+        .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .table-container { 
+            background: var(--surface-color); 
+            border-radius: 0; 
+            overflow: auto; 
+            border: 2px solid var(--border-color); 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: center; 
+            min-width: 1200px; 
+        }
+
+        th { 
+            background: #e2e8f0; 
+            padding: 1rem; 
+            font-weight: 700; 
+            color: #000; 
+            text-transform: uppercase; 
+            font-size: 0.85rem; 
+            letter-spacing: 1px; 
+            border: 1px solid var(--border-color);
+        }
+
+        .th-lobby { width: 60px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; font-size: 1.2rem; font-weight: 800; background: #e2e8f0; color: #000; border: 2px solid var(--border-color); }
+        th:first-child { width: 250px; position: sticky; left: 0; z-index: 10; border-right: 2px solid var(--border-color); }
+        .th-shift { width: 80px; font-weight: 700; font-size: 0.85rem; color: #000; background: #f8fafc; }
+
+        td { 
+            padding: 0; 
+            border: 1px solid var(--border-color); 
+            vertical-align: top;
+        }
+
+        /* Separacin visual gruesa entre filas de horarios */
+        tbody tr {
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        td:first-child { position: sticky; left: 0; z-index: 5; background: var(--surface-color); border-right: 2px solid var(--border-color); }
+
+        .afectos-row { background: #cbd5e1; font-weight: 800; font-size: 0.85rem; color: #000; }
+        .afectos-cell { padding: 0.4rem; border-bottom: 2px solid var(--border-color); }
+
+        .names-container { display: flex; flex-direction: column; height: 100%; }
+        .name-badge { 
+            padding: 0.4rem; 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            border-bottom: 1px dashed #94a3b8; 
+            color: #000;
+        }
+        .name-badge:last-child { border-bottom: none; }
+        .name-badge:hover { background: #e2e8f0; cursor: default; }
+
+        /* Estilos diferenciadores en B/N (Texturas o marcadores) */
+        .shift-6am .name-badge { font-weight: 700; }
+        .shift-6am .th-shift { background: #e2e8f0; } /* 6am ms oscuro */
+
+        .shift-7am .name-badge { font-weight: 500; font-style: italic; }
+        .shift-7am .th-shift { background: #f1f5f9; } /* 7am medio */
+
+        .shift-8am .name-badge { font-weight: 400; text-decoration: underline; }
+        .shift-8am .th-shift { background: #ffffff; } /* 8am claro */
+
+        .row-off .th-lobby { background: #94a3b8; color: #fff; }
+        .row-off td { background: #f8fafc; }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Horario Operativo Semanal (B&W)</h1>
+        <div class="subtitle">Semana del 15 al 21 de Junio, 2026 | Formato Impresin / Alto Contraste</div>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="2">15 AL 21 DE JUNIO 2026</th>
+                    <th>Lunes 15</th>
+                    <th>Martes 16</th>
+                    <th>Mircoles 17</th>
+                    <th>Jueves 18</th>
+                    <th>Viernes 19</th>
+                    <th>Sbado 20</th>
+                    <th>Domingo 21</th>
+                </tr>
+            </thead>
+            <tbody>
+<tr class="row-lobby">
+  <th class="th-lobby" rowspan="4">GRAND</th>
+  <td class="afectos-row th-shift">AFECTOS ZMGR</td>
+  <td class="afectos-row afectos-cell">137</td>
+  <td class="afectos-row afectos-cell">110</td>
+  <td class="afectos-row afectos-cell">87</td>
+  <td class="afectos-row afectos-cell">103</td>
+  <td class="afectos-row afectos-cell">100</td>
+  <td class="afectos-row afectos-cell">133</td>
+  <td class="afectos-row afectos-cell">112</td>
+</tr>
+<tr class="row-lobby shift-6am">
+  <td class="th-shift">6:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Mich E EA</div>
+    <div class="name-badge">Nono</div>
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Aúna E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Patty</div>
+    <div class="name-badge">Sebastian</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúntonio EA</div>
+    <div class="name-badge">JP E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Diego E</div>
+    <div class="name-badge">Josefina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúndres A E</div>
+    <div class="name-badge">Mike EA E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Sebastian</div>
+    <div class="name-badge">Alex</div>
+    <div class="name-badge">Gala</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Aúndres A E*</div>
+    <div class="name-badge">Aúna</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-7am">
+  <td class="th-shift">7:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Diego E</div>
+    <div class="name-badge">Mike EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Patty</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gala EA</div>
+    <div class="name-badge">JP</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Mike EA EA</div>
+    <div class="name-badge">Rich E EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúndres A E*</div>
+    <div class="name-badge">Aúna</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúna*</div>
+    <div class="name-badge">Nono EA</div>
+    <div class="name-badge">Gina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Alex</div>
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Diego E</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-8am">
+  <td class="th-shift">8:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Diego E</div>
+    <div class="name-badge">Nono</div>
+    <div class="name-badge">Patty*</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Sebastian</div>
+    <div class="name-badge">Alex E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúna EA</div>
+    <div class="name-badge">Chris</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Mich E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris E</div>
+    <div class="name-badge">Diego E</div>
+    <div class="name-badge">Adrian E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA EA</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Rich E</div>
+    <div class="name-badge">Adrian E*</div>
+  </div></td>
+</tr>
+<tr class="row-lobby">
+  <th class="th-lobby" rowspan="4">SUNRISE</th>
+  <td class="afectos-row th-shift">AFECTOS ZMSU</td>
+  <td class="afectos-row afectos-cell">99</td>
+  <td class="afectos-row afectos-cell">74</td>
+  <td class="afectos-row afectos-cell">69</td>
+  <td class="afectos-row afectos-cell">139</td>
+  <td class="afectos-row afectos-cell">93</td>
+  <td class="afectos-row afectos-cell">157</td>
+  <td class="afectos-row afectos-cell">196</td>
+</tr>
+<tr class="row-lobby shift-6am">
+  <td class="th-shift">6:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Gina EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Aúntonio E</div>
+    <div class="name-badge">Aúna</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Diego E E</div>
+    <div class="name-badge">Patty</div>
+    <div class="name-badge">Sergio E EA</div>
+    <div class="name-badge">Rich E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúndres A E E</div>
+    <div class="name-badge">Gala</div>
+    <div class="name-badge">Chris E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúna</div>
+    <div class="name-badge">Nono</div>
+    <div class="name-badge">Sergio E EA</div>
+    <div class="name-badge">Mike EA EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Gala EA</div>
+    <div class="name-badge">Diego E*</div>
+    <div class="name-badge">Mike EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Bonjo*</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-7am">
+  <td class="th-shift">7:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Gina E</div>
+    <div class="name-badge">Aúntonio</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris EA</div>
+    <div class="name-badge">Diego E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Josefina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúndres A E</div>
+    <div class="name-badge">Aúna</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina EA</div>
+    <div class="name-badge">Patty*</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mich E</div>
+    <div class="name-badge">Mike EA E</div>
+    <div class="name-badge">Nono*</div>
+    <div class="name-badge">Chris</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-8am">
+  <td class="th-shift">8:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Chris</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúntonio</div>
+    <div class="name-badge">Mich E*</div>
+    <div class="name-badge">Diego E EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Sergio E E</div>
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Bonjo</div>
+    <div class="name-badge">Josefina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Sebastian</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina EA</div>
+    <div class="name-badge">JP E</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Mike EA*</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gala</div>
+    <div class="name-badge">Diego E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Patty</div>
+    <div class="name-badge">Alex E</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Sergio E*</div>
+  </div></td>
+</tr>
+<tr class="row-lobby">
+  <th class="th-lobby" rowspan="4">NIZUC</th>
+  <td class="afectos-row th-shift">AFECTOS ZMNI</td>
+  <td class="afectos-row afectos-cell">52</td>
+  <td class="afectos-row afectos-cell">45</td>
+  <td class="afectos-row afectos-cell">21</td>
+  <td class="afectos-row afectos-cell">31</td>
+  <td class="afectos-row afectos-cell">45</td>
+  <td class="afectos-row afectos-cell">64</td>
+  <td class="afectos-row afectos-cell">34</td>
+</tr>
+<tr class="row-lobby shift-6am">
+  <td class="th-shift">6:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúntonio</div>
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Aúna</div>
+    <div class="name-badge">Gina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Patty E</div>
+    <div class="name-badge">Alex</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gala</div>
+    <div class="name-badge">Sergio E*</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Gina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Patty E</div>
+    <div class="name-badge">Mich E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúna</div>
+    <div class="name-badge">Aúndres A E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Gina E</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-7am">
+  <td class="th-shift">7:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA E</div>
+    <div class="name-badge">Bonjo</div>
+    <div class="name-badge">Rich E</div>
+    <div class="name-badge">Alex</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA*</div>
+    <div class="name-badge">Bonjo</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúndres A E</div>
+    <div class="name-badge">Sebastian</div>
+    <div class="name-badge">Mike EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúna E</div>
+    <div class="name-badge">Gala EA</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gala</div>
+    <div class="name-badge">Nono</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Adrian E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Sebastian E</div>
+    <div class="name-badge">Diego E</div>
+    <div class="name-badge">Chris</div>
+  </div></td>
+</tr>
+<tr class="row-lobby shift-8am">
+  <td class="th-shift">8:00 a.m.</td>
+  <td><div class="names-container">
+    <div class="name-badge">Bonjo E</div>
+    <div class="name-badge">Mich E</div>
+    <div class="name-badge">Sergio E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Diego E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Gala EA</div>
+    <div class="name-badge">Patty</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">JP</div>
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Aúndres A E*</div>
+    <div class="name-badge">Josefina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Sebastian</div>
+    <div class="name-badge">Aúndres A E EA</div>
+    <div class="name-badge">Bonjo</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Alex</div>
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Rich E</div>
+    <div class="name-badge">Diego E*</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA*</div>
+    <div class="name-badge">Bonjo</div>
+    <div class="name-badge">Sergio E</div>
+  </div></td>
+</tr>
+<tr class="row-off">
+  <th class="th-lobby" rowspan="2">OFF</th>
+  <td class="afectos-row th-shift" colspan="8">DESCANSOS PROGRAMADOS</td>
+</tr>
+<tr class="row-off">
+  <td class="th-shift">Día Libre</td>
+  <td><div class="names-container">
+    <div class="name-badge">Mich E</div>
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Rich E</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Patty</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúntonio</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Nono</div>
+    <div class="name-badge">Alex</div>
+    <div class="name-badge">Aúna</div>
+    <div class="name-badge">Mike EA</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Aúntonio</div>
+    <div class="name-badge">Gina</div>
+    <div class="name-badge">Rich E</div>
+    <div class="name-badge">Chris</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Mike EA</div>
+    <div class="name-badge">Rich E</div>
+    <div class="name-badge">Patty</div>
+    <div class="name-badge">Sebastian</div>
+    <div class="name-badge">Sergio E</div>
+    <div class="name-badge">Gina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">JP</div>
+    <div class="name-badge">Chris</div>
+    <div class="name-badge">Aúntonio</div>
+    <div class="name-badge">Adrian E</div>
+    <div class="name-badge">Josefina</div>
+  </div></td>
+  <td><div class="names-container">
+    <div class="name-badge">Josefina</div>
+    <div class="name-badge">Gala</div>
+    <div class="name-badge">JP</div>
+    <div class="name-badge">Rich E</div>
+  </div></td>
+</tr>
+
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

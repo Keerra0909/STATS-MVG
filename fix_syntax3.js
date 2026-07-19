@@ -23,13 +23,13 @@ content = content.replace(
 );
 
 // Fix processPasses
-// passesToProcess = est.wonWeeks; } else if (est.wonWeek)
+// passesToProcess = está.wonWeeks; } else if (está.wonWeek)
 // Wait, processPasses inside updateEstanciaStatus
-// if (est.wonWeeks && Array.isArray(est.wonWeeks)) { passesToProcess = est.wonWeeks; } else if
+// if (está.wonWeeks && Array.isArray(está.wonWeeks)) { passesToProcess = está.wonWeeks; } else if
 // The previous replace might have missed it or done it wrong. Let's make sure it's correct:
 content = content.replace(
-    /passesToProcess = est\.wonWeeks; \} else if \(est\.wonWeek\)/g,
-    "passesToProcess = est.wonWeeks; } else if (est.wonWeek)" // It was already correct?
+    /passesToProcess = está\.wonWeeks; \} else if \(está\.wonWeek\)/g,
+    "passesToProcess = está.wonWeeks; } else if (está.wonWeek)" // It was already correct?
 );
 
 // Fix openEditWalletModal

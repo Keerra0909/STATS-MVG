@@ -1,15 +1,21 @@
-﻿/* Peticiones CSS - Unified System */
+/* Peticiones CSS - Unified System */
 :root {
-    --panel-bg: var(--bg-card, #ffffff);
+    --panel-bg: #FFFFFF !important;
+    --pet-tab-bg: rgba(0, 0, 0, 0.05);
+    --pet-tab-hover: rgba(0, 0, 0, 0.1);
+    --pet-row-hover: rgba(0, 0, 0, 0.03);
     --accent-blue: var(--primary);
-    --accent-hover: #2563eb;
+    --accent-hover: var(--primary-hover);
     --success: #10b981;
     --warning: #f59e0b;
     --danger: #ef4444;
 }
 
 [data-theme="dark"] {
-    --panel-bg: rgba(30, 41, 59, 0.7);
+    --panel-bg: #121212 !important;
+    --pet-tab-bg: rgba(0, 0, 0, 0.2);
+    --pet-tab-hover: var(--border-color);
+    --pet-row-hover: rgba(255, 255, 255, 0.02);
 }
 
 .pet-header {
@@ -155,18 +161,20 @@
     cursor: not-allowed;
 }
 .cal-day.has-event {
-    background: rgba(168, 85, 247, 0.2); /* Soft purple */
+    background: rgba(168, 85, 247, 0.15);
     border-color: rgba(168, 85, 247, 0.4);
-    color: #e9d5ff;
+    color: #7c3aed;
 }
+[data-theme="dark"] .cal-day.has-event { color: #e9d5ff; }
 .cal-day.has-dl {
-    background: rgba(148, 163, 184, 0.2);
-    border-color: rgba(148, 163, 184, 0.4);
-    color: #cbd5e1;
+    background: rgba(100, 116, 139, 0.15);
+    border-color: rgba(100, 116, 139, 0.4);
+    color: #475569;
 }
+[data-theme="dark"] .cal-day.has-dl { color: #cbd5e1; }
 
 
-/* Data Table */
+/* Díata Table */
 .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -181,7 +189,7 @@
     font-size: 0.9rem;
     position: sticky;
     top: 0;
-    background: var(--bg-dark);
+    background: var(--bg-elevated);
     z-index: 10;
 }
 .data-table td {
@@ -191,7 +199,7 @@
     vertical-align: middle;
 }
 .data-table tr:hover td {
-    background: rgba(255,255,255,0.02);
+    background: var(--pet-row-hover);
 }
 
 .badge {
@@ -207,8 +215,10 @@
 .badge-approved { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
 .badge-rejected { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
 .badge-archived { background: rgba(100, 116, 139, 0.15); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
-.badge-type-dl { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
-.badge-type-vac { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); }
+.badge-type-dl { background: rgba(100, 116, 139, 0.12); color: #475569; border: 1px solid rgba(100, 116, 139, 0.3); font-weight: 600; }
+[data-theme="dark"] .badge-type-dl { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border-color: rgba(148, 163, 184, 0.3); }
+.badge-type-vac { background: rgba(168, 85, 247, 0.12); color: #7c3aed; border: 1px solid rgba(168, 85, 247, 0.3); font-weight: 600; }
+[data-theme="dark"] .badge-type-vac { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.3); }
 
 .rep-info { display: flex; align-items: center; gap: 0.75rem; }
 .rep-avatar {
@@ -224,7 +234,7 @@
     margin-bottom: 1.5rem;
 }
 .pet-tab {
-    background: rgba(0,0,0,0.2);
+    background: var(--pet-tab-bg);
     border: 1px solid var(--border-color);
     padding: 0.6rem 1.2rem;
     border-radius: 8px;
@@ -233,14 +243,14 @@
     font-weight: 600;
     transition: all 0.2s;
 }
-.pet-tab:hover { background: var(--border-color); color: var(--text-main); }
+.pet-tab:hover { background: var(--pet-tab-hover); color: var(--text-main); }
 .pet-tab.active {
     background: var(--accent-blue);
     color: white;
     border-color: var(--accent-blue);
 }
 /* ============================================
-   ACTION BUTTONS - Solid filled style (v2)
+   ACTION BUTTONS - Glassmorphism Outline Style
    ============================================ */
 .action-btn-sm {
     display: inline-flex;
@@ -248,7 +258,7 @@
     gap: 5px;
     padding: 0.4rem 0.85rem;
     border-radius: 8px;
-    border: none;
+    border: 1px solid transparent;
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
@@ -256,36 +266,37 @@
     white-space: nowrap;
     font-family: 'Inter', sans-serif;
     letter-spacing: 0.3px;
-    color: #fff;
+    background: transparent;
 }
 .action-btn-sm.edit {
-    background: var(--primary);
+    color: var(--primary);
+    border-color: var(--primary);
 }
 .action-btn-sm.edit:hover {
-    background: #2563eb;
+    background: rgba(59,130,246,0.15);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59,130,246,0.4);
 }
 .action-btn-sm.approve {
-    background: #10b981;
+    color: var(--success);
+    border-color: var(--success);
 }
 .action-btn-sm.approve:hover {
-    background: #059669;
+    background: rgba(16,185,129,0.15);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16,185,129,0.4);
 }
 .action-btn-sm.delete {
-    background: #ef4444;
+    color: var(--danger);
+    border-color: var(--danger);
 }
 .action-btn-sm.delete:hover {
-    background: #dc2626;
+    background: rgba(239,68,68,0.15);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(239,68,68,0.4);
 }
 .action-btn-sm.revert {
-    background: #475569;
+    color: var(--text-muted);
+    border-color: var(--border-color);
 }
 .action-btn-sm.revert:hover {
-    background: #334155;
+    background: var(--pet-tab-bg);
     transform: translateY(-1px);
 }

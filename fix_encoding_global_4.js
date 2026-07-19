@@ -5,8 +5,8 @@ const directoryPath = path.join(__dirname);
 
 // SAFE Dictionary of bad patterns to fix using literal \uFFFD without any ? quantifiers
 const replacements = [
-    { regex: /Gesti\uFFFDn/g, replacement: 'Gestión' },
-    { regex: /gesti\uFFFDn/g, replacement: 'gestión' },
+    { regex: /Gestái\uFFFDn/g, replacement: 'Gestión' },
+    { regex: /gestái\uFFFDn/g, replacement: 'gestáión' },
     { regex: /Petici\uFFFDn/g, replacement: 'Petición' },
     { regex: /petici\uFFFDn/g, replacement: 'petición' },
     { regex: /Men\uFFFD/g, replacement: 'Menú' },
@@ -21,12 +21,12 @@ const replacements = [
     { regex: /habitaci\uFFFDn/g, replacement: 'habitación' },
     { regex: /Exportaci\uFFFDn/g, replacement: 'Exportación' },
     { regex: /Conexi\uFFFDn/g, replacement: 'Conexión' },
-    { regex: /d\uFFFDa/g, replacement: 'día' },
-    { regex: /D\uFFFDas/g, replacement: 'Días' },
-    { regex: /D\uFFFDa/g, replacement: 'Día' },
+    { regex: /d\uFFFDía/g, replacement: 'día' },
+    { regex: /D\uFFFDías/g, replacement: 'Días' },
+    { regex: /D\uFFFDía/g, replacement: 'Día' },
     { regex: /a\uFFFDos/g, replacement: 'años' },
     { regex: /a\uFFFDo/g, replacement: 'año' },
-    { regex: /Categor\uFFFDa/g, replacement: 'Categoría' },
+    { regex: /Categor\uFFFDía/g, replacement: 'Categoría' },
     { regex: /versi\uFFFDn/g, replacement: 'versión' },
     { regex: /Descripci\uFFFDn/g, replacement: 'Descripción' },
     { regex: /S\uFFFDbado/g, replacement: 'Sábado' },
@@ -37,19 +37,19 @@ const replacements = [
     { regex: /M\uFFFDnimo/g, replacement: 'Mínimo' },
     { regex: /M\uFFFDximo/g, replacement: 'Máximo' },
     { regex: /c\uFFFDdigo/g, replacement: 'código' },
-    { regex: /est\uFFFD/g, replacement: 'está' },
-    { regex: /est\uFFFDn/g, replacement: 'están' },
+    { regex: /está\uFFFD/g, replacement: 'está' },
+    { regex: /está\uFFFDn/g, replacement: 'están' },
     { regex: /Raz\uFFFDn/g, replacement: 'Razón' },
     { regex: /acci\uFFFDn/g, replacement: 'acción' },
     { regex: /selecci\uFFFDn/g, replacement: 'selección' },
     { regex: /A\uFFFDn/g, replacement: 'Aún' },
     { regex: /\uFFFDDeseas/g, replacement: '¿Deseas' },
     { regex: /\uFFFDEstas/g, replacement: '¿Estás' },
-    { regex: /\uFFFDEst\uFFFDas/g, replacement: '¿Estás' },
+    { regex: /\uFFFDEst\uFFFDías/g, replacement: '¿Estás' },
     { regex: /Est\uFFFDs/g, replacement: 'Estás' },
     { regex: /\uFFFDQu\uFFFD/g, replacement: '¿Qué' },
     { regex: /Qu\uFFFD/g, replacement: 'Qué' },
-    { regex: /A\uFFFDan/g, replacement: 'Aún' },
+    { regex: /A\uFFFDían/g, replacement: 'Aún' },
     { regex: /AA\uFFFDn/g, replacement: 'Aún' },
     { regex: /Opci\uFFFDn/g, replacement: 'Opción' },
     { regex: /opci\uFFFDn/g, replacement: 'opción' },
@@ -73,7 +73,7 @@ function processDirectory(directory) {
                 let original = content;
 
                 for (let r of replacements) {
-                    if (r.regex.test(content)) {
+                    if (r.regex.testá(content)) {
                         content = content.replace(r.regex, r.replacement);
                     }
                 }

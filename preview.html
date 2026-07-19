@@ -1,222 +1,223 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Ejemplo de Hoja Digital - Moon Vacation Getaway</title>
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background: #e5e7eb;
-            display: flex;
-            justify-content: center;
-            padding: 2rem;
-            font-family: 'Courier Prime', monospace; /* Para dar look de máquina de escribir/recibo */
-        }
-        .paper-sheet {
-            background: white;
-            width: 900px;
-            min-height: 1100px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            padding: 20px;
-            position: relative;
-            color: black;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-        }
-        .header {
-            background: black;
-            color: white;
-            text-align: center;
-            padding: 5px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        .top-info {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-            font-weight: bold;
-        }
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 15px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-        }
-        th, td {
-            border: 1px solid black;
-            padding: 3px 5px;
-            text-align: left;
-        }
-        th {
-            background: #d1d5db;
-            font-size: 0.7rem;
-            text-align: center;
-        }
-        
-        /* Cajas de la Derecha */
-        .right-boxes {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .box-header {
-            background: black;
-            color: white;
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.8rem;
-            padding: 3px;
-        }
-        
-        /* Simular texto rellenado a mano */
-        .handwritten {
-            color: #1d4ed8; /* Color azul de pluma */
-            font-weight: bold;
-        }
-        .handwritten-red {
-            color: #dc2626; /* Color rojo de pluma */
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Esta hoja es la que se convertira en Imagen/PDF automticamente -->
-    <div class="paper-sheet" id="hoja-digital">
-        
-        <div class="header">MOON VACATION GETAWAY</div>
-        
-        <div class="top-info">
-            <div style="border: 1px solid black; padding: 2px 50px;">QUOTE OF THE DAY: "Hungry Dogs Run Faster"</div>
-            <div style="border: 1px solid black; padding: 2px 20px;">FECHA: <span class="handwritten">08-JUN-26</span></div>
-        </div>
-
-        <div class="main-grid">
-            
-            <!-- COLUMNA IZQUIERDA (50 Filas) -->
-            <div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:30px;">CHKOUT</th>
-                            <th style="width:30px;">NOTA</th>
-                            <th style="width:20px;">#</th>
-                            <th>NOMBRE</th>
-                            <th>ROOM</th>
-                            <th>AGENCY / SOURCE</th>
-                            <th>VENTA</th>
-                        </tr>
-                    </thead>
-                    <tbody id="left-tbody">
-                        <!-- Llenado por JavaScript -->
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- COLUMNA DERECHA -->
-            <div class="right-boxes">
-                
-                <!-- TOP DERECHA -->
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:20px;">#</th>
-                            <th>NOMBRE</th>
-                            <th>ADS</th>
-                            <th>LINK</th>
-                            <th>EXP CHKOUT</th>
-                        </tr>
-                    </thead>
-                    <tbody id="right-tbody">
-                        <!-- Llenado por JavaScript -->
-                    </tbody>
-                </table>
-
-                <!-- ESTADISTICAS -->
-                <div style="border: 2px solid black;">
-                    <div class="box-header">ESTADSTICAS</div>
-                    <table>
-                        <tr><td style="font-weight:bold; width: 60%;">PAREJAS AFECTAS:</td><td class="handwritten">100</td></tr>
-                        <tr><td style="font-weight:bold;">PAREJAS CONTACTADAS:</td><td class="handwritten">75</td></tr>
-                        <tr><td style="font-weight:bold;">NO CONTABLES:</td><td class="handwritten">2</td></tr>
-                        <tr><td style="font-weight:bold;">VENTAS:</td><td class="handwritten">35</td></tr>
-                        <tr><td style="font-weight:bold; background:#e5e7eb;">% CIERRE:</td><td class="handwritten" style="font-size:1.1rem;">46.6%</td></tr>
-                    </table>
-                </div>
-
-                <!-- LOBBY -->
-                <div style="border: 2px solid black; margin-top: 10px;">
-                    <div class="box-header">LOBBY: <span class="handwritten">THE GRAND</span></div>
-                    <div style="text-align:center; background:#d1d5db; font-size:0.7rem; font-weight:bold; border-bottom: 1px solid black;">VENTAS</div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>NOMBRE</th>
-                                <th>SHOTS</th>
-                                <th>VENTA S</th>
-                                <th>ADS</th>
-                                <th>ARPÓN</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>1</td><td class="handwritten">PEDRO</td><td class="handwritten">10</td><td class="handwritten">5</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
-                            <tr><td>2</td><td class="handwritten">ANA M</td><td class="handwritten">9</td><td class="handwritten">4</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
-                            <tr><td>3</td><td class="handwritten">NANCY</td><td class="handwritten">8</td><td class="handwritten">4</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
-                            <tr><td>4</td><td class="handwritten">TONY</td><td class="handwritten">8</td><td class="handwritten">3</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
-                            <tr><td>5</td><td class="handwritten">HECTOR</td><td class="handwritten">7</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <tr><td>6</td><td class="handwritten">LUIS A</td><td class="handwritten">7</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">1</td></tr>
-                            <tr><td>7</td><td class="handwritten">SEBASTIAN</td><td class="handwritten">6</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <tr><td>8</td><td class="handwritten">RODRIGO</td><td class="handwritten">5</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <tr><td>9</td><td class="handwritten">KARLA</td><td class="handwritten">5</td><td class="handwritten">2</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <tr><td>10</td><td class="handwritten">PAOLO</td><td class="handwritten">4</td><td class="handwritten">2</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
-                            <tr><td>11</td><td class="handwritten">ERICK</td><td class="handwritten">3</td><td class="handwritten">2</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <tr><td>12</td><td class="handwritten">GONZALO</td><td class="handwritten">3</td><td class="handwritten">1</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
-                            <!-- Total de estas 12 personas -->
-                            <tr><td colspan="2" style="text-align:right; font-weight:bold; padding-right:5px; background:#e5e7eb;">TOTAL:</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">75</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">35</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">5</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">1</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-
-    <script>
-        const vendors = ['PEDRO', 'ANA M', 'NANCY', 'TONY', 'HECTOR', 'LUIS A', 'SEBASTIAN', 'RODRIGO', 'KARLA', 'PAOLO', 'ERICK', 'GONZALO'];
-        const agencies = ['GOM', 'EXPEDIA', 'BODA', 'COSTCO', 'WEB', 'BENEFICIARIO'];
-        
-        let leftHtml = '';
-        for(let i=1; i<=50; i++) {
-            let v = vendors[Math.floor(Math.random()*vendors.length)];
-            let room = Math.floor(Math.random()*(99999-10000)+10000);
-            let ag = agencies[Math.floor(Math.random()*agencies.length)];
-            let venta = Math.random() > 0.5 ? (Math.random()>0.5?'$299':'$598') : '';
-            let check = venta ? '?' : 'X';
-            let color = venta ? 'handwritten' : 'handwritten-red';
-            leftHtml += `<tr><td></td><td class="${color}">${check}</td><td>${i}</td><td class="handwritten">${v}</td><td class="handwritten">${room}</td><td class="handwritten">${ag}</td><td class="handwritten">${venta}</td></tr>`;
-        }
-        document.getElementById('left-tbody').innerHTML = leftHtml;
-
-        let rightHtml = '';
-        for(let i=1; i<=30; i++) {
-            if(i <= 25) {
-                let v = vendors[Math.floor(Math.random()*vendors.length)];
-                let ads = Math.random() > 0.7 ? 'X' : '';
-                rightHtml += `<tr><td>${i}</td><td class="handwritten">${v}</td><td class="handwritten">${ads}</td><td></td><td></td></tr>`;
-            } else {
-                rightHtml += `<tr><td>${i}</td><td></td><td></td><td></td><td></td></tr>`;
-            }
-        }
-        document.getElementById('right-tbody').innerHTML = rightHtml;
-    </script>
-</body>
-</html>
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="color-scheme" content="light dark">
+    <meta charset="UTF-8">
+    <title>Ejemplo de Hoja Digital - Moon Vacation Getaway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+            font-family: 'Courier Prime', monospace; /* Para dar look de máquina de escribir/recibo */
+        }
+        .paper-sheet {
+            background: white;
+            width: 900px;
+            min-height: 1100px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            padding: 20px;
+            position: relative;
+            color: black;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+        }
+        .header {
+            background: black;
+            color: white;
+            text-align: center;
+            padding: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .top-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 3px 5px;
+            text-align: left;
+        }
+        th {
+            background: #d1d5db;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+        
+        /* Cajas de la Derecha */
+        .right-boxes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .box-header {
+            background: black;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            padding: 3px;
+        }
+        
+        /* Simular texto rellenado a mano */
+        .handwritten {
+            color: #1d4ed8; /* Color azul de pluma */
+            font-weight: bold;
+        }
+        .handwritten-red {
+            color: #dc2626; /* Color rojo de pluma */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Esta hoja es la que se convertira en Imagen/PDF automticamente -->
+    <div class="paper-sheet" id="hoja-digital">
+        
+        <div class="header">MOON VACATION GETAWAY</div>
+        
+        <div class="top-info">
+            <div style="border: 1px solid black; padding: 2px 50px;">QUOTE OF THE DAY: "Hungry Dogs Run Faster"</div>
+            <div style="border: 1px solid black; padding: 2px 20px;">FECHA: <span class="handwritten">08-JUN-26</span></div>
+        </div>
+
+        <div class="main-grid">
+            
+            <!-- COLUMNA IZQUIERDA (50 Filas) -->
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:30px;">CHKOUT</th>
+                            <th style="width:30px;">NOTA</th>
+                            <th style="width:20px;">#</th>
+                            <th>NOMBRE</th>
+                            <th>ROOM</th>
+                            <th>AGENCY / SOURCE</th>
+                            <th>VENTA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="left-tbody">
+                        <!-- Llenado por JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="right-boxes">
+                
+                <!-- TOP DERECHA -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:20px;">#</th>
+                            <th>NOMBRE</th>
+                            <th>ADS</th>
+                            <th>LINK</th>
+                            <th>EXP CHKOUT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="right-tbody">
+                        <!-- Llenado por JavaScript -->
+                    </tbody>
+                </table>
+
+                <!-- ESTADISTICAS -->
+                <div style="border: 2px solid black;">
+                    <div class="box-header">ESTADSTICAS</div>
+                    <table>
+                        <tr><td style="font-weight:bold; width: 60%;">PAREJAS AFECTAS:</td><td class="handwritten">100</td></tr>
+                        <tr><td style="font-weight:bold;">PAREJAS CONTACTADAS:</td><td class="handwritten">75</td></tr>
+                        <tr><td style="font-weight:bold;">NO CONTABLES:</td><td class="handwritten">2</td></tr>
+                        <tr><td style="font-weight:bold;">VENTAS:</td><td class="handwritten">35</td></tr>
+                        <tr><td style="font-weight:bold; background:#e5e7eb;">% CIERRE:</td><td class="handwritten" style="font-size:1.1rem;">46.6%</td></tr>
+                    </table>
+                </div>
+
+                <!-- LOBBY -->
+                <div style="border: 2px solid black; margin-top: 10px;">
+                    <div class="box-header">LOBBY: <span class="handwritten">THE GRAND</span></div>
+                    <div style="text-align:center; background:#d1d5db; font-size:0.7rem; font-weight:bold; border-bottom: 1px solid black;">VENTAS</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>NOMBRE</th>
+                                <th>SHOTS</th>
+                                <th>VENTA S</th>
+                                <th>ADS</th>
+                                <th>ARPÓN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="handwritten">PEDRO</td><td class="handwritten">10</td><td class="handwritten">5</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
+                            <tr><td>2</td><td class="handwritten">ANA M</td><td class="handwritten">9</td><td class="handwritten">4</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
+                            <tr><td>3</td><td class="handwritten">NANCY</td><td class="handwritten">8</td><td class="handwritten">4</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
+                            <tr><td>4</td><td class="handwritten">TONY</td><td class="handwritten">8</td><td class="handwritten">3</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
+                            <tr><td>5</td><td class="handwritten">HECTOR</td><td class="handwritten">7</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <tr><td>6</td><td class="handwritten">LUIS A</td><td class="handwritten">7</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">1</td></tr>
+                            <tr><td>7</td><td class="handwritten">SEBASTIAN</td><td class="handwritten">6</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <tr><td>8</td><td class="handwritten">RODRIGO</td><td class="handwritten">5</td><td class="handwritten">3</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <tr><td>9</td><td class="handwritten">KARLA</td><td class="handwritten">5</td><td class="handwritten">2</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <tr><td>10</td><td class="handwritten">PAOLO</td><td class="handwritten">4</td><td class="handwritten">2</td><td class="handwritten">1</td><td class="handwritten">0</td></tr>
+                            <tr><td>11</td><td class="handwritten">ERICK</td><td class="handwritten">3</td><td class="handwritten">2</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <tr><td>12</td><td class="handwritten">GONZALO</td><td class="handwritten">3</td><td class="handwritten">1</td><td class="handwritten">0</td><td class="handwritten">0</td></tr>
+                            <!-- Total de estas 12 personas -->
+                            <tr><td colspan="2" style="text-align:right; font-weight:bold; padding-right:5px; background:#e5e7eb;">TOTAL:</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">75</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">35</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">5</td><td class="handwritten" style="color:black; font-weight:bold; background:#e5e7eb;">1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const vendors = ['PEDRO', 'ANA M', 'NANCY', 'TONY', 'HECTOR', 'LUIS A', 'SEBASTIAN', 'RODRIGO', 'KARLA', 'PAOLO', 'ERICK', 'GONZALO'];
+        const agencies = ['GOM', 'EXPEDIA', 'BODA', 'COSTCO', 'WEB', 'BENEFICIARIO'];
+        
+        let leftHtml = '';
+        for(let i=1; i<=50; i++) {
+            let v = vendors[Math.floor(Math.random()*vendors.length)];
+            let room = Math.floor(Math.random()*(99999-10000)+10000);
+            let ag = agencies[Math.floor(Math.random()*agencies.length)];
+            let venta = Math.random() > 0.5 ? (Math.random()>0.5?'$299':'$598') : '';
+            let check = venta ? '?' : 'X';
+            let color = venta ? 'handwritten' : 'handwritten-red';
+            leftHtml += `<tr><td></td><td class="${color}">${check}</td><td>${i}</td><td class="handwritten">${v}</td><td class="handwritten">${room}</td><td class="handwritten">${ag}</td><td class="handwritten">${venta}</td></tr>`;
+        }
+        document.getElementById('left-tbody').innerHTML = leftHtml;
+
+        let rightHtml = '';
+        for(let i=1; i<=30; i++) {
+            if(i <= 25) {
+                let v = vendors[Math.floor(Math.random()*vendors.length)];
+                let ads = Math.random() > 0.7 ? 'X' : '';
+                rightHtml += `<tr><td>${i}</td><td class="handwritten">${v}</td><td class="handwritten">${ads}</td><td></td><td></td></tr>`;
+            } else {
+                rightHtml += `<tr><td>${i}</td><td></td><td></td><td></td><td></td></tr>`;
+            }
+        }
+        document.getElementById('right-tbody').innerHTML = rightHtml;
+    </script>
+</body>
+</html>

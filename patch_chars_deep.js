@@ -17,15 +17,15 @@ content = content.replace(/NAMERO/g, 'NÚMERO');
 content = content.replace(/Contrase[A\uFFFD\u00C3][^a]a/gi, (match) => match[0] === 'C' ? 'Contraseña' : 'CONTRASEÑA');
 content = content.replace(/ContraseAa/gi, (match) => match[0] === 'c' ? 'contraseña' : (match[1] === 'O' ? 'CONTRASEÑA' : 'Contraseña'));
 
-// "est" + A/ -> "está"
-content = content.replace(/estA/g, 'está');
-content = content.replace(/est\uFFFD/g, 'está');
+// "está" + A/ -> "está"
+content = content.replace(/está/g, 'está');
+content = content.replace(/está\uFFFD/g, 'está');
 
 // "SELECCI" + A/ + "N" -> "SELECCIÓN"
 content = content.replace(/SELECCI[A\uFFFD\u00C3][^N]N/gi, 'SELECCIÓN');
 content = content.replace(/SELECCIAN/gi, 'SELECCIÓN');
 content = content.replace(/ACCIAN/gi, 'ACCIÓN');
-content = content.replace(/ConfiguraciAn/g, 'Configuración');
+content = content.replace(/ConfiguraciAún/g, 'Configuración');
 content = content.replace(/conexiA3n/g, 'conexión');
 content = content.replace(/PAgina/g, 'Página');
 content = content.replace(/EdiciA3n/g, 'Edición');
