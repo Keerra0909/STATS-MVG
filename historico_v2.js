@@ -6194,9 +6194,12 @@ window.setCombinedFilter = function(view, time, element) {
 
 
 
-    if (timeFilter === 'monthly') {
-
-
+    if (timeFilter === 'yearly') {
+        datePicker.type = 'number';
+        datePicker.min = '2024';
+        datePicker.max = '2050';
+        datePicker.value = currentDate.substring(0, 4);
+    } else if (timeFilter === 'monthly') {
 
         datePicker.type = 'month';
 
@@ -7354,9 +7357,12 @@ window.setTimeFilter = function(time, element) {
 
 
 
-    if (timeFilter === 'monthly') {
-
-
+    if (timeFilter === 'yearly') {
+        datePicker.type = 'number';
+        datePicker.min = '2024';
+        datePicker.max = '2050';
+        datePicker.value = currentDate.substring(0, 4);
+    } else if (timeFilter === 'monthly') {
 
         datePicker.type = 'month';
 
@@ -7494,9 +7500,9 @@ datePicker.addEventListener('change', (e) => {
 
 
 
-    if (timeFilter === 'monthly') {
-
-
+    if (timeFilter === 'yearly') {
+        currentDate = e.target.value + '-01-01';
+    } else if (timeFilter === 'monthly') {
 
         currentDate = e.target.value + '-01';
 
@@ -7606,9 +7612,19 @@ function getDatesInRange() {
 
 
 
+    else if (timeFilter === 'yearly') {
+        const prefix = currentDate.substring(0, 4); 
+        const dates = [];
+        Object.keys(fullHistoryData).forEach(lobby => {
+            Object.keys(fullHistoryData[lobby]).forEach(dateStr => {
+                if (dateStr.startsWith(prefix) && !dates.includes(dateStr)) {
+                    dates.push(dateStr);
+                }
+            });
+        });
+        return dates.sort();
+    } 
     else if (timeFilter === 'monthly') {
-
-
 
         const prefix = currentDate.substring(0, 7); 
 
@@ -7998,6 +8014,7 @@ function renderDashboard() {
 
 
 
+    else if (timeFilter === 'yearly') displayTitle = `Resultados de ${currentDate.substring(0,4)}`;
     else if (timeFilter === 'monthly') displayTitle = `Resultados de ${currentDate.substring(0,7)}`;
 
 
@@ -8158,7 +8175,7 @@ function renderDashboard() {
 
 
 
-        if (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly')) {
+        if (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly' || timeFilter === 'yearly')) {
 
 
 
@@ -10378,7 +10395,7 @@ if (btnExportExcel) {
 
 
 
-        const isAdvancedMode = (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly'));
+        const isAdvancedMode = (!isVendedoresPage && (timeFilter === 'weekly' || timeFilter === 'monthly' || timeFilter === 'yearly'));
 
 
 

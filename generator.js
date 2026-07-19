@@ -6106,7 +6106,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-        .matrix-table .name-badge { padding: 0.4rem; font-size: 0.85rem; font-weight: bold; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+        .matrix-table .name-badge { padding: 0.4rem; font-size: 1rem; font-weight: bold; color: var(--text-main) !important; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; cursor: grab; }
 
 
 
@@ -7010,7 +7010,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-                html += `<div class="name-badge off-badge-name" style="display:flex; align-items:center; justify-content:space-between; padding: 0.2rem 0.4rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 0.8rem; border: 1px solid ${borderColor}; overflow: hidden; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}"><span style="overflow:hidden; text-overflow:ellipsis;">${displayName}</span>${offTierBadge}</div>`;
+                html += `<div class="name-badge off-badge-name" style="display:flex; align-items:center; justify-content:space-between; padding: 0.2rem 0.4rem; background: ${bgColor}; color: ${textColor}; font-weight: ${fontWeight}; border-radius: 4px; font-size: 1rem; border: 1px solid ${borderColor}; overflow: hidden; white-space: nowrap; cursor: grab;" ${clickAction} ${dragAttrs} title="${badgeTitle}"><span style="overflow:hidden; text-overflow:ellipsis;">${displayName}</span>${offTierBadge}</div>`;
 
 
 
@@ -7110,7 +7110,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: var(--secondary) !important; color: var(--text-muted) !important; font-weight: normal !important; border-radius: 4px; font-size: 0.8rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;                });
+                    html += `<div class="name-badge off-badge-name" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.2rem 0.1rem; background: var(--secondary) !important; color: var(--text-muted) !important; font-weight: normal !important; border-radius: 4px; font-size: 1rem; border: 1px solid rgba(148, 163, 184, 0.3) !important; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" ${clickAction} title="${displayName} - ${vacType}">${displayName}</div>`;                });
 
 
 

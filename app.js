@@ -772,7 +772,13 @@ function _attachFirebaseListeners() {
 
         db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/bottomStats').on('value', (snap) => {
 
-            if (!snap.exists()) return;
+            if (!snap.exists()) {
+                noContables = 0;
+                parejasAfectasManual = 0;
+                if (typeof inputAfectas !== 'undefined' && inputAfectas) inputAfectas.value = '';
+                calculateAll();
+                return;
+            }
 
             const s = snap.val();
 
@@ -1452,7 +1458,7 @@ function _showSaveStatus(msg, color) {
 
         el.id = '_saveStatusBadge';
 
-        el.style.cssText = 'position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);padding:0.4rem 1rem;border-radius:20px;font-size:0.78rem;font-weight:700;z-index:99999;pointer-events:none;transition:opacity 0.5s;letter-spacing:0.03em;box-shadow:0 2px 12px rgba(0,0,0,0.3);';
+        el.style.cssText = 'position:fixed;bottom:5px;right:10px;padding:2px 5px;font-size:0.7rem;font-weight:600;z-index:99999;pointer-events:none;transition:opacity 0.5s;background:transparent;';
 
         document.body.appendChild(el);
 
@@ -2080,7 +2086,7 @@ function openUserPickerModal(rowIdx, field = 'name') {
 
 .forEach(u => {
 
-					if (u.active === false) return;
+					if (u.isActive === false || u.active === false || String(u.active).toLowerCase() === 'false' || String(u.active).toLowerCase() === 'inactivo' || String(u.isActive).toLowerCase() === 'false' || String(u.status).toLowerCase() === 'inactivo') return;
 
                 const name = (u.firstName || '').toUpperCase();
 
@@ -5371,20 +5377,19 @@ if (btnNewDay) {
         
 
         const wModal = document.getElementById('whatsappModal');
-
         if(wModal) {
-
             wModal.style.display = 'flex';
-
             document.getElementById('loadingCapture').style.display = 'block';
-
             document.getElementById('whatsappPreviewImg').style.display = 'none';
-
             const btnDownload = document.getElementById('btnDownloadImage');
-
             if (btnDownload) btnDownload.style.display = 'none';
-
-
+            
+            const btnCloseW = document.getElementById('btnCloseWhatsapp');
+            if (btnCloseW) {
+                btnCloseW.disabled = true;
+                btnCloseW.style.opacity = '0.3';
+                btnCloseW.style.cursor = 'not-allowed';
+            }
 
             setTimeout(() => {
 
@@ -5491,13 +5496,8 @@ if (btnNewDay) {
                         <thead>
 
                             <tr style="color: #94a3b8; border-bottom: 1px solid rgba(59,130,246,0.2);">
-
                                 <th style="padding: 0.5rem;">Hab.</th>
-
                                 <th style="padding: 0.5rem;">Motivo</th>
-
-                                <th style="padding: 0.5rem;">Comentario</th>
-
                             </tr>
 
                         </thead>
@@ -5523,15 +5523,9 @@ if (btnNewDay) {
                             htmlNC += `
 
                             <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-
                                 <td style="padding: 0.5rem; color: #f8fafc; font-weight: bold;">${rep.room || '-'}</td>
-
                                 <td style="padding: 0.5rem; color: #fbbf24;">${rep.reason || '-'}</td>
-
-                                <td style="padding: 0.5rem; color: #94a3b8;">${rep.comment || '-'}</td>
-
                             </tr>
-
                             `;
 
                         });
@@ -5542,105 +5536,77 @@ if (btnNewDay) {
 
                 if (!foundNC) {
 
-                    htmlNC += `<tr><td colspan="3" style="padding: 1rem; text-align: center; color: #94a3b8;">No hay habitaciones no contables registradas</td></tr>`;
+                    htmlNC += `<tr><td colspan="2" style="padding: 1rem; text-align: center; color: #94a3b8;">No hay habitaciones no contables registradas</td></tr>`;
 
                 }
 
                 htmlNC += `</tbody></table></div>`;
 
                 const expRep = document.getElementById('export-reportadas');
-
                 if(expRep) expRep.innerHTML = htmlNC;
 
+                try {
+                    const originalContainer = document.querySelector("#export-container");
+                    const clone = originalContainer.cloneNode(true);
+                    clone.style.position = 'fixed';
+                    clone.style.top = '0';
+                    clone.style.left = '0';
+                    clone.style.zIndex = '-9999';
+                    document.body.appendChild(clone);
 
+                    html2canvas(clone, {
+                        scale: 1,
+                        backgroundColor: "#0f172a",
+                        logging: true,
+                        useCORS: true
+                    }).then(canvas => {
+                        document.body.removeChild(clone);
+                        const lc = document.getElementById('loadingCapture');
+                        if(lc) lc.style.display = 'none';
 
-                html2canvas(document.querySelector("#export-container"), {
+                        const img = document.getElementById('whatsappPreviewImg');
+                        img.src = canvas.toDataURL("image/png");
+                        img.style.display = 'block';
 
-                    scale: 2,
-
-                    backgroundColor: "#0f172a"
-
-                }).then(canvas => {
-
-                    document.getElementById('loadingCapture').style.display = 'none';
-
-                    const img = document.getElementById('whatsappPreviewImg');
-
-                    img.src = canvas.toDataURL("image/png");
-
-                    img.style.display = 'block';
-
-                    if (btnDownload) btnDownload.style.display = 'flex';
-
-                    if (btnDownload) {
-
-                        btnDownload.onclick = async () => {
-
-                            const dataUrl = canvas.toDataURL("image/png");
-
-                            const filename = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
-
-                            
-
-                            // Try native sharing first (Fix for iOS Standalone / Web App Mode)
-
-                            if (navigator.share) {
-
-                                try {
-
-                                    const res = await fetch(dataUrl);
-
-                                    const blob = await res.blob();
-
-                                    const file = new File([blob], filename, { type: 'image/png' });
-
-                                    
-
-                                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-
-                                        await navigator.share({
-
-                                            files: [file],
-
-                                            title: filename
-
-                                        });
-
-                                        return; // Success, don't trigger regular download
-
-                                    }
-
-                                } catch (e) {
-
-                                    console.log("Share cancelled or failed", e);
-
-                                    // If it failed because user cancelled, we might just return. 
-
-                                    // But if it failed for another reason, let it fall through to fallback.
-
-                                    if (e.name !== 'AbortError') { /* fallback */ } else { return; }
-
+                        const btnDownload = document.getElementById('btnDownloadImage');
+                        if (btnDownload) btnDownload.style.display = 'flex';
+                        if (btnDownload) {
+                            btnDownload.onclick = async () => {
+                                const dataUrl = canvas.toDataURL("image/png");
+                                const filename = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
+                                
+                                let a = document.createElement('a');
+                                a.href = dataUrl;
+                                a.download = filename;
+                                a.click();
+                                
+                                const btnCloseW = document.getElementById('btnCloseWhatsapp');
+                                if (btnCloseW) {
+                                    btnCloseW.disabled = false;
+                                    btnCloseW.style.opacity = '1';
+                                    btnCloseW.style.cursor = 'pointer';
                                 }
-
-                            }
-
-                            
-
-                            // Fallback for standard browsers
-
-                            let a = document.createElement('a');
-
-                            a.href = dataUrl;
-
-                            a.download = filename;
-
-                            a.click();
-
-                        };
-
+                            };
+                        }
+                    }).catch(err => {
+                        if (clone && clone.parentNode) document.body.removeChild(clone);
+                        const lc = document.getElementById('loadingCapture');
+                        if(lc) {
+                            lc.style.animation = 'none';
+                            lc.style.color = '#ef4444';
+                            lc.innerHTML = '&#x274C; Error al generar foto: ' + err.message;
+                        }
+                        console.error("html2canvas error:", err);
+                    });
+                } catch (syncErr) {
+                    const lc = document.getElementById('loadingCapture');
+                    if (lc) {
+                        lc.style.animation = 'none';
+                        lc.style.color = '#ef4444';
+                        lc.innerHTML = '&#x274C; Error (Sync): ' + syncErr.message;
                     }
-
-                });
+                    console.error("Sync error in btnNewDay:", syncErr);
+                }
 
             }, 500);
 
