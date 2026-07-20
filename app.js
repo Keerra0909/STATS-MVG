@@ -6841,7 +6841,7 @@ window.logAuditAction = function(action, details) {
 
 function setupLiveLocks() {
 
-    const mainTbody = document.getElementById('mainTbody');
+    const mainTbody = document.getElementById('mainTableBody');
 
     if (!mainTbody) return;
 
