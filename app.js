@@ -167,20 +167,14 @@ function initTheme() {
 
 
     if (btnToggleTheme) {
-
-        // Remove old listener if exists (to prevent duplicates)
-
-        btnToggleTheme.replaceWith(btnToggleTheme.cloneNode(true));
-
-        btnToggleTheme = (document.getElementById('themeToggleBtn') || document.getElementById('btnToggleTheme'));
-
-        
-
-        btnToggleTheme.addEventListener('click', () => {
-            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-            localStorage.setItem('powerline_theme', currentTheme);
-            applyTheme(currentTheme);
-        });
+        if (!btnToggleTheme.dataset.themeListener) {
+            btnToggleTheme.addEventListener('click', () => {
+                currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('powerline_theme', currentTheme);
+                applyTheme(currentTheme);
+            });
+            btnToggleTheme.dataset.themeListener = "true";
+        }
     }
 }
 
@@ -1659,12 +1653,9 @@ if (typeof inputQuote !== 'undefined' && inputQuote) {
             }
 
             db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/quote').set({
-
                 text: e.target.value,
-
                 author: authorName
-
-            });
+            }).catch(err => console.error('[Firebase] Error saving quote:', err));
 
         }
 
@@ -1695,9 +1686,7 @@ function saveReportsToFirebase() {
         window._savingReports = true;
 
         db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/reports').set(reportsData)
-
             .then(() => { window._savingReports = false; })
-
             .catch(err => { window._savingReports = false; console.error('[Firebase] Error saving reports:', err); });
 
     }
@@ -5452,14 +5441,10 @@ if (btnAddMainRow) {
                 
 
                 db.ref('sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/rows/' + newIdx).set(newRow).then(() => {
-
                     setTimeout(() => {
-
                         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-
                     }, 500);
-
-                });
+                }).catch(err => console.error('[Firebase] Error adding row:', err));
 
             }
 
