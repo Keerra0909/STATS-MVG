@@ -14,7 +14,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style-crm-v2.css?v=1784514401204">
+    <link rel="stylesheet" href="style-crm-v2.css?v=1784587103570">
 
     <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
 
@@ -945,6 +945,70 @@ window.alert = function(msg) {
 
             </div>
 
+
+
+            <!-- NUEVO: ROLES DEL DÍA -->
+
+            <div class="card-wrapper lobby-card" style="margin-top: 1.5rem;">
+
+                <h3 class="section-title text-center" style="margin-top: 0;">ROLES DEL DÍA</h3>
+
+                <div class="roles-container" style="display: flex; flex-direction: column; gap: 0.8rem; padding: 0.5rem 1rem;">
+
+                    <div class="role-row" style="display: flex; justify-content: space-between; align-items: center;">
+
+                        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Encargado</span>
+
+                        <select id="role-encargado" class="input-name" style="width: 140px; text-align: center;">
+
+                            <option value="">-</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="role-row" style="display: flex; justify-content: space-between; align-items: center;">
+
+                        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Earlies</span>
+
+                        <select id="role-earlies" class="input-name" style="width: 140px; text-align: center;">
+
+                            <option value="">-</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="role-row" style="display: flex; justify-content: space-between; align-items: center;">
+
+                        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Cierre 1</span>
+
+                        <select id="role-cierre1" class="input-name" style="width: 140px; text-align: center;">
+
+                            <option value="">-</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="role-row" style="display: flex; justify-content: space-between; align-items: center;">
+
+                        <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Cierre 2</span>
+
+                        <select id="role-cierre2" class="input-name" style="width: 140px; text-align: center;">
+
+                            <option value="">-</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
         </section>
 
 
@@ -1759,7 +1823,7 @@ window.alert = function(msg) {
 
 
 
-    <script src="auth.js?v=1784514401204"></script>
+    <script src="auth.js?v=1784587103570"></script>
 
     <script type="module" src="/app.ts?v=1783447640000"></script>
 
@@ -2109,13 +2173,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<script src="auth.js?v=1784514401204"></script>
+<script src="auth.js?v=1784587103570"></script>
 
-<script src="app.js?v=1784514401204"></script>
+<script src="app.js?v=1784587103570"></script>
 
-<script src="patch-modals.js?v=1784514401204"></script>
+<script src="patch-modals.js?v=1784587103570"></script>
 
-    <script src="auto-updater.js?v=1784514401204"></script>
+    <script src="auto-updater.js?v=1784587103570"></script>
 </body>
 
 </html>

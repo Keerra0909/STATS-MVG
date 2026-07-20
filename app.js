@@ -1091,9 +1091,8 @@ function _attachFirebaseListeners() {
         if (typeof setupLiveLocks === 'function' && typeof liveLocksSetup === 'undefined') {
 
             window.liveLocksSetup = true;
-
             setupLiveLocks();
-
+            if (typeof initRolesSync === 'function') initRolesSync();
         }
 
 
@@ -1971,6 +1970,70 @@ document.addEventListener('blur', function(e) {
     }
 }, true);
 
+// ==========================================
+// ROLES DEL DIA (SYNC)
+// ==========================================
+let rolesRef = null;
+let isUpdatingRolesFromRemote = false;
+
+function populateRolesDropdowns() {
+    if (typeof buildNameOptions !== 'function') return;
+    const selects = ['role-encargado', 'role-earlies', 'role-cierre1', 'role-cierre2'];
+    selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const currentVal = el.value;
+            el.innerHTML = buildNameOptions(currentVal);
+            el.value = currentVal;
+        }
+    });
+}
+
+function initRolesSync() {
+    if (!db || typeof GLOBAL_LOBBY === 'undefined') return;
+    
+    // Solo inicializar una vez
+    if (window._rolesSyncInitialized) return;
+    window._rolesSyncInitialized = true;
+
+    populateRolesDropdowns();
+
+    const path = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/roles';
+    rolesRef = db.ref(path);
+    
+    // Escuchar cambios de Firebase
+    rolesRef.on('value', snap => {
+        const data = snap.val() || {};
+        isUpdatingRolesFromRemote = true;
+        
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el && el.value !== val) el.value = val || '';
+        };
+
+        setVal('role-encargado', data.encargado);
+        setVal('role-earlies', data.earlies);
+        setVal('role-cierre1', data.cierre1);
+        setVal('role-cierre2', data.cierre2);
+        
+        isUpdatingRolesFromRemote = false;
+    });
+
+    // Enviar cambios a Firebase
+    const selects = ['role-encargado', 'role-earlies', 'role-cierre1', 'role-cierre2'];
+    selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('change', (e) => {
+                if (isUpdatingRolesFromRemote || !rolesRef) return;
+                const field = id.replace('role-', '');
+                rolesRef.child(field).set(e.target.value).catch(err => console.error("Error saving role:", err));
+                window.logAuditAction('ROLE_CHANGED', { field: field, value: e.target.value });
+            });
+        }
+    });
+}
+
 
 
 function buildAgencyOptions(selectedValue) {
@@ -2274,6 +2337,7 @@ function applyLockVisuals(tr, locked, editRequested) {
 
 
 function initTables() {
+    if (typeof populateRolesDropdowns === 'function') populateRolesDropdowns();
 
     if (!mainTbody) return; // Prevent crash on pages without main table (e.g., vendedores.html)
 
@@ -5720,12 +5784,16 @@ if (btnNewDay) {
                             
 
                             if (typeof linksData !== 'undefined') db.ref('historico_links/' + currentLobby + '/' + todayStr).set(linksData).catch(err => console.error(err));
-
                             if (typeof reportsData !== 'undefined') db.ref('historico_reports/' + currentLobby + '/' + todayStr).set(reportsData).catch(err => console.error(err));
-
                             if (typeof diamantesData !== 'undefined') db.ref('historico_diamantes/' + currentLobby + '/' + todayStr).set(diamantesData).catch(err => console.error(err));
-
                             if (typeof peticionesData !== 'undefined') db.ref('historico_peticiones/' + currentLobby + '/' + todayStr).set(peticionesData).catch(err => console.error(err));
+                            
+                            // Guardar Roles en Histórico
+                            if (typeof rolesRef !== 'undefined' && rolesRef !== null) {
+                                rolesRef.once('value').then(snap => {
+                                    db.ref('historico_roles/' + currentLobby + '/' + todayStr).set(snap.val() || {}).catch(err => console.error(err));
+                                }).catch(err => console.error("Error reading roles for historico:", err));
+                            }
 
                             
 
