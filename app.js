@@ -6773,14 +6773,23 @@ function setupLiveLocks() {
         
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
-        lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase()).catch(err => {
+        lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase()).then(() => {
+            let dot = document.getElementById('debug-lock');
+            if(!dot){ dot = document.createElement('div'); dot.id='debug-lock'; document.body.appendChild(dot); }
+            dot.style.cssText = 'position:fixed;bottom:2px;left:2px;width:10px;height:10px;background:green;border-radius:50%;z-index:9999;';
+            setTimeout(() => dot.remove(), 2000);
+        }).catch(err => {
             console.error('Permission error on locks:', err);
+            let dot = document.getElementById('debug-lock');
+            if(!dot){ dot = document.createElement('div'); dot.id='debug-lock'; document.body.appendChild(dot); }
+            dot.style.cssText = 'position:fixed;bottom:2px;left:2px;width:10px;height:10px;background:red;border-radius:50%;z-index:9999;';
         });
         lockRef.onDisconnect().remove();
     };
 
     mainTbody.addEventListener('focus', handleFocus, true);
     mainTbody.addEventListener('touchstart', handleFocus, {passive: true});
+    mainTbody.addEventListener('mousedown', handleFocus, {passive: true});
 
     mainTbody.addEventListener('blur', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
