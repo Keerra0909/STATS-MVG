@@ -1452,34 +1452,35 @@ function checkAutoLock(idx) {
 
 // ── Visible save status indicator ────────────────────────────────────────────
 
+let pendingWrites = 0;
+let cloudStatusTimer = null;
+
 function _showSaveStatus(msg, color) {
+    const isStart = msg.toLowerCase().includes('guardando');
+    if (isStart) pendingWrites++;
+    else pendingWrites = Math.max(0, pendingWrites - 1);
 
-    var el = document.getElementById('_saveStatusBadge');
+    const syncStatus = document.getElementById('cloudSyncStatus');
+    if (!syncStatus) return;
 
-    if (!el) {
-
-        el = document.createElement('div');
-
-        el.id = '_saveStatusBadge';
-
-        el.style.cssText = 'position:fixed;bottom:5px;right:10px;padding:2px 5px;font-size:0.7rem;font-weight:600;z-index:99999;pointer-events:none;transition:opacity 0.5s;background:transparent;';
-
-        document.body.appendChild(el);
-
+    if (pendingWrites > 0) {
+        syncStatus.style.display = 'flex';
+        syncStatus.innerHTML = '<svg width="14" height="14" style="margin-right:2px;vertical-align:middle;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> <span class="sync-text">Guardando...</span>';
+        syncStatus.style.color = '#eab308'; // yellow
+        syncStatus.style.background = 'rgba(234, 179, 8, 0.1)';
+        syncStatus.style.border = '1px solid rgba(234, 179, 8, 0.2)';
+        if (cloudStatusTimer) clearTimeout(cloudStatusTimer);
+    } else {
+        syncStatus.innerHTML = '<svg width="14" height="14" style="margin-right:2px;vertical-align:middle;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <span class="sync-text">Guardado</span>';
+        syncStatus.style.color = '#10b981'; // green
+        syncStatus.style.background = 'rgba(16, 185, 129, 0.1)';
+        syncStatus.style.border = '1px solid rgba(16, 185, 129, 0.2)';
+        
+        if (cloudStatusTimer) clearTimeout(cloudStatusTimer);
+        cloudStatusTimer = setTimeout(() => {
+            if (pendingWrites === 0) syncStatus.style.display = 'none';
+        }, 2000);
     }
-
-    el.style.background = color;
-
-    el.style.color = '#fff';
-
-    el.style.opacity = '1';
-
-    el.textContent = msg;
-
-    clearTimeout(el._fadeTimer);
-
-    el._fadeTimer = setTimeout(function() { el.style.opacity = '0'; }, 2500);
-
 }
 
 
@@ -6790,9 +6791,9 @@ function setupLiveLocks() {
         
 
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
-
-        db.ref(lockPath).set(currentUserData.name);
-
+        const lockRef = db.ref(lockPath);
+        lockRef.set(currentUserData.name);
+        lockRef.onDisconnect().remove();
     });
 
 
@@ -6818,9 +6819,9 @@ function setupLiveLocks() {
         
 
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
-
-        db.ref(lockPath).remove();
-
+        const lockRef = db.ref(lockPath);
+        lockRef.remove();
+        lockRef.onDisconnect().cancel();
     });
 
 
@@ -6840,19 +6841,16 @@ function setupLiveLocks() {
             
 
             const lockUser = locks[i];
-
+            const nameCell = tr.querySelector('td:nth-child(3)');
+            
             if (lockUser && (typeof currentUserData === 'undefined' || !currentUserData || lockUser !== currentUserData.name)) {
-
                 tr.classList.add('live-locked');
-
                 tr.setAttribute('data-locked-by', lockUser);
-
+                if (nameCell) nameCell.setAttribute('data-locked-by', lockUser);
             } else {
-
                 tr.classList.remove('live-locked');
-
                 tr.removeAttribute('data-locked-by');
-
+                if (nameCell) nameCell.removeAttribute('data-locked-by');
             }
 
         }
