@@ -5547,20 +5547,28 @@ if (btnNewDay) {
 
                 try {
                     const originalContainer = document.querySelector("#export-container");
-                    const clone = originalContainer.cloneNode(true);
-                    clone.style.position = 'fixed';
-                    clone.style.top = '0';
-                    clone.style.left = '0';
-                    clone.style.zIndex = '-9999';
-                    document.body.appendChild(clone);
+                    const parentWrapper = originalContainer.parentElement;
+                    const oldLeft = parentWrapper.style.left;
+                    const oldZ = parentWrapper.style.zIndex;
+                    const oldOpacity = parentWrapper.style.opacity;
+                    const oldPos = parentWrapper.style.position;
+                    
+                    parentWrapper.style.position = "absolute";
+                    parentWrapper.style.left = "0";
+                    parentWrapper.style.zIndex = "-1";
+                    parentWrapper.style.opacity = "0.01";
 
-                    html2canvas(clone, {
+                    html2canvas(originalContainer, {
                         scale: 1,
                         backgroundColor: "#0f172a",
                         logging: true,
                         useCORS: true
                     }).then(canvas => {
-                        document.body.removeChild(clone);
+                        parentWrapper.style.left = oldLeft;
+                        parentWrapper.style.zIndex = oldZ;
+                        parentWrapper.style.opacity = oldOpacity;
+                        parentWrapper.style.position = oldPos;
+                        
                         const lc = document.getElementById('loadingCapture');
                         if(lc) lc.style.display = 'none';
 
@@ -5589,7 +5597,11 @@ if (btnNewDay) {
                             };
                         }
                     }).catch(err => {
-                        if (clone && clone.parentNode) document.body.removeChild(clone);
+                        parentWrapper.style.left = oldLeft;
+                        parentWrapper.style.zIndex = oldZ;
+                        parentWrapper.style.opacity = oldOpacity;
+                        parentWrapper.style.position = oldPos;
+                        
                         const lc = document.getElementById('loadingCapture');
                         if(lc) {
                             lc.style.animation = 'none';
