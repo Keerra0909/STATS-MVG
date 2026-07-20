@@ -2076,7 +2076,7 @@ function trackEnteredBy(idx, field) {
         const now = new Date();
         let hours = now.getHours();
         let minutes = now.getMinutes();
-        const ampm = hours >= 12 ? 'p' : 'a';
+        const ampm = hours >= 12 ? 'pm' : 'am';
         hours = hours % 12 || 12;
         minutes = minutes < 10 ? '0' + minutes : minutes;
         mainData[idx][field + 'EnteredAt'] = hours + ':' + minutes + ampm;
@@ -2324,7 +2324,7 @@ function initTables() {
 
             <td>
                 <div style="position:relative;">
-                    <span class="name-time-badge" style="position:absolute; top:-3px; left:2px; font-size:8px; color:var(--text-muted); font-weight:bold; pointer-events:none; z-index:10; opacity:0.7;">${mainData[i].nameEnteredAt || ''}</span>
+                    <span class="name-time-badge" style="position:absolute; top:-10px; left:0px; font-size:8px; color:var(--text-muted); font-weight:bold; pointer-events:none; z-index:10; opacity:0.7;">${mainData[i].nameEnteredAt || ''}</span>
                     <select class="input-name" data-index="${i}" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
                 </div>
                 <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
