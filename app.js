@@ -1241,33 +1241,21 @@ function askTeApunto(repName, callback) {
             let found = false;
 
             for (let i = 0; i < MAIN_ROWS; i++) {
-
                 if (mainData[i].name === '' && !mainData[i].locked) {
-
                     mainData[i].name = repName;
-
+                    trackEnteredBy(i, 'name'); // Ensure timestamp is generated
                     found = true;
-
                     saveRowToFirebase(i);
-
                     break;
-
                 }
-
             }
-
             if (!found) {
-
                 MAIN_ROWS++;
-
                 let newRow = createEmptyRow();
-
                 newRow.name = repName;
-
                 mainData.push(newRow);
-
+                trackEnteredBy(MAIN_ROWS - 1, 'name'); // Ensure timestamp is generated
                 saveRowToFirebase(MAIN_ROWS - 1);
-
             }
 
             initTables();
