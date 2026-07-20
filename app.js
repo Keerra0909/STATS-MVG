@@ -5615,10 +5615,32 @@ if (btnNewDay) {
                                 const dataUrl = canvas.toDataURL("image/png");
                                 const filename = `Reporte_${GLOBAL_LOBBY}_${todayStr}.png`;
                                 
-                                let a = document.createElement('a');
-                                a.href = dataUrl;
-                                a.download = filename;
-                                a.click();
+                                try {
+                                    const res = await fetch(dataUrl);
+                                    const blob = await res.blob();
+                                    const file = new File([blob], filename, { type: "image/png" });
+                                    
+                                    // Try native share (works well on iOS PWA)
+                                    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                                        await navigator.share({
+                                            files: [file],
+                                            title: 'Reporte del Día',
+                                            text: 'Reporte de ventas.'
+                                        });
+                                    } else {
+                                        // Fallback for desktop/non-iOS
+                                        let a = document.createElement('a');
+                                        a.href = dataUrl;
+                                        a.download = filename;
+                                        a.click();
+                                    }
+                                } catch(e) {
+                                    console.error('Error sharing', e);
+                                    let a = document.createElement('a');
+                                    a.href = dataUrl;
+                                    a.download = filename;
+                                    a.click();
+                                }
                                 
                                 const btnCloseW = document.getElementById('btnCloseWhatsapp');
                                 if (btnCloseW) {
