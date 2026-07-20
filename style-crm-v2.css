@@ -3452,10 +3452,17 @@ tr.live-locked td[data-locked-by] select {
    ========================================= */
 body.battery-saver-mode {
     --bg-main: #000000 !important;
-    --bg-panel: #000000 !important;
-    --bg-header: #000000 !important;
+    --bg-card: #000000 !important;
+    --bg-elevated: #000000 !important;
+    --header-bg: #000000 !important;
     --border-color: #1a1a1a !important;
     background: #000000 !important;
+}
+
+body.battery-saver-mode #btnBatterySaver {
+    background: rgba(34, 197, 94, 0.2) !important;
+    color: #22c55e !important;
+    border-color: #22c55e !important;
 }
 
 body.battery-saver-mode * {
@@ -3469,7 +3476,8 @@ body.battery-saver-mode td,
 body.battery-saver-mode th,
 body.battery-saver-mode .glass-panel,
 body.battery-saver-mode .stat-card,
-body.battery-saver-mode .roles-card {
+body.battery-saver-mode .roles-card,
+body.battery-saver-mode .app-header {
     background: #000000 !important;
     border-color: #1a1a1a !important;
 }

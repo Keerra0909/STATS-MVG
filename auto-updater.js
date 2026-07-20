@@ -1,7 +1,7 @@
 // Auto-Updater Script for Powerline MVG
 // Checks the server every 1 minute for a new version and forces a reload to bust iPad cache.
 
-const CURRENT_BUILD_VERSION = "1784588168488";
+const CURRENT_BUILD_VERSION = "1784588338559";
 
 (function startAutoUpdater() {
     setInterval(async () => {
