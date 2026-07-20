@@ -6770,24 +6770,30 @@ function setupLiveLocks() {
 
 
     const handleFocus = (e) => {
-        if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
+        const showDebug = (msg) => {
+            let dot = document.getElementById('debug-lock');
+            if(!dot){ dot = document.createElement('div'); dot.id='debug-lock'; document.body.appendChild(dot); }
+            dot.style.cssText = 'position:fixed;bottom:2px;left:2px;background:rgba(0,0,0,0.8);color:white;font-size:10px;z-index:9999;padding:2px;';
+            dot.innerText = msg;
+            setTimeout(() => dot.remove(), 2000);
+        };
+        
+        if (!db) { showDebug("NO DB"); return; }
+        if (typeof currentUserData === 'undefined' || !currentUserData) { showDebug("NO USER"); return; }
+        if (!(currentUserData.firstName || currentUserData.name)) { showDebug("NO NAME"); return; }
+        if (typeof isHistoricMode !== 'undefined' && isHistoricMode) return;
         const tr = e.target.closest('tr');
-        if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
+        if (!tr) return;
+        if (!tr.id || !tr.id.startsWith('row-')) { showDebug("NO TR ID"); return; }
         const idx = parseInt(tr.id.replace('row-', ''), 10);
-        if (isNaN(idx)) return;
+        if (isNaN(idx)) { showDebug("NAN IDX"); return; }
         
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
         lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase()).then(() => {
-            let dot = document.getElementById('debug-lock');
-            if(!dot){ dot = document.createElement('div'); dot.id='debug-lock'; document.body.appendChild(dot); }
-            dot.style.cssText = 'position:fixed;bottom:2px;left:2px;width:10px;height:10px;background:green;border-radius:50%;z-index:9999;';
-            setTimeout(() => dot.remove(), 2000);
+            showDebug("OK GREEN");
         }).catch(err => {
-            console.error('Permission error on locks:', err);
-            let dot = document.getElementById('debug-lock');
-            if(!dot){ dot = document.createElement('div'); dot.id='debug-lock'; document.body.appendChild(dot); }
-            dot.style.cssText = 'position:fixed;bottom:2px;left:2px;width:10px;height:10px;background:red;border-radius:50%;z-index:9999;';
+            showDebug("ERR RED");
         });
         lockRef.onDisconnect().remove();
     };
@@ -6795,6 +6801,7 @@ function setupLiveLocks() {
     mainTbody.addEventListener('focus', handleFocus, true);
     mainTbody.addEventListener('touchstart', handleFocus, {passive: true});
     mainTbody.addEventListener('mousedown', handleFocus, {passive: true});
+    mainTbody.addEventListener('change', handleFocus, true);
 
     mainTbody.addEventListener('blur', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
