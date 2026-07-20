@@ -2471,8 +2471,13 @@ function initTables() {
                 }
                 const timeBadge = cell.querySelector('.name-time-badge');
                 if (timeBadge) {
-                    timeBadge.textContent = mainData[idx].nameEnteredAt || '';
+                    timeBadge.innerHTML = mainData[idx].nameEnteredAt || '';
                 }
+                
+                // Force reflow for iOS Safari repaint bug
+                cell.style.display = 'none';
+                cell.offsetHeight; 
+                cell.style.display = '';
             }
 
             
