@@ -9355,25 +9355,10 @@ function exportarHorarioImagen() {
 
 
     html2canvas(tableContainer, {
-
-
-
         backgroundColor: null,
-
-
-
         scale: 1.5,
-
-
-
         useCORS: true
-
-
-
-    }).then(canvas => {
-
-
-
+    }).then(async canvas => {
         tableContainer.style.border = originalBorder;
 
 
@@ -9414,23 +9399,34 @@ function exportarHorarioImagen() {
 
 
 
-        let link = document.createElement('a');
-
-
-
         let weekId = document.getElementById('weekSelect') ? document.getElementById('weekSelect').value : 'Semana';
+        const filename = `Horario_${weekId}.jpg`;
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
 
-
-
-        link.download = `Horario_${weekId}.jpg`;
-
-
-
-        link.href = canvas.toDataURL("image/jpeg", 0.95);
-
-
-
-        link.click();
+        try {
+            const res = await fetch(dataUrl);
+            const blob = await res.blob();
+            const file = new File([blob], filename, { type: "image/jpeg" });
+            
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: 'Horario',
+                    text: 'Horario generado.'
+                });
+            } else {
+                let link = document.createElement('a');
+                link.download = filename;
+                link.href = dataUrl;
+                link.click();
+            }
+        } catch (e) {
+            console.error('Error sharing', e);
+            let link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            link.click();
+        }
 
 
 
