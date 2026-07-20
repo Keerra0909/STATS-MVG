@@ -1927,14 +1927,48 @@ setInterval(() => {
 // Inicialización de la Tabla Izquierda
 
 function updateRoomData(idx, container) {
-
     const inputs = container.querySelectorAll('.input-room');
-
-    mainData[idx].rooms = Array.from(inputs).map(inp => inp.value.trim());
-
-    if (mainData[idx].rooms.length === 0) mainData[idx].rooms = [''];
-
+    let rawRooms = Array.from(inputs).map(inp => inp.value.trim());
+    let expandedRooms = [];
+    
+    // Auto-separate logic (Modo Magico)
+    rawRooms.forEach(val => {
+        if (!val) return;
+        const parts = val.split(/[\s,-]+/);
+        parts.forEach(p => {
+            if (p.trim()) expandedRooms.push(p.trim());
+        });
+    });
+    
+    mainData[idx].rooms = expandedRooms.length > 0 ? expandedRooms : [''];
 }
+
+// Global blur listener to instantly separate inputs on screen when user finishes typing
+document.addEventListener('blur', function(e) {
+    if (e.target && e.target.classList && e.target.classList.contains('input-room')) {
+        const idx = e.target.getAttribute('data-index');
+        const container = e.target.closest('.room-inputs-container');
+        if (!container || !mainData[idx]) return;
+        
+        const currentInputs = container.querySelectorAll('.input-room');
+        if (mainData[idx].rooms.length > currentInputs.length) {
+            container.innerHTML = mainData[idx].rooms.map(r => 
+                `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${idx}" value="${r}">`
+            ).join('');
+            
+            container.querySelectorAll('.input-room').forEach(inp => {
+                const updateRoom = () => {
+                    updateRoomData(idx, container);
+                    saveRowToFirebase(idx);
+                    calculateAll();
+                };
+                inp.addEventListener('input', updateRoom);
+                inp.addEventListener('change', updateRoom);
+                inp.addEventListener('blur', updateRoom);
+            });
+        }
+    }
+}, true);
 
 
 
