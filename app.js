@@ -6728,7 +6728,7 @@ if (window._authReady) {
 
 window.logAuditAction = function(action, details) {
 
-    if (typeof db === 'undefined' || !db || typeof currentUserData === 'undefined' || !currentUserData || !currentUserData.name || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
+    if (typeof db === 'undefined' || !db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
 
     
 
@@ -6740,7 +6740,7 @@ window.logAuditAction = function(action, details) {
 
         timestamp: firebase.database.ServerValue.TIMESTAMP,
 
-        user: currentUserData.name,
+        user: (currentUserData.firstName || currentUserData.name).toUpperCase(),
 
         role: currentUserData.role || 'unknown',
 
@@ -6766,7 +6766,7 @@ function setupLiveLocks() {
 
     mainTbody.addEventListener('focusin', (e) => {
 
-        if (!db || typeof currentUserData === 'undefined' || !currentUserData || !currentUserData.name || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
+        if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
 
         const tr = e.target.closest('tr');
 
@@ -6780,7 +6780,7 @@ function setupLiveLocks() {
 
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
-        lockRef.set(currentUserData.name);
+        lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase());
         lockRef.onDisconnect().remove();
     });
 
@@ -6788,7 +6788,7 @@ function setupLiveLocks() {
 
     mainTbody.addEventListener('focusout', (e) => {
 
-        if (!db || typeof currentUserData === 'undefined' || !currentUserData || !currentUserData.name || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
+        if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
 
         const tr = e.target.closest('tr');
 
@@ -6831,7 +6831,7 @@ function setupLiveLocks() {
             const lockUser = locks[i];
             const nameCell = tr.querySelector('td:nth-child(3)');
             
-            if (lockUser && (typeof currentUserData === 'undefined' || !currentUserData || lockUser !== currentUserData.name)) {
+            if (lockUser && (typeof currentUserData === 'undefined' || !currentUserData || lockUser !== (currentUserData.firstName || currentUserData.name).toUpperCase())) {
                 tr.classList.add('live-locked');
                 tr.setAttribute('data-locked-by', lockUser);
                 if (nameCell) nameCell.setAttribute('data-locked-by', lockUser);
