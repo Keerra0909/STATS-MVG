@@ -1941,6 +1941,11 @@ function updateRoomData(idx, container) {
     });
     
     mainData[idx].rooms = expandedRooms.length > 0 ? expandedRooms : [''];
+
+    const removeBtn = container.closest('.room-cell').querySelector('.btn-remove-room');
+    if (removeBtn) {
+        removeBtn.style.display = mainData[idx].rooms.length > 1 ? 'inline-block' : 'none';
+    }
 }
 
 // Global blur listener to instantly separate inputs on screen when user finishes typing
@@ -1956,6 +1961,9 @@ document.addEventListener('blur', function(e) {
                 `<input type="text" inputmode="numeric" pattern="[0-9]*" class="input-room" data-index="${idx}" value="${r}">`
             ).join('');
             
+            const removeBtn = container.closest('.room-cell').querySelector('.btn-remove-room');
+            if (removeBtn) removeBtn.style.display = mainData[idx].rooms.length > 1 ? 'inline-block' : 'none';
+
             container.querySelectorAll('.input-room').forEach(inp => {
                 const updateRoom = () => {
                     updateRoomData(idx, container);
@@ -2330,7 +2338,7 @@ function initTables() {
 
                         <button class="btn-add-room" data-index="${i}" title="Añadir cuarto">+</button>
 
-                        <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto">-</button>
+                        <button class="btn-remove-room" data-index="${i}" title="Quitar cuarto" style="display: ${mainData[i].rooms.length > 1 ? 'inline-block' : 'none'};">-</button>
 
                     </div>
 
