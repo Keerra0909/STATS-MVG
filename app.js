@@ -177,17 +177,24 @@ function initTheme() {
         
 
         btnToggleTheme.addEventListener('click', () => {
-
             currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-
             localStorage.setItem('powerline_theme', currentTheme);
-
             applyTheme(currentTheme);
-
         });
-
     }
 
+    // Battery Saver Logic
+    const btnBatterySaver = document.getElementById('btnBatterySaver');
+    if (btnBatterySaver) {
+        if (localStorage.getItem('powerline_battery_saver') === 'true') {
+            document.body.classList.add('battery-saver-mode');
+        }
+        btnBatterySaver.addEventListener('click', () => {
+            document.body.classList.toggle('battery-saver-mode');
+            const isSaver = document.body.classList.contains('battery-saver-mode');
+            localStorage.setItem('powerline_battery_saver', isSaver ? 'true' : 'false');
+        });
+    }
 }
 
 

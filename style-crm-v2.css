@@ -3242,6 +3242,201 @@ tr.live-locked td[data-locked-by]::after {
     padding: 2px 6px;
     border-radius: 4px;
     pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sidebar-logo-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 229, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+}
+
+.sidebar-logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-logo-title {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+}
+
+.sidebar-logo-subtitle {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+}
+
+.crm-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.crm-nav::-webkit-scrollbar { width: 4px; }
+.crm-nav::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+.crm-nav-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.crm-nav-title {
+    padding: 0 1.8rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: 1.5px;
+}
+
+.crm-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    margin: 0 0.8rem;
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+}
+
+.crm-nav-link span:first-child {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+}
+
+.crm-nav-link:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    transform: translateX(4px);
+}
+
+.crm-nav-link:hover span:first-child {
+    color: var(--primary);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+}
+
+.crm-nav-link.active {
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.1) 0%, rgba(0, 229, 255, 0.02) 100%);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: var(--primary);
+    box-shadow: inset 4px 0 0 var(--primary), 0 0 20px rgba(0, 229, 255, 0.1);
+}
+
+.crm-nav-link.active span:first-child {
+    color: var(--primary);
+    text-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+}
+
+.crm-nav-sublink {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 1.5rem 0.6rem 3.5rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+
+.crm-nav-sublink:hover {
+    color: var(--primary);
+    transform: translateX(4px);
+}
+
+.crm-nav-sublink.active {
+    color: var(--primary);
+    font-weight: bold;
+    background: transparent;
+    text-shadow: 0 0 8px rgba(0,229,255,0.3);
+}
+
+.crm-sidebar-footer {
+    padding: 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+}
+
+.crm-user-role {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    letter-spacing: 1px;
+    display: inline-block;
+    background: rgba(0, 229, 255, 0.05);
+}
+/* Re-add active overriding for light mode if necessary */
+
+
+/* Fix visibility of disabled selects in the data table (e.g., Names/Arpon columns) */
+.data-table select:disabled, 
+.input-name:disabled, 
+.input-arpon:disabled {
+    color: var(--text-main) !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: var(--text-main) !important;
+    cursor: default;
+}
+
+/* Colisión / Modo Edición (Presence) */
+tr.live-locked td[data-locked-by] {
+    position: relative !important;
+}
+tr.live-locked td[data-locked-by]::after {
+    content: "✍️ " attr(data-locked-by);
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(139, 92, 246, 0.95);
+    color: #fff;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    pointer-events: none;
     z-index: 20;
     font-weight: bold;
     box-shadow: 0 2px 4px rgba(0,0,0,0.3);
@@ -3250,4 +3445,43 @@ tr.live-locked td[data-locked-by]::after {
 tr.live-locked td[data-locked-by] select {
     box-shadow: 0 0 0 2px #8b5cf6 inset !important;
     border-radius: 4px;
+}
+
+/* =========================================
+   BATTERY SAVER MODE (OLED Black, No FX)
+   ========================================= */
+body.battery-saver-mode {
+    --bg-main: #000000 !important;
+    --bg-panel: #000000 !important;
+    --bg-header: #000000 !important;
+    --border-color: #1a1a1a !important;
+    background: #000000 !important;
+}
+
+body.battery-saver-mode * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+body.battery-saver-mode td, 
+body.battery-saver-mode th,
+body.battery-saver-mode .glass-panel,
+body.battery-saver-mode .stat-card,
+body.battery-saver-mode .roles-card {
+    background: #000000 !important;
+    border-color: #1a1a1a !important;
+}
+
+body.battery-saver-mode .gradient-text,
+body.battery-saver-mode h1 {
+    background: transparent !important;
+    color: #60a5fa !important;
+    -webkit-text-fill-color: initial !important;
+}
+
+body.battery-saver-mode .status-indicator,
+body.battery-saver-mode .arpon-indicator {
+    box-shadow: none !important;
 }
