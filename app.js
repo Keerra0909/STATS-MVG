@@ -5547,16 +5547,6 @@ if (btnNewDay) {
 
                 try {
                     const originalContainer = document.querySelector("#export-container");
-                    const parentWrapper = originalContainer.parentElement;
-                    const oldLeft = parentWrapper.style.left;
-                    const oldZ = parentWrapper.style.zIndex;
-                    const oldOpacity = parentWrapper.style.opacity;
-                    const oldPos = parentWrapper.style.position;
-                    
-                    parentWrapper.style.position = "absolute";
-                    parentWrapper.style.left = "0";
-                    parentWrapper.style.zIndex = "-1";
-                    parentWrapper.style.opacity = "0.01";
 
                     html2canvas(originalContainer, {
                         scale: 1,
@@ -5564,11 +5554,6 @@ if (btnNewDay) {
                         logging: true,
                         useCORS: true
                     }).then(canvas => {
-                        parentWrapper.style.left = oldLeft;
-                        parentWrapper.style.zIndex = oldZ;
-                        parentWrapper.style.opacity = oldOpacity;
-                        parentWrapper.style.position = oldPos;
-                        
                         const lc = document.getElementById('loadingCapture');
                         if(lc) lc.style.display = 'none';
 
@@ -5597,11 +5582,6 @@ if (btnNewDay) {
                             };
                         }
                     }).catch(err => {
-                        parentWrapper.style.left = oldLeft;
-                        parentWrapper.style.zIndex = oldZ;
-                        parentWrapper.style.opacity = oldOpacity;
-                        parentWrapper.style.position = oldPos;
-                        
                         const lc = document.getElementById('loadingCapture');
                         if(lc) {
                             lc.style.animation = 'none';
