@@ -3480,7 +3480,8 @@ body.battery-saver-mode .roles-card,
 body.battery-saver-mode .app-header,
 body.battery-saver-mode .crm-main-content,
 body.battery-saver-mode .crm-sidebar,
-body.battery-saver-mode .app-container {
+body.battery-saver-mode .app-container,
+body.battery-saver-mode .dashboard {
     background: #000000 !important;
     border-color: #1a1a1a !important;
 }
