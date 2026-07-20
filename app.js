@@ -2475,17 +2475,15 @@ function initTables() {
             
 
             const cell = e.target.closest('td');
-
             if (cell) {
-
                 const lbl = cell.querySelector('.entered-by-label-name');
-
                 if (lbl) {
-
                     lbl.textContent = mainData[idx].nameEnteredBy ? `(por ${mainData[idx].nameEnteredBy})` : '';
-
                 }
-
+                const timeBadge = cell.querySelector('.name-time-badge');
+                if (timeBadge) {
+                    timeBadge.textContent = mainData[idx].nameEnteredAt || '';
+                }
             }
 
             
