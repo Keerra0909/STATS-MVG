@@ -2008,7 +2008,10 @@ function initRolesSync() {
         
         const setVal = (id, val) => {
             const el = document.getElementById(id);
-            if (el && el.value !== val) el.value = val || '';
+            if (el && el.value !== val) {
+                if (typeof buildNameOptions === 'function') el.innerHTML = buildNameOptions(val);
+                el.value = val || '';
+            }
         };
 
         setVal('role-encargado', data.encargado);
