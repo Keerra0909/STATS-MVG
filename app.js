@@ -377,6 +377,7 @@ function sanitizeMainData() {
             mainData[i].name = mainData[i].name || '';
 
             mainData[i].nameEnteredBy = mainData[i].nameEnteredBy || '';
+            mainData[i].nameEnteredAt = mainData[i].nameEnteredAt || '';
 
             if (!Array.isArray(mainData[i].rooms)) {
 
@@ -443,6 +444,7 @@ function patchRow(i, row) {
             mainData[i].name = row.name;
 
             mainData[i].nameEnteredBy = row.nameEnteredBy;
+            mainData[i].nameEnteredAt = row.nameEnteredAt;
 
             if (typeof buildNameOptions === 'function') {
 
@@ -461,11 +463,12 @@ function patchRow(i, row) {
         }
 
         const lblName = tr.querySelector('.entered-by-label-name');
-
         if (lblName) {
-
             lblName.textContent = row.nameEnteredBy ? `(por ${row.nameEnteredBy})` : '';
-
+        }
+        const timeBadge = tr.querySelector('.name-time-badge');
+        if (timeBadge) {
+            timeBadge.textContent = row.nameEnteredAt || '';
         }
 
 
@@ -951,6 +954,7 @@ function _attachFirebaseListeners() {
         row.name          = row.name          || '';
 
         row.nameEnteredBy = row.nameEnteredBy  || '';
+        row.nameEnteredAt = row.nameEnteredAt  || '';
 
         if (Array.isArray(row.rooms)) {
 
@@ -2065,21 +2069,27 @@ function buildAgencyOptions(selectedValue) {
 // Helper para registrar quién ingresó un nombre (si es diferente al usuario actual)
 
 function trackEnteredBy(idx, field) {
-
     const val = mainData[idx][field];
-
     const myName = (typeof currentUserData !== 'undefined' && currentUserData && currentUserData.firstName) ? currentUserData.firstName.toUpperCase() : '';
+    
+    if (val && val !== '') {
+        const now = new Date();
+        let hours = now.getHours();
+        let minutes = now.getMinutes();
+        const ampm = hours >= 12 ? 'p' : 'a';
+        hours = hours % 12 || 12;
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        mainData[idx][field + 'EnteredAt'] = hours + ':' + minutes + ampm;
 
-    if (val && val !== '' && val !== myName) {
-
-        mainData[idx][field + 'EnteredBy'] = myName;
-
+        if (val !== myName) {
+            mainData[idx][field + 'EnteredBy'] = myName;
+        } else {
+            mainData[idx][field + 'EnteredBy'] = '';
+        }
     } else {
-
         mainData[idx][field + 'EnteredBy'] = '';
-
+        mainData[idx][field + 'EnteredAt'] = '';
     }
-
 }
 
 
@@ -2313,15 +2323,13 @@ function initTables() {
             <td class="row-index">${i + 1}</td>
 
             <td>
-
-                <select class="input-name" data-index="${i}" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
-
-                <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
-
-                    ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
-
+                <div style="position:relative;">
+                    <span class="name-time-badge" style="position:absolute; top:-3px; left:2px; font-size:8px; color:var(--text-muted); font-weight:bold; pointer-events:none; z-index:10; opacity:0.7;">${mainData[i].nameEnteredAt || ''}</span>
+                    <select class="input-name" data-index="${i}" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
                 </div>
-
+                <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
+                    ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
+                </div>
             </td>
 
             <td>
@@ -3635,11 +3643,9 @@ function calculateAll() {
                     isArpon: false,
 
                     exp: row.exp,
-
                     enteredBy: row.nameEnteredBy || '',
-
+                    enteredAt: row.nameEnteredAt || '',
                     timestamp: (row.timestamp || (idx * 10)) + (v * 0.001)
-
                 });
 
             }
