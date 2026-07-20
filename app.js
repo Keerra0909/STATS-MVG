@@ -6764,53 +6764,36 @@ function setupLiveLocks() {
 
 
 
-    mainTbody.addEventListener('focusin', (e) => {
-
+    mainTbody.addEventListener('focus', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
-
         const tr = e.target.closest('tr');
-
         if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
-
         const idx = parseInt(tr.id.replace('row-', ''), 10);
-
         if (isNaN(idx)) return;
-
         
-
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
         lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase());
         lockRef.onDisconnect().remove();
-    });
+    }, true);
 
 
 
-    mainTbody.addEventListener('focusout', (e) => {
-
+    mainTbody.addEventListener('blur', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
-
         const tr = e.target.closest('tr');
-
         if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
-
         
-
         if (e.relatedTarget && tr.contains(e.relatedTarget)) return;
 
-
-
         const idx = parseInt(tr.id.replace('row-', ''), 10);
-
         if (isNaN(idx)) return;
-
         
-
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
         lockRef.remove();
         lockRef.onDisconnect().cancel();
-    });
+    }, true);
 
 
 
@@ -6829,7 +6812,9 @@ function setupLiveLocks() {
             
 
             const lockUser = locks[i];
-            const nameCell = tr.querySelector('td:nth-child(3)');
+            let nameCell = null;
+            const selectName = tr.querySelector('.input-name');
+            if (selectName) nameCell = selectName.closest('td');
             
             if (lockUser && (typeof currentUserData === 'undefined' || !currentUserData || lockUser !== (currentUserData.firstName || currentUserData.name).toUpperCase())) {
                 tr.classList.add('live-locked');
