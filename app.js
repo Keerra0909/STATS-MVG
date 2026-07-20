@@ -4197,10 +4197,11 @@ if (_btnOpenLinkModal) _btnOpenLinkModal.addEventListener('click', () => {
                     .sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))
 
                     .forEach(u => {
-
                         const name = (u.firstName || '').toUpperCase();
-
                         if (!name) return;
+                        
+                        // Skip inactive users (same logic as peticiones)
+                        if (u.status === 'inactive' || u.status === 'inactivo' || u.active === false) return;
 
                         const opt = document.createElement('option');
 
