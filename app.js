@@ -2026,9 +2026,18 @@ function initRolesSync() {
         if (el) {
             el.addEventListener('change', (e) => {
                 if (isUpdatingRolesFromRemote || !rolesRef) return;
+                const val = e.target.value;
+                if (val === '__OTHER__') {
+                    // Si eligen "Otro...", abrimos el modal pasándole el ID del rol
+                    e.target.value = ''; // Revert to empty temporarily
+                    if (typeof openUserPickerModal === 'function') {
+                        openUserPickerModal(id, 'name');
+                    }
+                    return;
+                }
                 const field = id.replace('role-', '');
-                rolesRef.child(field).set(e.target.value).catch(err => console.error("Error saving role:", err));
-                window.logAuditAction('ROLE_CHANGED', { field: field, value: e.target.value });
+                rolesRef.child(field).set(val).catch(err => console.error("Error saving role:", err));
+                window.logAuditAction('ROLE_CHANGED', { field: field, value: val });
             });
         }
     });
@@ -2203,15 +2212,19 @@ function openUserPickerModal(rowIdx, field = 'name') {
                 btn.textContent = name;
 
                 btn.addEventListener('click', () => {
-
                     // CERRAR EL MODAL INMEDIATAMENTE
-
                     modal.classList.add('hidden');
 
-
+                    if (typeof rowIdx === 'string' && rowIdx.startsWith('role-')) {
+                        const fieldName = rowIdx.replace('role-', '');
+                        if (typeof rolesRef !== 'undefined' && rolesRef) {
+                            rolesRef.child(fieldName).set(name).catch(err => console.error("Error saving role:", err));
+                            window.logAuditAction('ROLE_CHANGED', { field: fieldName, value: name });
+                        }
+                        return;
+                    }
 
                     mainData[rowIdx][field] = name;
-
                     trackEnteredBy(rowIdx, field);
 
                     
