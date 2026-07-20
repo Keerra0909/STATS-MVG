@@ -2500,8 +2500,8 @@ function initTables() {
         select.addEventListener('change', (e) => {
 
             if (window._isProgrammaticNameUpdate) return;
-
             const idx = e.target.getAttribute('data-index');
+            if (idx === null) return;
 
             const val = e.target.value;
 
