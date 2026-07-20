@@ -32,3 +32,7 @@ At the end of every coding session, agents MUST:
 - DO NOT PUSH ANYTHING LIVE UNTIL EXPLICITLY TOLD BY THE USER. ALL CHANGES MUST BE LOCAL ONLY.
 
 - IF ASKED TO FIX BUGS INVOLVING FIREBASE OR LOGIC THAT WRITES TO LIVE DATABASE, ALWAYS PROMPT THE USER WITH A WARNING BEFORE PROCEEDING.
+## Troubleshooting Deployment
+- When the user states they cannot see recent changes, ALWAYS check if the GitHub Action deployment failed. If it failed, manually run 
+px firebase deploy --only hosting --project powerline-mvg --non-interactive from the user's local terminal to bypass GitHub Actions.
+- Remember that iPads and mobile devices aggressively cache HTML/JS. If the deployment succeeded but the user still sees old code, it's a caching issue.
