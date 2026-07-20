@@ -382,6 +382,8 @@ h1 {
     font-size: 0.95rem !important;
     font-weight: bold;
     color: var(--primary);
+    text-align: center;
+    padding-left: 10px;
 }
 .btn-add-room, .btn-remove-room {
     background: transparent;

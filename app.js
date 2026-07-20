@@ -2324,8 +2324,8 @@ function initTables() {
 
             <td>
                 <div style="position:relative;">
-                    <span class="name-time-badge" style="position:absolute; top:-10px; left:0px; font-size:8px; color:var(--text-muted); font-weight:bold; pointer-events:none; z-index:10; opacity:0.7;">${mainData[i].nameEnteredAt || ''}</span>
-                    <select class="input-name" data-index="${i}" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
+                    <span class="name-time-badge" style="position:absolute; top:2px; left:4px; font-size:8px; color:var(--text-muted); font-weight:bold; pointer-events:none; z-index:10; opacity:0.7;">${mainData[i].nameEnteredAt || ''}</span>
+                    <select class="input-name" data-index="${i}" style="text-align: center; padding-left: 10px;" ${disabledNameAttr}>${typeof buildNameOptions === 'function' ? buildNameOptions(mainData[i].name) : '<option value="">-</option>'}</select>
                 </div>
                 <div class="entered-by-label-name" style="font-size:0.6rem; color: var(--text-muted); text-align:center; height:10px; margin-top:2px;">
                     ${mainData[i].nameEnteredBy ? `(por ${mainData[i].nameEnteredBy})` : ''}
