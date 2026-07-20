@@ -6764,7 +6764,7 @@ function setupLiveLocks() {
 
 
 
-    mainTbody.addEventListener('focus', (e) => {
+    const handleFocus = (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
         const tr = e.target.closest('tr');
         if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
@@ -6773,11 +6773,14 @@ function setupLiveLocks() {
         
         const lockPath = 'sessions/' + (GLOBAL_LOBBY === 'THE GRAND' ? 'THE GRAND V2' : GLOBAL_LOBBY) + '/locks/' + idx;
         const lockRef = db.ref(lockPath);
-        lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase());
+        lockRef.set((currentUserData.firstName || currentUserData.name).toUpperCase()).catch(err => {
+            console.error('Permission error on locks:', err);
+        });
         lockRef.onDisconnect().remove();
-    }, true);
+    };
 
-
+    mainTbody.addEventListener('focus', handleFocus, true);
+    mainTbody.addEventListener('touchstart', handleFocus, {passive: true});
 
     mainTbody.addEventListener('blur', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !(currentUserData.firstName || currentUserData.name) || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
