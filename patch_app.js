@@ -320,7 +320,7 @@ function setupLiveLocks() {
 
     mainTbody.addEventListener('focusin', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !currentUserData.name || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
-        const tr = e.target.closest√°('tr');
+        const tr = e.target.closest°('tr');
         if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
         const idx = parseInt(tr.id.replace('row-', ''), 10);
         if (isNaN(idx)) return;
@@ -331,7 +331,7 @@ function setupLiveLocks() {
 
     mainTbody.addEventListener('focusout', (e) => {
         if (!db || typeof currentUserData === 'undefined' || !currentUserData || !currentUserData.name || (typeof isHistoricMode !== 'undefined' && isHistoricMode)) return;
-        const tr = e.target.closest√°('tr');
+        const tr = e.target.closest°('tr');
         if (!tr || !tr.id || !tr.id.startsWith('row-')) return;
         
         if (e.relatedTarget && tr.contains(e.relatedTarget)) return;

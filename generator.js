@@ -7826,7 +7826,7 @@ window.allowDropName = function(event) {
 
 
 
-    const dropZone = event.target.closest√°('.name-drop-zone');
+    const dropZone = event.target.closest°('.name-drop-zone');
 
 
 
@@ -7850,7 +7850,7 @@ window.dragLeaveName = function(event) {
 
 
 
-    const dropZone = event.target.closest√°('.name-drop-zone');
+    const dropZone = event.target.closest°('.name-drop-zone');
 
 
 
@@ -8090,7 +8090,7 @@ window.allowDrop = function(event) {
 
 
 
-        const dropZone = event.target.closest√°('.drop-zone');
+        const dropZone = event.target.closest°('.drop-zone');
 
 
 
@@ -8126,7 +8126,7 @@ window.dragLeave = function(event) {
 
 
 
-        const dropZone = event.target.closest√°('.drop-zone');
+        const dropZone = event.target.closest°('.drop-zone');
 
 
 
@@ -8154,7 +8154,7 @@ window.dropSeller = function(event, toDate, toLobby, toShift) {
 
 
 
-    const dropZone = event.target.closest√°('.drop-zone');
+    const dropZone = event.target.closest°('.drop-zone');
 
 
 
@@ -8390,7 +8390,7 @@ window.dropOnName = function(event, targetSellerName, toDate, toLobby, toShift) 
 
 
 
-    const dropZone = event.target.closest√°('.name-drop-zone');
+    const dropZone = event.target.closest°('.name-drop-zone');
 
 
 
@@ -8618,7 +8618,7 @@ window.dropOff = function(event, toDate) {
 
 
 
-    const dropZone = event.target.closest√°('.drop-zone');
+    const dropZone = event.target.closest°('.drop-zone');
 
 
 
@@ -8790,7 +8790,7 @@ window.dropOnNameOff = function(event, targetSellerName, toDate) {
 
 
 
-    const dropZone = event.target.closest√°('.name-drop-zone');
+    const dropZone = event.target.closest°('.name-drop-zone');
 
 
 
