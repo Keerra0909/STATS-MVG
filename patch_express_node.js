@@ -43,7 +43,7 @@ let newRadioListener =     document.querySelectorAll('.input-exp-radio').forEach
         radio.addEventListener('change', (e) => {
             const idx = e.target.getAttribute('data-index');
             mainData[idx].exp = (e.target.value === 'yes');
-            const td = e.target.closest¡('td');
+            const td = e.target.closest('td');
             if (td) { td.style.border = '1px solid #252525'; td.style.animation = 'none'; }
             saveRowToFirebase(idx);
             calculateAll();
@@ -66,7 +66,7 @@ let newVentasListener =     document.querySelectorAll('.input-ventas').forEach(s
             let val = parseInt(e.target.value) || 0;
             if (val > 0 && mainData[idx].exp === null) {
                 e.target.value = mainData[idx].ventas === "" ? "" : mainData[idx].ventas;
-                const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest¡('td');
+                const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
                 if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
                 Swal.fire({
                     icon: 'warning',
@@ -90,7 +90,7 @@ let oldArponListener =         document.querySelectorAll('.select-arpon-ventas')
             const val = e.target.value;
             
             if (val === "") {
-                const cell = e.target.closest¡('.arpon-cell');
+                const cell = e.target.closest('.arpon-cell');
                 const inputsContainer = cell.querySelector('.arpon-inputs');
                 const arponBtn = cell.querySelector('.btn-arpon');
                 const nameInput = inputsContainer.querySelector('.input-arpon');
@@ -115,7 +115,7 @@ let newArponListener =         document.querySelectorAll('.select-arpon-ventas')
             const val = e.target.value;
             
             if (val === "") {
-                const cell = e.target.closest¡('.arpon-cell');
+                const cell = e.target.closest('.arpon-cell');
                 const inputsContainer = cell.querySelector('.arpon-inputs');
                 const arponBtn = cell.querySelector('.btn-arpon');
                 const nameInput = inputsContainer.querySelector('.input-arpon');
@@ -131,7 +131,7 @@ let newArponListener =         document.querySelectorAll('.select-arpon-ventas')
                 let parsedVal = parseInt(val) || 0;
                 if (parsedVal > 0 && mainData[idx].exp === null) {
                     e.target.value = mainData[idx].arponVentas === 0 ? "" : mainData[idx].arponVentas;
-                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest¡('td');
+                    const td = document.querySelector('input[name="exp_' + idx + '"]')?.closest('td');
                     if (td) { td.style.border = "2px solid #ef4444"; td.style.animation = "pulseRed 1.5s infinite"; }
                     Swal.fire({
                         icon: 'warning',
