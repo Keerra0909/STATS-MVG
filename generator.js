@@ -4196,7 +4196,17 @@ window.generateHorarioSemanal = async function() {
 
 
 
-                        pool.sort((a,b) => stats[a.name].roles[roleName] - stats[b.name].roles[roleName]);
+                        pool.sort((a,b) => {
+                            const getScore = (pName) => {
+                                let score = stats[pName].roles[roleName];
+                                // REGLA: Dar preferencia a que abran lo menos posible los que no tienen descansos (trabajan 7 días)
+                                if (stats[pName].daysOffAssigned === 0 && (roleName === '6am' || roleName === 'E' || roleName === '7am' || roleName === 'EA')) {
+                                    score += 1.5;
+                                }
+                                return score;
+                            };
+                            return getScore(a.name) - getScore(b.name);
+                        });
 
 
 
