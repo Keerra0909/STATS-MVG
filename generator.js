@@ -1,4 +1,4 @@
-// ==========================================
+﻿// ==========================================
 
 
 
@@ -194,7 +194,7 @@ window.loadPublishedHorario = function() {
 
 
 
-            container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+            container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">AÃºn no hay un horario publicado.</h3>';
 
 
 
@@ -250,7 +250,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'MiÃ©rcoles', 'Jueves', 'Viernes', 'SÃ¡bado'];
 
 
 
@@ -350,7 +350,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado para esta semana.</h3>';
+                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">AÃºn no hay un horario publicado para esta semana.</h3>';
 
 
 
@@ -382,7 +382,7 @@ window.loadPublishedHorario = function() {
 
 
 
-        // No picker — vendor panel: auto-load the most recently published schedule
+        // No picker â€” vendor panel: auto-load the most recently published schedule
 
 
 
@@ -442,7 +442,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                        // Convert sem_26_2026 → "Semana 26, 2026"
+                        // Convert sem_26_2026 â†’ "Semana 26, 2026"
 
 
 
@@ -470,7 +470,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                    container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+                    container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">AÃºn no hay un horario publicado.</h3>';
 
 
 
@@ -482,7 +482,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">Aún no hay un horario publicado.</h3>';
+                container.innerHTML = '<h3 style="color: var(--text-muted); text-align: center; margin-top: 3rem;">AÃºn no hay un horario publicado.</h3>';
 
 
 
@@ -686,7 +686,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>¿Qué deseas hacer?</p>
+                        <p style="color: #9ca3af; margin-bottom: 2rem;">Existe un borrador guardado para esta semana.${savedAtStr}<br>Â¿QuÃ© deseas hacer?</p>
 
 
 
@@ -886,7 +886,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // Mapa de día-nombre a índice ISO (Lunes=0, Martes=1...)
+        // Mapa de dÃ­a-nombre a Ã­ndice ISO (Lunes=0, Martes=1...)
 
 
 
@@ -894,11 +894,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // Función para saber si el sup de un lobby descansa un día dado (fecha ISO)
+        // FunciÃ³n para saber si el sup de un lobby descansa un dÃ­a dado (fecha ISO)
 
 
 
-        // Ahora soporta múltiples días: supDescanso[lobbyKey].days = ['Lunes', 'Martes', ...]
+        // Ahora soporta mÃºltiples dÃ­as: supDescanso[lobbyKey].days = ['Lunes', 'Martes', ...]
 
 
 
@@ -1110,7 +1110,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Calcular antigüedad
+            // Calcular antigÃ¼edad
 
 
 
@@ -1614,11 +1614,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Por regla general, todos tienen una meta mandatoria de 1 día libre.
+            // Por regla general, todos tienen una meta mandatoria de 1 dÃ­a libre.
 
 
 
-            // El 2do y 3er día son flexibles y se otorgan si hay bajo volumen de afectos (priorizando novatos).
+            // El 2do y 3er dÃ­a son flexibles y se otorgan si hay bajo volumen de afectos (priorizando novatos).
 
 
 
@@ -1666,7 +1666,6 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        if (!onlyRoles) {
         // FASE 1: Procesar Excepciones (Reglas Globales)
 
 
@@ -1691,12 +1690,12 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Normalizar los días para que sean consistentes sin importar cómo se guardaron
+            // Normalizar los dÃ­as para que sean consistentes sin importar cÃ³mo se guardaron
             if (exc.days && Array.isArray(exc.days)) {
                 exc = Object.assign({}, exc, {
                     days: exc.days.map(d => d
-                        .replace(/Mi[^\s]*rcoles|Miércoles|MiAcrcoles/gi, 'Miercoles')
-                        .replace(/S[^\s]*bado|Sábado|SA\uFFFDbado|SA.bado/gi, 'Sabado')
+                        .replace(/Mi[^\s]*rcoles|MiÃ©rcoles|MiAcrcoles/gi, 'Miercoles')
+                        .replace(/S[^\s]*bado|SÃ¡bado|SA\uFFFDbado|SA.bado/gi, 'Sabado')
                     )
                 });
             }
@@ -1735,7 +1734,8 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // FASE 1.5: Procesar Peticiones (Días Libres y Vacaciones Aprobadas)
+        if (!onlyRoles) {
+        // FASE 1.5: Procesar Peticiones (Dias Libres y Vacaciones Aprobadas)
 
 
 
@@ -1843,7 +1843,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                                isRequestá: true 
+                                isRequestÃ¡: true 
 
 
 
@@ -1999,7 +1999,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Calcular mínimos operativos y llevar conteo de descansos por día
+            // Calcular mÃ­nimos operativos y llevar conteo de descansos por dÃ­a
 
 
 
@@ -2035,7 +2035,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // 1. Necesidad base matemática usando el ratio MAX (estáo nos da el número mínimo aceptable de personas para operar)
+                // 1. Necesidad base matemÃ¡tica usando el ratio MAX (estÃ¡o nos da el nÃºmero mÃ­nimo aceptable de personas para operar)
 
 
 
@@ -2047,7 +2047,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // 2. Descontar a los Supervisores que sí están trabajando ese día
+                // 2. Descontar a los Supervisores que sÃ­ estÃ¡n trabajando ese dÃ­a
 
 
 
@@ -2115,11 +2115,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    // Algoritmo elástico: 
+                    // Algoritmo elÃ¡stico: 
 
 
 
-                    // Si el volumen total del día es menor al umbral (ej. día flojo), usamos el ratio MAX para dar MÁS descansos.
+                    // Si el volumen total del dÃ­a es menor al umbral (ej. dÃ­a flojo), usamos el ratio MAX para dar MÃS descansos.
 
 
 
@@ -2225,7 +2225,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                         }
                     }
 
-                    // Si por reglas (FORZAR_TRABAJO, etc) el Martes es imposible, buscar el día más flojo
+                    // Si por reglas (FORZAR_TRABAJO, etc) el Martes es imposible, buscar el dÃ­a mÃ¡s flojo
                     if (!sharedDay) {
                         sharedDay = daysSortedByVolume.find(d => {
                             let staffAvail = sellers.length - offCountsPerDay[d];
@@ -2237,7 +2237,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                         });
                     }
 
-                    // Fallback: forzar el día más flojo si rompe mínimo
+                    // Fallback: forzar el dÃ­a mÃ¡s flojo si rompe mÃ­nimo
                     if (!sharedDay) {
                         sharedDay = daysSortedByVolume.find(d => {
                             let n1NeedsOff = !generatedSchedule[n1][d].isOff;
@@ -2313,7 +2313,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    // Asignar en el día de menor volumen que no haya superado el cap equitativo
+                    // Asignar en el dÃ­a de menor volumen que no haya superado el cap equitativo
 
 
 
@@ -2365,7 +2365,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    // Si todos los días está\u00e1n topados, asigna en el de menor volumen igual
+                    // Si todos los dÃ­as estÃ¡\u00e1n topados, asigna en el de menor volumen igual
 
 
 
@@ -2421,7 +2421,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // PASO B.1: 2do Día de Descanso (Garantizar que todos lleguen a 2 antes del 3ro)
+            // PASO B.1: 2do DÃ­a de Descanso (Garantizar que todos lleguen a 2 antes del 3ro)
 
 
 
@@ -2469,7 +2469,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    // Priorizar días adyacentes al descanso actual, y luego por menor volumen
+                    // Priorizar dÃ­as adyacentes al descanso actual, y luego por menor volumen
 
 
 
@@ -2513,15 +2513,15 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                            // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del día?
+                            // REGLA MAESTRA: \u00bfPodemos darle descanso sin romper la plantilla m\u00ednima del dÃ­a?
 
 
 
-                            let staffAvailableIfRestáing = sellers.length - offCountsPerDay[c] - 1;
+                            let staffAvailableIfRestÃ¡ing = sellers.length - offCountsPerDay[c] - 1;
 
 
 
-                            if (staffAvailableIfRestáing >= minStaffRequiredPerDay[c]) {
+                            if (staffAvailableIfRestÃ¡ing >= minStaffRequiredPerDay[c]) {
 
 
 
@@ -2565,11 +2565,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // PASO B.2: 3er Día de Descanso para Novatos (o quienes necesiten > 2)
+            // PASO B.2: 3er DÃ­a de Descanso para Novatos (o quienes necesiten > 2)
 
 
 
-            // Para no beneficiar siempre a los primeros en orden alfabético, los ordenamos por menor antigüedad (novatos primero) y aleatorizamos empates.
+            // Para no beneficiar siempre a los primeros en orden alfabÃ©tico, los ordenamos por menor antigÃ¼edad (novatos primero) y aleatorizamos empates.
 
 
 
@@ -2657,11 +2657,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                            let staffAvailableIfRestáing = sellers.length - offCountsPerDay[c] - 1;
+                            let staffAvailableIfRestÃ¡ing = sellers.length - offCountsPerDay[c] - 1;
 
 
 
-                            if (staffAvailableIfRestáing >= minStaffRequiredPerDay[c]) {
+                            if (staffAvailableIfRestÃ¡ing >= minStaffRequiredPerDay[c]) {
 
 
 
@@ -2705,7 +2705,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // PASO C: Descansos extra si la plantilla supera lo IDEAL según el volumen (ratio min)
+            // PASO C: Descansos extra si la plantilla supera lo IDEAL segÃºn el volumen (ratio min)
 
 
 
@@ -2713,7 +2713,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                let staffAvailableIfRestáing = sellers.length - offCountsPerDay[d];
+                let staffAvailableIfRestÃ¡ing = sellers.length - offCountsPerDay[d];
 
 
 
@@ -2725,11 +2725,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                while (staffAvailableIfRestáing > idealStaffRequiredPerDay[d]) {
+                while (staffAvailableIfRestÃ¡ing > idealStaffRequiredPerDay[d]) {
 
 
 
-                    // Solo elegibles aquellos que aún NO han cumplido su meta de descansos (estáricto)
+                    // Solo elegibles aquellos que aÃºn NO han cumplido su meta de descansos (estÃ¡ricto)
 
 
 
@@ -2741,7 +2741,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        // El máximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
+                        // El mÃ¡ximo de descansos permitidos en esta fase flexible es 3 (priorizando novatos),
 
 
 
@@ -2821,7 +2821,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    staffAvailableIfRestáing--;
+                    staffAvailableIfRestÃ¡ing--;
 
 
 
@@ -2977,7 +2977,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // Si el sup NO descansa hoy en este lobby, él cubre un cupo → se necesita 1 menos
+                // Si el sup NO descansa hoy en este lobby, Ã©l cubre un cupo â†’ se necesita 1 menos
 
 
 
@@ -3041,7 +3041,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Pre-asignar un mínimo estáricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
+            // Pre-asignar un mÃ­nimo estÃ¡ricto de 2 vendedores a cada lobby (o 1 si hay muy pocas salidas)
 
 
 
@@ -3053,7 +3053,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o límite NIZUC/GRAND
+            // Helper para validar si un vendedor puede estar en un lobby sin violar reglas SEPARAR o lÃ­mite NIZUC/GRAND
 
 
 
@@ -3237,7 +3237,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Función para sacar al mejor trabajador de un Tier específico para un Lobby
+            // FunciÃ³n para sacar al mejor trabajador de un Tier especÃ­fico para un Lobby
 
 
 
@@ -3245,7 +3245,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            let popBestáFromTier = (tierKey, targetLobby, checkFn) => {
+            let popBestÃ¡FromTier = (tierKey, targetLobby, checkFn) => {
 
 
 
@@ -3261,11 +3261,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                let bestáScore = Infinity;
+                let bestÃ¡Score = Infinity;
 
 
 
-                let bestáIndex = -1;
+                let bestÃ¡Index = -1;
 
 
 
@@ -3291,20 +3291,20 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
                         let score = count + Math.random(); // Desempate aleatorio
 
-                        // PRIORIDAD HISTORIAL: Si no fueron a NIZUC la semana pasada, máxima prioridad
+                        // PRIORIDAD HISTORIAL: Si no fueron a NIZUC la semana pasada, mÃ¡xima prioridad
                         if (targetLobby === 'NIZUC' && tierList[i].prevNizuc === 0) {
                             score -= 1000;
                         }
 
-                        if (score < bestáScore) {
+                        if (score < bestÃ¡Score) {
 
 
 
-                            bestáScore = score;
+                            bestÃ¡Score = score;
 
 
 
-                            bestáIndex = i;
+                            bestÃ¡Index = i;
 
 
 
@@ -3324,11 +3324,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                if (bestáIndex !== -1) {
+                if (bestÃ¡Index !== -1) {
 
 
 
-                    return tierList.splice(bestáIndex, 1)[0];
+                    return tierList.splice(bestÃ¡Index, 1)[0];
 
 
 
@@ -3348,7 +3348,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Para cada lobby, llevaremos el control de qué Tier le toca (Round-Robin)
+            // Para cada lobby, llevaremos el control de quÃ© Tier le toca (Round-Robin)
 
 
 
@@ -3408,7 +3408,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Asignar mínimos requeridos por Lobby usando Round Robin
+            // Asignar mÃ­nimos requeridos por Lobby usando Round Robin
 
 
 
@@ -3436,7 +3436,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    let dWorker = popBestáFromTier('D', l, (wName) => canBeInLobby(wName, l, d) && (stats[wName].lobbies['NIZUC'] || 0) === 0);
+                    let dWorker = popBestÃ¡FromTier('D', l, (wName) => canBeInLobby(wName, l, d) && (stats[wName].lobbies['NIZUC'] || 0) === 0);
 
 
 
@@ -3500,7 +3500,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        worker = popBestáFromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
+                        worker = popBestÃ¡FromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
 
 
 
@@ -3545,7 +3545,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
                             let currentTier = tierOrder[(startingTierIdx + t) % 4];
 
-                            worker = popBestáFromTier(currentTier, l, (wName) => {
+                            worker = popBestÃ¡FromTier(currentTier, l, (wName) => {
 
                                 if (wName === 'NANCY') return false;
 
@@ -3566,11 +3566,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
                                 let currentTier = tierOrder[(startingTierIdx + t) % 4];
 
-                                worker = popBestáFromTier(currentTier, l, (wName) => {
+                                worker = popBestÃ¡FromTier(currentTier, l, (wName) => {
 
                                     if (wName === 'NANCY') return false;
 
-                                    return true; // Sin restricciones como último recurso
+                                    return true; // Sin restricciones como Ãºltimo recurso
 
                                 });
 
@@ -3621,7 +3621,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Distribuir el restáo (round-robin por prioridad de necesidad) asegurando Tiers equilibrados
+            // Distribuir el restÃ¡o (round-robin por prioridad de necesidad) asegurando Tiers equilibrados
 
 
 
@@ -3645,7 +3645,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                let highestáNeed = -Infinity;
+                let highestÃ¡Need = -Infinity;
 
 
 
@@ -3657,11 +3657,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    if (targetStaff[l] > highestáNeed) {
+                    if (targetStaff[l] > highestÃ¡Need) {
 
 
 
-                        highestáNeed = targetStaff[l];
+                        highestÃ¡Need = targetStaff[l];
 
 
 
@@ -3681,7 +3681,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                if (highestáNeed <= 0) break; // Ya se llenaron las necesidades proporcionales
+                if (highestÃ¡Need <= 0) break; // Ya se llenaron las necesidades proporcionales
 
 
 
@@ -3709,7 +3709,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    worker = popBestáFromTier(currentTier, chosenLobby, (wName) => canBeInLobby(wName, chosenLobby, d));
+                    worker = popBestÃ¡FromTier(currentTier, chosenLobby, (wName) => canBeInLobby(wName, chosenLobby, d));
 
 
 
@@ -3765,7 +3765,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                                worker = popBestáFromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
+                                worker = popBestÃ¡FromTier(currentTier, l, (wName) => canBeInLobby(wName, l, d));
 
 
 
@@ -3829,7 +3829,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        worker = popBestáFromTier(currentTier, chosenLobby, (wName) => {
+                        worker = popBestÃ¡FromTier(currentTier, chosenLobby, (wName) => {
 
 
 
@@ -3889,7 +3889,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Leftover workers (rounding) — send to lobby with most volume
+            // Leftover workers (rounding) â€” send to lobby with most volume
 
 
 
@@ -3925,11 +3925,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                let bestáLobby = lobbyPriority[0];
+                let bestÃ¡Lobby = lobbyPriority[0];
 
 
 
-                let highestáScore = -Infinity;
+                let highestÃ¡Score = -Infinity;
 
 
 
@@ -3949,7 +3949,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        if (score > highestáScore) { highestáScore = score; bestáLobby = l; }
+                        if (score > highestÃ¡Score) { highestÃ¡Score = score; bestÃ¡Lobby = l; }
 
 
 
@@ -3961,7 +3961,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                assignWorkerToLobby(bestáLobby, worker);
+                assignWorkerToLobby(bestÃ¡Lobby, worker);
 
 
 
@@ -4123,11 +4123,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // E entra a las 6am → resta del cupo de 6am
+                // E entra a las 6am â†’ resta del cupo de 6am
 
 
 
-                // EA entra a las 7am → resta del cupo de 7am
+                // EA entra a las 7am â†’ resta del cupo de 7am
 
 
 
@@ -4158,7 +4158,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                     let maxL = parseInt(limites[maxLimitParam]) || 2;
                     let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
                     
-                    // Modificamos el maxL por vendedor más abajo, así que convertimos maxL en una función o aplicamos la regla dentro de attemptAssign
+                    // Modificamos el maxL por vendedor mÃ¡s abajo, asÃ­ que convertimos maxL en una funciÃ³n o aplicamos la regla dentro de attemptAssign
 
 
 
@@ -4197,7 +4197,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                                     score = stats[pName].roles[roleName] || 0;
                                 }
 
-                                // REGLA: Dar preferencia a que abran lo menos posible los que no tienen descansos (trabajan 7 días)
+                                // REGLA: Dar preferencia a que abran lo menos posible los que no tienen descansos (trabajan 7 dÃ­as)
                                 if (stats[pName].daysOffAssigned === 0 && (roleName === '6am' || roleName === 'E' || roleName === '7am' || roleName === 'EA')) {
                                     score += 1.5;
                                 }
@@ -4300,7 +4300,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                            // Límite máximo dinámico: si no tienen descansos, su límite baja en 1 para forzarlos a ser ignorados en Pasos 1 y 2
+                            // LÃ­mite mÃ¡ximo dinÃ¡mico: si no tienen descansos, su lÃ­mite baja en 1 para forzarlos a ser ignorados en Pasos 1 y 2
                             let currentMaxL = maxL;
                             if (stats[candidate.name].daysOffAssigned === 0 && (roleName === '6am' || roleName === 'E' || roleName === '7am' || roleName === 'EA')) {
                                 currentMaxL = Math.max(0, maxL - 1);
@@ -4363,7 +4363,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    // REGLA CIERRE NIZUC EXTENDIDA: Si falló asignar Cierre a un 'Normal', intentar robárselo a alguien de 7am.
+                    // REGLA CIERRE NIZUC EXTENDIDA: Si fallÃ³ asignar Cierre a un 'Normal', intentar robÃ¡rselo a alguien de 7am.
 
 
 
@@ -4387,7 +4387,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                            stats[candidate.name].roles['7am']--; // Restáore 7am stat
+                            stats[candidate.name].roles['7am']--; // RestÃ¡ore 7am stat
 
 
 
@@ -4443,11 +4443,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // REGLA: Si el lobby tiene exactamente 2 vendedores en total este día, 
+                // REGLA: Si el lobby tiene exactamente 2 vendedores en total este dÃ­a, 
 
 
 
-                // el que tiene rol EA (Early) absorbe también el Cierre.
+                // el que tiene rol EA (Early) absorbe tambiÃ©n el Cierre.
 
 
 
@@ -4531,7 +4531,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ── STATS HELPERS ──────────────────────────────────────────────────
+        // â”€â”€ STATS HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -4611,7 +4611,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ─── FASE 5.5: Distribuci\u00f3n equitativa de 6am ────────────────────────
+        // â”€â”€â”€ FASE 5.5: Distribuci\u00f3n equitativa de 6am â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -4627,7 +4627,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ─────────────────────────────────────────────────────────────────────
+        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -4649,7 +4649,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // Personas que f\u00edsicamente entran a las 6am en un lobby ese día
+        // Personas que f\u00edsicamente entran a las 6am en un lobby ese dÃ­a
 
 
 
@@ -4677,7 +4677,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // Cap m\u00e1ximo por volumen ese día en ese lobby
+        // Cap m\u00e1ximo por volumen ese dÃ­a en ese lobby
 
 
 
@@ -4729,7 +4729,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // Puede este vendedor recibir el rol '6am' ese día?
+        // Puede este vendedor recibir el rol '6am' ese dÃ­a?
 
 
 
@@ -4739,7 +4739,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
             if (cell.isOff) return false;
 
-            if (cell.role === 'E') return false; // ya está\\u00e1 en 6am como Encargado
+            if (cell.role === 'E') return false; // ya estÃ¡\\u00e1 en 6am como Encargado
 
             
 
@@ -4779,11 +4779,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ── PASO 1: Intercambio por pares (mayor cede a menor) ──────────────
+        // â”€â”€ PASO 1: Intercambio por pares (mayor cede a menor) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-        // Swap seg\u00faro: ambos cambian rol Y lobby ese día → el cap del lobby no cambia
+        // Swap seg\u00faro: ambos cambian rol Y lobby ese dÃ­a â†’ el cap del lobby no cambia
 
 
 
@@ -4815,7 +4815,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Si ya está\u00e1 balanceado (diff <= 1) y nadie tiene 0, terminamos
+            // Si ya estÃ¡\u00e1 balanceado (diff <= 1) y nadie tiene 0, terminamos
 
 
 
@@ -5063,7 +5063,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ── PASO 2: Force-assign para quien sigue en 0 (respetando SOLO el cap) ─
+        // â”€â”€ PASO 2: Force-assign para quien sigue en 0 (respetando SOLO el cap) â”€
 
 
 
@@ -5223,7 +5223,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // ─── FASE 5.6: Distribuci\u00f3n equitativa de 7am ────────────────────────
+        // â”€â”€â”€ FASE 5.6: Distribuci\u00f3n equitativa de 7am â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -6037,7 +6037,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-        { key: 'Arpon', label: 'Arpón 🔱' }
+        { key: 'Arpon', label: 'ArpÃ³n ðŸ”±' }
 
 
 
@@ -6217,7 +6217,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-    const daysName = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const daysName = ['Domingo', 'Lunes', 'Martes', 'MiÃ©rcoles', 'Jueves', 'Viernes', 'SÃ¡bado'];
 
 
 
@@ -6341,7 +6341,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-                offMatrix[d].push({ name: s.name, isRequestá: cell.isRequestá || false, role: cell.role, tier: s.tier || '' });
+                offMatrix[d].push({ name: s.name, isRequestÃ¡: cell.isRequestÃ¡ || false, role: cell.role, tier: s.tier || '' });
 
 
 
@@ -6785,7 +6785,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-        <td class="th-shift">Día Libre</td>`;
+        <td class="th-shift">DÃ­a Libre</td>`;
 
 
 
@@ -6853,11 +6853,11 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-            let aReq = aCell.isRequestá ? 1 : 0;
+            let aReq = aCell.isRequestÃ¡ ? 1 : 0;
 
 
 
-            let bReq = bCell.isRequestá ? 1 : 0;
+            let bReq = bCell.isRequestÃ¡ ? 1 : 0;
 
 
 
@@ -6937,23 +6937,23 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-                let isRequestáVisible = w.isRequestá && !isReadonly;
+                let isRequestÃ¡Visible = w.isRequestÃ¡ && !isReadonly;
 
 
 
-                let bgColor = isRequestáVisible ? 'rgba(56, 189, 248, 0.15) !important' : 'var(--bg-elevated)';
+                let bgColor = isRequestÃ¡Visible ? 'rgba(56, 189, 248, 0.15) !important' : 'var(--bg-elevated)';
 
 
 
-                let borderColor = isRequestáVisible ? 'var(--primary) !important' : 'var(--border-color)';
+                let borderColor = isRequestÃ¡Visible ? 'var(--primary) !important' : 'var(--border-color)';
 
 
 
-                let textColor = isRequestáVisible ? 'var(--text-main) !important' : 'var(--text-main)';
+                let textColor = isRequestÃ¡Visible ? 'var(--text-main) !important' : 'var(--text-main)';
 
 
 
-                let fontWeight = isRequestáVisible ? 'bold !important' : 'bold';
+                let fontWeight = isRequestÃ¡Visible ? 'bold !important' : 'bold';
 
 
 
@@ -7569,7 +7569,7 @@ function injectEditModal() {
 
 
 
-                    <span><strong>Atención:</strong> Este es un día de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de requestá. Cambiarlo a "Trabajando" anulará el permiso en el horario generado.</span>
+                    <span><strong>AtenciÃ³n:</strong> Este es un dÃ­a de descanso o vacaciones <strong>Aprobado</strong> por el supervisor en el panel de requestÃ¡. Cambiarlo a "Trabajando" anularÃ¡ el permiso en el horario generado.</span>
 
 
 
@@ -7673,7 +7673,7 @@ function injectEditModal() {
 
 
 
-                            <option disabled>──────────</option>
+                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
 
 
 
@@ -7689,7 +7689,7 @@ function injectEditModal() {
 
 
 
-                            <option disabled>──────────</option>
+                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
 
 
 
@@ -7701,11 +7701,11 @@ function injectEditModal() {
 
 
 
-                            <option disabled>──────────</option>
+                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
 
 
 
-                            <option value="Arpon">Arpón 🔱</option>
+                            <option value="Arpon">ArpÃ³n ðŸ”±</option>
 
 
 
@@ -8969,7 +8969,7 @@ function editCell(sellerName, date) {
 
 
 
-    // Show warning if it's an authorized requestá
+    // Show warning if it's an authorized requestÃ¡
 
 
 
@@ -8981,7 +8981,7 @@ function editCell(sellerName, date) {
 
 
 
-        warningDiv.style.display = (cell.isOff && cell.isRequestá) ? 'flex' : 'none';
+        warningDiv.style.display = (cell.isOff && cell.isRequestÃ¡) ? 'flex' : 'none';
 
 
 
@@ -9241,7 +9241,7 @@ function exportarHorarioImagen() {
 
 
 
-        alert("html2canvas no está cargado. Asegúrate de incluirlo en la vista.");
+        alert("html2canvas no estÃ¡ cargado. AsegÃºrate de incluirlo en la vista.");
 
 
 
@@ -9362,7 +9362,7 @@ function exportarHorarioImagen() {
 
 
 
-        // Restáore highlights
+        // RestÃ¡ore highlights
 
 
 
@@ -9457,7 +9457,7 @@ window.saveAndPublishHorario = function() {
 
 
 
-    if (confirm('¿Deseas guardar y publicar este horario? Será visible para todos los vendedores.')) {
+    if (confirm('Â¿Deseas guardar y publicar este horario? SerÃ¡ visible para todos los vendedores.')) {
 
 
 
@@ -9501,7 +9501,7 @@ window.saveAndPublishHorario = function() {
 
 
 
-                alert('✅ ¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
+                alert('âœ… Â¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
 
 
 
@@ -9537,7 +9537,7 @@ window.saveAndPublishHorario = function() {
 
 
 
-            alert('Error al preparar publicación: ' + syncErr.message);
+            alert('Error al preparar publicaciÃ³n: ' + syncErr.message);
 
 
 
@@ -9601,7 +9601,7 @@ function getDateOfISOWeek(w, y) {
 
 
 
-// ── GUARDAR BORRADOR ────────────────────────────────────────────
+// â”€â”€ GUARDAR BORRADOR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -9685,7 +9685,7 @@ window.saveDraftHorario = function() {
 
 
 
-                btn.innerHTML = '✅ Guardado';
+                btn.innerHTML = 'âœ… Guardado';
 
 
 
@@ -9841,7 +9841,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
 
 
 
-                    const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                    const daysNameAfectos = ['Domingo', 'Lunes', 'Martes', 'MiÃ©rcoles', 'Jueves', 'Viernes', 'SÃ¡bado'];
 
 
 
@@ -10080,11 +10080,14 @@ window.triggerNinjaMode = function(element) {
 
 window.autoFillRoles = async function() {
     if (!window.vendorSchedule) return alert('Primero debes generar o cargar un horario.');
-    if (!confirm('Esto borrar� todos los encargados, earlys y cierres actuales y los volver� a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n�Deseas continuar?')) return;
+    if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n¿Deseas continuar?')) return;
     const _ov2 = document.getElementById('loadingOverlay');
     if (_ov2) _ov2.style.display = 'flex';
     setTimeout(async () => {
         await window.generateHorarioSemanal(true);
     }, 100);
 };
+
+
+
 
