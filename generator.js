@@ -4183,10 +4183,12 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
                     const attemptAssign = (skipTop, enforceMaxL) => {
-
-
-
-                        let pool = peopleToday.filter(p => generatedSchedule[p.name][d].role === 'Normal');
+                        let targetBase = 'Normal';
+                        if (onlyRoles) {
+                            if (roleName === 'E') targetBase = '6am';
+                            else if (roleName === 'EA' || roleName === 'EA_Cierre') targetBase = '7am';
+                        }
+                        let pool = peopleToday.filter(p => generatedSchedule[p.name][d].role === targetBase);
 
 
 
