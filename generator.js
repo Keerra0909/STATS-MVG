@@ -4358,7 +4358,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                    if (count < neededCount) attemptAssign(false, false); // Pass 3: Allow exceeding maxL limit per week
+                    if (count < neededCount && roleName !== 'Cierre') attemptAssign(false, false); // Pass 3: Allow exceeding maxL limit per week (DISABLED FOR CIERRE)
 
 
 
@@ -4374,7 +4374,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                        let pool7am = peopleToday.filter(p => generatedSchedule[p.name][d].role === '7am');
+                        let pool7am = peopleToday.filter(p => generatedSchedule[p.name][d].role === '7am' && (stats[p.name].roles['Cierre'] || 0) < maxL);
 
 
 
