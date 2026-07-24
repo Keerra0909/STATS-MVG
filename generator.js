@@ -5784,6 +5784,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
         if (_btnDraft) _btnDraft.style.display = 'block';
+        if (document.getElementById('btnAutoFill')) document.getElementById('btnAutoFill').style.display = 'block';
 
 
 
