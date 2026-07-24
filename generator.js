@@ -10078,15 +10078,53 @@ window.triggerNinjaMode = function(element) {
 
 
 window.autoFillRoles = async function() {
-    if (typeof generatedSchedule === "undefined" || !generatedSchedule || Object.keys(generatedSchedule).length === 0) return alert('Primero debes generar o cargar un horario.');
-    if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n¿Deseas continuar?')) return;
+    if (typeof generatedSchedule === "undefined" || !generatedSchedule || Object.keys(generatedSchedule).length === 0) {
+        if (typeof Swal !== 'undefined') {
+            return Swal.fire({
+                title: 'Atención',
+                text: 'Primero debes generar o cargar un horario.',
+                icon: 'info',
+                background: 'var(--modal-bg)',
+                color: 'var(--text-main)',
+                confirmButtonColor: '#3b82f6'
+            });
+        } else {
+            return alert('Primero debes generar o cargar un horario.');
+        }
+    }
     
-    const _ov2 = document.getElementById('loadingOverlay');
-    if (_ov2) _ov2.style.display = 'flex';
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: '¿Deseas continuar?',
+            text: 'Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, rellenar',
+            cancelButtonText: 'Cancelar',
+            background: 'var(--modal-bg)',
+            color: 'var(--text-main)',
+            confirmButtonColor: '#3b82f6',
+            cancelButtonColor: '#6B7280'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                executeAutoFill();
+            }
+        });
+    } else {
+        if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.
+
+¿Deseas continuar?')) return;
+        executeAutoFill();
+    }
     
-    setTimeout(async () => {
-        await window.generateHorarioSemanal(true);
-    }, 100);
+    function executeAutoFill() {
+        const _ov2 = document.getElementById('loadingOverlay');
+        if (_ov2) _ov2.style.display = 'flex';
+        
+        setTimeout(async () => {
+            await window.generateHorarioSemanal(true);
+        }, 100);
+    }
 };
 
 // Inject Auto-Rellenar if it doesn't exist
