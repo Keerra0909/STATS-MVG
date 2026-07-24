@@ -1590,11 +1590,14 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
             });
         } else {
             // generatedSchedule already holds the schedule! Do NOT wipe it!
-            // Just wipe the roles back to 'Normal'
+            // Just downgrade roles to their base entry time
             sellers.forEach(s => {
                 if (generatedSchedule[s.name]) {
                     Object.keys(generatedSchedule[s.name]).forEach(d => {
-                        generatedSchedule[s.name][d].role = 'Normal';
+                        let r = generatedSchedule[s.name][d].role;
+                        if (r === 'E') generatedSchedule[s.name][d].role = '6am';
+                        else if (r === 'EA' || r === 'EA_Cierre') generatedSchedule[s.name][d].role = '7am';
+                        else if (r === 'Cierre') generatedSchedule[s.name][d].role = 'Normal';
                     });
                 }
             });
@@ -1652,9 +1655,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                         if (cell.lobby) {
                             stats[s.name].lobbies[cell.lobby] = (stats[s.name].lobbies[cell.lobby] || 0) + 1;
                         }
-                        if (!cell.isException && cell.role !== 'Normal' && cell.role !== 'Descanso') {
-                            cell.role = 'Normal'; 
-                        }
+                        // Do not wipe role here for onlyRoles, we already downgraded it in FASE 1!
                         if (cell.role !== 'Normal' && cell.role !== 'Descanso') {
                             stats[s.name].roles[cell.role] = (stats[s.name].roles[cell.role] || 0) + 1;
                         }
@@ -4146,7 +4147,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff && generatedSchedule[s.name][d].role === 'Normal');
+                let peopleToday = sellers.filter(s => generatedSchedule[s.name][d].lobby === lobby && !generatedSchedule[s.name][d].isOff);
 
 
 
@@ -4614,6 +4615,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
+        if (!onlyRoles) {
         // ─── FASE 5.5: Distribuci\u00f3n equitativa de 6am ────────────────────────
 
 
@@ -5768,6 +5770,8 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
+        } // FIN DE if (!onlyRoles) para FASE 5.5 y 5.6
+        
         // FASE 6: Renderizar UI
 
 
