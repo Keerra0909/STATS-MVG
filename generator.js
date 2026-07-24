@@ -606,7 +606,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        if (snapDraft.exists() && snapDraft.val().grid) {
+        if (snapDraft.exists() && snapDraft.val().grid && !onlyRoles) {
 
 
 
@@ -1589,9 +1589,14 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
                 });
             });
         } else {
-            generatedSchedule = JSON.parse(JSON.stringify(window.vendorSchedule || {}));
+            // generatedSchedule already holds the schedule! Do NOT wipe it!
+            // Just wipe the roles back to 'Normal'
             sellers.forEach(s => {
-                if (!generatedSchedule[s.name]) generatedSchedule[s.name] = {};
+                if (generatedSchedule[s.name]) {
+                    Object.keys(generatedSchedule[s.name]).forEach(d => {
+                        generatedSchedule[s.name][d].role = 'Normal';
+                    });
+                }
             });
         }
 
