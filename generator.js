@@ -4165,10 +4165,9 @@ window.generateHorarioSemanal = async function() {
 
 
                     let maxL = parseInt(limites[maxLimitParam]) || 2;
-
-
-
                     let excluirTopN = limites.excluirTop6am !== undefined && !isNaN(parseInt(limites.excluirTop6am)) ? parseInt(limites.excluirTop6am) : 0;
+                    
+                    // Modificamos el maxL por vendedor más abajo, así que convertimos maxL en una función o aplicamos la regla dentro de attemptAssign
 
 
 
@@ -4302,7 +4301,13 @@ window.generateHorarioSemanal = async function() {
 
 
 
-                            if (!enforceMaxL || stats[candidate.name].roles[roleName] < maxL) {
+                            // Límite máximo dinámico: si no tienen descansos, su límite baja en 1 para forzarlos a ser ignorados en Pasos 1 y 2
+                            let currentMaxL = maxL;
+                            if (stats[candidate.name].daysOffAssigned === 0 && (roleName === '6am' || roleName === 'E' || roleName === '7am' || roleName === 'EA')) {
+                                currentMaxL = Math.max(0, maxL - 1);
+                            }
+
+                            if (!enforceMaxL || stats[candidate.name].roles[roleName] < currentMaxL) {
 
 
 
