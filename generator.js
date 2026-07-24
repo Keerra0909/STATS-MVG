@@ -3574,34 +3574,43 @@ window.generateHorarioSemanal = async function() {
 
 
 
+                        // Primera pasada: respetar el cap de 1 dia en NIZUC
                         for (let t = 0; t < 4; t++) {
-
-
 
                             let currentTier = tierOrder[(startingTierIdx + t) % 4];
 
-
-
                             worker = popBestáFromTier(currentTier, l, (wName) => {
 
+                                if (wName === 'NANCY') return false;
 
+                                // Respetar el cap de 1 vez en NIZUC
+                                if ((stats[wName].lobbies['NIZUC'] || 0) >= 1) return false;
 
-                                if (wName === 'NANCY') return false; 
-
-
-
-                                return true; // Ignoramos reglas menos separaciones críticas
-
-
+                                return true;
 
                             });
 
-
-
                             if (worker) break;
 
+                        }
 
+                        // Segunda pasada: si absolutamente nadie puede ir (todos ya fueron), tomar el de menor count
+                        if (!worker) {
+                            for (let t = 0; t < 4; t++) {
 
+                                let currentTier = tierOrder[(startingTierIdx + t) % 4];
+
+                                worker = popBestáFromTier(currentTier, l, (wName) => {
+
+                                    if (wName === 'NANCY') return false;
+
+                                    return true; // Sin restricciones como último recurso
+
+                                });
+
+                                if (worker) break;
+
+                            }
                         }
 
 
