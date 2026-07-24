@@ -538,7 +538,7 @@ var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes',
 
 
 
-window.generateHorarioSemanal = async function() {
+window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
@@ -1578,33 +1578,25 @@ window.generateHorarioSemanal = async function() {
 
 
 
-        generatedSchedule = {};
-
-
-
         let stats = {};
 
+        if (!onlyRoles) {
+            generatedSchedule = {};
 
+            sellers.forEach(s => {
+                generatedSchedule[s.name] = {};
+                weekDates.forEach(d => {
+                    generatedSchedule[s.name][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
+                });
+            });
+        } else {
+            generatedSchedule = JSON.parse(JSON.stringify(window.vendorSchedule || {}));
+            sellers.forEach(s => {
+                if (!generatedSchedule[s.name]) generatedSchedule[s.name] = {};
+            });
+        }
 
         sellers.forEach(s => {
-
-
-
-            generatedSchedule[s.name] = {};
-
-
-
-            weekDates.forEach(d => {
-
-
-
-                generatedSchedule[s.name][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
-
-
-
-            });
-
-
 
             let finalTierForOffs = s.tier;
 
@@ -1639,37 +1631,33 @@ window.generateHorarioSemanal = async function() {
 
 
             stats[s.name] = {
-
-
-
                 daysOffNeeded: needed,
-
-
-
                 hasFixedDaysOff: false,
-
-
-
                 daysOffAssigned: 0,
-
-
-
                 daysWorked: 0,
-
-
-
-                roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0 },
-
-
-
+                roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0, 'EA_Cierre': 0 },
                 lobbies: { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 }
-
-
-
             };
 
-
-
+            if (onlyRoles) {
+                weekDates.forEach(d => {
+                    let cell = generatedSchedule[s.name][d];
+                    if (!cell) return;
+                    if (cell.isOff) {
+                        stats[s.name].daysOffAssigned++;
+                    } else {
+                        if (cell.lobby) {
+                            stats[s.name].lobbies[cell.lobby] = (stats[s.name].lobbies[cell.lobby] || 0) + 1;
+                        }
+                        if (!cell.isException && cell.role !== 'Normal' && cell.role !== 'Descanso') {
+                            cell.role = 'Normal'; // WIPE ROLES
+                        }
+                        if (cell.role !== 'Normal' && cell.role !== 'Descanso') {
+                            stats[s.name].roles[cell.role] = (stats[s.name].roles[cell.role] || 0) + 1;
+                        }
+                    }
+                });
+            }
         });
 
 
@@ -1678,6 +1666,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
+        if (!onlyRoles) {
         // FASE 1: Procesar Excepciones (Reglas Globales)
 
 
@@ -3988,6 +3977,8 @@ window.generateHorarioSemanal = async function() {
 
 
 
+        } // FIN DE if (!onlyRoles)
+        
         // FASE 5: Turnos Especiales
 
 
@@ -10085,4 +10076,15 @@ window.triggerNinjaMode = function(element) {
 
 
 
+
+
+window.autoFillRoles = async function() {
+    if (!window.vendorSchedule) return alert('Primero debes generar o cargar un horario.');
+    if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n¿Deseas continuar?')) return;
+    const _ov2 = document.getElementById('loadingOverlay');
+    if (_ov2) _ov2.style.display = 'flex';
+    setTimeout(async () => {
+        await window.generateHorarioSemanal(true);
+    }, 100);
+};
 

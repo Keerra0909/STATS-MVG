@@ -16,7 +16,7 @@
 
     <link rel="stylesheet" href="style-crm-v2.css?v=1784847573679">
 
-    <!-- Firebase JS SDK (v8) para máxima compatibilidad web -->
+    <!-- Firebase JS SDK (v8) para m�xima compatibilidad web -->
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 
@@ -159,7 +159,7 @@
 
         .live-locked td:first-child::before {
 
-            content: "🔒 " attr(data-locked-by);
+            content: "?? " attr(data-locked-by);
 
             position: absolute;
 
@@ -217,7 +217,7 @@ window.alert = function(msg) {
 
         if (lowerMsg.includes('error')) iconType = 'error';
 
-        else if (lowerMsg.includes('éxito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
+        else if (lowerMsg.includes('�xito') || lowerMsg.includes('correctamente') || lowerMsg.includes('listo')) iconType = 'success';
 
         
 
@@ -379,7 +379,7 @@ window.alert = function(msg) {
 
                 <div style="display: flex; border-bottom: 1px solid var(--border-color);">
 
-                    <button id="tabLogin" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: #3B82F6; font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid #3B82F6; transition: 0.3s; font-family: 'Inter', sans-serif;">Iniciar Sesión</button>
+                    <button id="tabLogin" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: #3B82F6; font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid #3B82F6; transition: 0.3s; font-family: 'Inter', sans-serif;">Iniciar Sesi�n</button>
 
                     <button id="tabRegister" style="flex: 1; padding: 1.2rem; background: transparent; border: none; color: var(--text-muted); font-weight: 600; font-size: 1rem; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.3s; font-family: 'Inter', sans-serif;">Registrarse</button>
 
@@ -397,7 +397,7 @@ window.alert = function(msg) {
 
                         <div>
 
-                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">Número de Empleado</label>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">N�mero de Empleado</label>
 
                             <input type="text" pattern="[0-9]*" inputmode="numeric" id="loginEmp" required class="premium-input">
 
@@ -405,7 +405,7 @@ window.alert = function(msg) {
 
                         <div>
 
-                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">Contraseña <span style="text-transform:none; font-weight:500;">(solo aplica para supervisor)</span></label>
+                            <label style="color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-family: 'Inter', sans-serif;">Contrase�a <span style="text-transform:none; font-weight:500;">(solo aplica para supervisor)</span></label>
 
                             <input type="password" id="loginPassword" class="premium-input">
 
@@ -419,7 +419,7 @@ window.alert = function(msg) {
 
                         </button>
 
-                        <p id="loginError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Número de empleado no registrado.</p>
+                        <p id="loginError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">N�mero de empleado no registrado.</p>
 
                     </form>
 
@@ -455,7 +455,7 @@ window.alert = function(msg) {
 
                         <button type="submit" class="btn-primary" style="padding: 1rem; font-size: 1.1rem; font-weight: 600; border-radius: 8px; margin-top: 1rem; width: 100%; cursor: pointer;">Registrar Cuenta</button>
 
-                        <p id="regError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Este empleado ya está registrado.</p>
+                        <p id="regError" style="color: #fb5d74; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; display: none; font-family: 'Inter', sans-serif;">Este empleado ya est� registrado.</p>
 
                     </form>
 
@@ -467,7 +467,7 @@ window.alert = function(msg) {
 
     </div>
 
-    <!-- MODAL DE SELECCIÓN DE PANEL -->
+    <!-- MODAL DE SELECCI�N DE PANEL -->
 
     <div id="panelSelectionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 10000;">
 
@@ -531,7 +531,7 @@ window.alert = function(msg) {
 
               <div style="position: relative; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 2rem;">
 
-                  <h2 style="font-size: 1.6rem; color: var(--text-main); margin: 0 auto; font-family: 'Sora', sans-serif; font-weight: 700; letter-spacing: -0.5px;">¿En qué lobby vas a operar hoy?</h2>
+                  <h2 style="font-size: 1.6rem; color: var(--text-main); margin: 0 auto; font-family: 'Sora', sans-serif; font-weight: 700; letter-spacing: -0.5px;">�En qu� lobby vas a operar hoy?</h2>
 
                   <button id="btnCancelLobby" style="position: absolute; top: 50%; right: 0; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 4px 8px; border-radius: 6px; transition: color 0.2s;" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">&times;</button>
 
@@ -617,7 +617,7 @@ window.alert = function(msg) {
 
                 <button id="lobbyBadge" style="background: transparent; border: none; padding: 0; margin: 0; cursor: pointer; outline: none; display: none;"></button>
 
-                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexión" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; ">
+                <div id="connectionStatus" class="status-indicator offline" title="Estado de conexi�n" style="display: none; align-items: center; gap: 0.4rem; padding: 0.3rem 0.5rem; border-radius: 6px; font-size: 0.75rem; ">
 
                     <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
 
@@ -633,7 +633,7 @@ window.alert = function(msg) {
 
                 <!-- iOS PWA Refresh Button -->
 
-                <button onclick="location.reload()" title="Refrescar Página" style="background: transparent; border: none; font-size: 1.1rem; cursor: pointer; color: #94a3b8; padding: 0 0.3rem; outline: none; display: flex; align-items: center;">&#x21BB;</button>
+                <button onclick="location.reload()" title="Refrescar P�gina" style="background: transparent; border: none; font-size: 1.1rem; cursor: pointer; color: #94a3b8; padding: 0 0.3rem; outline: none; display: flex; align-items: center;">&#x21BB;</button>
 
             </div>
 
@@ -648,7 +648,7 @@ window.alert = function(msg) {
         <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; width: 100%;">
 
             <button id="btnAdminPanel" class="btn btn-outline-yellow" style="border-radius: 6px; font-size: 0.8rem; padding: 0.4rem 0.8rem; font-weight: bold;">&#x1F4C2; Paneles</button>
-            <button id="btnBatterySaver" class="btn btn-outline-green" onclick="toggleBatterySaver()" title="Modo Ahorro de Batería" style="font-size: 1rem; padding: 0.3rem; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center;">&#x1F50B;</button>
+            <button id="btnBatterySaver" class="btn btn-outline-green" onclick="toggleBatterySaver()" title="Modo Ahorro de Bater�a" style="font-size: 1rem; padding: 0.3rem; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center;">&#x1F50B;</button>
             <span id="batterySaverLegend" style="display: none; color: #10b981; font-size: 0.7rem; font-weight: 800; border: 1px solid #10b981; padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(16,185,129,0.1); margin-left: 0.1rem; margin-right: 0.5rem;">&#x1F50B; MODO AHORRO ACTIVADO</span>
             <button id="themeToggleBtn" class="btn btn-outline-yellow" title="Modo Oscuro/Claro" style="font-size: 1rem; padding: 0.3rem; border-radius: 50%; width: 35px; height: 35px; display:flex; align-items:center; justify-content:center;">&#x1F319;</button>
 
@@ -682,7 +682,7 @@ window.alert = function(msg) {
 
         
 
-        <!-- BARRA DE ACCIÓN SUPERIOR -->
+        <!-- BARRA DE ACCI�N SUPERIOR -->
 
         <div class="action-bar" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap;">
 
@@ -726,7 +726,7 @@ window.alert = function(msg) {
 
         
 
-        <!-- POWERLINE MVG como título de sección -->
+        <!-- POWERLINE MVG como t�tulo de secci�n -->
 
         <div style="grid-column: 1 / -1; text-align: center; padding: 0.3rem 0 0.5rem;">
 
@@ -764,7 +764,7 @@ window.alert = function(msg) {
 
                             <th>VTS</th>
 
-                            <th>ARPÓN</th>
+                            <th>ARP�N</th>
 
                             <th>&#128274;</th>
 
@@ -790,7 +790,7 @@ window.alert = function(msg) {
 
 
 
-            <!-- ESTADISTICAS (Movido aquí) -->
+            <!-- ESTADISTICAS (Movido aqu�) -->
 
             <div style="display: flex; gap: 1rem; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 1.5rem;">
 
@@ -846,7 +846,7 @@ window.alert = function(msg) {
 
               
 
-              <!-- TABLA SUPERIOR DERECHA (Más larga) -->
+              <!-- TABLA SUPERIOR DERECHA (M�s larga) -->
 
             <div class="card-wrapper">
 
@@ -926,7 +926,7 @@ window.alert = function(msg) {
 
                                 <th>ADS</th>
 
-                                <th>ARPÓN</th>
+                                <th>ARP�N</th>
 
                                 <th style="border-left: 2px double var(--border-color); color: #a78bfa;">EXP.C</th>
 
@@ -948,11 +948,11 @@ window.alert = function(msg) {
 
 
 
-            <!-- NUEVO: ROLES DEL DÍA -->
+            <!-- NUEVO: ROLES DEL D�A -->
 
             <div class="card-wrapper lobby-card" style="margin-top: 1.5rem;">
 
-                <h3 class="section-title text-center" style="margin-top: 0;">ROLES DEL DÍA</h3>
+                <h3 class="section-title text-center" style="margin-top: 0;">ROLES DEL D�A</h3>
 
                 <div class="roles-container" style="display: flex; flex-direction: column; gap: 0.8rem; padding: 0.5rem 1rem;">
 
@@ -1264,7 +1264,7 @@ window.alert = function(msg) {
 
                 <h3 class="premium-modal-title" style="color:#f8fafc;">
 
-                    <span style="color:#ef4444; margin-right:4px;">&#x1F6A9;</span> Reportar Habitación
+                    <span style="color:#ef4444; margin-right:4px;">&#x1F6A9;</span> Reportar Habitaci�n
 
                 </h3>
 
@@ -1276,7 +1276,7 @@ window.alert = function(msg) {
 
                 <div class="premium-form-group">
 
-                    <label class="premium-label">Habitación</label>
+                    <label class="premium-label">Habitaci�n</label>
 
                     <input type="text" pattern="[0-9]*" inputmode="numeric" id="inputReportRoom" class="premium-input" placeholder="Ej. 1204, 101, 102">
 
@@ -1292,7 +1292,7 @@ window.alert = function(msg) {
 
                         <option value="COLGADOS">COLGADOS</option>
 
-                        <option value="EARLIES DE MAÑANA">EARLIES DE MAÑANA</option>
+                        <option value="EARLIES DE MA�ANA">EARLIES DE MA�ANA</option>
 
                         <option value="CHECKED OUT">CHECKED OUT</option>
 
@@ -1360,7 +1360,7 @@ window.alert = function(msg) {
 
                 <div class="premium-form-group">
 
-                    <label class="premium-label">Habitación</label>
+                    <label class="premium-label">Habitaci�n</label>
 
                     <input type="text" id="diamanteRoom" class="premium-input" placeholder="Ej. 0812, 101, 102">
 
@@ -1500,7 +1500,7 @@ window.alert = function(msg) {
 
 
 
-    <!-- MODAL DE ADMINISTRACIÃ“N DE NOMBRES -->
+    <!-- MODAL DE ADMINISTRACIÓN DE NOMBRES -->
 
     <div id="manageNamesModal" class="modal-overlay hidden" style="z-index: 9998;">
 
@@ -1514,7 +1514,7 @@ window.alert = function(msg) {
 
                 <div style="background: var(--bg-elevated); padding: 1rem; border-radius: 8px;">
 
-                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (Tú)</label>
+                    <label style="color: var(--text-muted); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">Mi Nombre (T�)</label>
 
                     <div style="display: flex; gap: 0.5rem;">
 
@@ -1548,7 +1548,7 @@ window.alert = function(msg) {
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;">
 
-                <h2 style="font-size: 1.5rem; color: #fff; margin: 0; font-weight: 700;">Finalizar Día</h2>
+                <h2 style="font-size: 1.5rem; color: #fff; margin: 0; font-weight: 700;">Finalizar D�a</h2>
 
                 <button onclick="document.getElementById('btnCancelWhatsapp').click()" style="background:none; border:none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem;">&times;</button>
 
@@ -1558,7 +1558,7 @@ window.alert = function(msg) {
 
             <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; text-align: left;">
 
-                ¡Tu hoja está lista! Revisa la vista previa generada. Puedes descargar la imagen para enviarla a tu grupo de WhatsApp y luego iniciar un nuevo día.
+                �Tu hoja est� lista! Revisa la vista previa generada. Puedes descargar la imagen para enviarla a tu grupo de WhatsApp y luego iniciar un nuevo d�a.
 
             </p>
 
@@ -1570,7 +1570,7 @@ window.alert = function(msg) {
 
                 <img id="whatsappPreviewImg" src="" style="width: 100%; max-height: 450px; object-fit: contain; display: none;">
 
-                <div id="loadingCapture" style="color: #06b6d4; font-size: 1.1rem; padding: 3rem 0; font-weight: bold; animation: pulse 1.5s infinite;">Generando fotografía... &#x1F4F8;</div>
+                <div id="loadingCapture" style="color: #06b6d4; font-size: 1.1rem; padding: 3rem 0; font-weight: bold; animation: pulse 1.5s infinite;">Generando fotograf�a... &#x1F4F8;</div>
 
             </div>
 
@@ -1582,7 +1582,7 @@ window.alert = function(msg) {
 
                 <button id="btnDownloadImage" style="padding: 0.8rem 1.5rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem"><i class="fa fa-download"></i> Descargar Foto</button>
 
-                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: transparent; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: 600">Cerrar e Iniciar Nuevo Día</button>
+                <button id="btnCloseWhatsapp" style="padding: 0.8rem 1.5rem; background: transparent; color: #3b82f6; border: 1px solid #3b82f6; border-radius: 8px; cursor: pointer; font-weight: 600">Cerrar e Iniciar Nuevo D�a</button>
 
             </div>
 
@@ -1720,7 +1720,7 @@ window.alert = function(msg) {
 
                     <div style="display:flex; align-items:center; gap: 10px;">
 
-                        <span> MODO LECTURA: ESTÃS VISUALIZANDO LA HOJA DIARIA DEL DÃA: ${date}</span>
+                        <span> MODO LECTURA: ESTÁS VISUALIZANDO LA HOJA DIARIA DEL DÍA: ${date}</span>
 
                     </div>
 
@@ -1752,7 +1752,7 @@ window.alert = function(msg) {
 
                         <button onclick="window.location.href='historico_v2.html?v=1783447640000'" style="padding: 0.5rem 1rem; background: transparent; color: var(--text-main); border: 1px solid white; border-radius: 5px; cursor: pointer; font-weight: bold;"> Volver al Dashboard</button>
 
-                        <button id="btnGuardarHistóricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Histórico</button>
+                        <button id="btnGuardarHist�ricoTop" style="padding: 0.5rem 1rem; background: transparent; color: #9ca3af; border: 1px solid #10b981; border-radius: 5px; cursor: pointer; font-weight: bold">&#128190; Guardar Cambios del Hist�rico</button>
 
                     </div>
 
@@ -1766,9 +1766,9 @@ window.alert = function(msg) {
 
                 setTimeout(() => {
 
-                    document.getElementById('btnGuardarHistóricoTop').addEventListener('click', () => {
+                    document.getElementById('btnGuardarHist�ricoTop').addEventListener('click', () => {
 
-                         if(confirm('¿Estás seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha histórica?')) {
+                         if(confirm('�Est�s seguro de que quieres GUARDAR y SOBRESCRIBIR los datos de esta fecha hist�rica?')) {
 
                             document.getElementById('btnGuardarProgreso').click();
 
@@ -1824,7 +1824,7 @@ window.alert = function(msg) {
 
 
 
-    <script src="auth.js?v=1784926926070"></script>
+    <script src="auth.js?v=1784927880153"></script>
 
     <script type="module" src="/app.ts?v=1783447640000"></script>
 
@@ -2192,13 +2192,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updateBatteryLegend(isSaver);
     }
 </script>
-<script src="auth.js?v=1784926926070"></script>
+<script src="auth.js?v=1784927880153"></script>
 
-<script src="app.js?v=1784926926070"></script>
+<script src="app.js?v=1784927880153"></script>
 
 <script src="patch-modals.js?v=1784847573679"></script>
 
-    <script src="auto-updater.js?v=1784926926070"></script>
+    <script src="auto-updater.js?v=1784927880153"></script>
 </body>
 
 </html>
