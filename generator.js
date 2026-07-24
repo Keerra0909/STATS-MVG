@@ -1,4 +1,4 @@
-﻿// ==========================================
+// ==========================================
 
 
 
@@ -382,7 +382,7 @@ window.loadPublishedHorario = function() {
 
 
 
-        // No picker â€” vendor panel: auto-load the most recently published schedule
+        // No picker â vendor panel: auto-load the most recently published schedule
 
 
 
@@ -442,7 +442,7 @@ window.loadPublishedHorario = function() {
 
 
 
-                        // Convert sem_26_2026 â†’ "Semana 26, 2026"
+                        // Convert sem_26_2026 â "Semana 26, 2026"
 
 
 
@@ -1666,6 +1666,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
+        if (!onlyRoles) {
         // FASE 1: Procesar Excepciones (Reglas Globales)
 
 
@@ -1735,7 +1736,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
         if (!onlyRoles) {
-        // FASE 1.5: Procesar Peticiones (Dias Libres y Vacaciones Aprobadas)
+        // FASE 1.5: Procesar Peticiones (DÃ­as Libres y Vacaciones Aprobadas)
 
 
 
@@ -2977,7 +2978,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // Si el sup NO descansa hoy en este lobby, Ã©l cubre un cupo â†’ se necesita 1 menos
+                // Si el sup NO descansa hoy en este lobby, Ã©l cubre un cupo â se necesita 1 menos
 
 
 
@@ -3889,7 +3890,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-            // Leftover workers (rounding) â€” send to lobby with most volume
+            // Leftover workers (rounding) â send to lobby with most volume
 
 
 
@@ -3977,6 +3978,8 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
+        } // FIN DE if (!onlyRoles)
+        
         } // FIN DE if (!onlyRoles)
         
         // FASE 5: Turnos Especiales
@@ -4123,11 +4126,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                // E entra a las 6am â†’ resta del cupo de 6am
+                // E entra a las 6am â resta del cupo de 6am
 
 
 
-                // EA entra a las 7am â†’ resta del cupo de 7am
+                // EA entra a las 7am â resta del cupo de 7am
 
 
 
@@ -4531,7 +4534,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€ STATS HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ââ STATS HELPERS ââââââââââââââââââââââââââââââââââââââââââââââââââ
 
 
 
@@ -4611,7 +4614,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€â”€ FASE 5.5: Distribuci\u00f3n equitativa de 6am â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // âââ FASE 5.5: Distribuci\u00f3n equitativa de 6am ââââââââââââââââââââââââ
 
 
 
@@ -4627,7 +4630,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 
 
 
@@ -4779,11 +4782,11 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€ PASO 1: Intercambio por pares (mayor cede a menor) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ââ PASO 1: Intercambio por pares (mayor cede a menor) ââââââââââââââ
 
 
 
-        // Swap seg\u00faro: ambos cambian rol Y lobby ese dÃ­a â†’ el cap del lobby no cambia
+        // Swap seg\u00faro: ambos cambian rol Y lobby ese dÃ­a â el cap del lobby no cambia
 
 
 
@@ -5063,7 +5066,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€ PASO 2: Force-assign para quien sigue en 0 (respetando SOLO el cap) â”€
+        // ââ PASO 2: Force-assign para quien sigue en 0 (respetando SOLO el cap) â
 
 
 
@@ -5223,7 +5226,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        // â”€â”€â”€ FASE 5.6: Distribuci\u00f3n equitativa de 7am â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // âââ FASE 5.6: Distribuci\u00f3n equitativa de 7am ââââââââââââââââââââââââ
 
 
 
@@ -6037,7 +6040,7 @@ function renderHorarioGrid(weekDates, sellers, afectos, isReadonly) {
 
 
 
-        { key: 'Arpon', label: 'ArpÃ³n ðŸ”±' }
+        { key: 'Arpon', label: 'ArpÃ³n ð±' }
 
 
 
@@ -7673,7 +7676,7 @@ function injectEditModal() {
 
 
 
-                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
+                            <option disabled>ââââââââââ</option>
 
 
 
@@ -7689,7 +7692,7 @@ function injectEditModal() {
 
 
 
-                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
+                            <option disabled>ââââââââââ</option>
 
 
 
@@ -7701,11 +7704,11 @@ function injectEditModal() {
 
 
 
-                            <option disabled>â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€</option>
+                            <option disabled>ââââââââââ</option>
 
 
 
-                            <option value="Arpon">ArpÃ³n ðŸ”±</option>
+                            <option value="Arpon">ArpÃ³n ð±</option>
 
 
 
@@ -9501,7 +9504,7 @@ window.saveAndPublishHorario = function() {
 
 
 
-                alert('âœ… Â¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
+                alert('â Â¡Horario publicado exitosamente! Los vendedores ya pueden verlo.');
 
 
 
@@ -9601,7 +9604,7 @@ function getDateOfISOWeek(w, y) {
 
 
 
-// â”€â”€ GUARDAR BORRADOR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ââ GUARDAR BORRADOR ââââââââââââââââââââââââââââââââââââââââââââ
 
 
 
@@ -9685,7 +9688,7 @@ window.saveDraftHorario = function() {
 
 
 
-                btn.innerHTML = 'âœ… Guardado';
+                btn.innerHTML = 'â Guardado';
 
 
 
@@ -9885,7 +9888,7 @@ window.loadDraftHorario = function(weekId, weekStr) {
 
 
 
-                    ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {
+                    ['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario','btnAutoFill'].forEach(id => {
 
 
 
@@ -10087,7 +10090,4 @@ window.autoFillRoles = async function() {
         await window.generateHorarioSemanal(true);
     }, 100);
 };
-
-
-
 

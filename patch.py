@@ -1,83 +1,105 @@
-﻿import sys
+import sys
+import re
 
-with open('historico_v2.js', 'r', encoding='utf-8') as f:
-    code = f.read()
+def patch_file():
+    try:
+        with open('generator.js', 'r', encoding='utf-8') as f:
+            code = f.read()
+    except UnicodeDecodeError:
+        with open('generator.js', 'r', encoding='latin-1') as f:
+            code = f.read()
+            
+    # Normalize latin-1 mangled chars
+    code = code.replace('\xe1', 'á').replace('\xe9', 'é').replace('\xed', 'í').replace('\xf3', 'ó').replace('\xfa', 'ú').replace('\xf1', 'ñ').replace('\xc1', 'Á').replace('\xc9', 'É').replace('\xcd', 'Í').replace('\xd3', 'Ó').replace('\xda', 'Ú').replace('\xd1', 'Ñ')
+    
+    # 1. Parameter signature
+    code = re.sub(r'window\.generateHorarioSemanal = async function\(\) \{', 'window.generateHorarioSemanal = async function(onlyRoles = false) {', code)
+    
+    # 2. Init
+    init_pattern = r'generatedSchedule = \{\};\s*let stats = \{\};\s*sellers\.forEach\(s => \{\s*generatedSchedule\[s\.name\] = \{\};\s*weekDates\.forEach\(d => \{\s*generatedSchedule\[s\.name\]\[d\] = \{ lobby: null, role: \'Normal\', isOff: false, isException: false \};\s*\}\);'
+    
+    new_init = '''let stats = {};
 
-# 1
-orig_1 = '    const aggregatedData = {};'
-new_1 = '''    const aggregatedData = {};
-    window.dailyExportData = {};
-    window.exportDatesList = validDates;'''
-code = code.replace(orig_1, new_1)
+        if (!onlyRoles) {
+            generatedSchedule = {};
+            sellers.forEach(s => {
+                generatedSchedule[s.name] = {};
+                weekDates.forEach(d => {
+                    generatedSchedule[s.name][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
+                });
+            });
+        } else {
+            generatedSchedule = JSON.parse(JSON.stringify(window.vendorSchedule || {}));
+            sellers.forEach(s => {
+                if (!generatedSchedule[s.name]) generatedSchedule[s.name] = {};
+            });
+        }
 
-# 2
-orig_2 = 'if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };'
-new_2 = '''if (!aggregatedData[key]) aggregatedData[key] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
-                    if (!window.dailyExportData[key]) window.dailyExportData[key] = {};
-                    if (!window.dailyExportData[key][date]) window.dailyExportData[key][date] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };'''
-code = code.replace(orig_2, new_2)
+        sellers.forEach(s => {'''
+    
+    code = re.sub(init_pattern, new_init, code)
 
-# 3
-orig_3 = '''                    if (countsAsShot) {
-                        let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
-                        if (row.rooms && row.rooms.length === 1 && row.rooms[0].trim() === '') multiplier = 1;
-                        aggregatedData[key].shots += multiplier;
+    # 3. Stats block
+    stats_pattern = r'stats\[s\.name\] = \{\s*daysOffNeeded: needed,\s*hasFixedDaysOff: false,\s*daysOffAssigned: 0,\s*daysWorked: 0,\s*roles: \{ \'6am\': 0, \'7am\': 0, \'Cierre\': 0, \'E\': 0, \'EA\': 0 \},\s*lobbies: \{ \'NIZUC\': 0, \'SUNRISE\': 0, \'THE GRAND\': 0 \}\s*\};\s*\}\);'
+    
+    new_stats = '''stats[s.name] = {
+                daysOffNeeded: needed,
+                hasFixedDaysOff: false,
+                daysOffAssigned: 0,
+                daysWorked: 0,
+                roles: { '6am': 0, '7am': 0, 'Cierre': 0, 'E': 0, 'EA': 0, 'EA_Cierre': 0 },
+                lobbies: { 'NIZUC': 0, 'SUNRISE': 0, 'THE GRAND': 0 }
+            };
+
+            if (onlyRoles) {
+                weekDates.forEach(d => {
+                    let cell = generatedSchedule[s.name][d];
+                    if (!cell) return;
+                    if (cell.isOff) {
+                        stats[s.name].daysOffAssigned++;
+                    } else {
+                        if (cell.lobby) {
+                            stats[s.name].lobbies[cell.lobby] = (stats[s.name].lobbies[cell.lobby] || 0) + 1;
+                        }
+                        if (!cell.isException && cell.role !== 'Normal' && cell.role !== 'Descanso') {
+                            cell.role = 'Normal'; 
+                        }
+                        if (cell.role !== 'Normal' && cell.role !== 'Descanso') {
+                            stats[s.name].roles[cell.role] = (stats[s.name].roles[cell.role] || 0) + 1;
+                        }
                     }
+                });
+            }
+        });'''
+    
+    code = re.sub(stats_pattern, new_stats, code)
 
-                    if (row.ventas > 0) {
-                        aggregatedData[key].ventas += row.ventas;
-                        if (row.exp === true) aggregatedData[key].exp += row.ventas;
-                        if (row.ventas > 1) aggregatedData[key].ads += (row.ventas - 1);
-                    }'''
-new_3 = '''                    if (countsAsShot) {
-                        let multiplier = (row.rooms && row.rooms.length > 0) ? row.rooms.length : 1;
-                        if (row.rooms && row.rooms.length === 1 && row.rooms[0].trim() === '') multiplier = 1;
-                        aggregatedData[key].shots += multiplier;
-                        window.dailyExportData[key][date].shots += multiplier;
-                    }
+    # 4. Wrap Phase 1.5 to Phase 4
+    code = re.sub(r'(// FASE 1\.5: Procesar Peticiones \(.*?Vacaciones Aprobadas\))', r'if (!onlyRoles) {\n        \1', code)
+    code = re.sub(r'(// FASE 5: Turnos Especiales)', r'} // FIN DE if (!onlyRoles)\n        \n        \1', code)
+    
+    # 5. Show button
+    code = code.replace("['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {", "['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario','btnAutoFill'].forEach(id => {")
 
-                    if (row.ventas > 0) {
-                        aggregatedData[key].ventas += row.ventas;
-                        window.dailyExportData[key][date].ventas += row.ventas;
-                        if (row.exp === true) {
-                            aggregatedData[key].exp += row.ventas;
-                            window.dailyExportData[key][date].exp += row.ventas;
-                        }
-                        if (row.ventas > 1) {
-                            aggregatedData[key].ads += (row.ventas - 1);
-                            window.dailyExportData[key][date].ads += (row.ventas - 1);
-                        }
-                    }'''
-code = code.replace(orig_3, new_3)
+    # 6. Append function
+    autoFillFunc = '''
+window.autoFillRoles = async function() {
+    if (!window.vendorSchedule) return alert('Primero debes generar o cargar un horario.');
+    if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\\n\\n¿Deseas continuar?')) return;
+    
+    const _ov2 = document.getElementById('loadingOverlay');
+    if (_ov2) _ov2.style.display = 'flex';
+    
+    setTimeout(async () => {
+        await window.generateHorarioSemanal(true);
+    }, 100);
+};
+'''
+    if 'window.autoFillRoles =' not in code:
+        code += autoFillFunc
 
-# 4
-orig_4 = '''                    if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
-                    
-                    if (row.arponVentas > 0) {
-                        aggregatedData[arponKey].arpon += row.arponVentas;
-                        aggregatedData[arponKey].ventas += row.arponVentas;
-                        if (row.exp === true) aggregatedData[arponKey].exp += row.arponVentas;
-                        if (row.arponVentas > 1) aggregatedData[arponKey].ads += (row.arponVentas - 1);
-                    }'''
-new_4 = '''                    if (!aggregatedData[arponKey]) aggregatedData[arponKey] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
-                    if (!window.dailyExportData[arponKey]) window.dailyExportData[arponKey] = {};
-                    if (!window.dailyExportData[arponKey][date]) window.dailyExportData[arponKey][date] = { shots: 0, ventas: 0, ads: 0, arpon: 0, exp: 0 };
-                    
-                    if (row.arponVentas > 0) {
-                        aggregatedData[arponKey].arpon += row.arponVentas;
-                        aggregatedData[arponKey].ventas += row.arponVentas;
-                        window.dailyExportData[arponKey][date].arpon += row.arponVentas;
-                        window.dailyExportData[arponKey][date].ventas += row.arponVentas;
-                        if (row.exp === true) {
-                            aggregatedData[arponKey].exp += row.arponVentas;
-                            window.dailyExportData[arponKey][date].exp += row.arponVentas;
-                        }
-                        if (row.arponVentas > 1) {
-                            aggregatedData[arponKey].ads += (row.arponVentas - 1);
-                            window.dailyExportData[arponKey][date].ads += (row.arponVentas - 1);
-                        }
-                    }'''
-code = code.replace(orig_4, new_4)
+    with open('generator.js', 'w', encoding='utf-8') as f:
+        f.write(code)
+    print('SUCCESS')
 
-with open('historico_v2.js', 'w', encoding='utf-8') as f:
-    f.write(code)
+patch_file()
