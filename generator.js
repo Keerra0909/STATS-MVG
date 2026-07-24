@@ -10111,9 +10111,7 @@ window.autoFillRoles = async function() {
             }
         });
     } else {
-        if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.
-
-¿Deseas continuar?')) return;
+        if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n\u00bfDeseas continuar?')) return;
         executeAutoFill();
     }
     
