@@ -4648,15 +4648,13 @@ window.generateHorarioSemanal = async function() {
 
 
 
-        const getEffective6am = (name) =>
-
-
-
-            (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0);
-
-
-
-
+        const getEffective6am = (name) => {
+            let score = (stats[name].roles['6am'] || 0) + (stats[name].roles['E'] || 0);
+            if (stats[name].daysOffAssigned === 0) {
+                score += 1.5;
+            }
+            return score;
+        };
 
 
 
@@ -5242,11 +5240,13 @@ window.generateHorarioSemanal = async function() {
 
 
 
-        const getEffective7am = (name) =>
-
-
-
-            (stats[name].roles['7am'] || 0) + (stats[name].roles['EA'] || 0);
+        const getEffective7am = (name) => {
+            let score = (stats[name].roles['7am'] || 0) + (stats[name].roles['EA'] || 0) + (stats[name].roles['EA_Cierre'] || 0);
+            if (stats[name].daysOffAssigned === 0) {
+                score += 1.5;
+            }
+            return score;
+        };
 
 
 
