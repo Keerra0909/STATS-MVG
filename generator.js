@@ -526,7 +526,7 @@ window.loadPublishedHorario = function() {
 
 
 
-var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+var DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
 
 
 
@@ -1690,11 +1690,19 @@ window.generateHorarioSemanal = async function() {
 
 
 
+            // Normalizar los días para que sean consistentes sin importar cómo se guardaron
+            if (exc.days && Array.isArray(exc.days)) {
+                exc = Object.assign({}, exc, {
+                    days: exc.days.map(d => d
+                        .replace(/Mi[^\s]*rcoles|Miércoles|MiAcrcoles/gi, 'Miercoles')
+                        .replace(/S[^\s]*bado|Sábado|SA\uFFFDbado|SA.bado/gi, 'Sabado')
+                    )
+                });
+            }
+
             vendorRules[sName].push(exc);
 
 
-
-            
 
 
 
@@ -1886,7 +1894,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
-            let todayStr = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(dateStr + 'T12:00:00').getDay()];
+            let todayStr = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'][new Date(dateStr + 'T12:00:00').getDay()];
 
 
 
@@ -1894,7 +1902,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
-                if (r.rule === 'FORZAR_TRABAJO' && r.days && (r.days.includes(todayStr) || r.days.includes(todayStr.replace('Acr', 'ér').replace('Ab', 'áb')))) return false;
+                if (r.rule === 'FORZAR_TRABAJO' && r.days && r.days.includes(todayStr)) return false;
 
 
 
@@ -4718,37 +4726,19 @@ window.generateHorarioSemanal = async function() {
 
 
 
-        // Solo bloqueamos si ya ES el Encargado (ya está\u00e1 en 6am) o tiene BLOQUEAR_TURNO
-
-
-
         const canTake6am = (s, d) => {
-
-
 
             let cell = generatedSchedule[s.name][d];
 
-
-
             if (cell.isOff) return false;
 
-
-
-            if (cell.role === 'E') return false; // ya está\u00e1 en 6am como Encargado
-
-
+            if (cell.role === 'E') return false; // ya está\\u00e1 en 6am como Encargado
 
             
-
-
 
             // Los roles 'Cierre' y 'EA_Cierre' ya NO bloquean, se pueden intercambiar/sobrescribir
 
-
-
             
-
-
 
             // BLOQUEAR_TURNO
 
