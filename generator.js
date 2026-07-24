@@ -4437,11 +4437,10 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-                assignRole('6am', needed6am, 'max6am');
-
-
-
-                assignRole('7am', needed7am, 'max7am'); 
+                if (!onlyRoles) {
+                    assignRole('6am', needed6am, 'max6am');
+                    assignRole('7am', needed7am, 'max7am');
+                } 
 
 
 
