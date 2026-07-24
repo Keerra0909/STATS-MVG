@@ -4197,7 +4197,15 @@ window.generateHorarioSemanal = async function() {
 
                         pool.sort((a,b) => {
                             const getScore = (pName) => {
-                                let score = stats[pName].roles[roleName];
+                                let score = 0;
+                                if (roleName === '6am' || roleName === 'E') {
+                                    score = (stats[pName].roles['6am'] || 0) + (stats[pName].roles['E'] || 0);
+                                } else if (roleName === '7am' || roleName === 'EA' || roleName === 'EA_Cierre') {
+                                    score = (stats[pName].roles['7am'] || 0) + (stats[pName].roles['EA'] || 0) + (stats[pName].roles['EA_Cierre'] || 0);
+                                } else {
+                                    score = stats[pName].roles[roleName] || 0;
+                                }
+
                                 // REGLA: Dar preferencia a que abran lo menos posible los que no tienen descansos (trabajan 7 días)
                                 if (stats[pName].daysOffAssigned === 0 && (roleName === '6am' || roleName === 'E' || roleName === '7am' || roleName === 'EA')) {
                                     score += 1.5;
@@ -4307,7 +4315,16 @@ window.generateHorarioSemanal = async function() {
                                 currentMaxL = Math.max(0, maxL - 1);
                             }
 
-                            if (!enforceMaxL || stats[candidate.name].roles[roleName] < currentMaxL) {
+                            let combinedCurrentScore = 0;
+                            if (roleName === '6am' || roleName === 'E') {
+                                combinedCurrentScore = (stats[candidate.name].roles['6am'] || 0) + (stats[candidate.name].roles['E'] || 0);
+                            } else if (roleName === '7am' || roleName === 'EA' || roleName === 'EA_Cierre') {
+                                combinedCurrentScore = (stats[candidate.name].roles['7am'] || 0) + (stats[candidate.name].roles['EA'] || 0) + (stats[candidate.name].roles['EA_Cierre'] || 0);
+                            } else {
+                                combinedCurrentScore = stats[candidate.name].roles[roleName] || 0;
+                            }
+
+                            if (!enforceMaxL || combinedCurrentScore < currentMaxL) {
 
 
 
