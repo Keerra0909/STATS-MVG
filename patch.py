@@ -9,14 +9,19 @@ def patch_file():
         with open('generator.js', 'r', encoding='latin-1') as f:
             code = f.read()
             
-    # Normalize latin-1 mangled chars
+    # Normalize latin-1 mangled chars if they exist
     code = code.replace('\xe1', 'á').replace('\xe9', 'é').replace('\xed', 'í').replace('\xf3', 'ó').replace('\xfa', 'ú').replace('\xf1', 'ñ').replace('\xc1', 'Á').replace('\xc9', 'É').replace('\xcd', 'Í').replace('\xd3', 'Ó').replace('\xda', 'Ú').replace('\xd1', 'Ñ')
     
+    # If it's already patched, abort!
+    if 'onlyRoles = false' in code:
+        print("ALREADY PATCHED!")
+        return
+        
     # 1. Parameter signature
-    code = re.sub(r'window\.generateHorarioSemanal = async function\(\) \{', 'window.generateHorarioSemanal = async function(onlyRoles = false) {', code)
+    code = code.replace('window.generateHorarioSemanal = async function() {', 'window.generateHorarioSemanal = async function(onlyRoles = false) {')
     
     # 2. Init
-    init_pattern = r'generatedSchedule = \{\};\s*let stats = \{\};\s*sellers\.forEach\(s => \{\s*generatedSchedule\[s\.name\] = \{\};\s*weekDates\.forEach\(d => \{\s*generatedSchedule\[s\.name\]\[d\] = \{ lobby: null, role: \'Normal\', isOff: false, isException: false \};\s*\}\);'
+    init_pattern = r'generatedSchedule = \{\};\s*let stats = \{\};\s*sellers\.forEach\(s => \{\s*generatedSchedule\[s\.name\] = \{\};\s*weekDates\.forEach\(d => \{\s*generatedSchedule\[s\.name\]\[d\] = \{ lobby: null, role: \'Normal\', isOff: false, isException: false \};\s*\}\);\s*let finalTierForOffs = s\.tier;'
     
     new_init = '''let stats = {};
 
@@ -35,8 +40,12 @@ def patch_file():
             });
         }
 
-        sellers.forEach(s => {'''
+        sellers.forEach(s => {
+            let finalTierForOffs = s.tier;'''
     
+    if not re.search(init_pattern, code):
+        print("INIT BLOCK NOT FOUND")
+        return
     code = re.sub(init_pattern, new_init, code)
 
     # 3. Stats block
@@ -72,11 +81,20 @@ def patch_file():
             }
         });'''
     
+    if not re.search(stats_pattern, code):
+        print("STATS BLOCK NOT FOUND")
+        return
     code = re.sub(stats_pattern, new_stats, code)
 
-    # 4. Wrap Phase 1.5 to Phase 4
-    code = re.sub(r'(// FASE 1\.5: Procesar Peticiones \(.*?Vacaciones Aprobadas\))', r'if (!onlyRoles) {\n        \1', code)
-    code = re.sub(r'(// FASE 5: Turnos Especiales)', r'} // FIN DE if (!onlyRoles)\n        \n        \1', code)
+    # 4. Wrap Phase 1 to Phase 4 properly (leave vendorRules outside!)
+    fase1_target = r'(// FASE 1: Procesar Excepciones \(Reglas Globales\)\s*let vendorRules = \{\};\s*)(Object\.values\(excepciones\)\.forEach\(exc => \{)'
+    fase1_replace = r'\1if (!onlyRoles) {\n        \2'
+    if not re.search(fase1_target, code):
+        print("FASE 1 TARGET NOT FOUND")
+        return
+    code = re.sub(fase1_target, fase1_replace, code)
+    
+    code = re.sub(r'(// FASE 5: Turnos Especiales)', r'} // FIN DE if (!onlyRoles)\n        \n        \1', code, count=1)
     
     # 5. Show button
     code = code.replace("['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario'].forEach(id => {", "['btnGuardarBorrador','btnPublicarHorario','btnDescargarHorario','btnAutoFill'].forEach(id => {")
