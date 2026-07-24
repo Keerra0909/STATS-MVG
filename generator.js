@@ -3980,7 +3980,7 @@ window.generateHorarioSemanal = async function(onlyRoles = false) {
 
 
 
-        } // FIN DE if (!onlyRoles)
+        } // FIN DE if (!onlyRoles) for FASE 1.5 - FASE 4
         
         // FASE 5: Turnos Especiales
 
