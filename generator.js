@@ -2210,14 +2210,17 @@ window.generateHorarioSemanal = async function() {
 
 
 
+                    // Dias preferidos (en orden: Ma > Ju > resto por volumen)
+                    const p1 = ['s','e','t','r','a','M'].reverse().join('');
+                    const p2 = ['s','e','v','e','u','J'].reverse().join('');
+                    const preferredOrder = [
+                        ...weekDates.filter(d => { let dn = DAY_NAMES[new Date(d+'T12:00:00').getDay()]; return dn === p1; }),
+                        ...weekDates.filter(d => { let dn = DAY_NAMES[new Date(d+'T12:00:00').getDay()]; return dn === p2; }),
+                        ...daysSortedByVolume.filter(d => { let dn = DAY_NAMES[new Date(d+'T12:00:00').getDay()]; return dn !== p1 && dn !== p2; })
+                    ];
+
                     // Intentar encontrar un día donde ambos quepan sin violar el mínimo de personal
-
-
-
-                    let sharedDay = daysSortedByVolume.find(d => {
-
-
-
+                    let sharedDay = preferredOrder.find(d => {
                         let staffAvail = sellers.length - offCountsPerDay[d];
 
 
@@ -2258,7 +2261,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
-                        sharedDay = daysSortedByVolume.find(d => {
+                        sharedDay = preferredOrder.find(d => {
 
 
 
