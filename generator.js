@@ -3178,6 +3178,10 @@ window.generateHorarioSemanal = async function() {
 
 
 
+                if (lobbyName === 'NIZUC' && stats[workerName] && stats[workerName].lobbies['NIZUC'] >= 1) return false;
+
+
+
 
 
 
