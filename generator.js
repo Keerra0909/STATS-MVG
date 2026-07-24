@@ -1130,7 +1130,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
-            sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority, tier });
+            sellers.push({ uid, name, totalVentas: 0, totalCierre: 0, seniority, tier, prevNizuc: 0 });
 
 
 
@@ -1259,6 +1259,18 @@ window.generateHorarioSemanal = async function() {
 
 
                         seller.totalCierre += (parseFloat(r.cierre) || 0);
+
+
+
+                        if (lobby === 'NIZUC') {
+
+
+
+                            seller.prevNizuc++;
+
+
+
+                        }
 
 
 
@@ -3290,7 +3302,10 @@ window.generateHorarioSemanal = async function() {
 
                         let score = count + Math.random(); // Desempate aleatorio
 
-
+                        // PRIORIDAD HISTORIAL: Si no fueron a NIZUC la semana pasada, máxima prioridad
+                        if (targetLobby === 'NIZUC' && tierList[i].prevNizuc === 0) {
+                            score -= 1000;
+                        }
 
                         if (score < bestáScore) {
 
