@@ -10078,7 +10078,7 @@ window.triggerNinjaMode = function(element) {
 
 
 window.autoFillRoles = async function() {
-    if (!window.vendorSchedule) return alert('Primero debes generar o cargar un horario.');
+    if (typeof generatedSchedule === "undefined" || !generatedSchedule || Object.keys(generatedSchedule).length === 0) return alert('Primero debes generar o cargar un horario.');
     if (!confirm('Esto borrará todos los encargados, earlys y cierres actuales y los volverá a repartir equitativamente basados en los descansos y lobbys que tienes configurados.\n\n¿Deseas continuar?')) return;
     
     const _ov2 = document.getElementById('loadingOverlay');
