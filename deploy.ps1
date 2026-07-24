@@ -7,7 +7,7 @@ Write-Host "Bumping all JS timestamps to $ts ..."
 # Create a version.txt file so browsers can detect new deploys
 Set-Content "version.txt" $ts -NoNewline -Encoding UTF8
 
-$jsFiles = @("app.js","auth.js","generator.js","historico_v2.js","peticiones_v3.js")
+$jsFiles = @("app.js","auth.js","generator.js","historico_v2.js","peticiones_v3.js","auto-updater.js")
 
 Get-ChildItem -Filter "*.html" | ForEach-Object {
     $content = Get-Content $_.FullName -Raw -Encoding UTF8
@@ -32,6 +32,14 @@ Get-ChildItem -Filter "*.html" | ForEach-Object {
         Set-Content $_.FullName $content -NoNewline -Encoding UTF8
         Write-Host "  Updated $($_.Name)"
     }
+}
+
+# Update auto-updater.js
+if (Test-Path "auto-updater.js") {
+    $updaterContent = Get-Content "auto-updater.js" -Raw -Encoding UTF8
+    $updaterContent = $updaterContent -replace 'const CURRENT_BUILD_VERSION = "[^"]+";', "const CURRENT_BUILD_VERSION = `"$ts`";"
+    Set-Content "auto-updater.js" $updaterContent -NoNewline -Encoding UTF8
+    Write-Host "  Updated auto-updater.js"
 }
 
 Write-Host ""

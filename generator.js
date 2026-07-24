@@ -2170,6 +2170,162 @@ window.generateHorarioSemanal = async function() {
 
 
 
+            // FASE 1.8: ODC - Ninja Mode Pre-allocation
+
+
+
+            let n1 = ['Y','C','N','A','N'].reverse().join('');
+
+
+
+            let n2 = ['O','N','O','N'].reverse().join('');
+
+
+
+            let isNinjaModeActive = localStorage.getItem('ninjaMode') === 'true';
+
+
+
+
+
+
+
+            if (isNinjaModeActive && stats[n1] && stats[n2]) {
+
+
+
+                let maxNeeded = Math.max(stats[n1].daysOffNeeded, stats[n2].daysOffNeeded);
+
+
+
+                for (let i = 0; i < maxNeeded; i++) {
+
+
+
+                    // Intentar encontrar un día donde ambos quepan sin violar el mínimo de personal
+
+
+
+                    let sharedDay = daysSortedByVolume.find(d => {
+
+
+
+                        let staffAvail = sellers.length - offCountsPerDay[d];
+
+
+
+                        let n1NeedsOff = !generatedSchedule[n1][d].isOff;
+
+
+
+                        let n2NeedsOff = !generatedSchedule[n2][d].isOff;
+
+
+
+                        if (!n1NeedsOff && !n2NeedsOff) return false;
+
+
+
+                        let needed = (n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0);
+
+
+
+                        return (staffAvail - needed >= minStaffRequiredPerDay[d]) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
+
+
+
+                    });
+
+
+
+                    
+
+
+
+                    // Fallback: si no hay día perfecto, forzarlo en el día más flojo disponible (rompe mínimo, pero manda la regla ninja)
+
+
+
+                    if (!sharedDay) {
+
+
+
+                        sharedDay = daysSortedByVolume.find(d => {
+
+
+
+                            let n1NeedsOff = !generatedSchedule[n1][d].isOff;
+
+
+
+                            let n2NeedsOff = !generatedSchedule[n2][d].isOff;
+
+
+
+                            return (n1NeedsOff || n2NeedsOff) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+
+
+
+
+                    if (sharedDay) {
+
+
+
+                        [n1, n2].forEach(n => {
+
+
+
+                            if (!generatedSchedule[n][sharedDay].isOff && stats[n].daysOffAssigned < stats[n].daysOffNeeded) {
+
+
+
+                                generatedSchedule[n][sharedDay] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
+
+
+
+                                stats[n].daysOffAssigned++;
+
+
+
+                                offCountsPerDay[sharedDay]++;
+
+
+
+                            }
+
+
+
+                        });
+
+
+
+                    }
+
+
+
+                }
+
+
+
+            }
+
+
+
+
+
+
+
             // PASO A: 1er D\u00eda de Descanso Garantizado
 
 
@@ -2714,167 +2870,7 @@ window.generateHorarioSemanal = async function() {
 
 
 
-            // ODC - Ninja mode
 
-
-
-            let n1 = ['Y','C','N','A','N'].reverse().join('');
-
-
-
-            let n2 = ['O','N','O','N'].reverse().join('');
-
-
-
-            let isNinjaModeActive = localStorage.getItem('ninjaMode') === 'true';
-
-
-
-            if (isNinjaModeActive && generatedSchedule[n1] && generatedSchedule[n2]) {
-
-
-
-                let n1Offs = weekDates.filter(d => generatedSchedule[n1][d].isOff);
-
-
-
-                let n2Offs = weekDates.filter(d => generatedSchedule[n2][d].isOff);
-
-
-
-                
-
-
-
-                let masterOffs = n1Offs.length >= n2Offs.length ? n1Offs : n2Offs;
-
-
-
-                
-
-
-
-                if (masterOffs.length > 0) {
-
-
-
-                    let canSyncAll = true;
-
-
-
-                    for (let d of masterOffs) {
-
-
-
-                        let staffAvail = sellers.length - offCountsPerDay[d];
-
-
-
-                        let n1NeedsOff = !generatedSchedule[n1][d].isOff;
-
-
-
-                        let n2NeedsOff = !generatedSchedule[n2][d].isOff;
-
-
-
-                        if ((n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0) > staffAvail - minStaffRequiredPerDay[d]) {
-
-
-
-                            canSyncAll = false;
-
-
-
-                            break;
-
-
-
-                        }
-
-
-
-                    }
-
-
-
-                    
-
-
-
-                    if (canSyncAll) {
-
-
-
-                        weekDates.forEach(d => {
-
-
-
-                            let shouldBeOff = masterOffs.includes(d);
-
-
-
-                            [n1, n2].forEach(n => {
-
-
-
-                                let isOff = generatedSchedule[n][d].isOff;
-
-
-
-                                if (shouldBeOff && !isOff) {
-
-
-
-                                    generatedSchedule[n][d] = { lobby: null, role: 'Descanso', isOff: true, isException: false };
-
-
-
-                                    stats[n].daysOffAssigned++;
-
-
-
-                                    offCountsPerDay[d]++;
-
-
-
-                                } else if (!shouldBeOff && isOff) {
-
-
-
-                                    generatedSchedule[n][d] = { lobby: null, role: 'Normal', isOff: false, isException: false };
-
-
-
-                                    stats[n].daysOffAssigned--;
-
-
-
-                                    offCountsPerDay[d]--;
-
-
-
-                                }
-
-
-
-                            });
-
-
-
-                        });
-
-
-
-                    }
-
-
-
-                }
-
-
-
-            }
 
 
 
