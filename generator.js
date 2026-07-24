@@ -2210,85 +2210,42 @@ window.generateHorarioSemanal = async function() {
 
 
 
-                    // Dia preferido: Martes primero, luego el mas flojo de la semana
                     const p1 = ['s','e','t','r','a','M'].reverse().join('');
-                    const preferredOrder = [
-                        ...weekDates.filter(d => { let dn = DAY_NAMES[new Date(d+'T12:00:00').getDay()]; return dn === p1; }),
-                        ...daysSortedByVolume.filter(d => { let dn = DAY_NAMES[new Date(d+'T12:00:00').getDay()]; return dn !== p1; })
-                    ];
-
-                    // Intentar encontrar un día donde ambos quepan sin violar el mínimo de personal
-                    let sharedDay = preferredOrder.find(d => {
-                        let staffAvail = sellers.length - offCountsPerDay[d];
-
-
-
-                        let n1NeedsOff = !generatedSchedule[n1][d].isOff;
-
-
-
-                        let n2NeedsOff = !generatedSchedule[n2][d].isOff;
-
-
-
-                        if (!n1NeedsOff && !n2NeedsOff) return false;
-
-
-
-                        let needed = (n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0);
-
-
-
-                        return (staffAvail - needed >= minStaffRequiredPerDay[d]) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
-
-
-
-                    });
-
-
-
                     
-
-
-
-                    // Fallback: si no hay día perfecto, forzarlo en el día más flojo disponible (rompe mínimo, pero manda la regla ninja)
-
-
-
-                    if (!sharedDay) {
-
-
-
-                        sharedDay = preferredOrder.find(d => {
-
-
-
-                            let n1NeedsOff = !generatedSchedule[n1][d].isOff;
-
-
-
-                            let n2NeedsOff = !generatedSchedule[n2][d].isOff;
-
-
-
-                            return (n1NeedsOff || n2NeedsOff) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
-
-
-
-                        });
-
-
-
+                    let sharedDay = null;
+                    let tuesday = weekDates.find(d => DAY_NAMES[new Date(d+'T12:00:00').getDay()] === p1);
+                    
+                    // Forzar Martes si ambos pueden descansar, sin importar el minimo de personal
+                    if (tuesday) {
+                        let n1NeedsOff = !generatedSchedule[n1][tuesday].isOff;
+                        let n2NeedsOff = !generatedSchedule[n2][tuesday].isOff;
+                        if ((n1NeedsOff || n2NeedsOff) && canTakeDayOff(n1, tuesday) && canTakeDayOff(n2, tuesday)) {
+                            sharedDay = tuesday;
+                        }
                     }
 
+                    // Si por reglas (FORZAR_TRABAJO, etc) el Martes es imposible, buscar el día más flojo
+                    if (!sharedDay) {
+                        sharedDay = daysSortedByVolume.find(d => {
+                            let staffAvail = sellers.length - offCountsPerDay[d];
+                            let n1NeedsOff = !generatedSchedule[n1][d].isOff;
+                            let n2NeedsOff = !generatedSchedule[n2][d].isOff;
+                            if (!n1NeedsOff && !n2NeedsOff) return false;
+                            let needed = (n1NeedsOff ? 1 : 0) + (n2NeedsOff ? 1 : 0);
+                            return (staffAvail - needed >= minStaffRequiredPerDay[d]) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
+                        });
+                    }
 
-
-
-
-
+                    // Fallback: forzar el día más flojo si rompe mínimo
+                    if (!sharedDay) {
+                        sharedDay = daysSortedByVolume.find(d => {
+                            let n1NeedsOff = !generatedSchedule[n1][d].isOff;
+                            let n2NeedsOff = !generatedSchedule[n2][d].isOff;
+                            return (n1NeedsOff || n2NeedsOff) && canTakeDayOff(n1, d) && canTakeDayOff(n2, d);
+                        });
+                    }
 
                     if (sharedDay) {
-
 
 
                         [n1, n2].forEach(n => {
